@@ -133,51 +133,70 @@ def _corners(face, lo, hi):
     return c[face]
 
 
-def _flat_quad(quad2d, tile, canvas, ox, oy, shade, alpha, desat):
+def _span(lo, hi, c0, cw):
+    """-> (start, width) of a half-open pixel span for projected interval [lo, hi]
+    that belongs to a cell owning the pixel rect [c0, c0 + cw).
+
+    Fills are half-open (low edge inclusive, high edge exclusive) so one block
+    covers exactly its own pixels. A degenerate (edge-on) plane still gets one
+    pixel — the game draws cursor-thin silhouettes for chains/panes seen exactly
+    from the side — but it is snapped *inside* the owning cell, so a block never
+    paints over its neighbour."""
+    a, b = int(round(lo)), int(round(hi))
+    if b <= a:
+        b = a + 1
+    a, b = max(a, c0), min(b, c0 + cw)
+    if b <= a:                       # degenerate span at/over the cell's high edge
+        if a >= c0 + cw:
+            a, b = c0 + cw - 1, c0 + cw
+        else:
+            b = a + 1
+    return a, b - a
+
+
+def _resample(tile, wpx, hpx):
+    """NEAREST-resample an RGBA tile to exactly (hpx, wpx) — never a mean, so a
+    one-pixel stroke (chain link, pane edge) survives the squash."""
+    if tile.shape[:2] == (hpx, wpx):
+        return tile
+    return np.asarray(Image.fromarray(tile, "RGBA").resize((wpx, hpx),
+                                                           Image.Resampling.NEAREST))
+
+
+def _flat_quad(quad2d, tile, canvas, ox, oy, shade, alpha, desat, cellrect):
     """Fill an axis-aligned projected quad (it always is: ortho camera, axis-aligned box).
 
-    `quad2d` is 4 (u, v) screen-coord points; tile is (h, w, 4)."""
+    `quad2d` is 4 (u, v) screen-coord points; tile is (h, w, 4); `cellrect` is
+    the (x, y, w, h) pixel rect of the owning block cell, which the fill is
+    clamped into."""
     us = [p[0] for p in quad2d]
     vs = [p[1] for p in quad2d]
-    u0, u1 = min(us), max(us)
-    v0, v1 = min(vs), max(vs)
-    if u1 - u0 < 1e-6 or v1 - v0 < 1e-6:
-        # Edge-on plane (thin model faces seen from the side): still occupies a
-        # 1px line in the projection — the game shows cursor-thin silhouettes
-        # for chains/panes viewed exactly edge-on. Draw as a 1-px line.
-        wpx = hpx = 1
-        u0, v0 = us[0], vs[0]
-    else:
-        wpx = max(1, int(round(u1 - u0)))
-        hpx = max(1, int(round(v1 - v0)))
+    cx, cy, cw, ch = cellrect
+    sx, wpx = _span(min(us), max(us), cx, cw)
+    sy, hpx = _span(min(vs), max(vs), cy, ch)
     tile2 = tile
-    if tile2.shape[:2] != (hpx, wpx):
-        if hpx == 1 and wpx == 1:
-            # edge-on both axes: pick the most opaque pixel of the strip — a
-            # squashed chain/pane face is transparent almost everywhere, so
-            # average-with-resize would drop it entirely
-            a = tile2[..., 3]
-            flat = tile2.reshape(-1, 4)
-            idx = int(np.argmax(flat[:, 3]))
-            tile2 = flat[idx:idx + 1][None, :, :]      # → (1,1,4)
-        elif tile2.shape[0] > 1 and wpx == 1 and hpx > 1:
-            # edge-on vertical plane: one pixel wide — sample the texture's
-            # central column (a chain's stroke runs through it), not the whole
-            # squashed image (which is mostly transparent)
-            mid = tile2.shape[1] // 2
-            tile2 = tile2[:, mid:mid + 1]
-        elif tile2.shape[1] > 1 and hpx == 1 and wpx > 1:
-            midr = tile2.shape[0] // 2
-            tile2 = tile2[midr:midr + 1, :]
-        else:
-            img = Image.fromarray(tile2, "RGBA").resize((wpx, hpx), Image.Resampling.NEAREST)
-            tile2 = np.asarray(img)
+    if wpx == 1 and hpx == 1:
+        # 1 px both axes: pick the most opaque pixel of the strip — a squashed
+        # chain/pane face is transparent almost everywhere, so a resample that
+        # could pick a transparent pixel would drop it entirely
+        flat = tile2.reshape(-1, 4)
+        tile2 = flat[int(np.argmax(flat[:, 3]))][None, None, :]      # → (1,1,4)
+    elif wpx == 1 and tile2.shape[1] > 1:
+        # edge-on vertical plane: one pixel wide — sample the texture's central
+        # column (a chain's stroke runs through it), then take the target height
+        mid = tile2.shape[1] // 2
+        tile2 = _resample(tile2[:, mid:mid + 1], wpx, hpx)
+    elif hpx == 1 and tile2.shape[0] > 1:
+        midr = tile2.shape[0] // 2
+        tile2 = _resample(tile2[midr:midr + 1, :], wpx, hpx)
+    else:
+        tile2 = _resample(tile2, wpx, hpx)
     if tile2.dtype != np.uint8:
         tile2 = tile2.astype(np.uint8)
     mul = np.array([shade, shade, shade, 1.0], np.float32)
     tile2 = np.clip(tile2.astype(np.float32) * mul, 0, 255).astype(np.uint8)
-    sx = round(u0) + ox
-    sy = round(v0) + oy
+    sx += ox
+    sy += oy
     canvas.blit(sx, sy, tile2, alpha=alpha, desat=desat)
     return (sx, sy, wpx, hpx)
 
@@ -264,15 +283,26 @@ def render(scene, cam: Camera, paint: str = "material", ss: int = 1, scale: floa
               "north": (0, 0, -1), "south": (0, 0, 1),
               "west": (-1, 0, 0), "east": (1, 0, 0)}
 
+    def cell_rect(gx, gy, gz):
+        """-> (x, y, w, h) pixel rect of one block cell: the clamp every fill of
+        that cell is confined to, half-open like the fills themselves."""
+        p0 = to_px(project(cam, (gx, gy, gz)))
+        p1 = to_px(project(cam, (gx + 1, gy + 1, gz + 1)))
+        x0, x1 = sorted((int(round(p0[0])), int(round(p1[0]))))
+        y0, y1 = sorted((int(round(p0[1])), int(round(p1[1]))))
+        return x0, y0, max(1, x1 - x0), max(1, y1 - y0)
+
     for cell in cells:
         state = blocks[cell]
         is_ghost = cell in ghost
         res = stack.resolve(state)
         gx, gy, gz = cell[0] + origin[0], cell[1] + origin[1], cell[2] + origin[2]
+        crect = cell_rect(gx, gy, gz)
 
         if isinstance(res, assets_mod.Unresolved):
             # draw a small unresolved marker: translucent voxel
-            _flat_ghost_voxel(canvas, cam, (gx, gy, gz), (160, 60, 220, 160), to_px, project)
+            _flat_ghost_voxel(canvas, cam, (gx, gy, gz), (160, 60, 220, 160),
+                              to_px, project, crect)
             drawmeta["drawn"] += 1
             continue
 
@@ -319,7 +349,7 @@ def render(scene, cam: Camera, paint: str = "material", ss: int = 1, scale: floa
                 _flat_quad(screenq, tile, canvas, 0, 0,
                            shade=1.0 if paint != "material" else shade,
                            alpha=0.45 if is_ghost else 1.0,
-                           desat=0.6 if is_ghost else 0.0)
+                           desat=0.6 if is_ghost else 0.0, cellrect=crect)
                 drawmeta["drawn"] += 1
 
         if res.placeholder:
@@ -329,7 +359,8 @@ def render(scene, cam: Camera, paint: str = "material", ss: int = 1, scale: floa
             q = [to_px(project(cam, (gx + a / 16, gy + b / 16, gz + c2 / 16)))
                  for a, b, c2 in _corners("up", (0, 0, 0), (16, 15, 16))]
             tile = _solid_tile((70, 70, 90, 220))
-            _flat_quad(q, tile, canvas, 0, 0, shade=1.0, alpha=1.0, desat=0.0)
+            _flat_quad(q, tile, canvas, 0, 0, shade=1.0, alpha=1.0, desat=0.0,
+                       cellrect=crect)
             drawmeta["placeholders"] += 1
         if res.unsupported and not res.cuboids:
             drawmeta["faceless"] += 1
@@ -355,14 +386,15 @@ def _solid_tile(rgba):
     return a
 
 
-def _flat_ghost_voxel(canvas, cam, cell, color, to_px, project):
+def _flat_ghost_voxel(canvas, cam, cell, color, to_px, project, cellrect):
     """Top face + 2 sides, translucent — the unresolved marker."""
     for fname in ("up", "north", "west"):
         q = [to_px(project(cam, (cell[0] + a / 16, cell[1] + b / 16, cell[2] + c2 / 16)))
              for a, b, c2 in _corners(fname, (0, 0, 0), (16, 16, 16))]
         tile = np.empty((4, 4, 4), np.uint8)
         tile[..., :] = color[0]
-        _flat_quad(q, tile, canvas, 0, 0, shade=FACE_SHADE[fname], alpha=0.6, desat=0.0)
+        _flat_quad(q, tile, canvas, 0, 0, shade=FACE_SHADE[fname], alpha=0.6,
+                   desat=0.0, cellrect=cellrect)
 
 
 def _draw_orientation_arrow(canvas, cam, cell, state, props, to_px, project):
