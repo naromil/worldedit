@@ -262,11 +262,16 @@ def cmd_build(args) -> int:
             legend_key = {k: v for k, v in raster.legend().items() if k in seen}
         caption = _caption(label, sc, args, payload["counts"], site_label, anchor,
                            len(stack.source_names), meta.get("yaw", yaw))
+        # the size of the map itself, before the caption panel is added — the only
+        # size a caller can measure a --center/--span render against
+        map_w, map_h = img.width, img.height
         if caption or legend_key:
             img = raster.annotate(img, caption, legend_key)
         meta.update({"label": label, "caption": caption, "legend": legend_key,
-                     "w": img.width, "h": img.height, "yaws": yaws,
-                     "site": site_full, "asset_sources": stack.source_names})
+                     "w": img.width, "h": img.height,
+                     "map_w": map_w, "map_h": map_h,
+                     "yaws": yaws, "site": site_full,
+                     "asset_sources": stack.source_names})
         payload["meta"] = meta
         if args.levels:
             out = args.out or _auto_out("out", stem, "levels")

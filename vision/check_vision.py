@@ -12,6 +12,9 @@ A4 cullface            3×3×3 cube at ss=1 shows zero interior faces
 A5 coverage            zero unresolved cells on both shipped builds' palettes;
                        a deliberate typo id is reported, not drawn
 A6 no silent failure   every not-drawn cell has a reason in render.json
+A7 P1 flags            --levels/--slice/--yaw all/--ghost/--pitch/--center/--span
+                       and `cells` each produce their file/JSON; --levels covers
+                       every design level; --yaw all writes all four yaws
 """
 from __future__ import annotations
 
@@ -36,6 +39,8 @@ import preview
 
 SCHEMATICS = ("/ntfs/_naromil/Minecraft/PrismLauncher/instances/"
               "CABIN- Create Above & Beyond In Newer/minecraft/config/worldedit/schematics")
+_INSTANCE = SCHEMATICS.split("/config/")[0]
+REGION = os.path.join(_INSTANCE, "saves/Above and Beyond/region")
 GALLERY = os.path.join(SCHEMATICS, "ab_library_gallery.schem")
 LIBRARY = os.path.join(SCHEMATICS, "ab_library.schem")
 
@@ -143,9 +148,140 @@ def a6():
           f"{len(unresolved)} unresolved entries")
 
 
+def _run(*args):
+    """Run vision.py with vision/ as the working directory -> (exit, output)."""
+    cmd = [sys.executable, os.path.join(_HERE, "vision.py"), *args]
+    r = subprocess.run(cmd, capture_output=True, text=True, timeout=900, cwd=_HERE)
+    return r.returncode, (r.stdout + r.stderr).strip()
+
+
+def _json(path):
+    with open(path) as fh:
+        return json.load(fh)
+
+
+def _exists(path):
+    return os.path.exists(path if os.path.isabs(path) else os.path.join(_HERE, path))
+
+
+def a7():
+    """PRD §5.4's P1 flags parse *and* do something: each writes its file/JSON for
+    the gallery, --levels emits one tile per design level (none dropped), --yaw all
+    writes all four."""
+    out = os.path.join(_HERE, "out")
+    os.makedirs(out, exist_ok=True)
+    bad, notes = [], []
+    levels = sorted({c[1] for c in verify.decode(GALLERY)["blocks"]})
+
+    def wants(*args, json_path=None, png_path=None):
+        """Run a build and return (render.json|None, log)."""
+        argv = ["build", "--schem", GALLERY, *args]
+        if json_path:
+            argv += ["--json", json_path]
+        if png_path:
+            argv += ["--out", png_path]
+        code, log = _run(*argv)
+        if code:
+            bad.append(f"{' '.join(args) or 'build'}: exit={code} {log[-140:]}")
+            return None, log
+        for p in (json_path, png_path):
+            if p and not os.path.exists(p):
+                bad.append(f"{' '.join(args)}: {os.path.basename(p)} not written")
+                return None, log
+        return _json(json_path) if json_path else {}, log
+
+    # --levels: every design level gets a tile
+    p = os.path.join(out, "chk_levels.json")
+    doc, _ = wants("--levels", json_path=p, png_path=os.path.join(out, "chk_levels.png"))
+    if doc is not None:
+        meta = doc["meta"]
+        tiles = meta.get("tiles")
+        got = sorted(meta.get("levels") or [])
+        if tiles != len(levels) or got != levels:
+            bad.append(f"--levels: {tiles} tiles / levels={got}, want {len(levels)} {levels}")
+        notes.append(f"--levels {tiles}/{len(levels)} tiles, none dropped")
+
+    # --yaw all: four yaws, four files
+    stale = [os.path.join(out, f"ab_library_gallery_{y}.png") for y in ("ne", "nw", "se", "sw")]
+    for s in stale:
+        if os.path.exists(s):
+            os.remove(s)
+    doc, log = wants("--yaw", "all", json_path=os.path.join(out, "chk_yaws.json"))
+    if doc is not None:
+        meta = doc["meta"]
+        wrote = [ln.strip() for ln in log.splitlines() if ln.strip().endswith(".png")]
+        missing = [w for w in wrote if not _exists(w)]
+        if sorted(meta.get("yaws") or []) != ["NE", "NW", "SE", "SW"]:
+            bad.append(f"--yaw all: meta.yaws={meta.get('yaws')}")
+        if len(wrote) != 4 or missing:
+            bad.append(f"--yaw all: wrote {len(wrote)} files, missing {missing}")
+        notes.append(f"--yaw all {len(wrote)} files")
+
+    # --slice: clips, and says so
+    lo = levels[0]
+    at_lo = sum(1 for c in verify.decode(GALLERY)["blocks"] if c[1] == lo)
+    doc, _ = wants("--slice", f"y={lo}", json_path=os.path.join(out, "chk_slice.json"),
+                   png_path=os.path.join(out, "chk_slice.png"))
+    if doc is not None:
+        cap = str(doc["meta"].get("caption") or "")
+        drawn = doc["meta"].get("cells")
+        if drawn != at_lo:
+            bad.append(f"--slice: {drawn} cells drawn, want the {at_lo} at y={lo}")
+        if f"clipped above y={lo}" not in cap:
+            bad.append(f"--slice: caption does not say it was clipped: {cap[:90]!r}")
+        notes.append(f"--slice y={lo} clipped to {drawn} cells")
+
+    # --ghost off draws no site; --ghost existing does
+    site = ("--site", REGION, "-119", "119", "313")
+    on, _ = wants(*site, "--ghost", "existing", json_path=os.path.join(out, "chk_ghost_on.json"),
+                  png_path=os.path.join(out, "chk_ghost_on.png"))
+    off, _ = wants(*site, "--ghost", "off", json_path=os.path.join(out, "chk_ghost_off.json"),
+                   png_path=os.path.join(out, "chk_ghost_off.png"))
+    if on is not None and off is not None:
+        drawn_on = on["counts"].get("existing_drawn") or 0
+        drawn_off = off["counts"].get("existing_drawn") or 0
+        if not drawn_on or drawn_off != 0:
+            bad.append(f"--ghost: existing_drawn {drawn_on} on / {drawn_off} off, want >0 / 0")
+        notes.append(f"--ghost on {drawn_on} ghosts, off {drawn_off}")
+
+    # --pitch and --center/--span reach the camera and the caption
+    doc, _ = wants("--pitch", "60", json_path=os.path.join(out, "chk_pitch.json"),
+                   png_path=os.path.join(out, "chk_pitch.png"))
+    if doc is not None and "pitch=60" not in str(doc["meta"].get("caption") or ""):
+        bad.append("--pitch 60 not in the caption")
+    doc, _ = wants("--center", "11,10,7", "--span", "10",
+                   json_path=os.path.join(out, "chk_center.json"),
+                   png_path=os.path.join(out, "chk_center.png"))
+    if doc is not None:
+        meta = doc["meta"]
+        cap = str(meta.get("caption") or "")
+        if "centred on" not in cap or "span 10" not in cap:
+            bad.append(f"--center/--span not in the caption: {cap[:90]!r}")
+        # a span of 10 blocks at 12 px/block is 120 px of map, +2 px of supersample
+        if meta.get("map_w") != 122:
+            bad.append(f"--center/--span: map is {meta.get('map_w')} px wide, want 122")
+        notes.append(f"--center/--span -> {meta.get('map_w')}x{meta.get('map_h')} px map")
+
+    # vision cells: the table and its JSON
+    cj = os.path.join(out, "chk_cells.json")
+    code, log = _run("cells", "--schem", GALLERY, *site, "--json", cj)
+    if code or not os.path.exists(cj):
+        bad.append(f"cells: exit={code} {log[-140:]}")
+    else:
+        doc = _json(cj)
+        if not doc.get("cells") or "counts" not in doc:
+            bad.append("cells: json has no counts/cells")
+        if "counts:" not in log:
+            bad.append("cells: no counts table on stdout")
+        notes.append(f"cells {doc['counts'].get('cells')} rows")
+
+    check("A7 PRD §5.4 flags each produce their file/JSON", not bad,
+          "; ".join(bad[:3]) or " | ".join(notes))
+
+
 if __name__ == "__main__":
     print("vision acceptance harness")
-    a1(); a2(); a3(); a4(); a5(); a6()
+    a1(); a2(); a3(); a4(); a5(); a6(); a7()
     fails = [r for r in results if not r[1]]
     print(f"\n{len(results) - len(fails)}/{len(results)} passed")
     raise SystemExit(1 if fails else 0)
