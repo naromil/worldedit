@@ -114,13 +114,42 @@ def _read_site(region_dir, anchor, box, stack):
             for (x, y, z), s in ex.blocks.items()}
 
 
+def _load_snapshot(path):
+    """-> (anchor, box, {design_cell: state}) from a frozen room snapshot.
+
+    Format: {"origin": [X0,Y0,Z0], "box": [W,H,L], "cells": {"x,y,z": state}} with
+    the cells in WORLD coordinates. design = world - origin, the same mapping the
+    build scripts use, so the snapshot is read, never re-derived from the live save.
+    """
+    with open(path) as fh:
+        doc = json.load(fh)
+    anchor = tuple(doc["origin"])
+    box = tuple(doc.get("box") or ())
+    cells = {}
+    for key, state in doc["cells"].items():
+        x, y, z = (int(v) for v in key.split(","))
+        cells[(x - anchor[0], y - anchor[1], z - anchor[2])] = state
+    return anchor, box, cells
+
+
 def cmd_build(args) -> int:
     stack = _stack()
     sc, label, mod = _load_design(args, stack)
     yaw = args.yaw
     (bx0, by0, bz0), (bx1, by1, bz1) = sc.bounds()
     anchor, existing, site_label = None, {}, "none"
-    if args.site:
+    if args.site_snapshot:
+        anchor, snap_box, existing = _load_snapshot(args.site_snapshot)
+        site_label = (f"frozen snapshot {args.site_snapshot} @ {anchor}"
+                      + (f" box {snap_box}" if snap_box else ""))
+        outside = [c for c in sc.blocks
+                   if snap_box and not (0 <= c[0] < snap_box[0]
+                                        and 0 <= c[1] < snap_box[1]
+                                        and 0 <= c[2] < snap_box[2])]
+        if outside:
+            print(f"warning: {len(outside)} design cells fall outside the frozen "
+                  f"snapshot box {snap_box}; they are judged with no world state")
+    elif args.site:
         region_dir, sx0, sy0, sz0 = args.site
         anchor = (sx0, sy0, sz0)
         # site box = design bounds shifted by the anchor
@@ -234,8 +263,12 @@ def main(argv=None) -> int:
     src.add_argument("--nbt")
     src.add_argument("--script", help="a build script: its own constants say where it goes")
     src.add_argument("--module", help="alias of --script, as 'path.py[:function]'")
-    b.add_argument("--site", nargs=4, metavar=("REGION_DIR", "X", "Y", "Z"),
-                   help="existing-world scene to composite + verdict against")
+    site_grp = b.add_mutually_exclusive_group()
+    site_grp.add_argument("--site", nargs=4, metavar=("REGION_DIR", "X", "Y", "Z"),
+                          help="existing-world scene to composite + verdict against")
+    site_grp.add_argument("--site-snapshot", dest="site_snapshot", default=None,
+                          metavar="JSON",
+                          help="frozen room snapshot (origin/box/cells, world coords)")
     b.add_argument("--site-type", choices=("origin",), default="origin")
     b.add_argument("--paint", choices=("material", "verdict", "state"), default="material")
     b.add_argument("--arrows", action="store_true", help="annotate facing/axis cells")
