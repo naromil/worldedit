@@ -216,22 +216,32 @@ emulation, a diff mode between two `.schem` revisions, animated texture frames.
 | level sheet | `--levels` | every level as a numbered tile in **one** PNG, for scanning a vertical |
 
 **Paint modes** `--paint material | verdict | state`
-material = real textures; verdict = the four verdicts (collide / unsupported /
-unresolved / inferred) plus the mirror-diff highlight; state = flat colour per
-*state string*, so two blocks that look identical but differ in a property (`facing`,
-`occupied`, oxidation) come out in different colours.
+material = real textures (**the default**); verdict = one flat colour per verdict kind —
+`collide`, `unsupported`, `already_in_world`, `state_mismatch`, `unresolved`,
+`unrenderable` — plus the mirror-diff highlight; state = flat colour per *state string*,
+so two blocks that look identical but differ in a property (`facing`, `occupied`,
+oxidation) come out in different colours. `already_in_world` and `state_mismatch` were
+added during round 1: the first is a cell the world already holds identically, the second
+one the world holds with a different state — the live example being the
+`chiseled_bookshelf` slot flags, which a paste cannot carry because they belong to a
+block entity the `.schem` does not describe.
 
-**Annotations** `--arrows` (facing / axis / hinge / rotation), labels for unrenderable
-and block-entity cells, collision pins, and a caption strip carrying the file, dims,
-offset, camera, ss, and every approximation the render made.
+**Annotations** `--arrows` (facing / axis / hinge / rotation), a labelled stand-in for
+every cell whose model has no geometry, a caption strip carrying the file, extent, box,
+offset, camera, ss and every approximation the render made, and a legend mirrored in
+`meta.legend` so a picture is never read colour-blind.
 
-**Output** one PNG per view plus `render.json`: per-cell verdicts with reasons, the
-unresolved list, camera parameters, dims/offset, and the asset-stack provenance
-(which jar/pack each texture came from).
+**Output** one PNG per view plus `render.json`: per-cell entries
+`{x, y, z, state, kind, reason}` — the design's cells *and* every model-less cell the
+renderer was handed — plus the counts, camera parameters, extent/box/offset, and the
+asset-stack provenance (which jar/pack each texture came from).
 
-**Camera** `--yaw NE|NW|SE|SW|plan|all` (default `all` — four PNGs in one run, which is
-also how a symmetry read gets made), `--pitch`, `--scale` (px per block), auto-fit to the
-box unless `--center/--span` is given, clip box, `--ss 1|2|4`.
+**Camera and scale** `--yaw NE|NW|SE|SW|plan|all`, **default `NE`** (one predictable
+output per run; `--yaw all` writes all four, which is how a symmetry read gets made),
+`--pitch`, `--scale`, `--center/--span`, `--ss 1|2|4`, `--px-per-block N`, auto-fit to
+the box. **Default scale: at least 16 px/block with `ss >= 2`** — at 12 px/block no face
+of an isolated block is larger than 15% of its pixels, so a block reads as a flat icon on
+a grid rather than a volume (gate A9).
 
 ### 5.2 Workflow — the tool never asks a question
 
@@ -244,7 +254,7 @@ artifacts already know their own geometry and their own site:
 | design → world mapping | the build module's `X0, Y0, Z0` (+ `ORIGIN`) — the exact mapping `existing_blocks()` already applies |
 | region dir + site box | the build module's `REGION_DIR` and box; else `--site`; else the last player position out of `level.dat` |
 | walk / ground level | the build module's `FLOOR_Y`, else the terrain heightmap's mode |
-| camera | auto-fit the whole box, orthographic, at all four yaws |
+| camera | auto-fit the whole box, orthographic, at `NE`; `--yaw all` for the four-yaw read |
 
 Nothing is prompted, so it is scriptable and I can run it without a human in the loop.
 The one command that covers the common case points at the build script, which means the
@@ -366,6 +376,27 @@ M4 `terrain.py` + `vision terrain` on the Above and Beyond site box; then `--arr
 - **A6 no silent failure.** Every cell the tool could not resolve or draw appears in
   `render.json` with a reason; a run with any unreported skip fails.
 
+- **This drafted list is superseded.** The authoritative tests are `acceptance.py`
+  (Hermes-owned, hash-checked against `tests/acceptance.sha256` at startup, so a green
+  gate means the tests were not edited). It consults **pixels and JSON only**, never the
+  renderer's own reported counts. `python3 acceptance.py` currently enforces:
+
+  | check | what it pins |
+  |---|---|
+  | A0 | the gate itself is unmodified |
+  | A1 | a block paints exactly ppb×ppb px, no overhang |
+  | A2 | per level, the painted cell set equals the block set — in pixels |
+  | A3 | cullface: `drawn == 3n²` for an n-cube, no interior faces |
+  | A4 | `--script`/`--module` takes dims and site from the module's own constants |
+  | A5 | a caption exists and every flagged cell carries a reason |
+  | A6 | terrain luminance carries elevation **within** the modal material, and that luminance genuinely varies |
+  | A7 | verdicts against the frozen room snapshot: 403 `already_in_world`, 39 `state_mismatch` |
+  | A8 | every model-less cell the renderer was handed is named, with accurate reason text |
+  | A9 | blocks read as volumes at the default scale (≥16 px/block, ss≥2, three face-sized surfaces) |
+
+  `check_vision.py` is the renderer author's own harness (10/10) and is deliberately not
+  authoritative.
+
 ---
 
 ## 8. Risks and open questions
@@ -381,11 +412,10 @@ M4 `terrain.py` + `vision terrain` on the Above and Beyond site box; then `--arr
 
 **Open questions for the user**
 
-1. Default paint mode — `verdict` (my preference, since it is the mode that pays) or
-   `material`?
-2. Should the terrain view and the build view be one CLI with subcommands as drafted, or
-   do you want them as separate scripts?
-3. First target: the library gallery (has in-game ground truth, so the renderer can be
-   checked against reality) or a build you are about to place?
-4. Do you want renders dropped next to the schematic for you to open, or is handing you
-   the absolute PNG path enough?
+1. ~~Default paint mode~~ — `material`; `verdict` stays one flag away.
+2. ~~One CLI or two scripts~~ — one CLI, `terrain` / `build` / `cells`.
+3. ~~First target~~ — the library gallery, which had in-game ground truth.
+4. ~~Where renders go~~ — `vision/out/`, path handed over as plain text.
+5. Still open: whether the stand-in marker for model-less cells should be visually
+   louder than today's flat dark slab, and whether `--yaw all` should become the default
+   for review renders.

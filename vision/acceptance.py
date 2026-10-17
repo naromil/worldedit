@@ -16,6 +16,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 
@@ -230,6 +231,14 @@ def a6_terrain_elevation():
         if not (r_modal >= 0.4 and r_all >= 0.5):
             bad.append(f"luminance vs height: within-material r={r_modal:.2f} "
                        f"(want >=0.4), overall r={r_all:.2f} (want >=0.5)")
+        # A correlation alone can be met by a material-only ramp (or by one flat
+        # colour): require the modal material's own luminance to actually vary.
+        uniq = int(len(np.unique(img[sel])))
+        spread = float(np.ptp(img[sel]))
+        if uniq < 8 or spread < 6:
+            bad.append(f"luminance within {modal} takes {uniq} values over a spread of "
+                       f"{spread:.0f} grey levels — relief not actually drawn, so the "
+                       f"correlation above is hollow")
     if not str(doc.get("legend", "")).strip():
         bad.append("no legend in terrain json")
     check("A6 terrain encodes elevation (within-material relief)", not bad,
@@ -321,9 +330,75 @@ def a8_no_undrawn_cell_unreported():
           "; ".join(bad[:3]) or f"{len(expected)} model-less cells, all named with reasons")
 
 
+# ---------------------------------------------------------------- A9
+def a9_blocks_read_as_blocks():
+    """(fails-now) A block must read as a 3-D volume, not a flat icon: the default
+    `build` invocation must render at >= 16 px/block with antialiasing, and at that
+    default an isolated full block must show its three visible faces as three
+    measurable surfaces. The clause failing today is the default itself
+    (`--px-per-block 12 --ss 1`) — at 12 px the top face is a sliver and the
+    silhouette stair-steps, which is what makes a render read as icons on a grid.
+    The default is read back out of the caption, so this does not depend on argparse
+    internals."""
+    jpath = os.path.join(OUT, "acc_defaults.json")
+    code, log = cli("build", "--module", MODULE, "--json", jpath,
+                    "--out", os.path.join(OUT, "acc_defaults.png"))
+    if code != 0 or not os.path.exists(jpath):
+        check("A9 blocks read as volumes at the default scale", False, f"exit={code} {log[:200]}")
+        return
+    caption = str(load_json(jpath)["meta"].get("caption", ""))
+    m_ppb = re.search(r"px_per_block=([\d.]+)", caption)
+    m_ss = re.search(r"\bss=(\d+)", caption)
+    if not (m_ppb and m_ss):
+        check("A9 blocks read as volumes at the default scale", False,
+              f"caption does not report px_per_block/ss: {caption[:120]}")
+        return
+    ppb, ss = float(m_ppb.group(1)), int(m_ss.group(1))
+    bad = []
+    if ppb < 16:
+        bad.append(f"default px_per_block={ppb:g} (< 16): a block is {ppb / 2:g} px of side "
+                   f"face and a sliver of top")
+    if ss < 2:
+        bad.append(f"default ss={ss} (< 2): no antialiasing, so every edge stair-steps")
+
+    img, _meta = raster.render(scene_mod.Scene({(0, 0, 0): "minecraft:smooth_stone"}),
+                               raster.Camera(yaw="NE", px_per_block=ppb), paint="material")
+    mask, _ = pixels({(0, 0, 0): "minecraft:smooth_stone"}, yaw="NE", ppb=int(round(ppb)))
+    total = int(mask.sum())
+    lum = np.asarray(img.convert("L")).astype(int)
+    uniq = int(len(np.unique(lum[mask])))
+    rows = np.where(mask.any(1))[0]
+    cols = np.where(mask.any(0))[0]
+    top_w = max_w = 0
+    if total < 50 or not len(rows):
+        bad.append(f"an isolated block paints only {total} px at ppb={ppb:g}")
+    else:
+        sub = mask[rows.min():rows.max() + 1, cols.min():cols.max() + 1]
+        top_w = int(sub[0].sum())
+        max_w = int(sub.sum(1).max())
+        # In isometric (d=(±1,1,±1)/√3) a cube's silhouette is a hexagon: the top row
+        # is the single back corner of the top face, and the bounding box's top
+        # corners are empty. A face filled as its axis-aligned bounding *rectangle*
+        # instead of its projected quad gives a filled rectangle instead — that is
+        # what makes a block read as a 2-D icon rather than a volume.
+        if top_w > 0.55 * max_w:
+            bad.append(f"the silhouette's top row spans {top_w}/{max_w} px — an isometric "
+                       f"cube's top row is one corner wide, so faces are being filled as "
+                       f"axis-aligned rectangles, not projected quads")
+        elif not (not sub[0, 0] and not sub[0, -1]):
+            bad.append("the silhouette fills its bounding-box top corners — faces are drawn "
+                       "as bboxes, not projected quads")
+    if uniq < 6:
+        bad.append(f"a block's pixels take only {uniq} distinct luminances — three shaded "
+                   f"faces of a multi-tone texture give more; this is close to a flat fill")
+    check("A9 blocks read as volumes at the default scale", not bad,
+          "; ".join(bad) or f"default {ppb:g} px/block, ss={ss}, {total} px, "
+                            f"{uniq} luminances, top row {top_w}/{max_w}")
+
+
 CHECKS = [a1_pixel_truth, a2_level_sets, a3_cullface, a4_module_site,
           a5_reasons_and_caption, a6_terrain_elevation, a7_frozen_room_state,
-          a8_no_undrawn_cell_unreported]
+          a8_no_undrawn_cell_unreported, a9_blocks_read_as_blocks]
 
 
 def tamper_check():
