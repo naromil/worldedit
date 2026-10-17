@@ -192,7 +192,13 @@ def classify(cell, state, flagged, stack):
 
 def render_json(design: dict, existing: dict, flagged: dict, meta: dict,
                 stack=None, compare: bool = False, existing_drawn: int = 0) -> dict:
-    """The render.json payload: per-cell verdicts + scene stats + every skip."""
+    """The render.json payload: per-cell verdicts + scene stats + every skip.
+
+    counts["cells"]          design cells; ["existing_cells"] site cells compared
+    counts["existing_drawn"] site cells drawn as ghosts behind the design
+    counts["skipped"]        cells not drawn as their real model (see classify)
+    counts[<kind>]           one key per kind, over every design cell
+    """
     cells = []
     kinds: dict = {}
     for cell in sorted(design):
