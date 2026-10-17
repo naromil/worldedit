@@ -76,8 +76,13 @@ def _mismatch_reason(design_state: str, world_state: str) -> str:
                 f"design wants {design_state}")
     diffs = _prop_diff(design_state, world_state)
     body = ", ".join(f"{k} {a} -> {b}" for k, a, b in diffs) or "properties differ"
-    return (f"state mismatch: {_name(design_state).rsplit(':', 1)[-1]} {body} "
-            f"(a paste does not carry the block entity)")
+    # A block entity owns some of its own state, and that state is what differs
+    # (chiseled_bookshelf's per-slot occupancy). Say so only then: a plain
+    # property diff — a stair's facing — explains itself, and calling a stair a
+    # block entity would be false.
+    note = (" (a paste does not carry the block entity)"
+            if diffs and all(k.endswith("_occupied") for k, _a, _b in diffs) else "")
+    return (f"state mismatch: {_name(design_state).rsplit(':', 1)[-1]} {body}{note}")
 
 
 def verdicts(design: dict, existing: dict, mirror_axis: int | None = None,
@@ -179,7 +184,11 @@ def classify(cell, state, flagged, stack):
             return "unresolved", getattr(res, "reason", "unknown")
         if not res.cuboids:
             if res.unsupported and "loader" in res.unsupported:
-                return "unrenderable", res.unsupported
+                # a model we cannot evaluate (custom model loader): say what it
+                # is and which loader it came from, and that the stand-in is ours
+                return "unrenderable", (f"no model geometry: {res.name} — "
+                                        f"{res.unsupported}; drawn as a labelled "
+                                        f"placeholder")
             return "faceless", (res.unsupported or f"no drawable geometry ({res.placeholder})")
         if res.unsupported:
             return "unrenderable", f"{res.unsupported} (drawn from the remaining model)"
@@ -190,27 +199,48 @@ def classify(cell, state, flagged, stack):
     return (kind or "ok"), reason
 
 
+def drawn_kinds(blocks: dict, flagged: dict, stack) -> dict:
+    """-> {cell: (kind, reason)} for every cell of a drawn scene.
+
+    The verdict paint and its colour key use this rather than `flagged`, so a
+    site cell with no model of its own is painted — and keyed — as what it is.
+    """
+    return {cell: classify(cell, state, flagged, stack)
+            for cell, state in blocks.items()}
+
+
 def render_json(design: dict, existing: dict, flagged: dict, meta: dict,
-                stack=None, compare: bool = False, existing_drawn: int = 0) -> dict:
+                stack=None, compare: bool = False, existing_drawn: int = 0,
+                offered: dict | None = None) -> dict:
     """The render.json payload: per-cell verdicts + scene stats + every skip.
 
     counts["cells"]          design cells; ["existing_cells"] site cells compared
     counts["existing_drawn"] site cells drawn as ghosts behind the design
     counts["skipped"]        cells not drawn as their real model (see classify)
-    counts[<kind>]           one key per kind, over every design cell
+    counts[<kind>]           one key per kind, over every cell listed here
+
+    offered: the scene the renderer was handed (design ∪ the site cells drawn
+    with it). Every cell there that resolves to no geometry — a custom-loader
+    model with no cuboids, an id the stack cannot find — is listed with its kind
+    and a reason even when the design does not own it, so a stand-in box is
+    never drawn off the books. A site cell that *does* resolve is not listed:
+    it is not a finding.
     """
     cells = []
     kinds: dict = {}
     for cell in sorted(design):
         state = design[cell]
         kind, reason = classify(cell, state, flagged, stack)
-        entry = {"x": cell[0], "y": cell[1], "z": cell[2], "state": state,
-                 "kind": kind}
-        if kind == "unresolved":
-            entry["error"] = reason
-        if reason:
-            entry["reason"] = reason
-        cells.append(entry)
+        cells.append(_cell_entry(cell, state, kind, reason, "design"))
+        kinds[kind] = kinds.get(kind, 0) + 1
+    for cell in sorted(offered or ()):
+        if cell in design:
+            continue                   # the design's own state is what is drawn
+        state = offered[cell]
+        kind, reason = classify(cell, state, flagged, stack)
+        if kind not in RESOLUTION_KINDS:
+            continue                   # the site cell drew as itself: not a finding
+        cells.append(_cell_entry(cell, state, kind, reason, "site"))
         kinds[kind] = kinds.get(kind, 0) + 1
     return {
         "meta": meta,
@@ -221,3 +251,13 @@ def render_json(design: dict, existing: dict, flagged: dict, meta: dict,
         "cells": cells,
         "reasons": sorted({c["reason"] for c in cells if c.get("reason")}),
     }
+
+
+def _cell_entry(cell, state, kind, reason, source) -> dict:
+    entry = {"x": cell[0], "y": cell[1], "z": cell[2], "state": state,
+             "kind": kind, "source": source}
+    if kind == "unresolved":
+        entry["error"] = reason
+    if reason:
+        entry["reason"] = reason
+    return entry

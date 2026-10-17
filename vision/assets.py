@@ -438,7 +438,12 @@ class Stack:
                 elements = doc["elements"]
             loader = doc.get("loader")
             if loader and loader not in ("minecraft:model", None):
-                unsupported = loader
+                # A model we cannot evaluate (Forge OBJ, Create kinetics, Fusion
+                # connectables). Name the loader — and the model's own `type`,
+                # which is why it exists — so the report says what this is.
+                mtype = doc.get("type")
+                unsupported = (f"custom model loader {loader!r}"
+                               + (f" (type {mtype!r})" if mtype else ""))
                 break
             p = doc.get("parent")
             if not p:
@@ -617,10 +622,16 @@ class Stack:
                     if fc.tintindex is not None:
                         tint_face.setdefault(fc.tintindex, fn)
         if not cuboids:
+            # Nothing to draw. A model that resolved to zero elements is a block
+            # entity — the game renders it from a block entity renderer, we cannot
+            # — but a model we failed to evaluate (custom loader, missing file, no
+            # model for this state) is not a block entity and is not labelled one.
+            if not refs:
+                unsupported = unsupported or "no model applies to this state"
             label = name.split(":")[-1].replace("_", " ")
             return Resolved(
                 state=state, name=name, props=props, cuboids=[], tint_face=tint_face,
-                placeholder=("block entity" if unsupported not in ("no model geometry",) else label),
+                placeholder=label if unsupported else "block entity",
                 unsupported=unsupported or "no drawable element")
         return Resolved(state=state, name=name, props=props, cuboids=cuboids,
                         tint_face=tint_face, unsupported=unsupported)

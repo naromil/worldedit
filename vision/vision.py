@@ -235,10 +235,14 @@ def cmd_build(args) -> int:
         raise SystemExit("--levels draws one plan tile per level: drop --yaw all")
     yaws = ["NE", "NW", "SE", "SW"] if args.yaw == "all" else [args.yaw]
     stem = os.path.splitext(label)[0]
+    # every cell of the drawn scene with the kind it is painted as, so the verdict
+    # paint speaks for the site's own cells too, not just the design's
+    drawn = (verdict_mod.drawn_kinds(composite.blocks, flagged, stack)
+             if args.paint == "verdict" else None)
     payload, written, meta = None, [], None
     for yaw in yaws:
         if args.levels:
-            img, meta = _levels_sheet(composite, args, stack, flagged,
+            img, meta = _levels_sheet(composite, args, stack, drawn,
                                       levels=sorted({c[1] for c in sc.blocks}))
         else:
             img, meta = raster.render(
@@ -247,10 +251,11 @@ def cmd_build(args) -> int:
                 paint=args.paint, ss=args.ss, scale=args.scale,
                 only_y=args.only_, arrows=args.arrows, slice_y=args.slice_,
                 center=tuple(args.center) if args.center else None, span=args.span,
-                verdicts=flagged if args.paint == "verdict" else None)
+                verdicts=drawn)
         payload = verdict_mod.render_json(sc.blocks, existing, flagged, meta, stack=stack,
                                           compare=compare,
-                                          existing_drawn=len(composite.ghost))
+                                          existing_drawn=len(composite.ghost),
+                                          offered=composite.blocks)
         legend_key = {}
         if args.paint == "verdict":
             seen = {c["kind"] for c in payload["cells"]}
@@ -297,7 +302,7 @@ def cmd_build(args) -> int:
     return 0
 
 
-def _levels_sheet(scene, args, stack, flagged, levels=None):
+def _levels_sheet(scene, args, stack, drawn, levels=None):
     """-> (PIL Image, meta): every design level as a numbered plan tile in ONE
     image (PRD §5.3). All tiles share one framing — centred on the scene box at
     one span — so a cell sits at the same pixel in every level.
@@ -324,13 +329,13 @@ def _levels_sheet(scene, args, stack, flagged, levels=None):
                               scene.stack, ghost=set(below))
         img, _meta = raster.render(lvl, cam, paint=args.paint, ss=args.ss,
                                    scale=args.scale, center=center, span=span,
-                                   verdicts=flagged if args.paint == "verdict" else None)
+                                   verdicts=drawn if args.paint == "verdict" else None)
         tiles.append((y, img))
     if not tiles:
         return Image.new("RGBA", (64, 64), (24, 24, 28, 255)), {"cells": 0, "tiles": 0}
 
     from PIL import ImageDraw
-    font = raster._default_font(9)
+    font = raster.default_font(9)
     lh = max(12, font.getbbox("Ag")[3] + 6)
     tw = max(t.width for _y, t in tiles) + 8
     th = max(t.height for _y, t in tiles) + lh + 8
@@ -358,7 +363,8 @@ def cmd_cells(args) -> int:
                                    compare=compare)
     meta = {"label": label, "site": site_full, "cells": len(sc.blocks)}
     payload = verdict_mod.render_json(sc.blocks, existing, flagged, meta, stack=stack,
-                                      compare=compare)
+                                      compare=compare,
+                                      offered={**existing, **sc.blocks})
     counts = payload["counts"]
     print(f"{label}: {counts['cells']} cells, site {site_full}")
     print("counts: " + ", ".join(f"{k}={v}" for k, v in sorted(counts.items())))
@@ -424,6 +430,8 @@ def _caption(label, sc, args, counts, site_label, anchor, n_sources, yaw):
         f"view {_view(args)}",
         f"site {site_label}",
         f"approximations: {approx}",
+        "cells with no model of their own are drawn as a labelled stand-in, "
+        "never guessed",
         f"tint fixed plains (P2 deferral), no CTM; {n_sources} asset sources",
     ])
 

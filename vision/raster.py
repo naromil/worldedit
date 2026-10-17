@@ -339,7 +339,7 @@ def render(scene, cam: Camera, paint: str = "material", ss: int = 1, scale: floa
 
         if isinstance(res, assets_mod.Unresolved):
             # draw a small unresolved marker: translucent voxel
-            _flat_ghost_voxel(canvas, cam, (gx, gy, gz), (160, 60, 220, 160),
+            _flat_ghost_voxel(canvas, cam, (gx, gy, gz), VERDICT_COLORS["unresolved"][:3] + (160,),
                               to_px, project, crect)
             drawmeta["drawn"] += 1
             continue
@@ -391,12 +391,18 @@ def render(scene, cam: Camera, paint: str = "material", ss: int = 1, scale: floa
                 drawmeta["drawn"] += 1
 
         if res.placeholder:
-            # labelled placeholder voxel: dark slab top — the label lives in
-            # render.json (the cell is declared); drawing text into the PNG
-            # needs a font, so the marker stays a distinct flat colour
+            # labelled placeholder voxel: a distinct flat colour — the label lives
+            # in render.json (the cell is declared); drawing text into the PNG
+            # needs a font, so the marker stays a distinct flat colour. Under
+            # --paint verdict it carries the cell's own kind colour, so the picture
+            # and the colour key agree.
+            rgba = (70, 70, 90, 220)
+            if paint == "verdict":
+                v = (verdicts or {}).get(cell)
+                rgba = VERDICT_COLORS.get(v[0] if v else "placeholder", rgba)
             q = [to_px(project(cam, (gx + a / 16, gy + b / 16, gz + c2 / 16)))
                  for a, b, c2 in _corners("up", (0, 0, 0), (16, 15, 16))]
-            tile = _solid_tile((70, 70, 90, 220))
+            tile = _solid_tile(rgba)
             _flat_quad(q, tile, canvas, 0, 0, shade=1.0, alpha=1.0, desat=0.0,
                        cellrect=crect)
             drawmeta["placeholders"] += 1
@@ -438,7 +444,7 @@ def _hex_rgba(col):
     return (int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16), 255)
 
 
-def _default_font(size: int):
+def default_font(size: int):
     """PIL's built-in default font (load_default only — no new dependency), asked
     for a size so the annotation scales with the render it labels."""
     from PIL import ImageFont
@@ -462,7 +468,7 @@ def annotate(img, caption: str = "", legend_key: dict | None = None, pad: int = 
     if Image is None or (not caption and not legend_key):
         return img
     from PIL import ImageDraw
-    font = _default_font(min(16, max(8, img.width // 55)))
+    font = default_font(min(16, max(8, img.width // 55)))
     box = font.getbbox("M")
     cw = max(1, box[2] - box[0])
     lh = max(10, font.getbbox("Ag")[3] + 5)
