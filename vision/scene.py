@@ -15,13 +15,18 @@ import assets as assets_mod
 
 class Scene:
     def __init__(self, blocks: dict, stack=None, *, ghost: set | None = None,
-                 origin=(0, 0, 0), yaw="NE", label: str = ""):
+                 origin=(0, 0, 0), yaw="NE", label: str = "", box=None):
         self.blocks = dict(blocks)
         self.stack = stack or assets_mod.Stack.from_instance()
         self.ghost = set(ghost or ())
         self.origin = tuple(origin)
         self.yaw = yaw
         self.label = label
+        # the volume the source declares, ((x0,y0,z0),(x1,y1,z1)) in design
+        # coordinates — often larger than the extent the blocks occupy, which is
+        # exactly the distinction a caption has to keep. None when the source
+        # declares no volume.
+        self.box = tuple(box) if box else None
 
     @property
     def palette(self):
@@ -61,10 +66,13 @@ def from_schem(path: str, stack=None) -> Scene:
     d = verify.decode(path)
     stack = stack or default_stack()
     off = d.get("offset") or (0, 0, 0)
+    dims = d.get("dims")
     blocks = {(x + off[0], y + off[1], z + off[2]): s
               for (x, y, z), s in d["blocks"].items()}
-    return Scene(blocks, stack,
-                 label=os.path.basename(path))
+    box = None
+    if dims:
+        box = (tuple(off), tuple(off[i] + int(dims[i]) - 1 for i in range(3)))
+    return Scene(blocks, stack, label=os.path.basename(path), box=box)
 
 
 def from_nbt(path: str, stack=None) -> Scene:
@@ -78,7 +86,11 @@ def from_nbt(path: str, stack=None) -> Scene:
     import verify
     d = verify.decode_structure(path)
     stack = stack or default_stack()
-    return Scene(d["blocks"], stack, label=os.path.basename(path))
+    dims = d.get("dims")
+    box = None
+    if dims:
+        box = ((0, 0, 0), tuple(int(dims[i]) - 1 for i in range(3)))
+    return Scene(d["blocks"], stack, label=os.path.basename(path), box=box)
 
 
 def load_script(module_path: str, func: str = "build", stack=None):
@@ -99,7 +111,11 @@ def load_script(module_path: str, func: str = "build", stack=None):
     fn = getattr(mod, func)
     b = fn()
     stack = stack or default_stack()
-    return Scene(b.blocks, stack, label=stem), mod
+    dims = [getattr(mod, a, None) for a in ("W", "H", "L")]
+    box = None
+    if all(isinstance(v, int) and v > 0 for v in dims):
+        box = ((0, 0, 0), (dims[0] - 1, dims[1] - 1, dims[2] - 1))
+    return Scene(b.blocks, stack, label=stem, box=box), mod
 
 
 def from_script(module_path: str, func: str = "build", stack=None) -> Scene:

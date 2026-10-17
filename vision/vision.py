@@ -412,17 +412,25 @@ def _view(args) -> str:
 
 
 def _caption(label, sc, args, counts, site_label, anchor, n_sources, yaw):
-    """The caption strip text: file, dims, offset, camera, ss, and every
-    approximation this render made (PRD §5.1 annotations, G6 no silent lies)."""
+    """The caption strip text: file, extent vs declared box, offset, camera, ss,
+    and every approximation this render made (PRD §5.1 annotations, G6 no silent
+    lies)."""
     (bx0, by0, bz0), (bx1, by1, bz1) = sc.bounds()
     dims = (bx1 - bx0 + 1, by1 - by0 + 1, bz1 - bz0 + 1)
+    if sc.box:
+        (ox0, oy0, oz0), (ox1, oy1, oz1) = sc.box
+        extent = (f"extent {dims[0]}x{dims[1]}x{dims[2]} within the "
+                  f"{ox1 - ox0 + 1}x{oy1 - oy0 + 1}x{oz1 - oz0 + 1} box")
+    else:
+        extent = f"extent {dims[0]}x{dims[1]}x{dims[2]}"
     approx = " ".join(f"{k}={counts.get(k, 0)}" for k in
                       ("placeholder", "unrenderable", "faceless", "unresolved",
                        "state_mismatch", "already_in_world", "collide",
                        "unsupported"))
     return " | ".join([
         f"vision build — {label}",
-        f"{dims[0]}x{dims[1]}x{dims[2]} design {bx0},{by0},{bz0}..{bx1},{by1},{bz1}",
+        extent,
+        f"design {bx0},{by0},{bz0}..{bx1},{by1},{bz1}",
         f"offset {anchor if anchor else 'none'}",
         f"camera ortho yaw={yaw} px_per_block={args.px_per_block:g} ss={args.ss} "
         f"scale={args.scale:g} pitch={args.pitch} paint={args.paint} "
