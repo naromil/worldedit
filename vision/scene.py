@@ -81,8 +81,12 @@ def from_nbt(path: str, stack=None) -> Scene:
     return Scene(d["blocks"], stack, label=os.path.basename(path))
 
 
-def from_script(module_path: str, func: str = "build", stack=None) -> Scene:
-    """A build script (e.g. builds/library_gallery_above_and_beyond.py) -> Scene."""
+def load_script(module_path: str, func: str = "build", stack=None):
+    """-> (Scene, module) for a build script.
+
+    The module is returned as well so callers can read its own site constants
+    (REGION_DIR, X0/Y0/Z0, W/H/L, ORIGIN, FLOOR_Y) instead of being told them.
+    """
     _here = os.path.dirname(os.path.abspath(__file__))
     parent = os.path.dirname(_here)
     script_dir = os.path.dirname(os.path.abspath(module_path))
@@ -95,7 +99,13 @@ def from_script(module_path: str, func: str = "build", stack=None) -> Scene:
     fn = getattr(mod, func)
     b = fn()
     stack = stack or default_stack()
-    return Scene(b.blocks, stack, label=stem)
+    return Scene(b.blocks, stack, label=stem), mod
+
+
+def from_script(module_path: str, func: str = "build", stack=None) -> Scene:
+    """A build script (e.g. builds/library_gallery_above_and_beyond.py) -> Scene."""
+    sc, _mod = load_script(module_path, func, stack)
+    return sc
 
 
 from_world_worldscan = None

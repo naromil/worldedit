@@ -1,17 +1,37 @@
 """vision.py — the read-only pre-flight renderer CLI.
 
-    vision terrain <region_dir> <x0> <x1> <z0> <z1> [--y-min N --y-max N] [--out p.png]
-    vision build   (--schem F | --nbt F | --script M | --module M:build)
-                   [--site <region_dir> <x0> <y0> <z0>] [--paint material|verdict|state]
-                   [--ghost] [--arrows] [--only y=N] [--yaw NE|NW|SE|SW|plan]
-                   [--ss 1|2|4] [--scale F] [--json out/render.json] [--out out/x.png]
+    vision terrain <region_dir> <x0> <x1> <z0> <z1>
+                   [--y-min N] [--y-max N] [--json out/terrain.json] [--out t.png]
+
+    vision build   (--schem F | --nbt F | --script M.py[:func] | --module M.py[:func])
+                   [--site <region_dir> X Y Z | --site-snapshot FROZEN.json]
+                   [--site-type origin] [--paint material|verdict|state]
+                   [--ghost existing|off] [--arrows] [--only y=N] [--slice y=N]
+                   [--yaw NE|NW|SE|SW|plan|all] [--pitch D] [--scale N]
+                   [--px-per-block N] [--center x,y,z] [--span N] [--ss 1|2|4]
+                   [--levels] [--json out/render.json] [--out out/x.png]
+
+    vision cells   (--schem F | --nbt F | --script M.py[:func] | --module M.py[:func])
+                   [--site <region_dir> X Y Z | --site-snapshot FROZEN.json]
+                   [--site-type origin] [--json out/cells.json]
+
+Every parameter defaults from the artifact (PRD §5.2): a build script supplies its
+own dims, its X0/Y0/Z0 anchor and its REGION_DIR, so `build --script path.py` needs
+no --site. Nothing is ever prompted. All reads are read-only over the game tree;
+the only writes are the PNG/JSON under the given --out/--json paths.
 """
 from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 import sys
+
+try:
+    from PIL import Image
+except ImportError:  # pragma: no cover — Pillow is a verified dependency
+    Image = None
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _PARENT = os.path.dirname(_HERE)
@@ -43,7 +63,6 @@ def cmd_terrain(args) -> int:
     x0, x1, z0, z1 = args.x0, args.x1, args.z0, args.z1
     y0 = args.y_min if args.y_min is not None else 0
     y1 = args.y_max if args.y_max is not None else 255
-    blocks, names = None, None
     _here = os.path.dirname(os.path.abspath(__file__))
     parent = os.path.dirname(_here)
     for p in (parent, _here):
@@ -52,69 +71,209 @@ def cmd_terrain(args) -> int:
     import worldscan
     blocks, _names = worldscan.read_box(args.region_dir, x0, x1, z0, z1, y0, y1)
     blocks = {(x - x0, y, z - z0): s for (x, y, z), s in blocks.items()}
-    img = terrain.render_png(blocks, (x1 - x0 + 1, z1 - z0 + 1))
+    w, h = x1 - x0 + 1, z1 - z0 + 1
+    img, doc = terrain.render(blocks, (w, h), _stack(), box=(x0, x1, z0, z1))
     out = args.out or _auto_out("out", "terrain", "plan")
+    os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
     img.save(out)
+    if args.json:
+        os.makedirs(os.path.dirname(args.json) or ".", exist_ok=True)
+        with open(args.json, "w") as fh:
+            json.dump(doc, fh)
+        print(args.json)
+    print(f"terrain: box x {x0}..{x1} z {z0}..{z1}, y {doc['y_min']}..{doc['y_max']}, "
+          f"water columns {doc['water_cells']}")
     print(out)
     return 0
 
 
 # ------------------------------------------------------------------- build
 
+def _resolve_script(path: str) -> str:
+    """-> an existing path for a build script.
+
+    As given first, else relative to the project root (the tool's parent), which
+    is where this toolchain keeps `builds/*.py` — so `--script
+    builds/x.py` works from either directory.
+    """
+    if os.path.exists(path):
+        return os.path.abspath(path)
+    for base in (_PARENT, _HERE):
+        cand = os.path.join(base, path)
+        if os.path.exists(cand):
+            return cand
+    return path                       # let the import error name it
+
+
 def _load_design(args, stack):
+    """-> (Scene, label, module|None).
+
+    The module is handed back so `build` can take the site from the script's own
+    constants instead of asking for --site (PRD §5.2: the artifact knows its site).
+    """
     if args.schem:
-        return scene_mod.from_schem(args.schem, stack), os.path.basename(args.schem)
+        return scene_mod.from_schem(args.schem, stack), os.path.basename(args.schem), None
     if args.nbt:
-        return scene_mod.from_nbt(args.nbt, stack), os.path.basename(args.nbt)
-    if args.module:
-        stem, _, func = args.module.partition(":")
-        path = stem if stem.endswith(".py") else None
-        if path:
-            return scene_mod.from_script(path, func or "build", stack), os.path.basename(stem)
-        raise SystemExit(f"--module needs a file path: {args.module}")
-    raise SystemExit("one of --schem/--nbt/--module is required")
+        return scene_mod.from_nbt(args.nbt, stack), os.path.basename(args.nbt), None
+    spec = args.module or args.script
+    if spec:
+        stem, _, func = spec.partition(":")
+        if not stem.endswith(".py"):
+            raise SystemExit(f"a build script needs a file path: {spec}")
+        path = _resolve_script(stem)
+        sc, mod = scene_mod.load_script(path, func or "build", stack)
+        return sc, os.path.basename(stem), mod
+    raise SystemExit("one of --schem/--nbt/--script/--module is required")
+
+
+def _module_site(mod, sc):
+    """-> (region_dir, anchor, box) from a build script's own constants.
+
+    anchor = X0/Y0/Z0 (+ ORIGIN): the world position of design (0,0,0). The box is
+    the module's own W/H/L box unioned with the design bounds, so a design that
+    sticks out of its declared box is still read — never silently cut.
+    """
+    region = getattr(mod, "REGION_DIR", None)
+    if not region or not all(hasattr(mod, a) for a in ("X0", "Y0", "Z0")):
+        return None
+    origin = getattr(mod, "ORIGIN", (0, 0, 0)) or (0, 0, 0)
+    anchor = (mod.X0 + origin[0], mod.Y0 + origin[1], mod.Z0 + origin[2])
+    (bx0, by0, bz0), (bx1, by1, bz1) = sc.bounds()
+    box = [anchor[0] + bx0, anchor[0] + bx1, anchor[2] + bz0, anchor[2] + bz1,
+           anchor[1] + by0, anchor[1] + by1]
+    W, H, L = (getattr(mod, a, None) for a in ("W", "H", "L"))
+    if W and H and L:
+        own = (anchor[0], anchor[0] + W - 1, anchor[2], anchor[2] + L - 1,
+               anchor[1], anchor[1] + H)      # one level above the room as well
+        box = [min(box[0], own[0]), max(box[1], own[1]), min(box[2], own[2]),
+               max(box[3], own[3]), min(box[4], own[4]), max(box[5], own[5])]
+    return region, anchor, tuple(box)
+
+
+def _read_site(region_dir, anchor, box, stack):
+    """-> {design_cell: state} for a world box (worldscan reads save coordinates);
+    design = world - anchor, which is the mapping the build scripts themselves use."""
+    ex = scene_mod.from_world(region_dir, box, stack)
+    ax, ay, az = anchor
+    return {(x + box[0] - ax, y - ay, z + box[2] - az): s
+            for (x, y, z), s in ex.blocks.items()}
+
+
+def _load_snapshot(path):
+    """-> (anchor, box, {design_cell: state}) from a frozen room snapshot.
+
+    Format: {"origin": [X0,Y0,Z0], "box": [W,H,L], "cells": {"x,y,z": state}} with
+    the cells in WORLD coordinates. design = world - origin, the same mapping the
+    build scripts use, so the snapshot is read, never re-derived from the live save.
+    """
+    with open(path) as fh:
+        doc = json.load(fh)
+    anchor = tuple(doc["origin"])
+    box = tuple(doc.get("box") or ())
+    cells = {}
+    for key, state in doc["cells"].items():
+        x, y, z = (int(v) for v in key.split(","))
+        cells[(x - anchor[0], y - anchor[1], z - anchor[2])] = state
+    return anchor, box, cells
+
+
+def _short_dir(path: str) -> str:
+    """The last three parts of a path, for a caption that must stay readable."""
+    parts = str(path).rstrip("/").split("/")
+    return "…/" + "/".join(parts[-3:]) if len(parts) > 3 else path
+
+
+def _site(args, sc, stack, mod):
+    """-> (anchor|None, {design_cell: state}, short_label, full_label) for the
+    site the arguments name: a frozen snapshot, an explicit --site anchor, or the
+    build module's own constants (PRD §5.2). Empty when the design stands alone."""
+    (bx0, by0, bz0), (bx1, by1, bz1) = sc.bounds()
+    if getattr(args, "site_snapshot", None):
+        anchor, snap_box, cells = _load_snapshot(args.site_snapshot)
+        full = (f"frozen snapshot {args.site_snapshot} @ {anchor}"
+                + (f" box {snap_box}" if snap_box else ""))
+        outside = [c for c in sc.blocks
+                   if snap_box and not (0 <= c[0] < snap_box[0]
+                                        and 0 <= c[1] < snap_box[1]
+                                        and 0 <= c[2] < snap_box[2])]
+        if outside:
+            print(f"warning: {len(outside)} design cells fall outside the frozen "
+                  f"snapshot box {snap_box}; they are judged with no world state")
+        return anchor, cells, f"frozen snapshot {_short_dir(args.site_snapshot)} @ {anchor}", full
+    if getattr(args, "site", None):
+        region_dir, sx0, sy0, sz0 = args.site
+        anchor = (sx0, sy0, sz0)
+        # site box = design bounds shifted by the anchor
+        box = (sx0 + bx0, sx0 + bx1, sz0 + bz0, sz0 + bz1, sy0 + by0, sy0 + by1)
+        full = f"live world {region_dir} @ {anchor}"
+        return anchor, _read_site(region_dir, anchor, box, stack), \
+            f"live world {_short_dir(region_dir)} @ {anchor}", full
+    if mod is not None:
+        found = _module_site(mod, sc)
+        if found:
+            region_dir, anchor, box = found
+            full = f"module site {region_dir} @ {anchor}"
+            return anchor, _read_site(region_dir, anchor, box, stack), \
+                f"module site {_short_dir(region_dir)} @ {anchor}", full
+    return None, {}, "none", "none"
 
 
 def cmd_build(args) -> int:
     stack = _stack()
-    sc, label = _load_design(args, stack)
-    yaw = args.yaw
-    if args.site:
-        region_dir, sx0, sy0, sz0 = args.site
-        # site box = design bounds shifted by the anchor
-        (bx0, by0, bz0), (bx1, by1, bz1) = sc.bounds()
-        existing_sc = scene_mod.from_world(region_dir, (sx0 + bx0, sx0 + bx1,
-                                                        sz0 + bz0, sz0 + bz1,
-                                                        sy0 + by0, sy0 + by1), stack)
-        # from_world shifts (x,z) to 0-based; re-map into design space. Note y is
-        # still world-space: design y by0 == world sy0+by0, so shift down.
-        existing = {(x + bx0, y - sy0, z + bz0): s
-                    for (x, y, z), s in existing_sc.blocks.items()}
-        base_sc = scene_mod.Scene(existing, stack)
-        composite = scene_mod.overlay(sc, base_sc, base=(0, 0, 0))
-        by0 = sc.bounds()[0][1]
-        flagged = verdict_mod.verdicts(sc.blocks, existing, stack=stack, base_y=by0)
-    else:
+    sc, label, mod = _load_design(args, stack)
+    anchor, existing, site_label, site_full = _site(args, sc, stack, mod)
+    by0 = sc.bounds()[0][1]
+    compare = bool(existing)
+    flagged = verdict_mod.verdicts(sc.blocks, existing, stack=stack, base_y=by0,
+                                   compare=compare)
+    if not existing or args.ghost == "off":
         composite = sc
-        by0 = sc.bounds()[0][1]
-        flagged = verdict_mod.verdicts(sc.blocks, {}, stack=stack, base_y=by0) \
-            if args.paint in ("verdict",) else {}
+    else:
+        composite = scene_mod.overlay(sc, scene_mod.Scene(existing, stack), base=(0, 0, 0))
 
-    img, meta = raster.render(
-        composite, raster.Camera(yaw=yaw, px_per_block=args.px_per_block),
-        paint=args.paint, ss=args.ss, scale=args.scale,
-        only_y=args.only_, arrows=args.arrows,
-        verdicts=flagged if args.paint == "verdict" else None)
-    out = args.out or _auto_out("out", os.path.splitext(label)[0], yaw)
-    os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
-    img.save(out)
+    if args.levels and args.yaw == "all":
+        raise SystemExit("--levels draws one plan tile per level: drop --yaw all")
+    yaws = ["NE", "NW", "SE", "SW"] if args.yaw == "all" else [args.yaw]
+    stem = os.path.splitext(label)[0]
+    payload, written, meta = None, [], None
+    for yaw in yaws:
+        if args.levels:
+            img, meta = _levels_sheet(composite, args, stack, flagged,
+                                      levels=sorted({c[1] for c in sc.blocks}))
+        else:
+            img, meta = raster.render(
+                composite,
+                raster.Camera(yaw=yaw, px_per_block=args.px_per_block, pitch=args.pitch),
+                paint=args.paint, ss=args.ss, scale=args.scale,
+                only_y=args.only_, arrows=args.arrows, slice_y=args.slice_,
+                center=tuple(args.center) if args.center else None, span=args.span,
+                verdicts=flagged if args.paint == "verdict" else None)
+        payload = verdict_mod.render_json(sc.blocks, existing, flagged, meta, stack=stack,
+                                          compare=compare,
+                                          existing_drawn=len(composite.ghost))
+        legend_key = {}
+        if args.paint == "verdict":
+            seen = {c["kind"] for c in payload["cells"]}
+            legend_key = {k: v for k, v in raster.legend().items() if k in seen}
+        caption = _caption(label, sc, args, payload["counts"], site_label, anchor,
+                           len(stack.source_names), meta.get("yaw", yaw))
+        if caption or legend_key:
+            img = raster.annotate(img, caption, legend_key)
+        meta.update({"label": label, "caption": caption, "legend": legend_key,
+                     "w": img.width, "h": img.height, "yaws": yaws,
+                     "site": site_full, "asset_sources": stack.source_names})
+        payload["meta"] = meta
+        if args.levels:
+            out = args.out or _auto_out("out", stem, "levels")
+        elif len(yaws) == 1 and args.out:
+            out = args.out
+        else:
+            out = _auto_out("out", stem, meta.get("yaw", yaw))
+        os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
+        img.save(out)
+        written.append(out)
 
     if args.json:
-        payload = verdict_mod.render_json(sc.blocks, {}, flagged,
-                                          {"label": label, **meta}, stack=stack)
-        if args.site:
-            existing_states = existing
-            payload["counts"]["existing_cells"] = len(existing_states)
         os.makedirs(os.path.dirname(args.json) or ".", exist_ok=True)
         with open(args.json, "w") as fh:
             json.dump(payload, fh, indent=1)
@@ -128,52 +287,239 @@ def cmd_build(args) -> int:
             print(f"    {cell} {s}")
     else:
         print(f"resolution: clean ({len(sc.palette)} states)")
-    print(out)
+    print(f"site: {site_full}, {len(existing)} existing cells")
+    print("approximations: "
+          + ", ".join(f"{k}={payload['counts'].get(k, 0)}" for k in
+                      ("placeholder", "unrenderable", "faceless", "unresolved",
+                       "state_mismatch", "collide", "unsupported")))
+    for p in written:
+        print(p)
     return 0
 
 
+def _levels_sheet(scene, args, stack, flagged, levels=None):
+    """-> (PIL Image, meta): every design level as a numbered plan tile in ONE
+    image (PRD §5.3). All tiles share one framing — centred on the scene box at
+    one span — so a cell sits at the same pixel in every level.
+
+    `levels` are the *design's* levels; the site's own levels are only drawn as the
+    ghosted support context below each tile.
+    """
+    levels = sorted(set(levels if levels is not None else
+                        {c[1] for c in scene.blocks}))
+    (bx0, by0, bz0), (bx1, by1, bz1) = scene.bounds()
+    cam = raster.Camera(yaw="plan", px_per_block=args.px_per_block, pitch=args.pitch)
+    pts = [raster.project(cam, (x, y, z)) for x in (bx0, bx1 + 1)
+           for y in (by0, by1 + 1) for z in (bz0, bz1 + 1)]
+    us = [p[0] for p in pts]
+    vs = [p[1] for p in pts]
+    span = max(max(us) - min(us), max(vs) - min(vs)) + 1.0
+    center = ((bx0 + bx1 + 1) / 2.0, (by0 + by1 + 1) / 2.0, (bz0 + bz1 + 1) / 2.0)
+
+    tiles = []
+    for y in levels:
+        below = {c: s for c, s in scene.blocks.items() if c[1] < y}
+        lvl = scene_mod.Scene({**below, **{c: s for c, s in scene.blocks.items()
+                                           if c[1] == y}},
+                              scene.stack, ghost=set(below))
+        img, _meta = raster.render(lvl, cam, paint=args.paint, ss=args.ss,
+                                   scale=args.scale, center=center, span=span,
+                                   verdicts=flagged if args.paint == "verdict" else None)
+        tiles.append((y, img))
+    if not tiles:
+        return Image.new("RGBA", (64, 64), (24, 24, 28, 255)), {"cells": 0, "tiles": 0}
+
+    from PIL import ImageDraw
+    font = raster._default_font(9)
+    lh = max(12, font.getbbox("Ag")[3] + 6)
+    tw = max(t.width for _y, t in tiles) + 8
+    th = max(t.height for _y, t in tiles) + lh + 8
+    cols = math.ceil(math.sqrt(len(tiles)))
+    rows = math.ceil(len(tiles) / cols)
+    sheet = Image.new("RGBA", (cols * tw, rows * th), (24, 24, 28, 255))
+    dr = ImageDraw.Draw(sheet)
+    for i, (y, tile) in enumerate(tiles):
+        cx, cy = (i % cols) * tw, (i // cols) * th
+        dr.text((cx + 4, cy + 3), f"y={y}", fill=(235, 235, 240, 255), font=font)
+        sheet.paste(tile, (cx + 4, cy + lh + 4))
+    meta = {"cells": len(scene.blocks), "tiles": len(tiles), "levels": levels,
+            "yaw": "plan", "paint": args.paint, "w": sheet.width, "h": sheet.height}
+    return sheet, meta
+
+
+def cmd_cells(args) -> int:
+    """The verdict table: same inputs as `build`, no image (PRD §5.4)."""
+    stack = _stack()
+    sc, label, mod = _load_design(args, stack)
+    _anchor, existing, _site_short, site_full = _site(args, sc, stack, mod)
+    by0 = sc.bounds()[0][1]
+    compare = bool(existing)
+    flagged = verdict_mod.verdicts(sc.blocks, existing, stack=stack, base_y=by0,
+                                   compare=compare)
+    meta = {"label": label, "site": site_full, "cells": len(sc.blocks)}
+    payload = verdict_mod.render_json(sc.blocks, existing, flagged, meta, stack=stack,
+                                      compare=compare)
+    counts = payload["counts"]
+    print(f"{label}: {counts['cells']} cells, site {site_full}")
+    print("counts: " + ", ".join(f"{k}={v}" for k, v in sorted(counts.items())))
+    per_level: dict = {}
+    for c in payload["cells"]:
+        row = per_level.setdefault(c["y"], {"cells": 0, "flagged": 0, "kinds": {}})
+        row["cells"] += 1
+        if c["kind"] in verdict_mod.NOTABLE_KINDS:
+            row["flagged"] += 1
+            row["kinds"][c["kind"]] = row["kinds"].get(c["kind"], 0) + 1
+    print(f"{'level':>5} {'cells':>6} {'flagged':>7}  kinds")
+    for y in sorted(per_level):
+        row = per_level[y]
+        kinds = ", ".join(f"{k} {v}" for k, v in sorted(row["kinds"].items())) or "-"
+        print(f"{y:>5} {row['cells']:>6} {row['flagged']:>7}  {kinds}")
+    flagged_cells = [c for c in payload["cells"]
+                     if c["kind"] in verdict_mod.NOTABLE_KINDS]
+    if flagged_cells:
+        print(f"\n{'cell':>18} {'kind':<15} state / reason")
+        for c in flagged_cells:
+            cell = f"({c['x']},{c['y']},{c['z']})"
+            print(f"{cell:>18} {c['kind']:<15} {c['state']}")
+            if c.get("reason"):
+                print(f"{'':>34} {c['reason']}")
+    if args.json:
+        os.makedirs(os.path.dirname(args.json) or ".", exist_ok=True)
+        with open(args.json, "w") as fh:
+            json.dump(payload, fh, indent=1)
+        print(args.json)
+    return 0
+
+
+def _view(args) -> str:
+    """How this render is cut up (PRD §5.3), for the caption."""
+    bits = []
+    if args.levels:
+        bits.append("contact sheet, one plan tile per level")
+    if args.only_ is not None:
+        bits.append(f"single level y={args.only_}, level below ghosted")
+    if args.slice_ is not None:
+        bits.append(f"clipped above y={args.slice_}")
+    if args.center:
+        bits.append(f"centred on {tuple(args.center)}, span {args.span}")
+    return "; ".join(bits) or "whole design"
+
+
+def _caption(label, sc, args, counts, site_label, anchor, n_sources, yaw):
+    """The caption strip text: file, dims, offset, camera, ss, and every
+    approximation this render made (PRD §5.1 annotations, G6 no silent lies)."""
+    (bx0, by0, bz0), (bx1, by1, bz1) = sc.bounds()
+    dims = (bx1 - bx0 + 1, by1 - by0 + 1, bz1 - bz0 + 1)
+    approx = " ".join(f"{k}={counts.get(k, 0)}" for k in
+                      ("placeholder", "unrenderable", "faceless", "unresolved",
+                       "state_mismatch", "already_in_world", "collide",
+                       "unsupported"))
+    return " | ".join([
+        f"vision build — {label}",
+        f"{dims[0]}x{dims[1]}x{dims[2]} design {bx0},{by0},{bz0}..{bx1},{by1},{bz1}",
+        f"offset {anchor if anchor else 'none'}",
+        f"camera ortho yaw={yaw} px_per_block={args.px_per_block:g} ss={args.ss} "
+        f"scale={args.scale:g} pitch={args.pitch} paint={args.paint} "
+        f"ghost={args.ghost}",
+        f"view {_view(args)}",
+        f"site {site_label}",
+        f"approximations: {approx}",
+        f"tint fixed plains (P2 deferral), no CTM; {n_sources} asset sources",
+    ])
+
+
 # ------------------------------------------------------------------- parser
+
+def _level(text) -> int:
+    """A level number, in either spelling: `9` or the PRD's `y=9`."""
+    t = str(text).strip().lower()
+    return int(t[2:] if t.startswith("y=") else t)
+
+
+def _xyz(text):
+    parts = [float(v) for v in str(text).split(",")]
+    if len(parts) != 3:
+        raise argparse.ArgumentTypeError("expected x,y,z")
+    return tuple(parts)
+
+
+def _add_source(p):
+    """The four design inputs (PRD §5.4) — exactly one is required."""
+    src = p.add_mutually_exclusive_group(required=True)
+    src.add_argument("--schem", metavar="F", help="a .schem (Sponge v2) file")
+    src.add_argument("--nbt", metavar="F", help="a vanilla structure .nbt file")
+    src.add_argument("--script", metavar="M.py[:func]",
+                     help="a build script; its own constants say where it goes")
+    src.add_argument("--module", metavar="M.py[:func]", help="alias of --script")
+
+
+def _add_site(p):
+    """Where the design sits and what it is judged against (PRD §5.2)."""
+    grp = p.add_mutually_exclusive_group()
+    grp.add_argument("--site", nargs=4, metavar=("REGION_DIR", "X", "Y", "Z"),
+                     help="site anchor: world position of design (0,0,0)")
+    grp.add_argument("--site-snapshot", dest="site_snapshot", metavar="JSON",
+                     help="frozen room snapshot (origin/box/cells, world coords)")
+    p.add_argument("--site-type", choices=("origin",), default="origin")
+
+
+def _add_render(p):
+    """Paint, camera and view flags (PRD §5.1, §5.3, §5.4)."""
+    p.add_argument("--paint", choices=("material", "verdict", "state"),
+                   default="material")
+    p.add_argument("--ghost", choices=("existing", "off"), default="existing",
+                   help="draw the site's blocks behind the design, or not")
+    p.add_argument("--arrows", action="store_true", help="annotate facing/axis cells")
+    p.add_argument("--only", dest="only_", type=_level, default=None, metavar="y=N",
+                   help="one storey: level y=N with the level below ghosted")
+    p.add_argument("--slice", dest="slice_", type=_level, default=None, metavar="y=N",
+                   help="clip everything above y=N (see inside a room)")
+    p.add_argument("--yaw", choices=raster.YAW_PRESETS + ("all",), default="NE",
+                   help="camera yaw; 'all' writes NE, NW, SE and SW")
+    p.add_argument("--pitch", type=float, default=None,
+                   help="camera elevation in degrees (default: isometric 35.264)")
+    p.add_argument("--scale", type=float, default=1.0, help="px per block multiplier")
+    p.add_argument("--px-per-block", dest="px_per_block", type=float, default=12.0)
+    p.add_argument("--center", type=_xyz, default=None, metavar="x,y,z",
+                   help="clip-box centre in design coordinates")
+    p.add_argument("--span", type=float, default=None,
+                   help="clip box width in blocks (with --center)")
+    p.add_argument("--ss", type=int, choices=(1, 2, 4), default=1,
+                   help="supersample then downscale")
+
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="vision", description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
 
-    t = sub.add_parser("terrain", help="shaded heightmap + materials of a save box")
+    t = sub.add_parser("terrain", help="hypsometric + hillshaded heightmap of a save box")
     t.add_argument("region_dir")
     t.add_argument("x0", type=int); t.add_argument("x1", type=int)
     t.add_argument("z0", type=int); t.add_argument("z1", type=int)
     t.add_argument("--y-min", dest="y_min", type=int, default=None)
     t.add_argument("--y-max", dest="y_max", type=int, default=None)
+    t.add_argument("--json", default=None)
     t.add_argument("--out", default=None)
     t.set_defaults(fn=cmd_terrain)
 
     b = sub.add_parser("build", help="render a design")
-    src = b.add_mutually_exclusive_group(required=True)
-    src.add_argument("--schem")
-    src.add_argument("--nbt")
-    src.add_argument("--module")
-    b.add_argument("--site", nargs=4, metavar=("REGION_DIR", "X", "Y", "Z"),
-                   help="existing-world scene to composite + verdict against")
-    b.add_argument("--site-type", choices=("origin",), default="origin")
-    b.add_argument("--paint", choices=("material", "verdict", "state"), default="material")
-    b.add_argument("--arrows", action="store_true", help="annotate facing/axis cells")
-    b.add_argument("--only", dest="only_", type=int, default=None,
-                   help="single level y=N (level below ghosts)")
-    b.add_argument("--yaw", choices=raster.YAW_PRESETS, default="NE")
-    b.add_argument("--ss", type=int, choices=(1, 2, 4), default=1)
-    b.add_argument("--scale", type=float, default=1.0)
-    b.add_argument("--px-per-block", dest="px_per_block", type=float, default=12.0)
+    _add_source(b); _add_site(b); _add_render(b)
+    b.add_argument("--levels", action="store_true",
+                   help="one plan tile per level, tiled into one PNG")
     b.add_argument("--json", default=None)
     b.add_argument("--out", default=None)
     b.set_defaults(fn=cmd_build)
 
-    def _coerce_site(ns):
-        if getattr(ns, "site", None):
-            d, x, y, z = ns.site
-            ns.site = (d, int(x), int(y), int(z))
+    c = sub.add_parser("cells", help="the verdict table, no image")
+    _add_source(c); _add_site(c)
+    c.add_argument("--json", default=None)
+    c.set_defaults(fn=cmd_cells)
+
     args = ap.parse_args(argv)
-    _coerce_site(args)
+    if getattr(args, "site", None):
+        d, x, y, z = args.site
+        args.site = (d, int(x), int(y), int(z))
     return args.fn(args)
 
 
