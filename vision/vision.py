@@ -62,43 +62,84 @@ def cmd_terrain(args) -> int:
 # ------------------------------------------------------------------- build
 
 def _load_design(args, stack):
+    """-> (Scene, label, module|None).
+
+    The module is handed back so `build` can take the site from the script's own
+    constants instead of asking for --site (PRD §5.2: the artifact knows its site).
+    """
     if args.schem:
-        return scene_mod.from_schem(args.schem, stack), os.path.basename(args.schem)
+        return scene_mod.from_schem(args.schem, stack), os.path.basename(args.schem), None
     if args.nbt:
-        return scene_mod.from_nbt(args.nbt, stack), os.path.basename(args.nbt)
-    if args.module:
-        stem, _, func = args.module.partition(":")
-        path = stem if stem.endswith(".py") else None
-        if path:
-            return scene_mod.from_script(path, func or "build", stack), os.path.basename(stem)
-        raise SystemExit(f"--module needs a file path: {args.module}")
-    raise SystemExit("one of --schem/--nbt/--module is required")
+        return scene_mod.from_nbt(args.nbt, stack), os.path.basename(args.nbt), None
+    spec = args.module or args.script
+    if spec:
+        stem, _, func = spec.partition(":")
+        if not stem.endswith(".py"):
+            raise SystemExit(f"a build script needs a file path: {spec}")
+        sc, mod = scene_mod.load_script(stem, func or "build", stack)
+        return sc, os.path.basename(stem), mod
+    raise SystemExit("one of --schem/--nbt/--script/--module is required")
+
+
+def _module_site(mod, sc):
+    """-> (region_dir, anchor, box) from a build script's own constants.
+
+    anchor = X0/Y0/Z0 (+ ORIGIN): the world position of design (0,0,0). The box is
+    the module's own W/H/L box unioned with the design bounds, so a design that
+    sticks out of its declared box is still read — never silently cut.
+    """
+    region = getattr(mod, "REGION_DIR", None)
+    if not region or not all(hasattr(mod, a) for a in ("X0", "Y0", "Z0")):
+        return None
+    origin = getattr(mod, "ORIGIN", (0, 0, 0)) or (0, 0, 0)
+    anchor = (mod.X0 + origin[0], mod.Y0 + origin[1], mod.Z0 + origin[2])
+    (bx0, by0, bz0), (bx1, by1, bz1) = sc.bounds()
+    box = [anchor[0] + bx0, anchor[0] + bx1, anchor[2] + bz0, anchor[2] + bz1,
+           anchor[1] + by0, anchor[1] + by1]
+    W, H, L = (getattr(mod, a, None) for a in ("W", "H", "L"))
+    if W and H and L:
+        own = (anchor[0], anchor[0] + W - 1, anchor[2], anchor[2] + L - 1,
+               anchor[1], anchor[1] + H)      # one level above the room as well
+        box = [min(box[0], own[0]), max(box[1], own[1]), min(box[2], own[2]),
+               max(box[3], own[3]), min(box[4], own[4]), max(box[5], own[5])]
+    return region, anchor, tuple(box)
+
+
+def _read_site(region_dir, anchor, box, stack):
+    """-> {design_cell: state} for a world box (worldscan reads save coordinates);
+    design = world - anchor, which is the mapping the build scripts themselves use."""
+    ex = scene_mod.from_world(region_dir, box, stack)
+    ax, ay, az = anchor
+    return {(x + box[0] - ax, y - ay, z + box[2] - az): s
+            for (x, y, z), s in ex.blocks.items()}
 
 
 def cmd_build(args) -> int:
     stack = _stack()
-    sc, label = _load_design(args, stack)
+    sc, label, mod = _load_design(args, stack)
     yaw = args.yaw
+    (bx0, by0, bz0), (bx1, by1, bz1) = sc.bounds()
+    anchor, existing, site_label = None, {}, "none"
     if args.site:
         region_dir, sx0, sy0, sz0 = args.site
+        anchor = (sx0, sy0, sz0)
         # site box = design bounds shifted by the anchor
-        (bx0, by0, bz0), (bx1, by1, bz1) = sc.bounds()
-        existing_sc = scene_mod.from_world(region_dir, (sx0 + bx0, sx0 + bx1,
-                                                        sz0 + bz0, sz0 + bz1,
-                                                        sy0 + by0, sy0 + by1), stack)
-        # from_world shifts (x,z) to 0-based; re-map into design space. Note y is
-        # still world-space: design y by0 == world sy0+by0, so shift down.
-        existing = {(x + bx0, y - sy0, z + bz0): s
-                    for (x, y, z), s in existing_sc.blocks.items()}
+        existing = _read_site(region_dir, anchor,
+                              (sx0 + bx0, sx0 + bx1, sz0 + bz0, sz0 + bz1,
+                               sy0 + by0, sy0 + by1), stack)
+        site_label = f"live world {region_dir} @ {anchor}"
+    elif mod is not None:
+        found = _module_site(mod, sc)
+        if found:
+            region_dir, anchor, box = found
+            existing = _read_site(region_dir, anchor, box, stack)
+            site_label = f"module site {region_dir} @ {anchor}"
+    if existing:
         base_sc = scene_mod.Scene(existing, stack)
         composite = scene_mod.overlay(sc, base_sc, base=(0, 0, 0))
-        by0 = sc.bounds()[0][1]
-        flagged = verdict_mod.verdicts(sc.blocks, existing, stack=stack, base_y=by0)
     else:
         composite = sc
-        by0 = sc.bounds()[0][1]
-        flagged = verdict_mod.verdicts(sc.blocks, {}, stack=stack, base_y=by0) \
-            if args.paint in ("verdict",) else {}
+    flagged = verdict_mod.verdicts(sc.blocks, existing, stack=stack, base_y=by0)
 
     img, meta = raster.render(
         composite, raster.Camera(yaw=yaw, px_per_block=args.px_per_block),
@@ -110,11 +151,8 @@ def cmd_build(args) -> int:
     img.save(out)
 
     if args.json:
-        payload = verdict_mod.render_json(sc.blocks, {}, flagged,
+        payload = verdict_mod.render_json(sc.blocks, existing, flagged,
                                           {"label": label, **meta}, stack=stack)
-        if args.site:
-            existing_states = existing
-            payload["counts"]["existing_cells"] = len(existing_states)
         os.makedirs(os.path.dirname(args.json) or ".", exist_ok=True)
         with open(args.json, "w") as fh:
             json.dump(payload, fh, indent=1)
@@ -128,6 +166,7 @@ def cmd_build(args) -> int:
             print(f"    {cell} {s}")
     else:
         print(f"resolution: clean ({len(sc.palette)} states)")
+    print(f"site: {site_label}, {len(existing)} existing cells")
     print(out)
     return 0
 
@@ -152,7 +191,8 @@ def main(argv=None) -> int:
     src = b.add_mutually_exclusive_group(required=True)
     src.add_argument("--schem")
     src.add_argument("--nbt")
-    src.add_argument("--module")
+    src.add_argument("--script", help="a build script: its own constants say where it goes")
+    src.add_argument("--module", help="alias of --script, as 'path.py[:function]'")
     b.add_argument("--site", nargs=4, metavar=("REGION_DIR", "X", "Y", "Z"),
                    help="existing-world scene to composite + verdict against")
     b.add_argument("--site-type", choices=("origin",), default="origin")

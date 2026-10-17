@@ -62,10 +62,34 @@ def _needs_support(state: str) -> bool:
     return True
 
 
+def _prop_diff(design_state: str, world_state: str):
+    """-> [(key, design_value, world_value)] for every property that differs."""
+    d, w = _props(design_state), _props(world_state)
+    return [(k, d.get(k), w.get(k)) for k in sorted(set(d) | set(w))
+            if d.get(k) != w.get(k)]
+
+
+def _mismatch_reason(design_state: str, world_state: str) -> str:
+    """Human reason for a cell whose state differs from the world's."""
+    if _name(design_state) != _name(world_state):
+        return (f"state mismatch: world has {world_state}, "
+                f"design wants {design_state}")
+    diffs = _prop_diff(design_state, world_state)
+    body = ", ".join(f"{k} {a} -> {b}" for k, a, b in diffs) or "properties differ"
+    return (f"state mismatch: {_name(design_state).rsplit(':', 1)[-1]} {body} "
+            f"(a paste does not carry the block entity)")
+
+
 def verdicts(design: dict, existing: dict, mirror_axis: int | None = None,
              stack=None, base_y: int | None = None,
-             exempt_levels: tuple = ()) -> dict:
+             exempt_levels: tuple = (), compare: bool = False) -> dict:
     """-> {(x,y,z): (kind, reason)} for every flagged design cell.
+
+    compare: `existing` carries the site's *states*, so a cell that is already
+    there is split into `already_in_world` (identical state) and `state_mismatch`
+    (same cell, different state — the two classes that only exist against the
+    world). Without it, any overlap is `collide`, which is what the build's own
+    self_check() reports and what check_vision's A2 pins against.
 
     base_y: the lowest level expected to sit on the site (the paste target's
     floor). Cells at base_y are supported by the world even when the design
@@ -89,8 +113,13 @@ def verdicts(design: dict, existing: dict, mirror_axis: int | None = None,
                 out[cell] = ("unresolved", state)
                 continue
         if cell in existing:
-            out[cell] = ("collide",
-                         f"world already has {existing[cell]}")
+            world_state = existing[cell]
+            if not compare:
+                out[cell] = ("collide", f"world already has {world_state}")
+            elif world_state == state:
+                out[cell] = ("already_in_world", f"already in the world: {state}")
+            else:
+                out[cell] = ("state_mismatch", _mismatch_reason(state, world_state))
             continue
         # support: solid below, or hanging from above; the base level counts as
         # world-supported (sparse designs assume the paste surface)
@@ -128,34 +157,58 @@ def verdicts(design: dict, existing: dict, mirror_axis: int | None = None,
     return out
 
 
+RESOLUTION_KINDS = ("unresolved", "unrenderable", "faceless", "placeholder")
+REPORT_KINDS = RESOLUTION_KINDS + ("state_mismatch",)
+
+
+def classify(cell, state, flagged, stack):
+    """-> (kind, reason) for one design cell.
+
+    Resolution decides how the cell is *drawn* (unresolved / unrenderable /
+    faceless / placeholder) and outranks the verdicts, because a placeholder is
+    what the picture actually shows; a `state_mismatch` outranks a placeholder
+    so a cell the world already owns keeps its seeing-the-world reason.
+    """
+    kind, reason = flagged.get(cell, (None, None))
+    if stack is not None:
+        res = stack.resolve(state)
+        if not hasattr(res, "cuboids"):
+            return "unresolved", getattr(res, "reason", "unknown")
+        if not res.cuboids:
+            if res.unsupported and "loader" in res.unsupported:
+                return "unrenderable", res.unsupported
+            return "faceless", (res.unsupported or f"no drawable geometry ({res.placeholder})")
+        if res.unsupported:
+            return "unrenderable", f"{res.unsupported} (drawn from the remaining model)"
+        if kind == "state_mismatch":
+            return kind, reason
+        if res.placeholder:
+            return "placeholder", f"drawn as a placeholder box: {res.unsupported or res.placeholder}"
+    return (kind or "ok"), reason
+
+
 def render_json(design: dict, existing: dict, flagged: dict, meta: dict,
-                stack=None) -> dict:
+                stack=None, compare: bool = False, existing_drawn: int = 0) -> dict:
     """The render.json payload: per-cell verdicts + scene stats + every skip."""
     cells = []
+    kinds: dict = {}
     for cell in sorted(design):
-        kind, reason = flagged.get(cell, ("ok", None))
         state = design[cell]
-        entry = {"cell": list(cell), "state": state, "kind": kind}
+        kind, reason = classify(cell, state, flagged, stack)
+        entry = {"x": cell[0], "y": cell[1], "z": cell[2], "state": state,
+                 "kind": kind}
+        if kind == "unresolved":
+            entry["error"] = reason
         if reason:
             entry["reason"] = reason
-        if stack is not None:
-            res = stack.resolve(state)
-            if hasattr(res, "cuboids"):
-                entry["cuboids"] = len(res.cuboids)
-                if getattr(res, "unsupported", None):
-                    entry["unsupported"] = res.unsupported
-                if getattr(res, "placeholder", None):
-                    entry["placeholder"] = res.placeholder
-            else:
-                entry["error"] = getattr(res, "reason", "unknown")
         cells.append(entry)
-    kinds = {}
-    for kind, _ in flagged.values():
         kinds[kind] = kinds.get(kind, 0) + 1
     return {
         "meta": meta,
-        "counts": {"cells": len(design), "skipped": len(cells) - len(design),
-                   "existing_drawn": 0, **kinds},
+        "counts": {"cells": len(design), "existing_cells": len(existing),
+                   "existing_drawn": existing_drawn,
+                   "skipped": sum(kinds.get(k, 0) for k in RESOLUTION_KINDS),
+                   **kinds},
         "cells": cells,
         "reasons": sorted({c["reason"] for c in cells if c.get("reason")}),
     }
