@@ -159,6 +159,9 @@ def verdicts(design: dict, existing: dict, mirror_axis: int | None = None,
 
 RESOLUTION_KINDS = ("unresolved", "unrenderable", "faceless", "placeholder")
 REPORT_KINDS = RESOLUTION_KINDS + ("state_mismatch",)
+# every kind worth a row in the verdict table: not drawn as its real model, or
+# in conflict with the site. `ok` and `already_in_world` are the quiet ones.
+NOTABLE_KINDS = REPORT_KINDS + ("collide", "unsupported", "mirror")
 
 
 def classify(cell, state, flagged, stack):

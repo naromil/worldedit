@@ -228,7 +228,8 @@ def render(blocks: dict, dims: tuple, stack=None, cell: int = DEFAULT_CELL_PX,
     if scale_bar_blocks > 0:
         from PIL import ImageDraw
         d = ImageDraw.Draw(out)
-        bx, by = cell, out.height - 7 * cell
+        # top-left, clear of the caption panel along the bottom edge
+        bx, by = cell, cell
         bw, bh = scale_bar_blocks * cell, max(3, cell // 2)
         d.rectangle([bx - 1, by - 1, bx + bw, by + bh], outline=(12, 12, 14, 255),
                     fill=(240, 240, 245, 255))

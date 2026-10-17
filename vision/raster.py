@@ -55,12 +55,15 @@ def legend() -> dict:
     return {k: hex_color(v) for k, v in VERDICT_COLORS.items()}
 
 
-def _basis(yaw: str):
+def _basis(yaw: str, pitch: float | None = None):
     """-> (right[3], up[3], depth[3]) unit vectors in block space.
 
     The camera looks along `d` (pointing from the scene INTO the camera), so
     block positions with larger d·p are nearer the camera and paint later.
     up[1] > 0 so y up on screen stays up.
+
+    pitch: elevation in degrees; None keeps the isometric default of 35.264°
+    (d = (±1, 1, ±1)/√3) exactly as before.
     """
     if yaw == "plan":
         # top-down: +x right, +z DOWN on screen (so north is at the top),
@@ -69,8 +72,12 @@ def _basis(yaw: str):
     # A yaw names the compass direction the camera LOOKS AT: NE means looking
     # toward +x,-z (from the south-west), NW → -x,-z, SE → +x,+z, SW → -x,+z.
     look = {"NE": (1, 0, -1), "NW": (-1, 0, -1), "SE": (1, 0, 1), "SW": (-1, 0, 1)}[yaw]
-    d = np.array((look[0], 0.8, look[2]), float)  # 0.8 ≈ tan(35.264°)×sqrt(2)… tuned below
-    d[1] = 1.0                                    # elevation fixed: d=(±1,1,±1)/√3 isometric
+    if pitch is None:
+        d = np.array((look[0], 1.0, look[2]), float)   # isometric: d=(±1,1,±1)/√3
+    else:
+        elev = math.radians(max(0.1, min(89.9, float(pitch))))
+        d = np.array((look[0] * math.cos(elev), math.sin(elev),
+                      look[2] * math.cos(elev)), float)
     d /= np.linalg.norm(d)                        # view direction INTO the camera
     r = np.array((-float(look[2]), 0, float(look[0])), float)
     r /= np.linalg.norm(r)
@@ -79,25 +86,27 @@ def _basis(yaw: str):
 
 
 class Camera:
-    def __init__(self, yaw: str = "NE", px_per_block: float = 12.0, scale: float = 1.0):
+    def __init__(self, yaw: str = "NE", px_per_block: float = 12.0, scale: float = 1.0,
+                 pitch: float | None = None):
         assert yaw in YAW_PRESETS, yaw
         self.yaw = yaw
         self.ppb = float(px_per_block)
         self.scale = float(scale)
+        self.pitch = pitch
 
     def footprint(self):
         """How many screen px one block spans horizontally/vertically."""
-        r, u, _d = _basis(self.yaw)
+        r, u, _d = _basis(self.yaw, self.pitch)
         return (sum(abs(v) for v in r), sum(abs(v) for v in u))
 
     def cell_depth(self, cell):
-        _r, _u, d = _basis(self.yaw)
+        _r, _u, d = _basis(self.yaw, self.pitch)
         x, y, z = cell
         return d[0] * x + d[1] * y + d[2] * z
 
 
 def project(cam: Camera, p):
-    r, u, _ = _basis(cam.yaw)
+    r, u, _ = _basis(cam.yaw, getattr(cam, "pitch", None))
     return (r[0] * p[0] + r[1] * p[1] + r[2] * p[2],
             u[0] * p[0] + u[1] * p[1] + u[2] * p[2])
 
@@ -249,8 +258,9 @@ def render(scene, cam: Camera, paint: str = "material", ss: int = 1, scale: floa
 
     # camera basis + pixel positions of every block corner; an explicit yaw on
     # this Camera wins; otherwise the scene's stored yaw
-    cam = Camera(cam.yaw, px_per_block=cam.ppb, scale=scale)
-    r, u, d = _basis(cam.yaw)
+    cam = Camera(cam.yaw, px_per_block=cam.ppb, scale=scale,
+                 pitch=getattr(cam, "pitch", None))
+    r, u, d = _basis(cam.yaw, cam.pitch)
 
     # project all 8 corners; painter sort the CELLS
     cells = sorted(blocks, key=lambda c: cam.cell_depth(c))
@@ -428,44 +438,85 @@ def _hex_rgba(col):
     return (int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16), 255)
 
 
+def _default_font(size: int):
+    """PIL's built-in default font (load_default only — no new dependency), asked
+    for a size so the annotation scales with the render it labels."""
+    from PIL import ImageFont
+    try:
+        return ImageFont.load_default(size=max(6, int(size)))
+    except TypeError:                     # older Pillow: the fixed bitmap font
+        return ImageFont.load_default()
+
+
 def annotate(img, caption: str = "", legend_key: dict | None = None, pad: int = 6,
              bg=(18, 18, 22, 255), fg=(225, 225, 232, 255), overlay: bool = False):
-    """-> `img` with a caption strip (and the verdict colour key, when given).
+    """-> `img` with the caption and the colour key.
 
-    overlay=False appends the strip below the render (the build view). overlay=True
-    draws it on top of the image's lower edge instead, keeping the image's own
-    width/height == the rendered grid — which is what a caller that measures pixel
-    positions against that grid needs (the terrain view). Text uses PIL's built-in
+    overlay=True draws the panel on top of the image's lower edge, keeping the
+    image the same size as the rendered grid — what a caller measuring pixels
+    against that grid needs (the terrain view).
+    overlay=False puts the panel where it stays legible: below the render for a
+    wide one, beside it for a tall one (the build view). Text uses PIL's built-in
     default font — no new dependency.
     """
     if Image is None or (not caption and not legend_key):
         return img
-    from PIL import ImageDraw, ImageFont
-    font = ImageFont.load_default()
+    from PIL import ImageDraw
+    font = _default_font(min(16, max(8, img.width // 55)))
     box = font.getbbox("M")
     cw = max(1, box[2] - box[0])
     lh = max(10, font.getbbox("Ag")[3] + 5)
-    lines = _wrap_text(caption, max(16, (img.width - 2 * pad) // cw)) if caption else []
     legend_key = dict(legend_key or {})
-    strip = pad + len(lines) * lh + (lh if legend_key else 0) + pad
+
+    def _legend_rows(pw):
+        rows, row = [], []
+        for kind, col in legend_key.items():
+            w = 12 + cw * (len(kind) + 2)
+            if row and sum(e[2] for e in row) + w > pw - 2 * pad:
+                rows.append(row)
+                row = []
+            row.append((kind, col, w))
+        if row:
+            rows.append(row)
+        return rows
+
+    pw, side = img.width, False
+    if not overlay and caption:
+        n_below = len(_wrap_text(caption, max(16, (img.width - 2 * pad) // cw)))
+        tall = pad + n_below * lh + len(_legend_rows(img.width)) * lh + pad
+        side = tall > max(48, img.height // 3)
+        if side:
+            pw = max(240, min(360, img.width))
+    lines = _wrap_text(caption, max(16, (pw - 2 * pad) // cw)) if caption else []
+    rows = _legend_rows(pw)
+    panel_h = pad + len(lines) * lh + len(rows) * lh + pad
+
     if overlay:
-        panel = Image.new("RGBA", (img.width, strip), tuple(bg))
+        panel_h = min(panel_h, img.height)
         out = img.copy()
-        out.alpha_composite(panel, (0, img.height - strip))
-        y = img.height - strip + pad
-    else:
-        out = Image.new("RGBA", (img.width, img.height + strip), tuple(bg[:3]) + (255,))
+        out.alpha_composite(Image.new("RGBA", (pw, panel_h), tuple(bg)),
+                            (0, img.height - panel_h))
+        x0, y = 0, img.height - panel_h + pad
+    elif side:
+        out = Image.new("RGBA", (img.width + pw, max(img.height, panel_h)),
+                        tuple(bg[:3]) + (255,))
         out.paste(img, (0, 0))
-        y = img.height + pad
+        x0, y = img.width, pad
+    else:
+        out = Image.new("RGBA", (img.width, img.height + panel_h), tuple(bg[:3]) + (255,))
+        out.paste(img, (0, 0))
+        x0, y = 0, img.height + pad
     dr = ImageDraw.Draw(out)
     for ln in lines:
-        dr.text((pad, y), ln, fill=fg, font=font)
+        dr.text((x0 + pad, y), ln, fill=fg, font=font)
         y += lh
-    x = pad
-    for kind, col in legend_key.items():
-        dr.rectangle([x, y + 1, x + 9, y + 10], fill=_hex_rgba(col))
-        dr.text((x + 12, y), kind, fill=fg, font=font)
-        x += 12 + cw * (len(kind) + 2)
+    for row in rows:
+        x = x0 + pad
+        for kind, col, w in row:
+            dr.rectangle([x, y + 1, x + 9, y + 10], fill=_hex_rgba(col))
+            dr.text((x + 12, y), kind, fill=fg, font=font)
+            x += w
+        y += lh
     return out
 
 
