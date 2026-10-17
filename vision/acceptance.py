@@ -260,8 +260,70 @@ def a7_frozen_room_state():
           "; ".join(bad) or f"counts={c}")
 
 
+# ---------------------------------------------------------------- A8
+def a8_no_undrawn_cell_unreported():
+    """(fails-now) No cell may be drawn without its own model and go unmentioned.
+    45 cells of the room are `rechiseled:stone_squares_connecting` — a connectable
+    block whose custom model loader yields no cuboids — so they are drawn as a
+    stand-in while render.json carries only the design's 500 cells and every caption
+    reports `placeholder=0 unrenderable=0 faceless=0`. The expected set is derived
+    here independently: the module's own cells resolved through assets.Stack, not
+    the tool's counts."""
+    import importlib
+    import assets as assets_mod
+    g = importlib.import_module("library_gallery_above_and_beyond")
+    design = dict(g.build_design().blocks)
+    site = g.existing_blocks()
+    st = assets_mod.Stack.from_instance()
+    expected = {}
+    for cell, state in list(design.items()) + list(site.items()):
+        r = st.resolve(state)
+        no_geom = not (getattr(r, "cuboids", None) or [])
+        if isinstance(r, assets_mod.Unresolved) or no_geom:
+            expected[cell] = (state, str(getattr(r, "reason", None)
+                                         or getattr(r, "placeholder", "") or "no model geometry"))
+    if len(expected) < 5:
+        check("A8 every model-less cell named in render.json", False,
+              f"only {len(expected)} such cells — check not meaningful")
+        return
+
+    jpath = os.path.join(OUT, "acc_fakery.json")
+    code, log = cli("build", "--module", MODULE, "--paint", "verdict",
+                    "--json", jpath, "--out", os.path.join(OUT, "acc_fakery.png"))
+    if code != 0 or not os.path.exists(jpath):
+        check("A8 every model-less cell named in render.json", False, f"exit={code} {log[:200]}")
+        return
+    doc = load_json(jpath)
+    counts = doc.get("counts", {})
+    keys = ("placeholder", "unresolved", "unrenderable", "faceless")
+    reported = sum(int(counts.get(k, 0) or 0) for k in keys)
+    named = {(c.get("x"), c.get("y"), c.get("z"))
+             for c in doc.get("cells", []) if c.get("kind") in keys}
+    with_reason = [c for c in doc.get("cells", [])
+                   if c.get("kind") in keys and (c.get("reason") or c.get("error"))]
+    caption = str((doc.get("meta") or {}).get("caption", ""))
+    bad = []
+    if reported < len(expected):
+        bad.append(f"counts name {reported} model-less cells, {len(expected)} exist "
+                   f"(e.g. {expected[next(iter(expected))][0]})")
+    if len(named) < len(expected):
+        bad.append(f"only {len(named)} of {len(expected)} appear in render.json cells[] with a "
+                   f"placeholder-kind entry")
+    if len(with_reason) < len(expected):
+        bad.append(f"only {len(with_reason)} of {len(expected)} carry a reason")
+    for k in keys:
+        if f"{k}={counts.get(k, 0)}" not in caption:
+            bad.append(f"caption omits {k}=<n> (counts say {counts.get(k)})")
+    wrong = [s for s, r in expected.values() if "block entity" in r.lower()]
+    if wrong:
+        bad.append(f"reason text calls a non-block-entity block a 'block entity': {wrong[0]}")
+    check("A8 every model-less cell named in render.json", not bad,
+          "; ".join(bad[:3]) or f"{len(expected)} model-less cells, all named with reasons")
+
+
 CHECKS = [a1_pixel_truth, a2_level_sets, a3_cullface, a4_module_site,
-          a5_reasons_and_caption, a6_terrain_elevation, a7_frozen_room_state]
+          a5_reasons_and_caption, a6_terrain_elevation, a7_frozen_room_state,
+          a8_no_undrawn_cell_unreported]
 
 
 def tamper_check():
