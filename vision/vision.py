@@ -43,7 +43,6 @@ def cmd_terrain(args) -> int:
     x0, x1, z0, z1 = args.x0, args.x1, args.z0, args.z1
     y0 = args.y_min if args.y_min is not None else 0
     y1 = args.y_max if args.y_max is not None else 255
-    blocks, names = None, None
     _here = os.path.dirname(os.path.abspath(__file__))
     parent = os.path.dirname(_here)
     for p in (parent, _here):
@@ -52,9 +51,18 @@ def cmd_terrain(args) -> int:
     import worldscan
     blocks, _names = worldscan.read_box(args.region_dir, x0, x1, z0, z1, y0, y1)
     blocks = {(x - x0, y, z - z0): s for (x, y, z), s in blocks.items()}
-    img = terrain.render_png(blocks, (x1 - x0 + 1, z1 - z0 + 1))
+    w, h = x1 - x0 + 1, z1 - z0 + 1
+    img, doc = terrain.render(blocks, (w, h), _stack(), box=(x0, x1, z0, z1))
     out = args.out or _auto_out("out", "terrain", "plan")
+    os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
     img.save(out)
+    if args.json:
+        os.makedirs(os.path.dirname(args.json) or ".", exist_ok=True)
+        with open(args.json, "w") as fh:
+            json.dump(doc, fh)
+        print(args.json)
+    print(f"terrain: box x {x0}..{x1} z {z0}..{z1}, y {doc['y_min']}..{doc['y_max']}, "
+          f"water columns {doc['water_cells']}")
     print(out)
     return 0
 
@@ -254,6 +262,7 @@ def main(argv=None) -> int:
     t.add_argument("z0", type=int); t.add_argument("z1", type=int)
     t.add_argument("--y-min", dest="y_min", type=int, default=None)
     t.add_argument("--y-max", dest="y_max", type=int, default=None)
+    t.add_argument("--json", default=None)
     t.add_argument("--out", default=None)
     t.set_defaults(fn=cmd_terrain)
 

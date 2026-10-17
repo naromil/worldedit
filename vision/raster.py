@@ -429,9 +429,15 @@ def _hex_rgba(col):
 
 
 def annotate(img, caption: str = "", legend_key: dict | None = None, pad: int = 6,
-             bg=(18, 18, 22, 255), fg=(225, 225, 232, 255)):
-    """-> `img` with a caption strip (and the verdict colour key, when given)
-    appended below it. Text uses PIL's built-in default font — no new dependency."""
+             bg=(18, 18, 22, 255), fg=(225, 225, 232, 255), overlay: bool = False):
+    """-> `img` with a caption strip (and the verdict colour key, when given).
+
+    overlay=False appends the strip below the render (the build view). overlay=True
+    draws it on top of the image's lower edge instead, keeping the image's own
+    width/height == the rendered grid — which is what a caller that measures pixel
+    positions against that grid needs (the terrain view). Text uses PIL's built-in
+    default font — no new dependency.
+    """
     if Image is None or (not caption and not legend_key):
         return img
     from PIL import ImageDraw, ImageFont
@@ -442,10 +448,16 @@ def annotate(img, caption: str = "", legend_key: dict | None = None, pad: int = 
     lines = _wrap_text(caption, max(16, (img.width - 2 * pad) // cw)) if caption else []
     legend_key = dict(legend_key or {})
     strip = pad + len(lines) * lh + (lh if legend_key else 0) + pad
-    out = Image.new("RGBA", (img.width, img.height + strip), bg)
-    out.paste(img, (0, 0))
+    if overlay:
+        panel = Image.new("RGBA", (img.width, strip), tuple(bg))
+        out = img.copy()
+        out.alpha_composite(panel, (0, img.height - strip))
+        y = img.height - strip + pad
+    else:
+        out = Image.new("RGBA", (img.width, img.height + strip), tuple(bg[:3]) + (255,))
+        out.paste(img, (0, 0))
+        y = img.height + pad
     dr = ImageDraw.Draw(out)
-    y = img.height + pad
     for ln in lines:
         dr.text((pad, y), ln, fill=fg, font=font)
         y += lh
