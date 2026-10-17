@@ -139,20 +139,34 @@ def cmd_build(args) -> int:
         composite = scene_mod.overlay(sc, base_sc, base=(0, 0, 0))
     else:
         composite = sc
-    flagged = verdict_mod.verdicts(sc.blocks, existing, stack=stack, base_y=by0)
+    compare = bool(existing)
+    flagged = verdict_mod.verdicts(sc.blocks, existing, stack=stack, base_y=by0,
+                                   compare=compare)
 
     img, meta = raster.render(
         composite, raster.Camera(yaw=yaw, px_per_block=args.px_per_block),
         paint=args.paint, ss=args.ss, scale=args.scale,
         only_y=args.only_, arrows=args.arrows,
         verdicts=flagged if args.paint == "verdict" else None)
+    payload = verdict_mod.render_json(sc.blocks, existing, flagged, meta, stack=stack,
+                                      compare=compare, existing_drawn=len(composite.ghost))
+    legend_key = {}
+    if args.paint == "verdict":
+        seen = {c["kind"] for c in payload["cells"]}
+        legend_key = {k: v for k, v in raster.legend().items() if k in seen}
+    caption = _caption(label, sc, args, payload["counts"], site_label, anchor,
+                       len(stack.source_names))
+    if caption or legend_key:
+        img = raster.annotate(img, caption, legend_key)
+    meta.update({"label": label, "caption": caption, "legend": legend_key,
+                 "w": img.width, "h": img.height,
+                 "asset_sources": stack.source_names})
+    payload["meta"] = meta
     out = args.out or _auto_out("out", os.path.splitext(label)[0], yaw)
     os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
     img.save(out)
 
     if args.json:
-        payload = verdict_mod.render_json(sc.blocks, existing, flagged,
-                                          {"label": label, **meta}, stack=stack)
         os.makedirs(os.path.dirname(args.json) or ".", exist_ok=True)
         with open(args.json, "w") as fh:
             json.dump(payload, fh, indent=1)
@@ -167,8 +181,35 @@ def cmd_build(args) -> int:
     else:
         print(f"resolution: clean ({len(sc.palette)} states)")
     print(f"site: {site_label}, {len(existing)} existing cells")
+    print("approximations: "
+          + ", ".join(f"{k}={payload['counts'].get(k, 0)}" for k in
+                      ("placeholder", "unrenderable", "faceless", "unresolved",
+                       "state_mismatch", "collide", "unsupported")))
     print(out)
     return 0
+
+
+def _caption(label, sc, args, counts, site_label, anchor, n_sources):
+    """The caption strip text: file, dims, offset, camera, ss, and every
+    approximation this render made (PRD §5.1 annotations, G6 no silent lies)."""
+    (bx0, by0, bz0), (bx1, by1, bz1) = sc.bounds()
+    dims = (bx1 - bx0 + 1, by1 - by0 + 1, bz1 - bz0 + 1)
+    return " | ".join([
+        f"vision build — {label}",
+        f"dims {dims[0]}x{dims[1]}x{dims[2]}, design bounds "
+        f"{bx0},{by0},{bz0}..{bx1},{by1},{bz1}",
+        f"design->world offset {anchor if anchor else 'none'}",
+        f"camera orthographic yaw={args.yaw} px_per_block={args.px_per_block:g} "
+        f"scale={args.scale:g} ss={args.ss} paint={args.paint}",
+        f"site {site_label}",
+        "approximations: "
+        + ", ".join(f"{k}={counts.get(k, 0)}" for k in
+                    ("placeholder", "unrenderable", "faceless", "unresolved",
+                     "state_mismatch", "collide", "unsupported")),
+        "tinted faces use the fixed plains biome colour (P2 deferral); connected "
+        "textures (CTM) are not emulated — every texture is sampled per face from "
+        f"{n_sources} asset sources",
+    ])
 
 
 # ------------------------------------------------------------------- parser

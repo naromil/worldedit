@@ -29,6 +29,31 @@ FACE_SHADE = {"up": 1.0, "down": 0.5, "north": 0.8, "south": 0.8,
               "west": 0.6, "east": 0.6}
 YAW_PRESETS = ("plan", "NE", "NW", "SE", "SW")
 
+# --paint verdict: one colour per kind. The key is rendered into the image and
+# mirrored in render.json's meta.legend, so a picture is never read colour-blind.
+VERDICT_COLORS = {
+    "already_in_world": (120, 200, 140, 255),
+    "state_mismatch": (255, 64, 200, 255),
+    "collide": (255, 96, 96, 255),
+    "unsupported": (255, 176, 64, 255),
+    "unresolved": (170, 80, 240, 255),
+    "unrenderable": (150, 150, 170, 255),
+    "faceless": (200, 120, 90, 255),
+    "placeholder": (110, 110, 140, 255),
+    "inferred": (90, 170, 255, 255),
+    "mirror": (255, 240, 90, 255),
+    "ok": (255, 255, 255, 255),
+}
+
+
+def hex_color(rgba) -> str:
+    return "#%02x%02x%02x" % tuple(rgba[:3])
+
+
+def legend() -> dict:
+    """-> {kind: '#rrggbb'} key for the verdict paint modes, in report order."""
+    return {k: hex_color(v) for k, v in VERDICT_COLORS.items()}
+
 
 def _basis(yaw: str):
     """-> (right[3], up[3], depth[3]) unit vectors in block space.
@@ -204,13 +229,18 @@ def _flat_quad(quad2d, tile, canvas, ox, oy, shade, alpha, desat, cellrect):
 # ---------------------------------------------------------------- main
 
 def render(scene, cam: Camera, paint: str = "material", ss: int = 1, scale: float = 1.0,
-           only_y: int | None = None, arrows: bool = False, verdicts: dict | None = None):
+           only_y: int | None = None, arrows: bool = False, verdicts: dict | None = None,
+           slice_y: int | None = None, caption: str = "", legend_key: dict | None = None,
+           center=None, span: float | None = None):
     """-> (PIL Image, meta dict).
 
     scene: Scene (blocks, stack, ghost set, origin offsets)
     paint: 'material' | 'verdict' | 'state'
     ss:    1 | 2 | 4 supersampling then downscale.
     only_y: restrict to a design level (the level below renders ghosted).
+    slice_y: clip everything above this level (see inside a room).
+    caption/legend_key: text strip + verdict colour key drawn into the image.
+    center/span: override the auto-fit with an explicit clip box, in blocks.
     """
     blocks = scene.blocks
     if not blocks:
@@ -224,9 +254,11 @@ def render(scene, cam: Camera, paint: str = "material", ss: int = 1, scale: floa
 
     # project all 8 corners; painter sort the CELLS
     cells = sorted(blocks, key=lambda c: cam.cell_depth(c))
+    if slice_y is not None:
+        cells = [c for c in cells if c[1] <= slice_y]
     if only_y is not None:
         cells = [c for c in cells if c[1] == only_y] + \
-                sorted((c for c in blocks if c[1] < only_y),
+                sorted((c for c in cells if c[1] < only_y),
                        key=lambda c: cam.cell_depth(c))
 
     allpts = []
@@ -241,6 +273,11 @@ def render(scene, cam: Camera, paint: str = "material", ss: int = 1, scale: floa
     us = [p[0] for p in allpts]; vs = [p[1] for p in allpts]
     umin, umax = min(us), max(us)
     vmin, vmax = min(vs), max(vs)
+    if center is not None and span:
+        # explicit clip box: `span` blocks across, centred on `center`
+        cu, cv = project(cam, tuple(center))
+        umin, umax = cu - span / 2, cu + span / 2
+        vmin, vmax = cv - span / 2, cv + span / 2
 
     ppb = cam.ppb * scale * ss
     W = int(math.ceil((umax - umin) * ppb)) + 2 * ss
@@ -250,15 +287,6 @@ def render(scene, cam: Camera, paint: str = "material", ss: int = 1, scale: floa
     def to_px(uv):
         # v grows downward on the canvas: flip
         return ((uv[0] - umin) * ppb + ss, (vmax - uv[1]) * ppb + ss)
-
-    VERDICT_COLORS = {
-        "collide": (255, 96, 96, 255),
-        "unsupported": (255, 176, 64, 255),
-        "unresolved": (170, 80, 240, 255),
-        "inferred": (90, 170, 255, 255),
-        "mirror": (255, 240, 90, 255),
-        "ok": (255, 255, 255, 255),
-    }
 
     # stack + tex used to draw
     stack = scene.stack
@@ -374,9 +402,59 @@ def render(scene, cam: Camera, paint: str = "material", ss: int = 1, scale: floa
     out = canvas.to_pil()
     if ss > 1:
         out = out.resize((max(1, W // ss), max(1, H // ss)), Image.Resampling.LANCZOS)
+    if caption or legend_key:
+        out = annotate(out, caption, legend_key)
     meta = {"cells": len(cells), "w": out.width, "h": out.height,
             "yaw": cam.yaw, "paint": paint, **drawmeta}
+    if caption:
+        meta["caption"] = caption
+    if legend_key:
+        meta["legend"] = dict(legend_key)
     return out, meta
+
+
+def _wrap_text(text, width: int) -> list:
+    import textwrap
+    lines: list = []
+    for para in str(text).split("\n"):
+        lines.extend(textwrap.wrap(para, width) or [""])
+    return lines
+
+
+def _hex_rgba(col):
+    h = str(col).lstrip("#")
+    if len(h) == 3:
+        h = "".join(c * 2 for c in h)
+    return (int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16), 255)
+
+
+def annotate(img, caption: str = "", legend_key: dict | None = None, pad: int = 6,
+             bg=(18, 18, 22, 255), fg=(225, 225, 232, 255)):
+    """-> `img` with a caption strip (and the verdict colour key, when given)
+    appended below it. Text uses PIL's built-in default font — no new dependency."""
+    if Image is None or (not caption and not legend_key):
+        return img
+    from PIL import ImageDraw, ImageFont
+    font = ImageFont.load_default()
+    box = font.getbbox("M")
+    cw = max(1, box[2] - box[0])
+    lh = max(10, font.getbbox("Ag")[3] + 5)
+    lines = _wrap_text(caption, max(16, (img.width - 2 * pad) // cw)) if caption else []
+    legend_key = dict(legend_key or {})
+    strip = pad + len(lines) * lh + (lh if legend_key else 0) + pad
+    out = Image.new("RGBA", (img.width, img.height + strip), bg)
+    out.paste(img, (0, 0))
+    dr = ImageDraw.Draw(out)
+    y = img.height + pad
+    for ln in lines:
+        dr.text((pad, y), ln, fill=fg, font=font)
+        y += lh
+    x = pad
+    for kind, col in legend_key.items():
+        dr.rectangle([x, y + 1, x + 9, y + 10], fill=_hex_rgba(col))
+        dr.text((x + 12, y), kind, fill=fg, font=font)
+        x += 12 + cw * (len(kind) + 2)
+    return out
 
 
 def _solid_tile(rgba):
