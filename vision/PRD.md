@@ -191,14 +191,110 @@ and build both usable at a 256-block box without swapping tools.
 
 **P1** — R9 `--arrows` orientation annotation. R10 `--only y=N` single-level view with the
 level below ghosted. R11 mirror-diff highlight. R12 `unrenderable`/block-entity
-placeholder labels. R13 `--ss` supersampling and `--scale`.
+placeholder labels. R13 `--ss` supersampling and `--scale`. R14 **no prompts**: every
+parameter defaulted from the artifact (§5.2), the only required argument being the input.
+R15 `--levels` contact sheet. R16 `--slice y=N` section view. R17 `--paint state`.
 
 **P2 (defer)** — biome-correct tints (needs `colormap/*.png` + a biome map), CTM
 emulation, a diff mode between two `.schem` revisions, animated texture frames.
 
 ---
 
-## 5. Interfaces (draft, to be fixed before implementation)
+## 5. Features, workflow, interfaces
+
+### 5.1 Feature list
+
+**Views**
+
+| view | flag | what it answers |
+|---|---|---|
+| terrain | `terrain <region> x0 x1 z0 z1` | where does this hill/water/cliff start; where would I cut or terrace |
+| build | `build` (default) | what will this look like when it is pasted |
+| plan | `--yaw plan` | top-down footprint of the whole design |
+| level | `--only y=N` | just this storey's blocks — did I put the right thing in the right cell |
+| section | `--slice y=N` | clip everything above N: see the inside of a room normally hidden by its ceiling |
+| level sheet | `--levels` | every level as a numbered tile in **one** PNG, for scanning a vertical |
+
+**Paint modes** `--paint material | verdict | state`
+material = real textures; verdict = the four verdicts (collide / unsupported /
+unresolved / inferred) plus the mirror-diff highlight; state = flat colour per
+*state string*, so two blocks that look identical but differ in a property (`facing`,
+`occupied`, oxidation) come out in different colours.
+
+**Annotations** `--arrows` (facing / axis / hinge / rotation), labels for unrenderable
+and block-entity cells, collision pins, and a caption strip carrying the file, dims,
+offset, camera, ss, and every approximation the render made.
+
+**Output** one PNG per view plus `render.json`: per-cell verdicts with reasons, the
+unresolved list, camera parameters, dims/offset, and the asset-stack provenance
+(which jar/pack each texture came from).
+
+**Camera** `--yaw NE|NW|SE|SW|plan|all` (default `all` — four PNGs in one run, which is
+also how a symmetry read gets made), `--pitch`, `--scale` (px per block), auto-fit to the
+box unless `--center/--span` is given, clip box, `--ss 1|2|4`.
+
+### 5.2 Workflow — the tool never asks a question
+
+Every parameter is a flag, and its default is **derived from the artifact**, because the
+artifacts already know their own geometry and their own site:
+
+| parameter | default source, in order |
+|---|---|
+| dimensions W, H, L | the `.schem`/`.nbt` own header (`verify.decode` → `dims`); or the build module's `W, H, L` constants |
+| design → world mapping | the build module's `X0, Y0, Z0` (+ `ORIGIN`) — the exact mapping `existing_blocks()` already applies |
+| region dir + site box | the build module's `REGION_DIR` and box; else `--site`; else the last player position out of `level.dat` |
+| walk / ground level | the build module's `FLOOR_Y`, else the terrain heightmap's mode |
+| camera | auto-fit the whole box, orthographic, at all four yaws |
+
+Nothing is prompted, so it is scriptable and I can run it without a human in the loop.
+The one command that covers the common case points at the build script, which means the
+render, the assertion results and the shipped file all come out of a single run:
+
+```sh
+cd ~/Tools/worldedit
+python3 vision/vision.py build --script builds/library_gallery_above_and_beyond.py
+#  → vision/out/library_gallery_above_and_beyond_{ne,nw,se,sw,plan}.png
+#    vision/out/library_gallery_above_and_beyond.json
+#  prints: dims 23x15x15, offset ..., 4 collisions, 0 unresolved,
+#          2 unrenderable (chest, sign), self_check: agrees
+```
+
+Variations, all additive flags on the same command:
+
+```sh
+# the triage image: paint by verdict instead of material
+python3 vision/vision.py build --script builds/library_gallery_above_and_beyond.py --paint verdict
+
+# one storey, with the site's own blocks ghosted behind it
+python3 vision/vision.py build --script builds/... --only y=127 --ghost existing
+
+# a bare file with no build script: you supply dims implicitly (its header) and the site
+python3 vision/vision.py build --schem "$SCHEM/ab_library_gallery.schem" \
+        --site "$REGION" -119 119 313 --yaw NE --arrows
+
+# terrain only
+python3 vision/vision.py terrain "$REGION" -256 -1 -64 191 --out vision/out/site.png
+```
+
+For a build script the run also **executes that script's own `self_check()`** and prints
+its result next to the render's, so the picture and the assertion are guaranteed to be the
+same data. Where they disagree, that is a bug in one of them — investigate, don't relax
+(the same rule as A2).
+
+### 5.3 "Layer by layer" is four different things — keep them apart
+
+| mode | what it is | use it for |
+|---|---|---|
+| `--yaw plan` | 2D orthographic footprint, per level or of the whole design | reading a layout like a floor plan |
+| `--only y=N` | 3D view of **only** level N's cells, level N-1 ghosted for support context | checking one storey's furniture and its support |
+| `--slice y=N` | 3D view with everything above N clipped away | seeing inside a room whose ceiling would hide it |
+| `--levels` | one PNG per level, tiled into a numbered contact sheet | scanning a vertical in one look |
+| `preview.py` | the existing ASCII level dump | stays: it is the low-fidelity oracle A1 checks the render against |
+
+Plans are stored per level, so `--levels` and `--levels --paint verdict` give the fastest
+"where did this go wrong" pass over a whole build.
+
+### 5.4 Interfaces (draft, to be fixed before implementation)
 
 ```python
 # assets.py
@@ -225,10 +321,16 @@ def verdicts(design: dict, existing: dict, mirror_axis: int | None = None
 
 # vision.py
 #   vision terrain <region_dir> <x0> <x1> <z0> <z1> [--y-min N --y-max N] [--out p.png]
-#   vision build   (--schem F | --nbt F | --script M | --module M:build)
+#   vision build   (--schem F | --nbt F | --script M.py | --module M:build)
 #                  [--site <region_dir> <x0> <y0> <z0>] [--paint material|verdict|state]
-#                  [--ghost existing] [--arrows] [--only y=N] [--yaw NE|NW|SE|SW|plan]
-#                  [--ss 1|2|4] [--json out/render.json] [--out out/x.png]
+#                  [--ghost existing|off] [--arrows] [--only y=N] [--slice y=N]
+#                  [--levels] [--yaw NE|NW|SE|SW|plan|all] [--pitch D] [--scale N]
+#                  [--center x,y,z] [--span N] [--ss 1|2|4] [--json out/render.json]
+#                  [--out out/x.png]
+#   vision cells   (same input flags as `build`, no image)
+#
+# Every flag has a default derived from the artifact (5.2); the only required argument
+# is the input itself. Nothing is prompted.
 ```
 
 ---

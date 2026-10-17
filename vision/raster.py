@@ -1,0 +1,416 @@
+"""raster.py — orthographic quads rasterizer for block scenes.
+
+A Scene (see scene.py) pairs a sparse block map {(x,y,z)->state} with the Stack
+that resolves each state into cuboids. This module:
+
+  * projects cuboid faces into one of five cameras (plan / NE / NW / SE / SW);
+  * sorts whole CELLS by depth along the camera direction (cuboids never
+    interpenetrate across cells, so cell ordering is exact — PRD §3.3);
+  * culls faces against the sampled neighbour cell via each face's `cullface`;
+  * shades flat: up 1.0 down 0.5 N/S 0.8 E/W 0.6 (the game's own factors);
+  * ghosts (desaturate + alpha) whatever the caller marks as background, i.e.
+    the site's existing blocks under a design.
+"""
+from __future__ import annotations
+
+import math
+
+import numpy as np
+
+try:
+    from PIL import Image, ImageDraw
+except ImportError:  # pragma: no cover — Pillow is a verified dependency
+    Image = None
+
+import assets as assets_mod
+import tex as tex_mod
+
+FACE_SHADE = {"up": 1.0, "down": 0.5, "north": 0.8, "south": 0.8,
+              "west": 0.6, "east": 0.6}
+YAW_PRESETS = ("plan", "NE", "NW", "SE", "SW")
+
+
+def _basis(yaw: str):
+    """-> (right[3], up[3], depth[3]) unit vectors in block space.
+
+    The camera looks along `d` (pointing from the scene INTO the camera), so
+    block positions with larger d·p are nearer the camera and paint later.
+    up[1] > 0 so y up on screen stays up.
+    """
+    if yaw == "plan":
+        # top-down: +x right, +z DOWN on screen (so north is at the top),
+        # +y = nearer camera
+        return (1, 0, 0), (0, 0, -1), (0, 1, 0)
+    # A yaw names the compass direction the camera LOOKS AT: NE means looking
+    # toward +x,-z (from the south-west), NW → -x,-z, SE → +x,+z, SW → -x,+z.
+    look = {"NE": (1, 0, -1), "NW": (-1, 0, -1), "SE": (1, 0, 1), "SW": (-1, 0, 1)}[yaw]
+    d = np.array((look[0], 0.8, look[2]), float)  # 0.8 ≈ tan(35.264°)×sqrt(2)… tuned below
+    d[1] = 1.0                                    # elevation fixed: d=(±1,1,±1)/√3 isometric
+    d /= np.linalg.norm(d)                        # view direction INTO the camera
+    r = np.array((-float(look[2]), 0, float(look[0])), float)
+    r /= np.linalg.norm(r)
+    u = np.cross(r, d)   # points screen-UP: (-x_r)*d cross… sign checked by smoke
+    return tuple(r), tuple(u), tuple(d)
+
+
+class Camera:
+    def __init__(self, yaw: str = "NE", px_per_block: float = 12.0, scale: float = 1.0):
+        assert yaw in YAW_PRESETS, yaw
+        self.yaw = yaw
+        self.ppb = float(px_per_block)
+        self.scale = float(scale)
+
+    def footprint(self):
+        """How many screen px one block spans horizontally/vertically."""
+        r, u, _d = _basis(self.yaw)
+        return (sum(abs(v) for v in r), sum(abs(v) for v in u))
+
+    def cell_depth(self, cell):
+        _r, _u, d = _basis(self.yaw)
+        x, y, z = cell
+        return d[0] * x + d[1] * y + d[2] * z
+
+
+def project(cam: Camera, p):
+    r, u, _ = _basis(cam.yaw)
+    return (r[0] * p[0] + r[1] * p[1] + r[2] * p[2],
+            u[0] * p[0] + u[1] * p[1] + u[2] * p[2])
+
+
+class Canvas:
+    def __init__(self, w, h, bg=(24, 24, 28, 255)):
+        self.w, self.h = int(w), int(h)
+        self.img = np.zeros((self.h, self.w, 4), np.uint8)
+        self.img[..., :3] = bg[:3]
+        self.img[..., 3] = 255
+        self.mask = np.zeros((self.h, self.w), bool)   # occupied-pixel coverage
+
+    def blit(self, x0, y0, arr, alpha=1.0, desat=0.0):
+        h, w = arr.shape[:2]
+        xs0, ys0 = max(0, int(x0)), max(0, int(y0))
+        xs1, ys1 = min(self.w, int(x0) + w), min(self.h, int(y0) + h)
+        if xs1 <= xs0 or ys1 <= ys0:
+            return
+        src = arr[ys0 - y0:ys1 - y0, xs0 - x0:xs1 - x0].astype(np.float32)
+        if desat:
+            lum = src[..., :3] @ np.array([0.299, 0.587, 0.114], np.float32)
+            lum = lum[..., None]
+            src[..., :3] = src[..., :3] * (1 - desat) + lum * desat
+        if alpha < 1.0:
+            src[..., 3] *= alpha
+        dst = self.img[ys0:ys1, xs0:xs1].astype(np.float32)
+        a = src[..., 3:4] / 255.0
+        self.img[ys0:ys1, xs0:xs1] = (src * a + dst * (1 - a)).astype(np.uint8)
+        self.mask[ys0:ys1, xs0:xs1] |= a[..., 0] > 0.05
+
+    def draw_line(self, p0, p1, color=(255, 80, 80, 255), w=1):
+        if Image is None:
+            return
+        img = Image.fromarray(self.img.copy(), "RGBA")
+        dr = ImageDraw.Draw(img)
+        dr.line([p0, p1], fill=color, width=w)
+        self.img = np.array(img)
+        self.mask |= np.zeros(self.mask.shape, bool)    # keep dtype/writability
+
+    def to_pil(self):
+        return Image.fromarray(self.img, "RGBA")
+
+
+# ---------------------------------------------------------------- faces
+
+def _corners(face, lo, hi):
+    """4 corners of the named face of a (lo,hi) box in 1/16 units."""
+    x0, y0, z0 = lo
+    x1, y1, z1 = hi
+    c = {
+        "down":  ((x0, y0, z0), (x1, y0, z0), (x1, y0, z1), (x0, y0, z1)),
+        "up":    ((x0, y1, z0), (x1, y1, z0), (x1, y1, z1), (x0, y1, z1)),
+        "north": ((x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0)),
+        "south": ((x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1)),
+        "west":  ((x0, y0, z0), (x0, y0, z1), (x0, y1, z1), (x0, y1, z0)),
+        "east":  ((x1, y0, z0), (x1, y0, z1), (x1, y1, z1), (x1, y1, z0)),
+    }
+    return c[face]
+
+
+def _flat_quad(quad2d, tile, canvas, ox, oy, shade, alpha, desat):
+    """Fill an axis-aligned projected quad (it always is: ortho camera, axis-aligned box).
+
+    `quad2d` is 4 (u, v) screen-coord points; tile is (h, w, 4)."""
+    us = [p[0] for p in quad2d]
+    vs = [p[1] for p in quad2d]
+    u0, u1 = min(us), max(us)
+    v0, v1 = min(vs), max(vs)
+    if u1 - u0 < 1e-6 or v1 - v0 < 1e-6:
+        # Edge-on plane (thin model faces seen from the side): still occupies a
+        # 1px line in the projection — the game shows cursor-thin silhouettes
+        # for chains/panes viewed exactly edge-on. Draw as a 1-px line.
+        wpx = hpx = 1
+        u0, v0 = us[0], vs[0]
+    else:
+        wpx = max(1, int(round(u1 - u0)))
+        hpx = max(1, int(round(v1 - v0)))
+    tile2 = tile
+    if tile2.shape[:2] != (hpx, wpx):
+        if hpx == 1 and wpx == 1:
+            # edge-on both axes: pick the most opaque pixel of the strip — a
+            # squashed chain/pane face is transparent almost everywhere, so
+            # average-with-resize would drop it entirely
+            a = tile2[..., 3]
+            flat = tile2.reshape(-1, 4)
+            idx = int(np.argmax(flat[:, 3]))
+            tile2 = flat[idx:idx + 1][None, :, :]      # → (1,1,4)
+        elif tile2.shape[0] > 1 and wpx == 1 and hpx > 1:
+            # edge-on vertical plane: one pixel wide — sample the texture's
+            # central column (a chain's stroke runs through it), not the whole
+            # squashed image (which is mostly transparent)
+            mid = tile2.shape[1] // 2
+            tile2 = tile2[:, mid:mid + 1]
+        elif tile2.shape[1] > 1 and hpx == 1 and wpx > 1:
+            midr = tile2.shape[0] // 2
+            tile2 = tile2[midr:midr + 1, :]
+        else:
+            img = Image.fromarray(tile2, "RGBA").resize((wpx, hpx), Image.Resampling.NEAREST)
+            tile2 = np.asarray(img)
+    if tile2.dtype != np.uint8:
+        tile2 = tile2.astype(np.uint8)
+    mul = np.array([shade, shade, shade, 1.0], np.float32)
+    tile2 = np.clip(tile2.astype(np.float32) * mul, 0, 255).astype(np.uint8)
+    sx = round(u0) + ox
+    sy = round(v0) + oy
+    canvas.blit(sx, sy, tile2, alpha=alpha, desat=desat)
+    return (sx, sy, wpx, hpx)
+
+
+# ---------------------------------------------------------------- main
+
+def render(scene, cam: Camera, paint: str = "material", ss: int = 1, scale: float = 1.0,
+           only_y: int | None = None, arrows: bool = False, verdicts: dict | None = None):
+    """-> (PIL Image, meta dict).
+
+    scene: Scene (blocks, stack, ghost set, origin offsets)
+    paint: 'material' | 'verdict' | 'state'
+    ss:    1 | 2 | 4 supersampling then downscale.
+    only_y: restrict to a design level (the level below renders ghosted).
+    """
+    blocks = scene.blocks
+    if not blocks:
+        img = Image.new("RGBA", (64, 64), (24, 24, 28, 255))
+        return img, {"cells": 0, "w": 64, "h": 64}
+
+    # camera basis + pixel positions of every block corner; an explicit yaw on
+    # this Camera wins; otherwise the scene's stored yaw
+    cam = Camera(cam.yaw, px_per_block=cam.ppb, scale=scale)
+    r, u, d = _basis(cam.yaw)
+
+    # project all 8 corners; painter sort the CELLS
+    cells = sorted(blocks, key=lambda c: cam.cell_depth(c))
+    if only_y is not None:
+        cells = [c for c in cells if c[1] == only_y] + \
+                sorted((c for c in blocks if c[1] < only_y),
+                       key=lambda c: cam.cell_depth(c))
+
+    allpts = []
+    for c in cells:
+        for sx in (0, 1):
+            for sy in (0, 1):
+                for sz in (0, 1):
+                    allpts.append(project(cam, (c[0] + sx, c[1] + sy, c[2] + sz)))
+    if not allpts:
+        img = Image.new("RGBA", (64, 64), (24, 24, 28, 255))
+        return img, {"cells": 0, "w": 64, "h": 64}
+    us = [p[0] for p in allpts]; vs = [p[1] for p in allpts]
+    umin, umax = min(us), max(us)
+    vmin, vmax = min(vs), max(vs)
+
+    ppb = cam.ppb * scale * ss
+    W = int(math.ceil((umax - umin) * ppb)) + 2 * ss
+    H = int(math.ceil((vmax - vmin) * ppb)) + 2 * ss
+    canvas = Canvas(W, H)
+
+    def to_px(uv):
+        # v grows downward on the canvas: flip
+        return ((uv[0] - umin) * ppb + ss, (vmax - uv[1]) * ppb + ss)
+
+    VERDICT_COLORS = {
+        "collide": (255, 96, 96, 255),
+        "unsupported": (255, 176, 64, 255),
+        "unresolved": (170, 80, 240, 255),
+        "inferred": (90, 170, 255, 255),
+        "mirror": (255, 240, 90, 255),
+        "ok": (255, 255, 255, 255),
+    }
+
+    # stack + tex used to draw
+    stack = scene.stack
+    t = tex_mod.Tex(stack)
+
+    ghost = scene.ghost if hasattr(scene, "ghost") else set()
+    origin = scene.origin if hasattr(scene, "origin") else (0, 0, 0)
+    drawmeta = {"drawn": 0, "culled": 0, "placeholders": 0, "faceless": 0}
+
+    # faces a camera can never see, by yaw = direction the camera LOOKS AT
+    INVISIBLE_FACES = {
+        "plan": {"down"},
+        "NE": {"north", "east", "down"},     # looking toward +x,-z: sees S & W faces
+        "NW": {"north", "west", "down"},     # looking toward -x,-z: sees S & E faces
+        "SE": {"south", "east", "down"},     # looking toward +x,+z: sees N & W faces
+        "SW": {"south", "west", "down"},     # looking toward -x,+z: sees N & E faces
+    }
+    hidden = INVISIBLE_FACES[cam.yaw]
+
+    occupied = set(blocks) | (scene.other if hasattr(scene, "other") else set())
+    dirmap = {"down": (0, -1, 0), "up": (0, 1, 0),
+              "north": (0, 0, -1), "south": (0, 0, 1),
+              "west": (-1, 0, 0), "east": (1, 0, 0)}
+
+    for cell in cells:
+        state = blocks[cell]
+        is_ghost = cell in ghost
+        res = stack.resolve(state)
+        gx, gy, gz = cell[0] + origin[0], cell[1] + origin[1], cell[2] + origin[2]
+
+        if isinstance(res, assets_mod.Unresolved):
+            # draw a small unresolved marker: translucent voxel
+            _flat_ghost_voxel(canvas, cam, (gx, gy, gz), (160, 60, 220, 160), to_px, project)
+            drawmeta["drawn"] += 1
+            continue
+
+        # cullface: skip each face whose neighbour cell is occupied
+        for cub in res.cuboids:
+            if res.placeholder and not cub.faces:
+                continue
+            for fname, fc in cub.faces.items():
+                if fname in hidden:
+                    drawmeta["culled"] += 1
+                    continue
+                if fc.cullface:
+                    nbg = (cell[0] + dirmap[fname][0], cell[1] + dirmap[fname][1],
+                           cell[2] + dirmap[fname][2])
+                    if nbg in occupied:
+                        drawmeta["culled"] += 1
+                        continue
+                texn = fc.texture
+                uv = fc.uv or (0, 0, 16, 16)
+                if paint == "verdict":
+                    v = (verdicts or {}).get(cell)
+                    kind = v[0] if v else "ok"
+                    rgb = VERDICT_COLORS.get(kind, VERDICT_COLORS["ok"])
+                    tile = _solid_tile(rgb)
+                    shade = 1.0
+                elif paint == "state":
+                    idx = hash(state.rsplit(":", -1)[-1]) % 6
+                    tile = _solid_tile((*[int(x * 255) for x in
+                                          np.array([(1.,0,0),(0,1,0),(0,0,1.),(1,1,0.),(1,0,1.),(0,1,1.)][idx])], 255))
+                    shade = 1.0
+                else:
+                    tile = t.sample(texn, uv, face=fname)
+                    if tile is None:
+                        # texture hole: mid-grey, never silent
+                        tile = _solid_tile((128, 40, 40, 255))
+                    if fc.tintindex is not None:
+                        tile = tile if tile is not None else t.sample(texn, uv)
+                        tile = _apply_fixed_tint(tile, texn, t)
+                    shade = FACE_SHADE[fname] if fc.shade else 1.0
+
+                quad3 = _corners(fname, cub.from_, cub.to)
+                screenq = [to_px(project(cam, (gx + p[0] / 16, gy + p[1] / 16, gz + p[2] / 16)))
+                           for p in quad3]
+                _flat_quad(screenq, tile, canvas, 0, 0,
+                           shade=1.0 if paint != "material" else shade,
+                           alpha=0.45 if is_ghost else 1.0,
+                           desat=0.6 if is_ghost else 0.0)
+                drawmeta["drawn"] += 1
+
+        if res.placeholder:
+            # labelled placeholder voxel: dark slab top — the label lives in
+            # render.json (the cell is declared); drawing text into the PNG
+            # needs a font, so the marker stays a distinct flat colour
+            q = [to_px(project(cam, (gx + a / 16, gy + b / 16, gz + c2 / 16)))
+                 for a, b, c2 in _corners("up", (0, 0, 0), (16, 15, 16))]
+            tile = _solid_tile((70, 70, 90, 220))
+            _flat_quad(q, tile, canvas, 0, 0, shade=1.0, alpha=1.0, desat=0.0)
+            drawmeta["placeholders"] += 1
+        if res.unsupported and not res.cuboids:
+            drawmeta["faceless"] += 1
+
+        if arrows:
+            if _draw_orientation_arrow(canvas, cam, cell, state,
+                                       dict(getattr(res, "props", {}) or {}),
+                                       to_px, project):
+                drawmeta["arrows"] = drawmeta.get("arrows", 0) + 1
+
+    out = canvas.to_pil()
+    if ss > 1:
+        out = out.resize((max(1, W // ss), max(1, H // ss)), Image.Resampling.LANCZOS)
+    meta = {"cells": len(cells), "w": out.width, "h": out.height,
+            "yaw": cam.yaw, "paint": paint, **drawmeta}
+    return out, meta
+
+
+def _solid_tile(rgba):
+    a = np.empty((4, 4, 4), np.uint8)
+    a[..., 0], a[..., 1], a[..., 2] = rgba[0], rgba[1], rgba[2]
+    a[..., 3] = rgba[3]
+    return a
+
+
+def _flat_ghost_voxel(canvas, cam, cell, color, to_px, project):
+    """Top face + 2 sides, translucent — the unresolved marker."""
+    for fname in ("up", "north", "west"):
+        q = [to_px(project(cam, (cell[0] + a / 16, cell[1] + b / 16, cell[2] + c2 / 16)))
+             for a, b, c2 in _corners(fname, (0, 0, 0), (16, 16, 16))]
+        tile = np.empty((4, 4, 4), np.uint8)
+        tile[..., :] = color[0]
+        _flat_quad(q, tile, canvas, 0, 0, shade=FACE_SHADE[fname], alpha=0.6, desat=0.0)
+
+
+def _draw_orientation_arrow(canvas, cam, cell, state, props, to_px, project):
+    """Draw a red direction arrow on the cell's top face for states that carry
+    facing/axis/hinge/rotation. -> True when drawn."""
+    ORIENT_PROPS = ("facing", "axis", "hinge", "rotation", "shape")
+    if not (set(props) & set(ORIENT_PROPS)):
+        return False
+    gx, gy, gz = cell[0] + 0.5, cell[1] + 1.0, cell[2] + 0.5   # top centre
+    # direction the prop points, in block space (facing=east → +x)
+    d = (0.0, 0.0)
+    if "facing" in props:
+        d = {"north": (0, -1), "south": (0, 1), "west": (-1, 0),
+             "east": (1, 0)}.get(props["facing"], (0, 0))
+    elif "axis" in props:
+        if props["axis"] == "x":
+            d = (1, 0)
+        elif props["axis"] == "z":
+            d = (0, 1)
+    if d == (0, 0) and "hinge" not in props:
+        return False
+    tip = project(cam, (gx + d[0] * 0.38, gy, gz + d[1] * 0.38))
+    tail = project(cam, (gx - d[0] * 0.38, gy, gz - d[1] * 0.38))
+    p0 = to_px(tail)
+    p1 = to_px(tip)
+    red = (255, 60, 60, 255)
+    canvas.draw_line(p0, p1, red, max(1, int(cam.ppb * 0.08)))
+    # arrowhead: two short lines from the tip
+    import math as _m
+    ang = _m.atan2(p1[1] - p0[1], p1[0] - p0[0])
+    L = 0.28 * cam.ppb
+    for da in (2.5, -2.5):
+        canvas.draw_line(p1,
+                         (p1[0] - L * _m.cos(ang + da / 3), p1[1] - L * _m.sin(ang + da / 3)),
+                         red, max(1, int(cam.ppb * 0.06)))
+    return True
+
+
+_LEAF_RE = None
+
+def _apply_fixed_tint(tile, texname, t):
+    """P2 deferral: fixed plains-biome tint on named texture patterns."""
+    if tile is None:
+        return tile
+    base = texname.split("/")[-1]
+    if "leaves" in base or "fern" in base or "grass" in base:
+        rgb = np.asarray(t.plains_tint("foliage"), np.float32) / 255.0
+        f = tile[..., :3].astype(np.float32) / 255.0
+        f = f * rgb * 2.0
+        tile = np.concatenate([np.clip(f * 255, 0, 255).astype(np.uint8), tile[..., 3:]], -1)
+    return tile
