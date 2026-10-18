@@ -18,6 +18,8 @@ from __future__ import annotations
 
 import json
 
+import assets as assets_mod
+
 HANGING_PREFIXES = ("minecraft:chain", "create:",)   # refined below
 
 
@@ -276,10 +278,27 @@ def render_json(design: dict, existing: dict, flagged: dict, meta: dict,
     """
     cells = []
     kinds: dict = {}
+    holes: dict = {}
+
+    def missing_faces(state: str) -> list:
+        """The directions the model for `state` fills but never draws (cached).
+
+        A model may be closed on some sides and open on others — the game draws
+        the open side from a block entity — so a renderer reading block states
+        alone sees through it. Naming the cell is what this tool does instead of
+        inventing a face the model does not have.
+        """
+        if state not in holes:
+            res = stack.resolve(state) if stack is not None else None
+            holes[state] = ([] if not hasattr(res, "cuboids")
+                            else assets_mod.omitted_faces(res))
+        return holes[state]
+
     for cell in sorted(design):
         state = design[cell]
         kind, reason = classify(cell, state, flagged, stack)
         entry = _cell_entry(cell, state, kind, reason, "design")
+        _add_missing_faces(entry, missing_faces(state))
         if diff is not None:
             _add_diff(entry, *diff[cell])
         cells.append(entry)
@@ -293,13 +312,16 @@ def render_json(design: dict, existing: dict, flagged: dict, meta: dict,
         if kind not in RESOLUTION_KINDS and dkind is None:
             continue                   # the site cell drew as itself: not a finding
         entry = _cell_entry(cell, state, kind, reason or dreason, "site")
+        _add_missing_faces(entry, missing_faces(state))
         if dkind is not None:
             _add_diff(entry, dkind, dreason)
         cells.append(entry)
         kinds[kind] = kinds.get(kind, 0) + 1
     counts = {"cells": len(design), "existing_cells": len(existing),
               "existing_drawn": existing_drawn,
-              "skipped": sum(kinds.get(k, 0) for k in RESOLUTION_KINDS), **kinds}
+              "skipped": sum(kinds.get(k, 0) for k in RESOLUTION_KINDS),
+              "face_holes": sum(1 for c in cells if c.get("missing_faces")),
+              **kinds}
     if diff is not None:
         counts.update({k: sum(1 for v in diff.values() if v[0] == k)
                        for k in DIFF_KINDS})
@@ -309,6 +331,22 @@ def render_json(design: dict, existing: dict, flagged: dict, meta: dict,
         "cells": cells,
         "reasons": sorted({c["reason"] for c in cells if c.get("reason")}),
     }
+
+
+def _add_missing_faces(entry: dict, holes: list) -> None:
+    """Name a model that fills its cell yet draws no face on one of its sides.
+
+    `minecraft:chiseled_bookshelf` is the shipped example: its open front is drawn
+    in game from the block entity that holds the books, so the model has no face
+    there — and a schematic cannot carry that block entity. The cell is labelled
+    rather than given a face it does not have.
+    """
+    if not holes:
+        return
+    entry["missing_faces"] = list(holes)
+    entry["face_note"] = (
+        f"the model draws no face on its {'/'.join(holes)} side — in game a block "
+        f"entity draws it there, so this render sees through")
 
 
 def _add_diff(entry: dict, kind: str, reason: str) -> None:

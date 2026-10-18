@@ -381,7 +381,7 @@ def _compare(args, sc, existing, stack, anchor, label, flagged, diff, site_label
     caption = _caption(
         label, sc, args, payload["counts"], site_label, anchor,
         len(stack.source_names), cam.yaw, edges="on" if edges else "off",
-        zoom=zoom, notes=_camera_notes(meta),
+        zoom=zoom, notes=_camera_notes(meta) + _face_hole_notes(payload["cells"]),
         title=f"vision compare {args.compare} — panels left to right: {order}")
     if describe["name"] == "diff":
         legend = raster.legend("diff")
@@ -518,7 +518,7 @@ def cmd_build(args) -> int:
         caption = _caption(label, sc, args, payload["counts"], site_label, anchor,
                            len(stack.source_names), meta.get("yaw", yaw),
                            edges="on" if edges else "off", zoom=zoom,
-                           notes=_camera_notes(meta))
+                           notes=_camera_notes(meta) + _face_hole_notes(payload["cells"]))
         # the size of the map itself, before the caption panel is added — the only
         # size a caller can measure a --center/--span render against
         map_w, map_h = img.width, img.height
@@ -756,6 +756,26 @@ def _camera_notes(meta) -> list:
         notes.append("the frame clips geometry near the eye — a free camera's "
                      "frame is a window the size of the scene, not a fit")
     return notes
+
+
+def _face_hole_notes(cells) -> list:
+    """-> what this render did about a model that fills its cell but omits a face.
+
+    The model has no face there (`minecraft:chiseled_bookshelf`'s open front is
+    drawn from the block entity that holds the books), so the render sees through
+    it. The honest answer is to say so and name the cells in render.json, not to
+    invent geometry or a texture for a face the model does not have.
+    """
+    holes = [c for c in cells if c.get("missing_faces")]
+    if not holes:
+        return []
+    names = sorted({c["state"].split("[")[0].split(":")[-1].replace("_", " ")
+                    for c in holes})
+    sides = sorted({d for c in holes for d in c["missing_faces"]})
+    return [f"{len(holes)} cells ({', '.join(names)}) draw no face on their "
+            f"{'/'.join(sides)} side: the model has none because in game a block "
+            f"entity draws it there, so this render sees through — cell by cell "
+            f"in render.json"]
 
 
 def _caption(label, sc, args, counts, site_label, anchor, n_sources, yaw,
