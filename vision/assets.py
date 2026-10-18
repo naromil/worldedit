@@ -802,9 +802,29 @@ def _rot_y(c: Cuboid, deg: int, uvlock: bool) -> Cuboid:
 
 
 def _rot_x(c: Cuboid, deg: int) -> Cuboid:
-    """Minecraft variant 'x': 90 tips the top face forwards to the south."""
+    """Rotate a model around X the way Minecraft variant 'x' does.
+
+    x=90 tips the model's top towards the *north* (-z), x=270 towards the south —
+    the mirror of `_rot_y`'s sense, and the same sign slip that function had
+    before the y fix. A horizontal rod is the anchor, three times over in the
+    vanilla data, where `facing` is the direction the block points:
+
+      * `end_rod[facing=north]` is x=90, y=0. Its 4x4x1 mount plate is the
+        element with `cullface: "down"` — the face it is set down on — so after
+        the rotation the plate is at z 15..16, against the block it was placed
+        on, and the rod points north.
+      * `lightning_rod[facing=north,powered=false]` is x=90: its 4x4x4 tip, the
+        top element of the upright model, lands at z 0..4, the end it points at.
+      * `oak_button[face=wall,facing=north]` is x=90. Its model lies flat on the
+        floor (y 0..2, `cullface: "down"`), and tipping it by 90 puts the floor
+        face on the cell's *south* side, where the wall it is attached to is.
+
+    All three fix the sign the other way round from the code this replaces,
+    which was anchored on nothing but its own docstring. x=180 is its own
+    inverse and unaffected.
+    """
     import math
-    a = math.radians(deg)
+    a = math.radians(-deg)
     cosv, sinv = math.cos(a), math.sin(a)
 
     def rotpt(p):
@@ -812,22 +832,21 @@ def _rot_x(c: Cuboid, deg: int) -> Cuboid:
         y, z = yv - 8, z - 8
         ny = y * cosv - z * sinv
         nz = y * sinv + z * cosv
-        return (x, ny + 8, nz + 8)
+        return (x, _snap(ny + 8), _snap(nz + 8))
 
     f3 = rotpt(c.from_)
     t3 = rotpt(c.to)
     lo = tuple(min(f3[i], t3[i]) for i in range(3))
     hi = tuple(max(f3[i], t3[i]) for i in range(3))
-    remap = {"down": "down", "up": "up"}
     degm = deg % 360
     if degm == 0:
         rm = dict((a, a) for a in FACES)
     elif degm == 90:
-        rm = {"up": "south", "south": "down", "down": "north", "north": "up"}
+        rm = {"up": "north", "north": "down", "down": "south", "south": "up"}
     elif degm == 180:
         rm = {"up": "down", "down": "up", "north": "south", "south": "north"}
     elif degm == 270:
-        rm = {"up": "north", "north": "down", "down": "south", "south": "up"}
+        rm = {"up": "south", "south": "down", "down": "north", "north": "up"}
     else:
         rm = dict((a, a) for a in FACES)
     faces = {rm.get(fn, fn): fc for fn, fc in c.faces.items()}
