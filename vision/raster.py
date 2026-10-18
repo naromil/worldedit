@@ -69,6 +69,12 @@ def _basis(yaw: str, pitch: float | None = None):
     block positions with larger d·p are nearer the camera and paint later.
     up[1] > 0 so y up on screen stays up.
 
+    A yaw names the octant the camera SITS IN, which is the only reading `r`, `u`
+    and `d` can encode together: r = (-look_z, 0, look_x) is the horizontal
+    screen-right, u is picked so +y is up on screen, and d = (look_x, 1, look_z)
+    is then the direction toward the camera. NE is therefore the view from the
+    north-east, seeing a block's east and north faces (see INVISIBLE_FACES).
+
     pitch: elevation in degrees; None keeps the isometric default of 35.264°
     (d = (±1, 1, ±1)/√3) exactly as before.
     """
@@ -76,8 +82,8 @@ def _basis(yaw: str, pitch: float | None = None):
         # top-down: +x right, +z DOWN on screen (so north is at the top),
         # +y = nearer camera
         return (1, 0, 0), (0, 0, -1), (0, 1, 0)
-    # A yaw names the compass direction the camera LOOKS AT: NE means looking
-    # toward +x,-z (from the south-west), NW → -x,-z, SE → +x,+z, SW → -x,+z.
+    # the horizontal direction from the design origin toward the camera:
+    # NE → north-east (+x,-z), NW → -x,-z, SE → +x,+z, SW → -x,+z
     look = {"NE": (1, 0, -1), "NW": (-1, 0, -1), "SE": (1, 0, 1), "SW": (-1, 0, 1)}[yaw]
     if pitch is None:
         d = np.array((look[0], 1.0, look[2]), float)   # isometric: d=(±1,1,±1)/√3
@@ -93,7 +99,7 @@ def _basis(yaw: str, pitch: float | None = None):
 
 
 class Camera:
-    def __init__(self, yaw: str = "NE", px_per_block: float = 12.0, scale: float = 1.0,
+    def __init__(self, yaw: str = "NE", px_per_block: float = 16.0, scale: float = 1.0,
                  pitch: float | None = None):
         assert yaw in YAW_PRESETS, yaw
         self.yaw = yaw
