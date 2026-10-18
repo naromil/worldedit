@@ -687,15 +687,24 @@ def a15_multipart_conditions():
     if [c.from_ for c in r_full.cuboids] == [c.from_ for c in r_none.cuboids] and t_full == t_none:
         bad.append("occupied and all-empty shelves resolve identically — the slot state "
                    "reaches nothing")
+    # The slot plates sit on the shelf's *front*, so the camera has to be able to see
+    # that front: NE sees a block's east and north faces, hence a shelf facing east.
+    # From behind, the closed back of the body hides the plates and the two states are
+    # correctly identical.
     try:
-        a = np.asarray(raster.render(scene_mod.Scene({(0, 0, 0): shelf(3)}),
+        a = np.asarray(raster.render(scene_mod.Scene({(0, 0, 0): shelf(3, "east")}),
                                      raster.Camera(yaw="NE", px_per_block=16),
                                      paint="material")[0].convert("RGB")).astype(int)
-        b = np.asarray(raster.render(scene_mod.Scene({(0, 0, 0): shelf(0)}),
+        b = np.asarray(raster.render(scene_mod.Scene({(0, 0, 0): shelf(0, "east")}),
                                      raster.Camera(yaw="NE", px_per_block=16),
                                      paint="material")[0].convert("RGB")).astype(int)
-        if a.shape == b.shape and int((np.abs(a - b).sum(-1) > 0).sum()) == 0:
-            bad.append("an occupied shelf and an empty shelf render to identical pixels")
+        d = int((np.abs(a - b).sum(-1) > 0).sum()) if a.shape == b.shape else 0
+        if d < 20:
+            bad.append(f"an occupied shelf and an empty shelf differ by only {d} px from a "
+                       f"camera that can see the front (measured 46 when the slot "
+                       f"conditions reach the model)")
+    except Exception as exc:
+        bad.append(f"rendering the two shelf states raised {type(exc).__name__}: {exc}")
     except Exception as exc:
         bad.append(f"rendering the two shelf states raised {type(exc).__name__}: {exc}")
     check("A15 multipart AND conditions reach the model", not bad,
