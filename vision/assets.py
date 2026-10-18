@@ -822,6 +822,15 @@ def _rot_x(c: Cuboid, deg: int) -> Cuboid:
     All three fix the sign the other way round from the code this replaces,
     which was anchored on nothing but its own docstring. x=180 is its own
     inverse and unaffected.
+
+    Measured blast radius (the gallery design plus the world box around it — 22 +
+    22 distinct states, union 31): no state there applies a non-zero x at all, and
+    of the 19 block names involved only `chain` and `red_sandstone_stairs` ask for
+    one in any variant — chain on its axis=x/z variants (x=90; symmetric under the
+    180-degree flip, its boxes identical either way) and the stairs on half=top
+    (x=180, its own inverse). Every state this change does move — `end_rod`,
+    `lightning_rod`, wall-mounted buttons — lives outside that set, so nothing the
+    gallery or its room draws moves.
     """
     import math
     a = math.radians(-deg)
