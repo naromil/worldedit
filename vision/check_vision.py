@@ -430,9 +430,111 @@ def a9():
           not bad, "; ".join(bad[:2]) or " | ".join(notes))
 
 
+def _map_px(png: str, meta: dict) -> int:
+    """-> non-background pixels of the map alone (the caption is not the render)."""
+    import numpy as np
+    from PIL import Image
+    a = np.asarray(Image.open(png).convert("RGB")).astype(int)
+    h = int(meta.get("map_h", a.shape[0]))
+    w = int(meta.get("map_w", a.shape[1]))
+    return int((np.abs(a[:h, :w] - np.array([24, 24, 28])).sum(-1) > 0).sum())
+
+
+def a10():
+    """A11: the free camera is a real perspective divide, read in world coords.
+
+    Measured on the *map*, not on the whole file: since round 1 the caption and
+    the legend are drawn into the PNG, and their pixels are not the render's.
+    With the design placed (a site anchor), doubling the eye distance shrinks the
+    painted area ~4x — the one thing an orthographic camera cannot do, its frame
+    being refitted to the scene every time — while the frame's own size stays
+    put. `--fov` is the lens: 70 vs 100 degrees changes the picture. The caption
+    names eye/look/fov in world coordinates, and an eye inside a solid cell is
+    reported rather than silently swallowed.
+    """
+    out = os.path.join(_HERE, "out")
+    os.makedirs(out, exist_ok=True)
+    bad, notes = [], []
+    site = ("--site", REGION, "-119", "119", "313")
+    cx, cy, cz = -108, 129, 320
+    runs = {}
+    for tag, dist, fov in (("near", 10, 70), ("far", 20, 70), ("wide", 10, 100)):
+        jp = os.path.join(out, f"chk_eye_{tag}.json")
+        pp = os.path.join(out, f"chk_eye_{tag}.png")
+        code, log = _run("build", "--schem", GALLERY, *site, "--paint", "material",
+                         "--eye", f"{cx},{cy},{cz + dist}", "--look", f"{cx},{cy},{cz}",
+                         "--fov", str(fov), "--json", jp, "--out", pp)
+        if code or not _exists(jp) or not _exists(pp):
+            bad.append(f"{tag}: exit={code} {log[-160:]}")
+            continue
+        doc = _json(jp)
+        runs[tag] = (_map_px(pp, doc["meta"]), doc)
+
+    import numpy as np
+    from PIL import Image
+    if len(runs) == 3:
+        near, far, wide = (runs[t][0] for t in ("near", "far", "wide"))
+        meta = runs["near"][1]["meta"]
+        cap = str(meta.get("caption") or "")
+        for token in ("eye=", "look=", "fov=", "perspective", "world = design +"):
+            if token not in cap:
+                bad.append(f"the caption lacks {token!r}")
+        if min(near, far) < 200:
+            bad.append(f"the eye at 10 and 20 blocks painted {near} and {far} px")
+        else:
+            ratio = near / far
+            if not 2.5 <= ratio <= 5.5:
+                bad.append(f"doubling the eye distance changed the map {near} -> "
+                           f"{far} px (ratio {ratio:.2f}); perspective wants ~4, an "
+                           f"orthographic camera ~1")
+            else:
+                notes.append(f"map {near} -> {far} px, ratio {ratio:.2f}")
+        h = int(meta.get("map_h", 0)) or None
+        w = int(meta.get("map_w", 0)) or None
+        a = np.asarray(Image.open(os.path.join(out, "chk_eye_near.png")).convert("RGB")).astype(int)
+        b = np.asarray(Image.open(os.path.join(out, "chk_eye_wide.png")).convert("RGB")).astype(int)
+        if a.shape == b.shape:
+            d = float((np.abs(a[:h, :w] - b[:h, :w]).sum(-1) > 0).mean())
+            if d < 0.05:
+                bad.append(f"fov 70 vs 100 changed only {d:.1%} of the map — fov is "
+                           f"not reaching the projection")
+            else:
+                notes.append(f"fov 70 vs 100 changed {d:.0%} of the map")
+
+    # an eye inside a solid cell: reported, and the render still happens
+    jp = os.path.join(out, "chk_eye_cell.json")
+    code, log = _run("build", "--script", os.path.join(_ROOT, "builds",
+                     "library_gallery_above_and_beyond.py"),
+                     "--eye", "-118.5,127.5,313.5", "--look", "-108.5,130.5,320.5",
+                     "--json", jp, "--out", os.path.join(out, "chk_eye_cell.png"))
+    if code or not _exists(jp):
+        bad.append(f"eye inside a solid cell: exit={code} {log[-160:]}")
+    else:
+        meta = _json(jp)["meta"]
+        if not meta.get("eye_cell") or "eye stands inside the solid cell" \
+                not in str(meta.get("caption")):
+            bad.append(f"an eye inside a solid cell went unreported: "
+                       f"eye_cell={meta.get('eye_cell')}")
+        else:
+            notes.append(f"eye inside {tuple(meta['eye_cell'])} reported")
+
+    # no site: the free camera still renders, and says which frame it read
+    jp = os.path.join(out, "chk_eye_nosite.json")
+    code, log = _run("build", "--schem", GALLERY, "--eye", f"{cx},{cy},{cz + 10}",
+                     "--look", f"{cx},{cy},{cz}", "--json", jp,
+                     "--out", os.path.join(out, "chk_eye_nosite.png"))
+    if code or not _exists(jp):
+        bad.append(f"a free camera with no site: exit={code} {log[-160:]}")
+    elif "no site given" not in str(_json(jp)["meta"].get("caption")):
+        bad.append("with no site the caption does not say which frame the eye is in")
+
+    check("A10 free perspective camera (--eye/--look/--fov)",
+          not bad, "; ".join(bad[:2]) or " | ".join(notes))
+
+
 if __name__ == "__main__":
     print("vision acceptance harness")
-    a1(); a2(); a3(); a4(); a5(); a6(); a7(); a8(); a9()
+    a1(); a2(); a3(); a4(); a5(); a6(); a7(); a8(); a9(); a10()
     fails = [r for r in results if not r[1]]
     print(f"\n{len(results) - len(fails)}/{len(results)} passed")
     raise SystemExit(1 if fails else 0)

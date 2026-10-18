@@ -131,7 +131,38 @@ def _basis(yaw: str, pitch: float | None = None):
     return tuple(r), tuple(u), tuple(d)
 
 
+# Faces a camera can never see, by yaw. `_basis` puts the camera at
+# d = (look_x, 1, look_z)/|·| (the yaw names where the camera *is*: NE is
+# +x,-z), so a yaw's hidden faces are exactly those whose outward normal points
+# away from d. Drawing the other pair paints each cell's far faces and leaves the
+# near bottom corner unpainted — a see-through notch a bounding-box fill used to
+# hide. The free camera has no octant: it culls each face against the eye itself
+# (`_FACE_NORMAL`).
+INVISIBLE_FACES = {
+    "plan": {"down"},
+    "NE": {"west", "south", "down"},     # camera at +x,-z: sees E & N faces
+    "NW": {"east", "south", "down"},     # camera at -x,-z: sees W & N faces
+    "SE": {"west", "north", "down"},     # camera at +x,+z: sees E & S faces
+    "SW": {"east", "north", "down"},     # camera at -x,+z: sees W & S faces
+}
+
+# outward normal per face name, for culling against an eye instead of a yaw
+_FACE_NORMAL = {"down": (0, -1, 0), "up": (0, 1, 0),
+                "north": (0, 0, -1), "south": (0, 0, 1),
+                "west": (-1, 0, 0), "east": (1, 0, 0)}
+
+_NEAR = 0.05                  # the free camera's near plane, in blocks
+
+
 class Camera:
+    """An orthographic camera: one of the five yaw octants, at `px_per_block`.
+
+    The methods below are the projection seam the renderer works through — where
+    a point lands on screen, which cell paints last, whether a cell is in front
+    of the camera at all, and which faces it can see. `PerspectiveCamera` (the
+    free `--eye/--look/--fov` camera) satisfies the same seam with a divide, so
+    the rest of this module does not know which camera it is drawing.
+    """
     def __init__(self, yaw: str = "NE", px_per_block: float = 16.0, scale: float = 1.0,
                  pitch: float | None = None):
         assert yaw in YAW_PRESETS, yaw
@@ -140,21 +171,158 @@ class Camera:
         self.scale = float(scale)
         self.pitch = pitch
 
+    def name(self) -> str:
+        """How the caption names this camera's projection."""
+        return "ortho"
+
+    def rebuilt(self, scale: float = 1.0) -> "Camera":
+        """-> this same camera with `scale` applied (the renderer's own copy)."""
+        return Camera(self.yaw, px_per_block=self.ppb, scale=scale, pitch=self.pitch)
+
+    def basis(self):
+        return _basis(self.yaw, self.pitch)
+
+    def project(self, p):
+        """-> (u, v): `p`'s screen position, in this camera's own units."""
+        r, u, _d = self.basis()
+        return (r[0] * p[0] + r[1] * p[1] + r[2] * p[2],
+                u[0] * p[0] + u[1] * p[1] + u[2] * p[2])
+
+    def ortho_uv(self, p):
+        """-> (u, v) with no divide: the silhouette the camera frames on.
+
+        The frame must not depend on where the viewer is (`px_per_block` is px
+        per block *of the scene's silhouette*, in both cameras), so the framing
+        is asked for here and the divide only ever changes what the frame holds.
+        """
+        return self.project(p)
+
+    def frame(self, u0, u1, v0, v1):
+        """-> the clip window (u0, u1, v0, v1) this camera will draw.
+
+        An orthographic camera's window *is* its projected bbox at ppb; a
+        perspective camera has to choose a focal length inside the same window.
+        """
+        return u0, u1, v0, v1
+
+    def paint_key(self, cell):
+        """-> the painter's sort key: ascending draws the farthest cell first."""
+        _r, _u, d = self.basis()
+        return d[0] * cell[0] + d[1] * cell[1] + d[2] * cell[2]
+
+    def ahead(self, p) -> bool:
+        """Is `p` in front of the camera (and so paintable at all)?"""
+        return True                   # an orthographic camera has no behind
+
+    def face_hidden(self, face: str, centre) -> bool:
+        """Is this face — at world/design point `centre` — turned away?"""
+        return face in INVISIBLE_FACES[self.yaw]
+
     def footprint(self):
         """How many screen px one block spans horizontally/vertically."""
-        r, u, _d = _basis(self.yaw, self.pitch)
+        r, u, _d = self.basis()
         return (sum(abs(v) for v in r), sum(abs(v) for v in u))
 
-    def cell_depth(self, cell):
-        _r, _u, d = _basis(self.yaw, self.pitch)
-        x, y, z = cell
-        return d[0] * x + d[1] * y + d[2] * z
 
+class PerspectiveCamera(Camera):
+    """The free camera: `--eye x,y,z --look x,y,z [--fov DEG]`, a real divide.
 
-def project(cam: Camera, p):
-    r, u, _ = _basis(cam.yaw, getattr(cam, "pitch", None))
-    return (r[0] * p[0] + r[1] * p[1] + r[2] * p[2],
-            u[0] * p[0] + u[1] * p[1] + u[2] * p[2])
+    The frame is the scene's own silhouette at `ppb` px/block — the size the
+    orthographic camera would draw it at, and *independent of where the eye
+    stands* — so the frame's pixel size does not move when the eye moves and a
+    painted pixel count is a measurement of the divide rather than of the frame:
+    doubling the distance to the scene shrinks the painted area ~4x (an
+    orthographic camera, fitting the scene to the frame every time, gives 1.0x).
+
+    `fov` is the lens, the frame's angular height as seen from the eye: the focal
+    length is `(frame_height / 2) / tan(fov / 2)`, so a narrow fov is a long lens
+    (less of the world in the same frame) and a wide one shows more. The look
+    target is on the view axis, and everything at its depth is drawn at
+    `--px-per-block` px/block.
+
+    Faces are culled against the eye rather than against a yaw octant and each
+    face is filled by per-pixel ray/plane intersection — the screen-space affine
+    map an orthographic camera may use warps a perspective quad, which at 70
+    degrees is plainly visible on a wall or a floor.
+    """
+    def __init__(self, eye, look, fov: float = 70.0, px_per_block: float = 16.0,
+                 scale: float = 1.0):
+        e, l = np.array(eye, float), np.array(look, float)
+        n = float(np.linalg.norm(l - e))
+        if n < 1e-6:
+            raise ValueError("--look must differ from --eye")
+        self.eye = tuple(float(v) for v in eye)
+        self.look = tuple(float(v) for v in look)
+        self.fov = float(fov)
+        self.ppb = float(px_per_block)
+        self.scale = float(scale)
+        self.yaw = "eye"              # no octant: the caption says so
+        self.pitch = None
+        fwd = (l - e) / n
+        ref = np.array((0.0, 1.0, 0.0)) if abs(float(fwd[1])) < 0.999 \
+            else np.array((0.0, 0.0, 1.0))       # looking straight up or down
+        right = np.cross(fwd, ref)
+        right /= float(np.linalg.norm(right))
+        self.fwd, self.right, self.up = fwd, right, np.cross(right, fwd)
+        self.d_ref = n                # eye → look target, in blocks
+        self.F = n                    # the focal, in blocks: `frame` fixes it
+        self.window = None
+
+    def name(self) -> str:
+        return "perspective"
+
+    def rebuilt(self, scale: float = 1.0) -> "PerspectiveCamera":
+        return PerspectiveCamera(self.eye, self.look, self.fov, self.ppb, scale)
+
+    def basis(self):
+        return tuple(self.right), tuple(self.up), tuple(self.fwd)
+
+    def frame(self, u0, u1, v0, v1):
+        """Fix the focal from the window's height and `--fov`, and keep it.
+
+        The window is in "blocks at the look target's depth" — one unit is what
+        one block spans there — so a window `h` units tall seen from the eye is
+        `h` blocks tall at the look target, and the fov that makes the *frame*
+        span that angle is `2·atan((h/2)/F)`. Solving for the focal is the whole
+        of this method, and it is what makes `fov` a lens: the same window with a
+        wider fov shows more of the world, not the same picture re-scaled.
+        """
+        self.window = (u0, u1, v0, v1)
+        self.F = max(1e-6, (v1 - v0) / 2.0) / math.tan(math.radians(self.fov) / 2.0)
+        return self.window
+
+    def project(self, p):
+        """-> (u, v): the same units as the orthographic camera's bbox, so the
+        shared canvas arithmetic (`to_px`, `cell_rect`, `--center/--span`) works
+        unchanged: one unit is one block at the look target's depth."""
+        d = np.array(p, float) - self.eye
+        depth = float(d @ self.fwd)
+        if depth < _NEAR:
+            depth = _NEAR             # behind the eye: pinned to the near plane,
+        s = self.F / depth            # so the coordinate cannot mirror across it
+        return (float(d @ self.right) * s, float(d @ self.up) * s)
+
+    def ortho_uv(self, p):
+        d = np.array(p, float) - self.eye
+        return (float(d @ self.right), float(d @ self.up))
+
+    def paint_key(self, cell):
+        centre = (cell[0] + 0.5, cell[1] + 0.5, cell[2] + 0.5)
+        return -float((np.array(centre, float) - self.eye) @ self.fwd)
+
+    def ahead(self, p) -> bool:
+        return float((np.array(p, float) - self.eye) @ self.fwd) >= _NEAR
+
+    def face_hidden(self, face: str, centre) -> bool:
+        """Cull against the eye: a face is drawn only from its outward side.
+
+        This is what makes the camera work from inside a room — the yaw octants
+        cannot say which faces an eye at an arbitrary point can see, and the
+        neighbouring rooms' faces must be culled on their own geometry, not on a
+        single direction for the whole scene.
+        """
+        return float((np.array(centre, float) - self.eye) @
+                     np.array(_FACE_NORMAL[face], float)) >= 0.0
 
 
 class Canvas:
@@ -353,6 +521,115 @@ def _flat_quad(quad2d, tile, canvas, ox, oy, shade, alpha, desat, cellrect,
     return (sx, sy, wpx, hpx)
 
 
+def _perspective_quad(cam: "PerspectiveCamera", corners, tile, cellrect, canvas,
+                      to_px, uv_of, edges: bool = False, face: str = ""):
+    """Fill one planar face by per-pixel inverse projection (ray/plane).
+
+    Under a divide a face's texture coordinate is a *rational* function of the
+    screen position, so the affine inverse `_quad_fill` uses — exact for the
+    orthographic camera — interpolates the texture wrongly and the quad warps
+    (the classic bug; at 70 degrees it is plainly visible on a floor or a wall).
+    Here every pixel centre's ray is intersected with the face's own plane and
+    the hit is turned back into the face's coordinates: the inverse projection
+    itself, not an approximation of it. No two-triangle split is needed and none
+    would help — a split cannot fix the interpolation, it only hides which half
+    warps.
+
+    `to_px`/`uv_of` are the canvas' screen mapping and its inverse; `cellrect` is
+    the owning cell's pixel rect, which no fill may leave (PRD A1's arithmetic
+    depends on it).
+    """
+    p0 = np.array(corners[0], float)
+    e1 = np.array(corners[1], float) - p0
+    e2 = np.array(corners[3], float) - p0
+    nrm = np.cross(e1, e2)
+    ln = float(np.linalg.norm(nrm))
+    ee, ff = float(e1 @ e1), float(e2 @ e2)
+    if ln < 1e-9 or ee < 1e-9 or ff < 1e-9:
+        return None                    # a degenerate face has no screen area
+    nrm = nrm / ln
+    scr = [to_px(cam.project(p)) for p in corners]
+    xs = [s[0] for s in scr]
+    ys = [s[1] for s in scr]
+    fx0, fx1 = int(math.floor(min(xs))), int(math.ceil(max(xs)))
+    fy0, fy1 = int(math.floor(min(ys))), int(math.ceil(max(ys)))
+    cx, cy, cw, ch = cellrect
+    x0, x1 = max(fx0, cx, 0), min(fx1, cx + cw, canvas.w)
+    y0, y1 = max(fy0, cy, 0), min(fy1, cy + ch, canvas.h)
+    if x1 <= x0 or y1 <= y0:
+        return None
+    cut = (x0 != fx0 or x1 != fx1 or y0 != fy0 or y1 != fy1)
+
+    px = (np.arange(x0, x1) + 0.5)[None, :]
+    py = (np.arange(y0, y1) + 0.5)[:, None]
+    uu, vv = uv_of(px, py)             # (1, w) and (h, 1): they broadcast
+    eye = np.array(cam.eye, float)
+    dirs = (cam.F * cam.fwd[None, None, :]
+            + uu[..., None] * cam.right[None, None, :]
+            + vv[..., None] * cam.up[None, None, :])
+    denom = dirs @ nrm
+    with np.errstate(divide="ignore", invalid="ignore"):
+        t = float(nrm @ (p0 - eye)) / denom
+    hit = eye[None, None, :] + t[..., None] * dirs
+    rel = hit - p0
+    a = (rel @ e1) / ee
+    b = (rel @ e2) / ff
+    inside = (np.isfinite(t) & (t >= _NEAR)
+              & (a >= 0.0) & (a <= 1.0) & (b >= 0.0) & (b <= 1.0))
+    if not inside.any():
+        return None
+    th, tw = tile.shape[:2]
+    col = np.clip((a * tw).astype(np.intp), 0, tw - 1)
+    v = (1.0 - b) if face in _VERTICAL_FACES else b
+    row = np.clip((v * th).astype(np.intp), 0, th - 1)
+    patch = np.zeros((y1 - y0, x1 - x0, 4), np.uint8)
+    patch[inside] = tile[row[inside], col[inside]]
+    if edges and not cut:
+        # A one-pixel rim just inside the face's own outline. Only when the
+        # whole face is in the patch: a face cut by the frame or the cell rect
+        # would otherwise get a rim along the cut, which is not a face edge.
+        core = inside[1:-1, 1:-1]
+        neigh = (inside[:-2, 1:-1] & inside[2:, 1:-1]
+                 & inside[1:-1, :-2] & inside[1:-1, 2:])
+        rim = np.zeros_like(inside)
+        rim[1:-1, 1:-1] = core & ~neigh
+        patch[rim, :3] = (patch[rim, :3] * _EDGE_DARKEN).astype(np.uint8)
+    return patch, x0, y0
+
+
+def _flat_quad_persp(cam, corners, tile, canvas, to_px, uv_of, shade, alpha, desat,
+                     cellrect, edges: bool = False, face: str = ""):
+    """`_flat_quad`'s job for the free camera: fill, shade, blit."""
+    got = _perspective_quad(cam, corners, tile, cellrect, canvas, to_px, uv_of,
+                            edges=edges, face=face)
+    if got is None:
+        return
+    patch, px, py = got
+    mul = np.array([shade, shade, shade, 1.0], np.float32)
+    patch = np.clip(patch.astype(np.float32) * mul, 0, 255).astype(np.uint8)
+    canvas.blit(px, py, patch, alpha=alpha, desat=desat)
+
+
+def _fill_face(cam, face, corners3, tile, canvas, to_px, uv_of, shade, alpha=1.0,
+               desat=0.0, cellrect=None, edges: bool = False):
+    """Fill one planar face given by its 3-D corners, under either camera.
+
+    The affine screen-space inverse is exact for the orthographic camera (and its
+    half-open span fill is what gives an edge-on chain or pane its one-pixel
+    silhouette); the ray/plane inverse is exact for the free one. Dispatching
+    here keeps both guarantees instead of applying either camera's approximation
+    to the other.
+    """
+    if isinstance(cam, PerspectiveCamera):
+        _flat_quad_persp(cam, corners3, tile, canvas, to_px, uv_of, shade=shade,
+                         alpha=alpha, desat=desat, cellrect=cellrect, edges=edges,
+                         face=face)
+        return
+    screenq = [to_px(cam.project(p)) for p in corners3]
+    _flat_quad(screenq, tile, canvas, 0, 0, shade=shade, alpha=alpha, desat=desat,
+               cellrect=cellrect, edges=edges, face=face)
+
+
 # ---------------------------------------------------------------- main
 
 def render(scene, cam: Camera, paint: str = "material", ss: int = 1, scale: float = 1.0,
@@ -376,38 +653,72 @@ def render(scene, cam: Camera, paint: str = "material", ss: int = 1, scale: floa
         img = Image.new("RGBA", (64, 64), (24, 24, 28, 255))
         return img, {"cells": 0, "w": 64, "h": 64}
 
-    # camera basis + pixel positions of every block corner; an explicit yaw on
-    # this Camera wins; otherwise the scene's stored yaw
-    cam = Camera(cam.yaw, px_per_block=cam.ppb, scale=scale,
-                 pitch=getattr(cam, "pitch", None))
-    r, u, d = _basis(cam.yaw, cam.pitch)
+    # the renderer's own copy of the camera at this run's scale — an explicit
+    # Camera wins over the scene's stored yaw, and a free camera stays free
+    cam = cam.rebuilt(scale=scale)
+    is_free = isinstance(cam, PerspectiveCamera)
 
-    # project all 8 corners; painter sort the CELLS
-    cells = sorted(blocks, key=lambda c: cam.cell_depth(c))
+    # painter sort the CELLS: a divide does not change that cells never
+    # interpenetrate, and the free camera sorts them by distance to the eye
+    cells = sorted(blocks, key=cam.paint_key)
     if slice_y is not None:
         cells = [c for c in cells if c[1] <= slice_y]
     if only_y is not None:
         cells = [c for c in cells if c[1] == only_y] + \
-                sorted((c for c in cells if c[1] < only_y),
-                       key=lambda c: cam.cell_depth(c))
+                sorted((c for c in cells if c[1] < only_y), key=cam.paint_key)
 
-    allpts = []
+    # an eye standing inside a solid cell: drop that one cell and report it,
+    # rather than fill the frame with a slab of its own interior
+    eye_cell = None
+    if is_free:
+        eye_cell = tuple(int(math.floor(v)) for v in cam.eye)
+        if eye_cell in blocks:
+            cells = [c for c in cells if c != eye_cell]
+
+    # the frame: the scene's own silhouette at ppb px/block, in the camera's own
+    # units. The free camera asks for it *without* the divide (`ortho_uv`), so
+    # its frame does not move when the eye moves — that is what makes a painted
+    # pixel count a measurement of the divide rather than of the framing (A11).
+    frame_pts = []
     for c in cells:
         for sx in (0, 1):
             for sy in (0, 1):
                 for sz in (0, 1):
-                    allpts.append(project(cam, (c[0] + sx, c[1] + sy, c[2] + sz)))
-    if not allpts:
+                    frame_pts.append((c[0] + sx, c[1] + sy, c[2] + sz))
+    if is_free and scene.box:
+        # a sparse design would frame on its few blocks; the volume it declares
+        # is the stabler frame, and the drawn cells are inside it anyway
+        (bx0, by0, bz0), (bx1, by1, bz1) = scene.box
+        for x in (bx0, bx1 + 1):
+            for y in (by0, by1 + 1):
+                for z in (bz0, bz1 + 1):
+                    frame_pts.append((x, y, z))
+    if not frame_pts:
         img = Image.new("RGBA", (64, 64), (24, 24, 28, 255))
         return img, {"cells": 0, "w": 64, "h": 64}
-    us = [p[0] for p in allpts]; vs = [p[1] for p in allpts]
-    umin, umax = min(us), max(us)
-    vmin, vmax = min(vs), max(vs)
+    uvs = [cam.ortho_uv(p) for p in frame_pts]
+    u_lo, u_hi = min(q[0] for q in uvs), max(q[0] for q in uvs)
+    v_lo, v_hi = min(q[1] for q in uvs), max(q[1] for q in uvs)
+    if is_free:
+        # the free camera's frame is the scene's own silhouette *centred on the
+        # view axis* (the look target projects to the origin): a camera frames
+        # where it points. Its size does not change when the eye steps back,
+        # which is what lets a painted-pixel count measure the divide (A11)
+        # rather than the framing.
+        u_lo, u_hi = -(u_hi - u_lo) / 2, (u_hi - u_lo) / 2
+        v_lo, v_hi = -(v_hi - v_lo) / 2, (v_hi - v_lo) / 2
+    umin, umax, vmin, vmax = u_lo, u_hi, v_lo, v_hi
     if center is not None and span:
         # explicit clip box: `span` blocks across, centred on `center`
-        cu, cv = project(cam, tuple(center))
+        cu, cv = cam.project(tuple(center))
         umin, umax = cu - span / 2, cu + span / 2
         vmin, vmax = cv - span / 2, cv + span / 2
+    umin, umax, vmin, vmax = cam.frame(umin, umax, vmin, vmax)
+    # a free camera's frame is a window, not a fit: geometry near the eye can
+    # overflow it, so say when that happened instead of letting the cut pass
+    clipped = is_free and any(
+        not (umin <= q[0] <= umax and vmin <= q[1] <= vmax)
+        for q in (cam.project(p) for p in frame_pts))
 
     ppb = cam.ppb * scale * ss
     W = int(math.ceil((umax - umin) * ppb)) + 2 * ss
@@ -418,6 +729,10 @@ def render(scene, cam: Camera, paint: str = "material", ss: int = 1, scale: floa
         # v grows downward on the canvas: flip
         return ((uv[0] - umin) * ppb + ss, (vmax - uv[1]) * ppb + ss)
 
+    def uv_of(px, py):
+        """`to_px` inverted: where in the frame a pixel's ray points."""
+        return ((px - ss) / ppb + umin, vmax - (py - ss) / ppb)
+
     # stack + tex used to draw
     stack = scene.stack
     t = tex_mod.Tex(stack)
@@ -425,21 +740,11 @@ def render(scene, cam: Camera, paint: str = "material", ss: int = 1, scale: floa
     ghost = scene.ghost if hasattr(scene, "ghost") else set()
     origin = scene.origin if hasattr(scene, "origin") else (0, 0, 0)
     drawmeta = {"drawn": 0, "culled": 0, "placeholders": 0, "faceless": 0}
+    if is_free:
+        drawmeta["behind"] = 0
 
-    # faces a camera can never see, by yaw. `_basis` puts the camera at
-    # d = (look_x, 1, look_z)/|·| (the yaw names where the camera *is*: NE is
-    # +x,-z), so a yaw's hidden faces are exactly those whose outward normal
-    # points away from d. Drawing the other pair paints each cell's far faces and
-    # leaves the near bottom corner unpainted — a see-through notch a bounding-box
-    # fill used to hide.
-    INVISIBLE_FACES = {
-        "plan": {"down"},
-        "NE": {"west", "south", "down"},     # camera at +x,-z: sees E & N faces
-        "NW": {"east", "south", "down"},     # camera at -x,-z: sees W & N faces
-        "SE": {"west", "north", "down"},     # camera at +x,+z: sees E & S faces
-        "SW": {"east", "north", "down"},     # camera at -x,+z: sees W & S faces
-    }
-    hidden = INVISIBLE_FACES[cam.yaw]
+    # the orthographic path's cull table (a free camera culls per face instead)
+    hidden = INVISIBLE_FACES[cam.yaw] if not is_free else None
 
     occupied = set(blocks) | (scene.other if hasattr(scene, "other") else set())
     dirmap = {"down": (0, -1, 0), "up": (0, 1, 0),
@@ -461,7 +766,7 @@ def render(scene, cam: Camera, paint: str = "material", ss: int = 1, scale: floa
         for dx in (0, 1):
             for dy in (0, 1):
                 for dz in (0, 1):
-                    px_, py_ = to_px(project(cam, (gx + dx, gy + dy, gz + dz)))
+                    px_, py_ = to_px(cam.project((gx + dx, gy + dy, gz + dz)))
                     us.append(px_)
                     vs.append(py_)
         x0, y0 = int(round(min(us))), int(round(min(vs)))
@@ -473,6 +778,10 @@ def render(scene, cam: Camera, paint: str = "material", ss: int = 1, scale: floa
         is_ghost = cell in ghost
         res = stack.resolve(state)
         gx, gy, gz = cell[0] + origin[0], cell[1] + origin[1], cell[2] + origin[2]
+        if is_free and not any(cam.ahead((gx + dx, gy + dy, gz + dz))
+                               for dx in (0, 1) for dy in (0, 1) for dz in (0, 1)):
+            drawmeta["behind"] += 1
+            continue
         crect = cell_rect(gx, gy, gz)
 
         if isinstance(res, assets_mod.Unresolved):
@@ -483,11 +792,11 @@ def render(scene, cam: Camera, paint: str = "material", ss: int = 1, scale: floa
             if paint == "diff":
                 _flat_ghost_voxel(canvas, cam, (gx, gy, gz),
                                   kind_color("diff", v[0] if v else None),
-                                  to_px, project, crect, flat=True)
+                                  to_px, uv_of, crect, flat=True)
             else:
                 _flat_ghost_voxel(canvas, cam, (gx, gy, gz),
                                   VERDICT_COLORS["unresolved"][:3] + (160,),
-                                  to_px, project, crect)
+                                  to_px, uv_of, crect)
             drawmeta["drawn"] += 1
             continue
 
@@ -496,7 +805,15 @@ def render(scene, cam: Camera, paint: str = "material", ss: int = 1, scale: floa
             if res.placeholder and not cub.faces:
                 continue
             for fname, fc in cub.faces.items():
-                if fname in hidden:
+                if is_free:
+                    cs = _corners(fname, cub.from_, cub.to)
+                    centre = (gx + sum(c[0] for c in cs) / 64.0,
+                              gy + sum(c[1] for c in cs) / 64.0,
+                              gz + sum(c[2] for c in cs) / 64.0)
+                    if cam.face_hidden(fname, centre):
+                        drawmeta["culled"] += 1
+                        continue
+                elif fname in hidden:
                     drawmeta["culled"] += 1
                     continue
                 if fc.cullface:
@@ -526,14 +843,13 @@ def render(scene, cam: Camera, paint: str = "material", ss: int = 1, scale: floa
                         tile = _apply_fixed_tint(tile, texn, t)
                     shade = FACE_SHADE[fname] if fc.shade else 1.0
 
-                quad3 = _corners(fname, cub.from_, cub.to)
-                screenq = [to_px(project(cam, (gx + p[0] / 16, gy + p[1] / 16, gz + p[2] / 16)))
-                           for p in quad3]
-                _flat_quad(screenq, tile, canvas, 0, 0,
+                corners3 = [(gx + p[0] / 16, gy + p[1] / 16, gz + p[2] / 16)
+                            for p in _corners(fname, cub.from_, cub.to)]
+                _fill_face(cam, fname, corners3, tile, canvas, to_px, uv_of,
                            shade=1.0 if paint != "material" else shade,
                            alpha=0.45 if is_ghost else 1.0,
                            desat=0.6 if is_ghost else 0.0, cellrect=crect,
-                           edges=edges, face=fname)
+                           edges=edges)
                 drawmeta["drawn"] += 1
 
         if res.placeholder:
@@ -548,11 +864,10 @@ def render(scene, cam: Camera, paint: str = "material", ss: int = 1, scale: floa
                 default = ((70, 70, 90, 220) if paint == "diff"
                            else VERDICT_COLORS["placeholder"])
                 rgba = kind_color(paint, v[0] if v else None, default=default)
-            q = [to_px(project(cam, (gx + a / 16, gy + b / 16, gz + c2 / 16)))
-                 for a, b, c2 in _corners("up", (0, 0, 0), (16, 15, 16))]
-            tile = _solid_tile(rgba)
-            _flat_quad(q, tile, canvas, 0, 0, shade=1.0, alpha=1.0, desat=0.0,
-                       cellrect=crect, face="up")
+            corners3 = [(gx + a / 16, gy + b / 16, gz + c2 / 16)
+                        for a, b, c2 in _corners("up", (0, 0, 0), (16, 15, 16))]
+            _fill_face(cam, "up", corners3, _solid_tile(rgba), canvas, to_px, uv_of,
+                       shade=1.0, cellrect=crect)
             drawmeta["placeholders"] += 1
         if res.unsupported and not res.cuboids:
             drawmeta["faceless"] += 1
@@ -560,7 +875,7 @@ def render(scene, cam: Camera, paint: str = "material", ss: int = 1, scale: floa
         if arrows:
             if _draw_orientation_arrow(canvas, cam, cell, state,
                                        dict(getattr(res, "props", {}) or {}),
-                                       to_px, project):
+                                       to_px):
                 drawmeta["arrows"] = drawmeta.get("arrows", 0) + 1
 
     out = canvas.to_pil()
@@ -569,7 +884,13 @@ def render(scene, cam: Camera, paint: str = "material", ss: int = 1, scale: floa
     if caption or legend_key:
         out = annotate(out, caption, legend_key)
     meta = {"cells": len(cells), "w": out.width, "h": out.height,
-            "yaw": cam.yaw, "paint": paint, **drawmeta}
+            "yaw": cam.yaw, "projection": cam.name(), "paint": paint, **drawmeta}
+    if is_free:
+        # the free camera's own parameters, so render.json can be read without
+        # decoding the caption; the eye's own cell is reported, never hidden
+        meta.update({"eye": list(cam.eye), "look": list(cam.look), "fov": cam.fov,
+                     "eye_cell": list(eye_cell) if eye_cell in blocks else None,
+                     "frame_clipped": bool(clipped)})
     if caption:
         meta["caption"] = caption
     if legend_key:
@@ -681,7 +1002,7 @@ def _solid_tile(rgba):
     return a
 
 
-def _flat_ghost_voxel(canvas, cam, cell, color, to_px, project, cellrect, flat=False):
+def _flat_ghost_voxel(canvas, cam, cell, color, to_px, uv_of, cellrect, flat=False):
     """Top face + 2 sides — the unresolved marker.
 
     Translucent by default, so a cell with no model of its own reads as a
@@ -690,19 +1011,19 @@ def _flat_ghost_voxel(canvas, cam, cell, color, to_px, project, cellrect, flat=F
     the pixels: there a cell's category must be exactly the legend's colour.
     """
     for fname in ("up", "north", "west"):
-        q = [to_px(project(cam, (cell[0] + a / 16, cell[1] + b / 16, cell[2] + c2 / 16)))
-             for a, b, c2 in _corners(fname, (0, 0, 0), (16, 16, 16))]
+        corners3 = [(cell[0] + a / 16, cell[1] + b / 16, cell[2] + c2 / 16)
+                    for a, b, c2 in _corners(fname, (0, 0, 0), (16, 16, 16))]
         if flat:
-            _flat_quad(q, _solid_tile(tuple(color[:3]) + (255,)), canvas, 0, 0,
-                       shade=1.0, alpha=1.0, desat=0.0, cellrect=cellrect, face=fname)
+            _fill_face(cam, fname, corners3, _solid_tile(tuple(color[:3]) + (255,)),
+                       canvas, to_px, uv_of, shade=1.0, cellrect=cellrect)
             continue
         tile = np.empty((4, 4, 4), np.uint8)
         tile[..., :] = color[0]
-        _flat_quad(q, tile, canvas, 0, 0, shade=FACE_SHADE[fname], alpha=0.6,
-                   desat=0.0, cellrect=cellrect, face=fname)
+        _fill_face(cam, fname, corners3, tile, canvas, to_px, uv_of,
+                   shade=FACE_SHADE[fname], alpha=0.6, cellrect=cellrect)
 
 
-def _draw_orientation_arrow(canvas, cam, cell, state, props, to_px, project):
+def _draw_orientation_arrow(canvas, cam, cell, state, props, to_px):
     """Draw a red direction arrow on the cell's top face for states that carry
     facing/axis/hinge/rotation. -> True when drawn."""
     ORIENT_PROPS = ("facing", "axis", "hinge", "rotation", "shape")
@@ -721,8 +1042,8 @@ def _draw_orientation_arrow(canvas, cam, cell, state, props, to_px, project):
             d = (0, 1)
     if d == (0, 0) and "hinge" not in props:
         return False
-    tip = project(cam, (gx + d[0] * 0.38, gy, gz + d[1] * 0.38))
-    tail = project(cam, (gx - d[0] * 0.38, gy, gz - d[1] * 0.38))
+    tip = cam.project((gx + d[0] * 0.38, gy, gz + d[1] * 0.38))
+    tail = cam.project((gx - d[0] * 0.38, gy, gz - d[1] * 0.38))
     p0 = to_px(tail)
     p1 = to_px(tip)
     red = (255, 60, 60, 255)

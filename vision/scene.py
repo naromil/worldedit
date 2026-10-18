@@ -148,7 +148,8 @@ def overlay(design: Scene, existing: Scene, base=(0, 0, 0)) -> Scene:
 
     `base` is the design origin in the existing scene's coordinate space.
     Cells the design occupies paint over the site; site cells the design does
-    not touch stay as ghost background.
+    not touch stay as ghost background. The composite declares the *design's*
+    volume: it is the design that is being read, and a free camera frames on it.
     """
     x0, y0, z0 = base
     out = dict(existing.blocks)
@@ -157,8 +158,8 @@ def overlay(design: Scene, existing: Scene, base=(0, 0, 0)) -> Scene:
     ghost = set(existing.blocks) - {(x + x0, y + y0, z + z0)
                                     for (x, y, z) in design.blocks}
     st = design.stack or existing.stack
-    return Scene(out, st, ghost=ghost,
-                 label=design.label or existing.label)
+    return Scene(out, st, ghost=ghost, label=design.label or existing.label,
+                 box=design.box)
 
 
 def to_world(scene: Scene, x0: int, y0: int, z0: int) -> Scene:

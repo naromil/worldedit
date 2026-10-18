@@ -220,6 +220,25 @@ def _site(args, sc, stack, mod):
     return None, {}, "none", "none"
 
 
+def _camera(args, yaw: str, anchor):
+    """-> the camera this render draws with (PRD §5.1: there are two cameras).
+
+    `--eye`/`--look` are in world coordinates — the frame `--site`'s X Y Z are
+    in — so the design's own frame is reached by subtracting the site anchor,
+    the same mapping every other part of the tool uses. With no site to anchor
+    to (a bare `.schem` and no `--site`/`--site-snapshot`/`--script`) there is no
+    world frame to name: the design stands at its own coordinates, and the
+    caption says so rather than pretending otherwise.
+    """
+    if args.eye is None:
+        return raster.Camera(yaw=yaw, px_per_block=args.px_per_block, pitch=args.pitch)
+    off = tuple(anchor) if anchor else (0, 0, 0)
+    eye = tuple(float(v) - o for v, o in zip(args.eye, off))
+    look = tuple(float(v) - o for v, o in zip(args.look, off))
+    return raster.PerspectiveCamera(eye, look, fov=args.fov,
+                                    px_per_block=args.px_per_block)
+
+
 def cmd_build(args) -> int:
     # Defaults for a *render* (PRD A9): 16 px/block so a cube's side faces are a
     # readable 8 px, and ss=2 so every edge is antialiased. A detail view wants
@@ -230,6 +249,20 @@ def cmd_build(args) -> int:
         raise SystemExit("--zoom/--focus is one detail view: drop --levels")
     if zoom and args.center:
         raise SystemExit("--zoom/--focus already frames a region: drop --center")
+    if (args.eye is None) != (args.look is None):
+        raise SystemExit("--eye and --look go together: pass both, or neither")
+    if args.eye is not None:
+        # the free camera *is* the view; an octant or an elevation would only
+        # contradict it, and a contact sheet of plan tiles cannot use it
+        if args.yaw != "NE":
+            raise SystemExit("--eye/--look already define the view: drop --yaw")
+        if args.pitch is not None:
+            raise SystemExit("--eye/--look already define the elevation: drop --pitch")
+        if args.levels:
+            raise SystemExit("--levels draws one plan tile per level: drop "
+                             "--eye/--look")
+        if not 1.0 < args.fov < 179.0:
+            raise SystemExit(f"--fov {args.fov:g} is not a lens: give 1..179 degrees")
     if args.px_per_block is None:
         args.px_per_block = 32.0 if zoom else 16.0
     if args.ss is None:
@@ -270,17 +303,17 @@ def cmd_build(args) -> int:
     payload, written, meta = None, [], None
     for yaw in yaws:
         edges = _edges_on(args, yaw)
+        cam = _camera(args, yaw, anchor)
         # clip box: the zoom region's projected frame, or the explicit --center/--span
         center_arg, span_arg = (tuple(args.center) if args.center else None), args.span
         if zoom:
-            center_arg, span_arg = _zoom_frame(args, zoom, yaw)
+            center_arg, span_arg = _zoom_frame(args, zoom, cam)
         if args.levels:
             img, meta = _levels_sheet(composite, args, stack, drawn, edges=edges,
                                       levels=sorted({c[1] for c in sc.blocks}))
         else:
             img, meta = raster.render(
-                composite,
-                raster.Camera(yaw=yaw, px_per_block=args.px_per_block, pitch=args.pitch),
+                composite, cam,
                 paint=args.paint, ss=args.ss, scale=args.scale,
                 only_y=args.only_, arrows=args.arrows, slice_y=args.slice_,
                 center=center_arg, span=span_arg,
@@ -301,7 +334,8 @@ def cmd_build(args) -> int:
             legend_key = raster.legend("diff")
         caption = _caption(label, sc, args, payload["counts"], site_label, anchor,
                            len(stack.source_names), meta.get("yaw", yaw),
-                           edges="on" if edges else "off", zoom=zoom)
+                           edges="on" if edges else "off", zoom=zoom,
+                           notes=_camera_notes(meta))
         # the size of the map itself, before the caption panel is added — the only
         # size a caller can measure a --center/--span render against
         map_w, map_h = img.width, img.height
@@ -361,7 +395,7 @@ def _levels_sheet(scene, args, stack, drawn, levels=None, edges=False):
                         {c[1] for c in scene.blocks}))
     (bx0, by0, bz0), (bx1, by1, bz1) = scene.bounds()
     cam = raster.Camera(yaw="plan", px_per_block=args.px_per_block, pitch=args.pitch)
-    pts = [raster.project(cam, (x, y, z)) for x in (bx0, bx1 + 1)
+    pts = [cam.project((x, y, z)) for x in (bx0, bx1 + 1)
            for y in (by0, by1 + 1) for z in (bz0, bz1 + 1)]
     us = [p[0] for p in pts]
     vs = [p[1] for p in pts]
@@ -464,20 +498,21 @@ def _zoom_box(args):
     return None
 
 
-def _zoom_frame(args, box, yaw):
-    """-> (center, span) — render()'s explicit clip box, framing `box` at one yaw.
+def _zoom_frame(args, box, cam):
+    """-> (center, span) — render()'s explicit clip box, framing `box`.
 
-    The region's projected bbox plus a little air. This is a framing change only:
-    the scene is not cut, so cells around the region still occlude it exactly as
-    they do in the world — a detail view, not a different verdict.
+    The region's projected bbox plus a little air, in the camera's own units and
+    with no divide (`ortho_uv`), so the framing is a property of the region and
+    the scale, not of where the viewer stands. This is a framing change only: the
+    scene is not cut, so cells around the region still occlude it exactly as they
+    do in the world — a detail view, not a different verdict.
     """
     x0, y0, z0, x1, y1, z1 = box
-    cam = raster.Camera(yaw=yaw, px_per_block=args.px_per_block, pitch=args.pitch)
     us, vs = [], []
     for x in (x0, x1 + 1):
         for y in (y0, y1 + 1):
             for z in (z0, z1 + 1):
-                u, v = raster.project(cam, (x, y, z))
+                u, v = cam.ortho_uv((x, y, z))
                 us.append(u)
                 vs.append(v)
     center = ((x0 + x1 + 1) / 2.0, (y0 + y1 + 1) / 2.0, (z0 + z1 + 1) / 2.0)
@@ -518,8 +553,30 @@ def _view(args, zoom=None) -> str:
     return "; ".join(bits) or "whole design"
 
 
+def _vec(t) -> str:
+    """-> `(x, y, z)` for a coordinate triple, short enough for a caption."""
+    return "(" + ", ".join(f"{float(v):g}" for v in t) + ")"
+
+
+def _camera_notes(meta) -> list:
+    """-> what the free camera did that the picture alone would not say.
+
+    An eye standing inside a solid cell (that cell is not drawn) and a frame that
+    clips geometry near the eye are both real, both invisible in the PNG, and
+    both the kind of thing this tool never leaves unsaid.
+    """
+    notes = []
+    if meta.get("eye_cell"):
+        notes.append(f"the eye stands inside the solid cell "
+                     f"{tuple(meta['eye_cell'])}: that cell is not drawn")
+    if meta.get("frame_clipped"):
+        notes.append("the frame clips geometry near the eye — a free camera's "
+                     "frame is a window the size of the scene, not a fit")
+    return notes
+
+
 def _caption(label, sc, args, counts, site_label, anchor, n_sources, yaw,
-             edges: str = "off", zoom=None):
+             edges: str = "off", zoom=None, notes=()):
     """The caption strip text: file, extent vs declared box, offset, camera, ss,
     edges, and every approximation this render made (PRD §5.1 annotations, G6 no
     silent lies)."""
@@ -539,19 +596,38 @@ def _caption(label, sc, args, counts, site_label, anchor, n_sources, yaw,
     ghost = args.ghost
     if args.paint == "diff":
         ghost = "n/a (diff draws every cell opaque)"
+    if args.eye is not None:
+        # world coordinates, as given; the design's own frame is world − offset
+        camera = (f"camera perspective eye={_vec(args.eye)} look={_vec(args.look)} "
+                  f"fov={args.fov:g} px_per_block={args.px_per_block:g} ss={args.ss} "
+                  f"scale={args.scale:g} paint={args.paint} ghost={ghost} "
+                  f"edges={edges}")
+    else:
+        camera = (f"camera ortho yaw={yaw} px_per_block={args.px_per_block:g} "
+                  f"ss={args.ss} scale={args.scale:g} pitch={args.pitch} "
+                  f"paint={args.paint} ghost={ghost} edges={edges}")
     bits = [
         f"vision build — {label}",
         extent,
         f"design {bx0},{by0},{bz0}..{bx1},{by1},{bz1}",
         f"offset {anchor if anchor else 'none'}",
-        f"camera ortho yaw={yaw} px_per_block={args.px_per_block:g} ss={args.ss} "
-        f"scale={args.scale:g} pitch={args.pitch} paint={args.paint} "
-        f"ghost={ghost} edges={edges}",
+        camera,
         f"view {_view(args, zoom)}",
     ]
+    if args.eye is not None:
+        frame = (f" (world = design + {tuple(anchor)})" if anchor else
+                 " (no site given: the design stands at its own coordinates — "
+                 "pass --site/--site-snapshot/--script to place it in the world)")
+        bits.append(
+            f"free camera: eye and look are world coordinates{frame}; the frame is "
+            f"the scene's silhouette at {args.px_per_block:g} px/block and --fov is "
+            f"its angular height, so doubling the eye distance shrinks the painted "
+            f"area ~4x")
     if args.paint == "diff":
         bits.append("diff " + " ".join(f"{k}={counts.get(k, 0)}"
                                        for k in verdict_mod.DIFF_KINDS))
+    for note in notes:
+        bits.append(note)
     bits += [
         f"site {site_label}",
         f"approximations: {approx}",
@@ -628,6 +704,16 @@ def _add_render(p):
                    help="camera yaw; 'all' writes NE, NW, SE and SW")
     p.add_argument("--pitch", type=float, default=None,
                    help="camera elevation in degrees (default: isometric 35.264)")
+    p.add_argument("--eye", type=_xyz, default=None, metavar="x,y,z",
+                   help="free perspective camera: where to stand, in world "
+                        "coordinates (the frame --site's X Y Z are in; floats "
+                        "allowed, so you can stand between blocks)")
+    p.add_argument("--look", type=_xyz, default=None, metavar="x,y,z",
+                   help="free perspective camera: the point to aim at, in world "
+                        "coordinates (with --eye)")
+    p.add_argument("--fov", type=float, default=70.0, metavar="DEG",
+                   help="free camera: the frame's vertical field of view — the "
+                        "lens (default 70; narrow is a long lens)")
     p.add_argument("--scale", type=float, default=1.0, help="px per block multiplier")
     p.add_argument("--px-per-block", dest="px_per_block", type=float, default=None,
                    help="px per block (default 16; a cube's side face is then 8 px)")
