@@ -5,9 +5,11 @@ Exit 0 = every acceptance test that can run offline passes.
 
 A1 render ≡ ASCII      occupied-cell sets equal preview.py's per level
 A2 collisions match    verdict collide == build self_check() skipped, same inputs
-A3 orientation         stair seats + lecterns render their `facing` toward the
-                       desk — the stair sheet is checked structurally: the tall
-                       half of a straight bottom stair is on the `facing` side
+A3 orientation         a straight bottom stair's tall half is on its `facing`
+                       side for all four facings — y=90/270 included, because 0
+                       and 180 are deaf to a sign slip in `_rot_y` — a rod's 4x4
+                       plate/tip lands on the end its `x: 90` puts it, and a full
+                       cube keeps all six faces through the rotation
 A4 cullface            3×3×3 cube at ss=1 shows zero interior faces
 A5 coverage            zero unresolved cells on both shipped builds' palettes;
                        a deliberate typo id is reported, not drawn
@@ -93,21 +95,75 @@ def a2():
 
 
 def a3():
-    """Facing semantics: straight bottom stair — high half on the facing side."""
-    import numpy as np
+    """Facing semantics: a straight bottom stair's tall half sits on its `facing`
+    side, for all four facings — y=0 and y=180 cannot see a sign slip in `_rot_y`
+    (each is its own image under negation), which is how the y bug survived every
+    round, so y=90/270 are covered here too. A rod at x=90 pins `_rot_x` the same
+    way: `end_rod`'s mount plate must be at the end the rod points away from,
+    `lightning_rod`'s tip at the end it points towards."""
     st = assets.Stack.from_instance()
-    # stair facing=east: model rotated y=270 (east → the top step sits east/+x)
-    r = st.resolve("minecraft:red_sandstone_stairs[facing=east,half=bottom,shape=straight,waterlogged=false]")
-    # find the full-height cuboid's centre x
-    top_cub = max(r.cuboids, key=lambda c: c.to[1])
-    ok = top_cub.to[1] > 8 and top_cub.from_[0] >= 8      # upper half toward +x
-    check("A3 stair facing=east puts seat back toward +x", ok,
-          f"top cuboid {top_cub.from_}..{top_cub.to}")
-    r2 = st.resolve("minecraft:red_sandstone_stairs[facing=west,half=bottom,shape=straight,waterlogged=false]")
-    top2 = max(r2.cuboids, key=lambda c: c.to[1])
-    ok2 = top2.to[1] > 8 and top2.to[0] <= 8
-    check("A3 stair facing=west mirrors it toward -x", ok2,
-          f"top cuboid {top2.from_}..{top2.to}")
+
+    # facing -> (the axis its tall half runs along, which end of the cell it sits at)
+    facing_axis = {"east": (0, +1), "west": (0, -1), "south": (2, +1), "north": (2, -1)}
+    bad = []
+    notes = []
+    for facing, (axis, sign) in facing_axis.items():
+        state = (f"minecraft:red_sandstone_stairs[facing={facing},half=bottom,"
+                 "shape=straight,waterlogged=false]")
+        top = max(st.resolve(state).cuboids, key=lambda c: c.to[1])
+        lo, hi = top.from_[axis], top.to[axis]
+        # the tall half (the one that reaches above y=8) has to sit wholly in the
+        # half of the cell the stair faces
+        ok = top.to[1] > 8 and (lo >= 8 if sign > 0 else hi <= 8)
+        mark = ("+" if sign > 0 else "-") + "xz"[axis == 2]
+        notes.append(f"{facing}({mark}): {lo:.0f}..{hi:.0f}")
+        if not ok:
+            bad.append(f"facing={facing}: the tall half is at {'xz'[axis == 2]} {lo:.1f}..{hi:.1f}, "
+                       f"not on the {mark} side the stair faces")
+    check("A3 stair: the tall half sits on the facing side, all four y values",
+          not bad, "; ".join(bad) or " | ".join(notes))
+
+    # A rod at x=90: the 4x4 element's end, per the two rod models in the jar.
+    # end_rod's 4x4x1 is the mount plate: away from `facing`; lightning_rod's
+    # 4x4x4 tip: towards it.
+    bad, notes = [], []
+    for state, axis, lo, hi in (
+            ("minecraft:end_rod[facing=north]", 2, 14.9, 16.1),
+            ("minecraft:end_rod[facing=south]", 2, -0.1, 1.1),
+            ("minecraft:end_rod[facing=east]", 0, -0.1, 1.1),
+            ("minecraft:end_rod[facing=west]", 0, 14.9, 16.1),
+            ("minecraft:lightning_rod[facing=north,powered=false]", 2, -0.1, 4.1),
+            ("minecraft:lightning_rod[facing=east,powered=false]", 0, 11.9, 16.1),
+    ):
+        res = st.resolve(state)
+        cands = [c for c in res.cuboids
+                 if sorted((c.to[0] - c.from_[0], c.to[1] - c.from_[1],
+                            c.to[2] - c.from_[2]))[1] > 3.5]
+        got = cands[0].from_[axis] if cands else None
+        a_name = "z" if axis == 2 else "x"
+        notes.append(f"{state.split('[')[0].split(':')[-1]} "
+                     f"{state.split('facing=')[1].split(',')[0].split(']')[0]}"
+                     f" {a_name}={got if got is None else round(got, 1)}")
+        if got is None or not (lo <= got <= hi):
+            bad.append(f"{state}: the model's 4x4 element is at "
+                       f"{a_name}={got}, want {lo}..{hi} — the rod points the other way")
+    check("A3 rod at x=90: plate/tip on the end the game puts it", not bad,
+          "; ".join(bad) or " | ".join(notes))
+
+    # A rotation permutes the faces; a remap table with a collision drops some and
+    # the cell paints holes. A six-faced cube that stays six-faced is the check,
+    # and it is the one the two rod-state positions above cannot make: they look
+    # at geometry only, and this collision is invisible to them.
+    bad, notes = [], []
+    for state in ("minecraft:oak_log[axis=z]", "minecraft:oak_log[axis=x]"):
+        res = st.resolve(state)
+        n = len(res.cuboids[0].faces) if res.cuboids else 0
+        notes.append(f"{state.split('[')[1].rstrip(']')}: {n} faces")
+        if n != 6:
+            bad.append(f"{state} keeps {n} of a full cube's six faces — the x rotation's "
+                       f"face remap is not a bijection")
+    check("A3 x=90 keeps all six faces of a full cube", not bad,
+          "; ".join(bad) or " | ".join(notes))
 
 
 def a4():
