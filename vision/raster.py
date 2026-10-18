@@ -1,22 +1,33 @@
-"""raster.py — orthographic quads rasterizer for block scenes.
+"""raster.py — the quads rasterizer for block scenes, orthographic or free.
 
 A Scene (see scene.py) pairs a sparse block map {(x,y,z)->state} with the Stack
 that resolves each state into cuboids. This module:
 
-  * projects cuboid faces into one of five cameras (plan / NE / NW / SE / SW);
+  * projects cuboid faces into one of five orthographic cameras (plan / NE / NW /
+    SE / SW) or into `PerspectiveCamera`, the free `--eye/--look/--fov` camera,
+    which divides by depth the way a lens does;
   * sorts whole CELLS by depth along the camera direction (cuboids never
     interpenetrate across cells, so cell ordering is exact — PRD §3.3);
-  * culls faces against the sampled neighbour cell via each face's `cullface`;
+  * culls faces: against the yaw's hidden set for an orthographic camera, against
+    the *eye* for a free one — which is what lets it draw the inside of a room;
+  * culls a face whose neighbour cell is occupied via each face's `cullface`;
   * fills each face's *projected quad*: under the ortho camera a face's rectangle
     projects to a parallelogram (a rhombus for a top face in isometric), so the
     fill is the quad itself — one affine inverse map from screen pixels back to
     face coordinates, not the quad's bounding rectangle. Filling the bbox instead
-    paints a perfect rectangle per cell and makes a block read as a 2-D icon;
+    paints a perfect rectangle per cell and makes a block read as a 2-D icon. Under
+    a divide that affine map is simply wrong (a face's texture coordinate is a
+    rational function of the screen position, and the quad warps), so the free
+    camera fills each face by per-pixel ray/plane inverse projection instead;
   * (optional) darkens each face's own outline by one pixel, inside the face, so
     a mass of same-material blocks reads as separate volumes;
   * shades flat: up 1.0 down 0.5 N/S 0.8 E/W 0.6 (the game's own factors);
   * ghosts (desaturate + alpha) whatever the caller marks as background, i.e.
-    the site's existing blocks under a design.
+    the site's existing blocks under a design — except in `--paint diff`, which
+    draws every cell opaque because its categories are the whole point;
+  * paints the flat modes: one colour per verdict kind, per state string, or per
+    diff category (match / differs / missing / extra), with `legend()` the same
+    mapping the caption's colour key is drawn from.
 """
 from __future__ import annotations
 

@@ -5,9 +5,11 @@
 
     vision build   (--schem F | --nbt F | --script M.py[:func] | --module M.py[:func])
                    [--site <region_dir> X Y Z | --site-snapshot FROZEN.json]
-                   [--site-type origin] [--paint material|verdict|state]
+                   [--site-type origin] [--paint material|verdict|state|diff]
+                   [--compare world|design|diff|all]
                    [--ghost existing|off] [--arrows] [--only y=N] [--slice y=N]
                    [--yaw NE|NW|SE|SW|plan|all] [--pitch D] [--scale N]
+                   [--eye x,y,z --look x,y,z [--fov DEG]]
                    [--px-per-block N] [--center x,y,z] [--span N] [--ss 1|2|4]
                    [--edges auto|on|off] [--zoom x0,y0,z0,x1,y1,z1]
                    [--focus x,y,z --span N]
@@ -21,6 +23,11 @@ Every parameter defaults from the artifact (PRD §5.2): a build script supplies 
 own dims, its X0/Y0/Z0 anchor and its REGION_DIR, so `build --script path.py` needs
 no --site. Nothing is ever prompted. All reads are read-only over the game tree;
 the only writes are the PNG/JSON under the given --out/--json paths.
+
+There are two cameras (PRD §5.1). The five fixed yaw views are orthographic and
+stay the default; `--eye/--look/--fov` is a free perspective camera in world
+coordinates for looking *inside* a build. `--compare` puts 2 or 3 views of the
+same camera side by side in one PNG.
 """
 from __future__ import annotations
 
