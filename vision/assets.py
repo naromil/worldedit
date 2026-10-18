@@ -438,26 +438,49 @@ class Stack:
         return best, []
 
     def _when_matches(self, when, props: dict) -> bool:
-        if when in (None, True):
+        """-> does one `multipart` part's `when` hold for `props`?
+
+        The forms the blockstate format carries: absent (no condition), a bare
+        string ("facing=east"; "," joins conditions, "|" picks a value), a map of
+        property -> value (a conjunction: a JSON `true`/`false` IS the value, ""
+        is the wildcard), a list (OR of any of those), and a map whose "AND"/"OR"
+        key holds any of those as a conjunction/disjunction. Keys may carry the
+        `state|` prefix. Every part whose condition holds applies, and the parts'
+        geometry merges — that is how a chiseled bookshelf gets its front.
+
+        `props` holds the state string's properties; a condition naming a property
+        the state does not carry cannot be true.
+        """
+        if when is None or when is True:
             return True
         if isinstance(when, str):
-            when = {"": when}
+            cond = {}
+            for pair in when.split(","):
+                if not pair:
+                    continue
+                k, eq, v = pair.partition("=")
+                if not eq:                    # not a condition the game accepts
+                    return False
+                cond[k.strip()] = v.strip()
+            return self._when_matches(cond, props)
         if isinstance(when, list):            # OR of groups
             return any(self._when_matches(w, props) for w in when)
         if not isinstance(when, dict):
             return False
-        if "OR" in when:
-            ors = when["OR"]
-            ors = ors if isinstance(ors, list) else [ors]
-            return any(self._when_matches(w, props) for w in ors)
         for k, v in when.items():
-            if v is True or v == "":
-                return True
             key = k.replace("state|", "")
+            if key in ("AND", "OR"):          # conjunction / disjunction of groups
+                subs = v if isinstance(v, list) else [v]
+                hits = [self._when_matches(s, props) for s in subs]
+                if not (all(hits) if key == "AND" else any(hits)):
+                    return False
+                continue
             val = props.get(key)
             if val is None:
                 return False
-            if isinstance(v, bool):
+            if v == "":
+                continue                      # "" is the wildcard; the rest still has to hold
+            if isinstance(v, bool):           # a JSON true/false is the property's value
                 if val != ("true" if v else "false"):
                     return False
             elif isinstance(v, dict):
