@@ -239,6 +239,169 @@ def _camera(args, yaw: str, anchor):
                                     px_per_block=args.px_per_block)
 
 
+# --compare: the panels each spec draws, left to right (PRD §5.1's review views)
+COMPARE_PANELS = {"world": ("world", "design"), "all": ("world", "design", "diff"),
+                  "design": ("design",), "diff": ("diff",)}
+
+# what each panel is, for its label and the caption's statement of the order
+PANEL_GLOSS = {"world": "the world as it stands",
+               "design": "the design",
+               "diff": "match / differs / missing / extra"}
+
+
+def _panel_scene(name, sc, existing, args, stack):
+    """-> the scene one `--compare` panel draws.
+
+    `world` is the site as it stands; `design` is the design — over the ghosted
+    world when `--ghost existing` (the default), because the question this view
+    answers is what the paste will *add*; `diff` is the four-category view, which
+    paints the design and the world's own surplus together.
+    """
+    if name == "world":
+        return scene_mod.Scene(existing, stack, label=f"{sc.label} — the world")
+    if name == "design":
+        if existing and args.ghost == "existing":
+            return scene_mod.overlay(sc, scene_mod.Scene(existing, stack), base=(0, 0, 0))
+        return sc
+    return scene_mod.Scene({**{c: s for c, s in existing.items() if c not in sc.blocks},
+                            **sc.blocks}, stack, label=f"{sc.label} — diff",
+                           box=sc.box)
+
+
+def _compare_frame(cam, blocks):
+    """-> (center, span): one clip box holding every cell of `blocks`.
+
+    `--compare` exists so that a block is the same size in every panel, so the
+    framing is computed once — over the union of everything the panels draw — and
+    handed to each of them. A free camera's frame is anchored on its look target,
+    which projects to the origin, because that is where its divide is centred.
+    """
+    xs = [c[0] for c in blocks]
+    ys = [c[1] for c in blocks]
+    zs = [c[2] for c in blocks]
+    (bx0, bx1) = (min(xs), max(xs) + 1)
+    (by0, by1) = (min(ys), max(ys) + 1)
+    (bz0, bz1) = (min(zs), max(zs) + 1)
+    centre = ((bx0 + bx1) / 2.0, (by0 + by1) / 2.0, (bz0 + bz1) / 2.0)
+    corners = [(x, y, z) for x in (bx0, bx1) for y in (by0, by1) for z in (bz0, bz1)]
+    if isinstance(cam, raster.PerspectiveCamera):
+        uv = [cam.ortho_uv(p) for p in corners]
+        du = (max(q[0] for q in uv) - min(q[0] for q in uv)) / 2.0
+        dv = (max(q[1] for q in uv) - min(q[1] for q in uv)) / 2.0
+        return tuple(cam.look), 2 * max(du, dv) * 1.02 + 0.5
+    cu, cv = cam.project(centre)
+    span = 2 * max(max(abs(cam.project(p)[0] - cu), abs(cam.project(p)[1] - cv))
+                   for p in corners) * 1.02 + 0.5
+    return centre, span
+
+
+def _compare(args, sc, existing, stack, anchor, label, flagged, diff, site_label,
+             site_full, zoom, edges):
+    """`--compare`: one composite PNG of 2 or 3 panels, one camera and one scale.
+
+    The panels are `world` (the site as it stands), `design` (the design, over the
+    ghosted world when `--ghost existing`) and `diff` (the four-category view).
+    They share one camera *and* one clip box, so a block is the same size in each
+    and the eye can flick between them; the rectangles are declared in
+    `meta.panels` so the alignment is checkable rather than assumed. Returns the
+    CLI's exit status; writes the PNG (and `--json`, when asked).
+    """
+    from PIL import ImageDraw
+    spec = COMPARE_PANELS[args.compare]
+    if args.compare in ("world", "all") and not existing:
+        raise SystemExit(f"--compare {args.compare} needs the world: pass "
+                         "--site/--site-snapshot/--script, or compare the design "
+                         "against itself")
+    cam = _camera(args, args.yaw, anchor)
+    gloss = dict(PANEL_GLOSS)
+    if existing and args.ghost == "existing":
+        gloss["design"] = "the design, over the world it replaces"
+
+    panels: list = []
+    for name in spec:
+        scene = _panel_scene(name, sc, existing, args, stack)
+        paint = args.paint if name != "diff" else "diff"
+        if paint == "diff" and name != "diff":
+            paint = "material"     # a diff paint of the world alone says nothing
+        panels.append({"name": name, "scene": scene, "paint": paint})
+
+    if zoom:
+        center, span = _zoom_frame(args, zoom, cam)
+    else:
+        union: dict = {}
+        for p in panels:
+            union.update(p["scene"].blocks)
+        center, span = _compare_frame(cam, union)
+
+    for p in panels:
+        paint = p["paint"]
+        kinds = (diff if paint == "diff" else
+                 verdict_mod.drawn_kinds(p["scene"].blocks, flagged, stack)
+                 if paint == "verdict" else None)
+        p["img"], p["draw_meta"] = raster.render(
+            p["scene"], cam, paint=paint, ss=args.ss, scale=args.scale,
+            center=center, span=span, verdicts=kinds, edges=edges)
+
+    sheet = Image.new("RGBA",
+                      (sum(p["img"].width for p in panels),
+                       max(p["img"].height for p in panels)), (24, 24, 28, 255))
+    dr = ImageDraw.Draw(sheet)
+    font = raster.default_font(13)
+    x = 0
+    for p in panels:
+        sheet.paste(p["img"], (x, 0))
+        p["rect"] = {"x": x, "y": 0, "w": p["img"].width, "h": p["img"].height,
+                     "label": f"{p['name']} — {gloss[p['name']]}"}
+        dr.text((x + 6, 6), p["rect"]["label"], fill=(240, 240, 245, 255), font=font)
+        x += p["img"].width
+
+    # the payload describes the panel that carries the findings: the diff view
+    # when there is one (its four counts and per-cell diff_kind), else the design
+    describe = next((p for p in panels if p["name"] == "diff"), None) or \
+        next(p for p in panels if p["name"] == "design")
+    meta = dict(describe["draw_meta"])
+    meta.update({"label": label, "site": site_full, "yaws": [cam.yaw],
+                 "compare": args.compare,
+                 "panels": [p["rect"] for p in panels],
+                 "asset_sources": stack.source_names})
+    payload = verdict_mod.render_json(
+        sc.blocks, existing, flagged, meta, stack=stack, compare=bool(existing),
+        existing_drawn=len(describe["scene"].ghost),
+        offered=describe["scene"].blocks,
+        diff=diff if describe["name"] == "diff" else None)
+    order = " then ".join(f"{i + 1} {p['name']} ({p['paint']})"
+                          for i, p in enumerate(panels))
+    caption = _caption(
+        label, sc, args, payload["counts"], site_label, anchor,
+        len(stack.source_names), cam.yaw, edges="on" if edges else "off",
+        zoom=zoom, notes=_camera_notes(meta),
+        title=f"vision compare {args.compare} — panels left to right: {order}")
+    if describe["name"] == "diff":
+        legend = raster.legend("diff")
+    elif any(p["paint"] == "verdict" for p in panels):
+        seen = {c["kind"] for c in payload["cells"]}
+        legend = {k: v for k, v in raster.legend("verdict").items() if k in seen}
+    else:
+        legend = {}
+    img = raster.annotate(sheet, caption, legend) if (caption or legend) else sheet
+    meta.update({"caption": caption, "legend": legend, "w": img.width,
+                 "h": img.height, "map_w": sheet.width, "map_h": sheet.height})
+    payload["meta"] = meta
+    out = args.out or _auto_out("out", os.path.splitext(label)[0],
+                                f"compare_{args.compare}")
+    os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
+    img.save(out)
+    if args.json:
+        os.makedirs(os.path.dirname(args.json) or ".", exist_ok=True)
+        with open(args.json, "w") as fh:
+            json.dump(payload, fh, indent=1)
+        print(args.json)
+    print(f"compare {args.compare}: {len(panels)} panels, one camera and one "
+          f"scale ({panels[0]['img'].width}x{panels[0]['img'].height} each)")
+    print(out)
+    return 0
+
+
 def cmd_build(args) -> int:
     # Defaults for a *render* (PRD A9): 16 px/block so a cube's side faces are a
     # readable 8 px, and ss=2 so every edge is antialiased. A detail view wants
@@ -278,8 +441,20 @@ def cmd_build(args) -> int:
     # paints the design *and* the world's own surplus inside the site box, and
     # paints every one of them opaque: ghosting would mute a category, and the
     # categories are the whole point of this view (PRD §5.1, gate A10).
-    diff = (verdict_mod.diff_kinds(sc.blocks, existing)
-            if args.paint == "diff" else None)
+    # the diff classification is also what the diff *panel* of `--compare` paints
+    wants_diff = args.paint == "diff" or (
+        args.compare is not None and "diff" in COMPARE_PANELS[args.compare])
+    diff = verdict_mod.diff_kinds(sc.blocks, existing) if wants_diff else None
+
+    if args.compare:
+        # a composite builds its own scenes, one per panel
+        if args.levels:
+            raise SystemExit("--compare is one composite: drop --levels")
+        if args.yaw == "all":
+            raise SystemExit("--compare is one composite: drop --yaw all")
+        return _compare(args, sc, existing, stack, anchor, label, flagged, diff,
+                        site_label, site_full, zoom, _edges_on(args, args.yaw))
+
     if diff is not None:
         composite = scene_mod.Scene({**{c: s for c, s in existing.items()
                                         if c not in sc.blocks}, **sc.blocks},
@@ -300,6 +475,7 @@ def cmd_build(args) -> int:
         drawn = verdict_mod.drawn_kinds(composite.blocks, flagged, stack)
     else:
         drawn = diff
+
     payload, written, meta = None, [], None
     for yaw in yaws:
         edges = _edges_on(args, yaw)
@@ -576,10 +752,11 @@ def _camera_notes(meta) -> list:
 
 
 def _caption(label, sc, args, counts, site_label, anchor, n_sources, yaw,
-             edges: str = "off", zoom=None, notes=()):
+             edges: str = "off", zoom=None, notes=(), title=None):
     """The caption strip text: file, extent vs declared box, offset, camera, ss,
     edges, and every approximation this render made (PRD §5.1 annotations, G6 no
-    silent lies)."""
+    silent lies). `title` replaces the default first clause — a composite says
+    which panels it drew instead of pretending to be a single view."""
     (bx0, by0, bz0), (bx1, by1, bz1) = sc.bounds()
     dims = (bx1 - bx0 + 1, by1 - by0 + 1, bz1 - bz0 + 1)
     if sc.box:
@@ -607,7 +784,7 @@ def _caption(label, sc, args, counts, site_label, anchor, n_sources, yaw,
                   f"ss={args.ss} scale={args.scale:g} pitch={args.pitch} "
                   f"paint={args.paint} ghost={ghost} edges={edges}")
     bits = [
-        f"vision build — {label}",
+        title or f"vision build — {label}",
         extent,
         f"design {bx0},{by0},{bz0}..{bx1},{by1},{bz1}",
         f"offset {anchor if anchor else 'none'}",
@@ -691,6 +868,12 @@ def _add_render(p):
                         "four opaque categories (match/differs/missing/extra)")
     p.add_argument("--ghost", choices=("existing", "off"), default="existing",
                    help="draw the site's blocks behind the design, or not")
+    p.add_argument("--compare", choices=tuple(COMPARE_PANELS), default=None,
+                   metavar="world|design|diff|all",
+                   help="one composite PNG of 2 or 3 panels — the world as it "
+                        "stands, the design, and the four-category diff — sharing "
+                        "one camera and one scale, with their rectangles in "
+                        "meta.panels")
     p.add_argument("--edges", choices=("auto", "on", "off"), default="auto",
                    help="darken each face's own 1-px outline so a mass of "
                         "same-material blocks reads as separate volumes "

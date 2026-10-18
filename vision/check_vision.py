@@ -532,9 +532,77 @@ def a10():
           not bad, "; ".join(bad[:2]) or " | ".join(notes))
 
 
+def a11():
+    """A12: `--compare` draws 2 or 3 panels at one camera and one scale.
+
+    Checked in the pixels and the JSON: the panels are equal in size, adjacent,
+    inside the image, labelled, and — the point of the view — *registered*: the
+    same world cell lands on the same pixel in every panel, so a block really is
+    the same size in each and the eye can flick between them.
+    """
+    import numpy as np
+    from PIL import Image
+    out = os.path.join(_HERE, "out")
+    os.makedirs(out, exist_ok=True)
+    bad, notes = [], []
+    snapshot = os.path.join(_HERE, "tests/room_ab_library_gallery.json")
+    for spec, want in (("world", ("world", "design")),
+                       ("all", ("world", "design", "diff")),
+                       ("design", ("design",)), ("diff", ("diff",))):
+        jp = os.path.join(out, f"chk_cmp_{spec}.json")
+        pp = os.path.join(out, f"chk_cmp_{spec}.png")
+        code, log = _run("build", "--schem", GALLERY, "--site-snapshot", snapshot,
+                         "--compare", spec, "--json", jp, "--out", pp)
+        if code or not _exists(jp) or not _exists(pp):
+            bad.append(f"{spec}: exit={code} {log[-160:]}")
+            continue
+        doc = _json(jp)
+        panels = doc["meta"].get("panels")
+        if not isinstance(panels, list) or len(panels) != len(want):
+            bad.append(f"--compare {spec}: meta.panels={panels!r}, want {len(want)} panels")
+            continue
+        sizes = {(int(p["w"]), int(p["h"])) for p in panels}
+        xs = sorted(int(p["x"]) for p in panels)
+        img = Image.open(pp)
+        if len(sizes) != 1:
+            bad.append(f"--compare {spec}: panels differ in size {sorted(sizes)} — one "
+                       f"camera and one scale is the point of the view")
+        if any(b - a != panels[0]["w"] for a, b in zip(xs, xs[1:])):
+            bad.append(f"--compare {spec}: panels are not adjacent at x={xs} "
+                       f"(w={panels[0]['w']})")
+        if sum(int(p["w"]) for p in panels) > img.width \
+                or max(int(p["y"]) + int(p["h"]) for p in panels) > img.height:
+            bad.append(f"--compare {spec}: a panel leaves the image {img.size}")
+        for p, name in zip(panels, want):
+            if name not in str(p.get("label", "")).lower():
+                bad.append(f"--compare {spec}: panel {p.get('x')} is labelled "
+                           f"{p.get('label')!r}, want {name!r}")
+        legend = doc["meta"].get("legend") or {}
+        if "diff" in want and "match" not in legend:
+            bad.append(f"--compare {spec}: the diff panel's key is not declared "
+                       f"(legend={sorted(legend)})")
+        # one camera, one scale: the topmost painted row is the same world cell
+        # in every panel, so it must be the same row
+        arr = np.asarray(img.convert("RGB")).astype(int)
+        tops = []
+        for p in panels:
+            sub = arr[int(p["y"]):int(p["y"]) + int(p["h"]),
+                      int(p["x"]):int(p["x"]) + int(p["w"])]
+            rows = np.where((np.abs(sub - np.array([24, 24, 28])).sum(-1) > 0).any(axis=1))[0]
+            tops.append(int(rows.min()) if len(rows) else -1)
+        if min(tops) < 0:
+            bad.append(f"--compare {spec}: a panel painted nothing")
+        elif max(tops) - min(tops) > 2:
+            bad.append(f"--compare {spec}: the topmost painted row is {tops} across the "
+                       f"panels — they do not share one camera and one scale")
+        notes.append(f"--compare {spec}: {len(panels)}x {sorted(sizes)[0]}, tops {tops}")
+    check("A11 --compare: one camera, one scale, panels declared and registered",
+          not bad, "; ".join(bad[:2]) or " | ".join(notes))
+
+
 if __name__ == "__main__":
     print("vision acceptance harness")
-    a1(); a2(); a3(); a4(); a5(); a6(); a7(); a8(); a9(); a10()
+    a1(); a2(); a3(); a4(); a5(); a6(); a7(); a8(); a9(); a10(); a11()
     fails = [r for r in results if not r[1]]
     print(f"\n{len(results) - len(fails)}/{len(results)} passed")
     raise SystemExit(1 if fails else 0)
