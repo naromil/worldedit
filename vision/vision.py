@@ -248,8 +248,9 @@ def cmd_build(args) -> int:
              if args.paint == "verdict" else None)
     payload, written, meta = None, [], None
     for yaw in yaws:
+        edges = _edges_on(args, yaw)
         if args.levels:
-            img, meta = _levels_sheet(composite, args, stack, drawn,
+            img, meta = _levels_sheet(composite, args, stack, drawn, edges=edges,
                                       levels=sorted({c[1] for c in sc.blocks}))
         else:
             img, meta = raster.render(
@@ -258,7 +259,7 @@ def cmd_build(args) -> int:
                 paint=args.paint, ss=args.ss, scale=args.scale,
                 only_y=args.only_, arrows=args.arrows, slice_y=args.slice_,
                 center=tuple(args.center) if args.center else None, span=args.span,
-                verdicts=drawn)
+                verdicts=drawn, edges=edges)
         payload = verdict_mod.render_json(sc.blocks, existing, flagged, meta, stack=stack,
                                           compare=compare,
                                           existing_drawn=len(composite.ghost),
@@ -268,7 +269,8 @@ def cmd_build(args) -> int:
             seen = {c["kind"] for c in payload["cells"]}
             legend_key = {k: v for k, v in raster.legend().items() if k in seen}
         caption = _caption(label, sc, args, payload["counts"], site_label, anchor,
-                           len(stack.source_names), meta.get("yaw", yaw))
+                           len(stack.source_names), meta.get("yaw", yaw),
+                           edges="on" if edges else "off")
         # the size of the map itself, before the caption panel is added — the only
         # size a caller can measure a --center/--span render against
         map_w, map_h = img.width, img.height
@@ -314,7 +316,7 @@ def cmd_build(args) -> int:
     return 0
 
 
-def _levels_sheet(scene, args, stack, drawn, levels=None):
+def _levels_sheet(scene, args, stack, drawn, levels=None, edges=False):
     """-> (PIL Image, meta): every design level as a numbered plan tile in ONE
     image (PRD §5.3). All tiles share one framing — centred on the scene box at
     one span — so a cell sits at the same pixel in every level.
@@ -341,7 +343,8 @@ def _levels_sheet(scene, args, stack, drawn, levels=None):
                               scene.stack, ghost=set(below))
         img, _meta = raster.render(lvl, cam, paint=args.paint, ss=args.ss,
                                    scale=args.scale, center=center, span=span,
-                                   verdicts=drawn if args.paint == "verdict" else None)
+                                   verdicts=drawn if args.paint == "verdict" else None,
+                                   edges=edges)
         tiles.append((y, img))
     if not tiles:
         return Image.new("RGBA", (64, 64), (24, 24, 28, 255)), {"cells": 0, "tiles": 0}
@@ -409,6 +412,20 @@ def cmd_cells(args) -> int:
     return 0
 
 
+def _edges_on(args, yaw: str) -> bool:
+    """Resolve `--edges auto|on|off` for one yaw.
+
+    auto = on for a material volume read, off for the verdict/state diagrams
+    (those are flat by design) and off in plan view, where a cube's top face
+    already tiles into a legible grid and a rim per cell would just stripe it.
+    """
+    if args.edges == "on":
+        return True
+    if args.edges == "off":
+        return False
+    return args.paint == "material" and yaw != "plan"
+
+
 def _view(args) -> str:
     """How this render is cut up (PRD §5.3), for the caption."""
     bits = []
@@ -423,10 +440,11 @@ def _view(args) -> str:
     return "; ".join(bits) or "whole design"
 
 
-def _caption(label, sc, args, counts, site_label, anchor, n_sources, yaw):
+def _caption(label, sc, args, counts, site_label, anchor, n_sources, yaw,
+             edges: str = "off"):
     """The caption strip text: file, extent vs declared box, offset, camera, ss,
-    and every approximation this render made (PRD §5.1 annotations, G6 no silent
-    lies)."""
+    edges, and every approximation this render made (PRD §5.1 annotations, G6 no
+    silent lies)."""
     (bx0, by0, bz0), (bx1, by1, bz1) = sc.bounds()
     dims = (bx1 - bx0 + 1, by1 - by0 + 1, bz1 - bz0 + 1)
     if sc.box:
@@ -446,7 +464,7 @@ def _caption(label, sc, args, counts, site_label, anchor, n_sources, yaw):
         f"offset {anchor if anchor else 'none'}",
         f"camera ortho yaw={yaw} px_per_block={args.px_per_block:g} ss={args.ss} "
         f"scale={args.scale:g} pitch={args.pitch} paint={args.paint} "
-        f"ghost={args.ghost}",
+        f"ghost={args.ghost} edges={edges}",
         f"view {_view(args)}",
         f"site {site_label}",
         f"approximations: {approx}",
@@ -497,6 +515,10 @@ def _add_render(p):
                    default="material")
     p.add_argument("--ghost", choices=("existing", "off"), default="existing",
                    help="draw the site's blocks behind the design, or not")
+    p.add_argument("--edges", choices=("auto", "on", "off"), default="auto",
+                   help="darken each face's own 1-px outline so a mass of "
+                        "same-material blocks reads as separate volumes "
+                        "(auto: on for material, off for verdict/state and plan)")
     p.add_argument("--arrows", action="store_true", help="annotate facing/axis cells")
     p.add_argument("--only", dest="only_", type=_level, default=None, metavar="y=N",
                    help="one storey: level y=N with the level below ghosted")
