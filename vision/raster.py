@@ -687,7 +687,7 @@ def render(scene, cam: Camera, paint: str = "material", ss: int = 1, scale: floa
     blocks = scene.blocks
     if not blocks:
         img = Image.new("RGBA", (64, 64), (24, 24, 28, 255))
-        return img, {"cells": 0, "w": 64, "h": 64}
+        return img, {"view_cells": 0, "w": 64, "h": 64}
 
     # the renderer's own copy of the camera at this run's scale — an explicit
     # Camera wins over the scene's stored yaw, and a free camera stays free
@@ -748,7 +748,7 @@ def render(scene, cam: Camera, paint: str = "material", ss: int = 1, scale: floa
                     frame_pts.append((x, y, z))
     if not frame_pts:
         img = Image.new("RGBA", (64, 64), (24, 24, 28, 255))
-        return img, {"cells": 0, "w": 64, "h": 64}
+        return img, {"view_cells": 0, "w": 64, "h": 64}
     uvs = [cam.ortho_uv(p) for p in frame_pts]
     u_lo, u_hi = min(q[0] for q in uvs), max(q[0] for q in uvs)
     v_lo, v_hi = min(q[1] for q in uvs), max(q[1] for q in uvs)
@@ -791,7 +791,11 @@ def render(scene, cam: Camera, paint: str = "material", ss: int = 1, scale: floa
     t = tex_mod.Tex(stack)
 
     ghost = scene.ghost if hasattr(scene, "ghost") else set()
-    drawmeta = {"drawn": 0, "culled": 0, "placeholders": 0, "faceless": 0}
+    # the view's own counters: faces painted and culled, cells drawn as a
+    # labelled stand-in box, and those of them whose model carried no geometry.
+    # Never named after a verdict kind, so `meta` cannot read as `counts` (A17).
+    drawmeta = {"drawn": 0, "culled": 0, "standin_cells": 0,
+                "no_geometry_cells": 0}
     if is_free:
         drawmeta["behind"] = behind
 
@@ -940,9 +944,9 @@ def render(scene, cam: Camera, paint: str = "material", ss: int = 1, scale: floa
                         for a, b, c2 in _corners("up", (0, 0, 0), (16, 15, 16))]
             _fill_face(cam, "up", corners3, _solid_tile(rgba), canvas, to_px, uv_of,
                        shade=1.0, cellrect=crect)
-            drawmeta["placeholders"] += 1
+            drawmeta["standin_cells"] += 1
         if res.unsupported and not res.cuboids:
-            drawmeta["faceless"] += 1
+            drawmeta["no_geometry_cells"] += 1
 
         if arrows:
             if _draw_orientation_arrow(canvas, cam, cell, state,
@@ -955,7 +959,7 @@ def render(scene, cam: Camera, paint: str = "material", ss: int = 1, scale: floa
         out = out.resize((max(1, W // ss), max(1, H // ss)), Image.Resampling.LANCZOS)
     if caption or legend_key:
         out = annotate(out, caption, legend_key)
-    meta = {"cells": len(cells), "w": out.width, "h": out.height,
+    meta = {"view_cells": len(cells), "w": out.width, "h": out.height,
             "yaw": cam.yaw, "projection": cam.name(), "paint": paint, **drawmeta}
     if is_free:
         # the free camera's own parameters, so render.json can be read without

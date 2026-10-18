@@ -74,9 +74,9 @@ def a1():
         import numpy as np
         arr = np.asarray(img)
         nonbg = int(((arr[..., :3] != np.array([24, 24, 28])).any(-1)).sum())
-        if (meta["cells"] != want) or (want and nonbg == 0):
+        if (meta["view_cells"] != want) or (want and nonbg == 0):
             ok_all = False
-            detail.append(f"y={y}: png_cells={meta['cells']} ascii_cells={want} px={nonbg}")
+            detail.append(f"y={y}: png_cells={meta['view_cells']} ascii_cells={want} px={nonbg}")
     check("A1 render ≡ ASCII (per-level plan footprints)", ok_all, "; ".join(detail[:3]))
 
 
@@ -280,7 +280,7 @@ def a7():
                    png_path=os.path.join(out, "chk_slice.png"))
     if doc is not None:
         cap = str(doc["meta"].get("caption") or "")
-        drawn = doc["meta"].get("cells")
+        drawn = doc["meta"].get("view_cells")
         if drawn != at_lo:
             bad.append(f"--slice: {drawn} cells drawn, want the {at_lo} at y={lo}")
         if f"clipped above y={lo}" not in cap:

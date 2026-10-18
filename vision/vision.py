@@ -558,9 +558,8 @@ def cmd_build(args) -> int:
         print(f"resolution: clean ({len(sc.palette)} states)")
     print(f"site: {site_full}, {len(existing)} existing cells")
     print("approximations: "
-          + ", ".join(f"{k}={payload['counts'].get(k, 0)}" for k in
-                      ("placeholder", "unrenderable", "faceless", "unresolved",
-                       "state_mismatch", "collide", "unsupported")))
+          + ", ".join(f"{k}={payload['counts'][k]}"
+                      for k in verdict_mod.SUMMARY_KINDS))
     for p in written:
         print(p)
     return 0
@@ -596,7 +595,7 @@ def _levels_sheet(scene, args, stack, drawn, levels=None, edges=False):
                                    verdicts=drawn, edges=edges)
         tiles.append((y, img))
     if not tiles:
-        return Image.new("RGBA", (64, 64), (24, 24, 28, 255)), {"cells": 0, "tiles": 0}
+        return Image.new("RGBA", (64, 64), (24, 24, 28, 255)), {"view_cells": 0, "tiles": 0}
 
     from PIL import ImageDraw
     font = raster.default_font(9)
@@ -611,7 +610,7 @@ def _levels_sheet(scene, args, stack, drawn, levels=None, edges=False):
         cx, cy = (i % cols) * tw, (i // cols) * th
         dr.text((cx + 4, cy + 3), f"y={y}", fill=(235, 235, 240, 255), font=font)
         sheet.paste(tile, (cx + 4, cy + lh + 4))
-    meta = {"cells": len(scene.blocks), "tiles": len(tiles), "levels": levels,
+    meta = {"view_cells": len(scene.blocks), "tiles": len(tiles), "levels": levels,
             "yaw": "plan", "paint": args.paint, "w": sheet.width, "h": sheet.height}
     return sheet, meta
 
@@ -625,7 +624,7 @@ def cmd_cells(args) -> int:
     compare = bool(existing)
     flagged = verdict_mod.verdicts(sc.blocks, existing, stack=stack, base_y=by0,
                                    compare=compare)
-    meta = {"label": label, "site": site_full, "cells": len(sc.blocks)}
+    meta = {"label": label, "site": site_full, "view_cells": len(sc.blocks)}
     payload = verdict_mod.render_json(sc.blocks, existing, flagged, meta, stack=stack,
                                       compare=compare,
                                       offered={**existing, **sc.blocks})
@@ -792,10 +791,7 @@ def _caption(label, sc, args, counts, site_label, anchor, n_sources, yaw,
                   f"{ox1 - ox0 + 1}x{oy1 - oy0 + 1}x{oz1 - oz0 + 1} box")
     else:
         extent = f"extent {dims[0]}x{dims[1]}x{dims[2]}"
-    approx = " ".join(f"{k}={counts.get(k, 0)}" for k in
-                      ("placeholder", "unrenderable", "faceless", "unresolved",
-                       "state_mismatch", "already_in_world", "collide",
-                       "unsupported"))
+    approx = " ".join(f"{k}={counts[k]}" for k in verdict_mod.SUMMARY_KINDS)
     # the diff view mutes nothing, so its ghost clause is not the flag's value
     ghost = args.ghost
     if args.paint == "diff":
@@ -827,8 +823,10 @@ def _caption(label, sc, args, counts, site_label, anchor, n_sources, yaw,
             f"the scene's silhouette at {args.px_per_block:g} px/block and --fov is "
             f"its angular height, so doubling the eye distance shrinks the painted "
             f"area ~4x")
-    if args.paint == "diff":
-        bits.append("diff " + " ".join(f"{k}={counts.get(k, 0)}"
+    if args.paint == "diff" and all(k in counts for k in verdict_mod.DIFF_KINDS):
+        # the clause states the four categories only when the payload carries
+        # them: a caption must not print a zero counts never stored
+        bits.append("diff " + " ".join(f"{k}={counts[k]}"
                                        for k in verdict_mod.DIFF_KINDS))
     for note in notes:
         bits.append(note)

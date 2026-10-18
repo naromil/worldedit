@@ -217,6 +217,12 @@ REPORT_KINDS = RESOLUTION_KINDS + ("state_mismatch",)
 # every kind worth a row in the verdict table: not drawn as its real model, or
 # in conflict with the site. `ok` and `already_in_world` are the quiet ones.
 NOTABLE_KINDS = REPORT_KINDS + ("collide", "unsupported", "mirror")
+# The kinds a render's summary speaks about, in print order. One tuple drives all
+# three surfaces: the CLI's `approximations:` line, the caption's copy of it, and
+# `render_json`, which stores a count for every key here — zero included — so a
+# printed zero is always a *stored* zero and never a missing key (A17).
+SUMMARY_KINDS = ("placeholder", "unrenderable", "faceless", "unresolved",
+                 "state_mismatch", "already_in_world", "collide", "unsupported")
 
 
 def classify(cell, state, flagged, stack):
@@ -267,7 +273,9 @@ def render_json(design: dict, existing: dict, flagged: dict, meta: dict,
     counts["cells"]          design cells; ["existing_cells"] site cells compared
     counts["existing_drawn"] site cells drawn as ghosts behind the design
     counts["skipped"]        cells not drawn as their real model (see classify)
-    counts[<kind>]           one key per kind, over every cell listed here
+    counts[SUMMARY_KINDS]    one key per kind the summary surfaces print, always
+                             stored — a printed zero is a measured zero (A17)
+    counts[<kind>]           every other kind the listed cells actually carry
 
     offered: the scene the renderer was handed (design ∪ the site cells drawn
     with it). Every cell there that resolves to no geometry — a custom-loader
@@ -327,8 +335,9 @@ def render_json(design: dict, existing: dict, flagged: dict, meta: dict,
     counts = {"cells": len(design), "existing_cells": len(existing),
               "existing_drawn": existing_drawn,
               "skipped": sum(kinds.get(k, 0) for k in RESOLUTION_KINDS),
-              "face_holes": sum(1 for c in cells if c.get("missing_faces")),
-              **kinds}
+              "face_holes": sum(1 for c in cells if c.get("missing_faces"))}
+    counts.update({k: 0 for k in SUMMARY_KINDS})   # a printed zero must be stored
+    counts.update(kinds)
     if diff is not None:
         counts.update({k: sum(1 for v in diff.values() if v[0] == k)
                        for k in DIFF_KINDS})
