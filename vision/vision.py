@@ -9,6 +9,8 @@
                    [--ghost existing|off] [--arrows] [--only y=N] [--slice y=N]
                    [--yaw NE|NW|SE|SW|plan|all] [--pitch D] [--scale N]
                    [--px-per-block N] [--center x,y,z] [--span N] [--ss 1|2|4]
+                   [--edges auto|on|off] [--zoom x0,y0,z0,x1,y1,z1]
+                   [--focus x,y,z --span N]
                    [--levels] [--json out/render.json] [--out out/x.png]
 
     vision cells   (--schem F | --nbt F | --script M.py[:func] | --module M.py[:func])
@@ -220,10 +222,16 @@ def _site(args, sc, stack, mod):
 
 def cmd_build(args) -> int:
     # Defaults for a *render* (PRD A9): 16 px/block so a cube's side faces are a
-    # readable 8 px, and ss=2 so every edge is antialiased. Explicit flags — and
-    # --scale — keep working exactly as before.
+    # readable 8 px, and ss=2 so every edge is antialiased. A detail view wants
+    # more: 32 px/block (PRD §5.3 reading furniture and stairs). Explicit flags —
+    # and --scale — keep working exactly as before.
+    zoom = _zoom_box(args)
+    if zoom and args.levels:
+        raise SystemExit("--zoom/--focus is one detail view: drop --levels")
+    if zoom and args.center:
+        raise SystemExit("--zoom/--focus already frames a region: drop --center")
     if args.px_per_block is None:
-        args.px_per_block = 16.0
+        args.px_per_block = 32.0 if zoom else 16.0
     if args.ss is None:
         args.ss = 2
     stack = _stack()
@@ -249,6 +257,10 @@ def cmd_build(args) -> int:
     payload, written, meta = None, [], None
     for yaw in yaws:
         edges = _edges_on(args, yaw)
+        # clip box: the zoom region's projected frame, or the explicit --center/--span
+        center_arg, span_arg = (tuple(args.center) if args.center else None), args.span
+        if zoom:
+            center_arg, span_arg = _zoom_frame(args, zoom, yaw)
         if args.levels:
             img, meta = _levels_sheet(composite, args, stack, drawn, edges=edges,
                                       levels=sorted({c[1] for c in sc.blocks}))
@@ -258,7 +270,7 @@ def cmd_build(args) -> int:
                 raster.Camera(yaw=yaw, px_per_block=args.px_per_block, pitch=args.pitch),
                 paint=args.paint, ss=args.ss, scale=args.scale,
                 only_y=args.only_, arrows=args.arrows, slice_y=args.slice_,
-                center=tuple(args.center) if args.center else None, span=args.span,
+                center=center_arg, span=span_arg,
                 verdicts=drawn, edges=edges)
         payload = verdict_mod.render_json(sc.blocks, existing, flagged, meta, stack=stack,
                                           compare=compare,
@@ -270,7 +282,7 @@ def cmd_build(args) -> int:
             legend_key = {k: v for k, v in raster.legend().items() if k in seen}
         caption = _caption(label, sc, args, payload["counts"], site_label, anchor,
                            len(stack.source_names), meta.get("yaw", yaw),
-                           edges="on" if edges else "off")
+                           edges="on" if edges else "off", zoom=zoom)
         # the size of the map itself, before the caption panel is added — the only
         # size a caller can measure a --center/--span render against
         map_w, map_h = img.width, img.height
@@ -281,6 +293,8 @@ def cmd_build(args) -> int:
                      "map_w": map_w, "map_h": map_h,
                      "yaws": yaws, "site": site_full,
                      "asset_sources": stack.source_names})
+        if zoom:
+            meta["zoom"] = list(zoom)
         payload["meta"] = meta
         if args.levels:
             out = args.out or _auto_out("out", stem, "levels")
@@ -412,6 +426,46 @@ def cmd_cells(args) -> int:
     return 0
 
 
+def _zoom_box(args):
+    """-> (x0,y0,z0,x1,y1,z1) cell box to detail, or None.
+
+    `--zoom x0,y0,z0,x1,y1,z1` gives the box outright; `--focus x,y,z --span N`
+    centres an N-cell box on a cell (both bounds inclusive, normalised per axis).
+    """
+    if getattr(args, "zoom", None):
+        xa, ya, za, xb, yb, zb = args.zoom
+        xs = sorted((int(round(xa)), int(round(xb))))
+        ys = sorted((int(round(ya)), int(round(yb))))
+        zs = sorted((int(round(za)), int(round(zb))))
+        return (xs[0], ys[0], zs[0], xs[1], ys[1], zs[1])
+    if getattr(args, "focus", None) is not None:
+        half = (float(args.span) if args.span else 8.0) / 2.0
+        lo = [int(math.floor(c - half)) for c in args.focus]
+        hi = [int(math.ceil(c + half)) - 1 for c in args.focus]
+        return (lo[0], lo[1], lo[2], hi[0], hi[1], hi[2])
+    return None
+
+
+def _zoom_frame(args, box, yaw):
+    """-> (center, span) — render()'s explicit clip box, framing `box` at one yaw.
+
+    The region's projected bbox plus a little air. This is a framing change only:
+    the scene is not cut, so cells around the region still occlude it exactly as
+    they do in the world — a detail view, not a different verdict.
+    """
+    x0, y0, z0, x1, y1, z1 = box
+    cam = raster.Camera(yaw=yaw, px_per_block=args.px_per_block, pitch=args.pitch)
+    us, vs = [], []
+    for x in (x0, x1 + 1):
+        for y in (y0, y1 + 1):
+            for z in (z0, z1 + 1):
+                u, v = raster.project(cam, (x, y, z))
+                us.append(u)
+                vs.append(v)
+    center = ((x0 + x1 + 1) / 2.0, (y0 + y1 + 1) / 2.0, (z0 + z1 + 1) / 2.0)
+    return center, max(max(us) - min(us), max(vs) - min(vs)) * 1.05 + 0.5
+
+
 def _edges_on(args, yaw: str) -> bool:
     """Resolve `--edges auto|on|off` for one yaw.
 
@@ -426,9 +480,15 @@ def _edges_on(args, yaw: str) -> bool:
     return args.paint == "material" and yaw != "plan"
 
 
-def _view(args) -> str:
+def _view(args, zoom=None) -> str:
     """How this render is cut up (PRD §5.3), for the caption."""
     bits = []
+    if zoom:
+        x0, y0, z0, x1, y1, z1 = zoom
+        bits.append(f"zoom cells {x0},{y0},{z0}..{x1},{y1},{z1} "
+                    f"({x1 - x0 + 1}x{y1 - y0 + 1}x{z1 - z0 + 1}), framed at "
+                    f"{args.px_per_block:g} px/block and not clipped — cells outside "
+                    f"the box still occlude it")
     if args.levels:
         bits.append("contact sheet, one plan tile per level")
     if args.only_ is not None:
@@ -441,7 +501,7 @@ def _view(args) -> str:
 
 
 def _caption(label, sc, args, counts, site_label, anchor, n_sources, yaw,
-             edges: str = "off"):
+             edges: str = "off", zoom=None):
     """The caption strip text: file, extent vs declared box, offset, camera, ss,
     edges, and every approximation this render made (PRD §5.1 annotations, G6 no
     silent lies)."""
@@ -465,7 +525,7 @@ def _caption(label, sc, args, counts, site_label, anchor, n_sources, yaw,
         f"camera ortho yaw={yaw} px_per_block={args.px_per_block:g} ss={args.ss} "
         f"scale={args.scale:g} pitch={args.pitch} paint={args.paint} "
         f"ghost={args.ghost} edges={edges}",
-        f"view {_view(args)}",
+        f"view {_view(args, zoom)}",
         f"site {site_label}",
         f"approximations: {approx}",
         "cells with no model of their own are drawn as a labelled stand-in, "
@@ -486,6 +546,14 @@ def _xyz(text):
     parts = [float(v) for v in str(text).split(",")]
     if len(parts) != 3:
         raise argparse.ArgumentTypeError("expected x,y,z")
+    return tuple(parts)
+
+
+def _box6(text):
+    """A cell box: `x0,y0,z0,x1,y1,z1` (inclusive corners)."""
+    parts = [float(v) for v in str(text).split(",")]
+    if len(parts) != 6:
+        raise argparse.ArgumentTypeError("expected x0,y0,z0,x1,y1,z1")
     return tuple(parts)
 
 
@@ -534,7 +602,14 @@ def _add_render(p):
     p.add_argument("--center", type=_xyz, default=None, metavar="x,y,z",
                    help="clip-box centre in design coordinates")
     p.add_argument("--span", type=float, default=None,
-                   help="clip box width in blocks (with --center)")
+                   help="clip box width in blocks (with --center), or the width "
+                        "of a --focus detail box")
+    p.add_argument("--zoom", type=_box6, default=None,
+                   metavar="x0,y0,z0,x1,y1,z1",
+                   help="detail view of that cell box (inclusive), framed at a "
+                        "higher px/block; the scene is framed, not clipped")
+    p.add_argument("--focus", type=_xyz, default=None, metavar="x,y,z",
+                   help="detail view centred on a cell (with --span, default 8)")
     p.add_argument("--ss", type=int, choices=(1, 2, 4), default=None,
                    help="supersample then downscale (default 2: every edge is "
                         "antialiased)")
