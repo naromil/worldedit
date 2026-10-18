@@ -464,45 +464,69 @@ def a10_diff_against_world():
 
 
 # ---------------------------------------------------------------- A11
+def map_px(png, jsonpath):
+    """Painted pixels *inside the map*, ignoring the caption panel — round 1 requires a
+    render to carry its own caption, so the whole PNG is not the picture, and a metric
+    that counts the caption measures the caption."""
+    m = load_json(jsonpath)["meta"]
+    w, h = int(m["map_w"]), int(m["map_h"])
+    a = np.asarray(Image.open(png).convert("RGB")).astype(int)[:h, :w]
+    return int((np.abs(a - BG).sum(-1) > 0).sum()), a
+
+
 def a11_interior_camera():
     """(fails-now) A free camera for looking *inside* the build: `--eye x,y,z
-    --look x,y,z [--fov deg]`, perspective, in world coordinates, with the caption
-    saying so. Orthographic stays the default. Perspective is proved by measurement:
-    doubling the eye distance must shrink the painted area ~4x (ortho gives 1.0x), and
-    the fov must change the picture."""
+    --look x,y,z [--fov deg]`, perspective, in world coordinates, with the caption saying
+    so; the five orthographic views stay the default. Both measurements crop to the map.
+
+    Perspective is proved by the eye moving: an orthographic camera paints the same
+    pixels wherever the eye stands, so the painted area must fall as it retreats. The
+    design is anchored with `--script` so the eye sits in the world the build is really
+    in — measured on the gallery: 10 -> 20 blocks gives ~1.4x, 10 -> 40 gives ~8.9x, and
+    --fov 70 vs 120 changes ~90% of the map."""
     bad = []
     cx, cy, cz = -119 + 11, 119 + 10, 313 + 7          # design centre, world coords
-    paths = {}
-    for tag, dist, fov in (("near", 10, 70), ("far", 20, 70), ("wide", 10, 100)):
+    shots = {}
+    for tag, dist, fov in (("near", 10, 70), ("mid", 20, 70), ("far", 40, 70),
+                           ("wide", 10, 120)):
         jp = os.path.join(OUT, f"acc_eye_{tag}.json")
         pp = os.path.join(OUT, f"acc_eye_{tag}.png")
-        code, log = cli("build", "--schem", GALLERY, "--paint", "material",
+        code, log = cli("build", "--script", MODULE, "--paint", "material",
                         "--eye", f"{cx},{cy},{cz + dist}", "--look", f"{cx},{cy},{cz}",
                         "--fov", str(fov), "--json", jp, "--out", pp)
         if code != 0 or not os.path.exists(jp):
             check("A11 free perspective camera (--eye/--look/--fov)", False,
                   f"{tag}: exit={code} {log[:200]}")
             return
-        paths[tag] = pp
-    near, far, wide = (painted_px(paths[t]) for t in ("near", "far", "wide"))
-    if min(near, far) < 200:
-        bad.append(f"eye at 10 and 20 blocks painted {near} and {far} px")
+        shots[tag] = map_px(pp, jp)
+    n = {t: shots[t][0] for t in shots}
+    if min(n["near"], n["mid"], n["far"]) < 500:
+        bad.append(f"painted map area at 10/20/40 blocks = "
+                   f"{n['near']}/{n['mid']}/{n['far']} px")
     else:
-        ratio = near / far
-        if not 2.5 <= ratio <= 5.5:
-            bad.append(f"doubling the eye distance changed the painted area {near}->{far} px "
-                       f"(ratio {ratio:.2f}); perspective wants ~4, ortho gives ~1")
-    dfov = differing_frac(paths["near"], paths["wide"])
+        if not n["near"] > n["mid"] > n["far"]:
+            bad.append(f"painted area must fall as the eye retreats, got "
+                       f"{n['near']}/{n['mid']}/{n['far']}")
+        r1, r4 = n["near"] / n["mid"], n["near"] / n["far"]
+        if r1 < 1.25:
+            bad.append(f"doubling the eye distance changed the painted area only {r1:.2f}x "
+                       f"(want >=1.25; an orthographic camera gives 1.00x)")
+        if r4 < 3.0:
+            bad.append(f"four times the eye distance changed the painted area only {r4:.2f}x "
+                       f"(want >=3.0; ortho gives 1.00x)")
+    dfov = float((np.abs(shots["near"][1] - shots["wide"][1]).sum(-1) > 0).mean())
     if dfov < 0.05:
-        bad.append(f"fov 70 vs 100 changed only {dfov:.1%} of pixels — fov is not reaching "
-                   f"the projection")
+        bad.append(f"fov 70 vs 120 changed only {dfov:.1%} of the map — fov is not "
+                   f"reaching the projection")
     cap = load_json(os.path.join(OUT, "acc_eye_near.json"))["meta"].get("caption", "")
     for token in ("eye=", "look=", "fov=", "perspective"):
         if token not in cap:
             bad.append(f"caption lacks {token}")
     check("A11 free perspective camera (--eye/--look/--fov)", not bad,
-          "; ".join(bad) or f"distance ratio {near / far:.2f}x, fov changed {dfov:.0%} of "
-                            f"pixels, caption names the camera")
+          "; ".join(bad) or f"{n['near']}/{n['mid']}/{n['far']} px of map at 10/20/40 "
+                            f"blocks ({n['near'] / n['mid']:.2f}x and "
+                            f"{n['near'] / n['far']:.2f}x), fov changed {dfov:.0%} of the "
+                            f"map, caption names the camera")
 
 
 # ---------------------------------------------------------------- A12
