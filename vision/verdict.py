@@ -85,6 +85,49 @@ def _mismatch_reason(design_state: str, world_state: str) -> str:
     return (f"state mismatch: {_name(design_state).rsplit(':', 1)[-1]} {body}{note}")
 
 
+def world_status(design_state: str, world_state: str) -> str:
+    """-> 'already_in_world' | 'state_mismatch' for a cell the world holds.
+
+    The one place the design-vs-world comparison is made, so `--paint verdict`
+    and `--paint diff` can never classify the same cell differently: the verdict
+    paint names these two classes already_in_world / state_mismatch, the diff
+    view names the same cells match / differs.
+    """
+    return "already_in_world" if world_state == design_state else "state_mismatch"
+
+
+DIFF_KINDS = ("match", "differs", "missing", "extra")
+
+
+def diff_kinds(design: dict, existing: dict) -> dict:
+    """-> {cell: (kind, reason)} for the diff view (A10), one entry per drawn cell.
+
+    match / differs are `world_status`'s two classes and carry the same reasons
+    the verdict paint gives them — the same comparison, so the diff view and the
+    verdict paint agree cell for cell. `missing` is a design cell the world does
+    not hold yet (what a paste would still have to place); `extra` is a world cell
+    the design does not occupy (the world's own surplus inside the site box).
+    Every design cell lands in exactly one of match / differs / missing, so those
+    three always sum to the design's cell count; `extra` cells exist only in the
+    world. The shape matches `verdicts`' (kind, reason), so `render(paint="diff")`
+    consumes it with the same machinery the verdict paint uses.
+    """
+    out: dict = {}
+    for cell, state in design.items():
+        world_state = existing.get(cell)
+        if world_state is None:
+            out[cell] = ("missing", "in the design, not in the world — a paste "
+                                    "would place it here")
+        elif world_status(state, world_state) == "already_in_world":
+            out[cell] = ("match", f"already in the world: {state}")
+        else:
+            out[cell] = ("differs", _mismatch_reason(state, world_state))
+    for cell, state in existing.items():
+        if cell not in design:
+            out[cell] = ("extra", f"in the world, not in the design: {state}")
+    return out
+
+
 def verdicts(design: dict, existing: dict, mirror_axis: int | None = None,
              stack=None, base_y: int | None = None,
              exempt_levels: tuple = (), compare: bool = False) -> dict:
@@ -121,7 +164,7 @@ def verdicts(design: dict, existing: dict, mirror_axis: int | None = None,
             world_state = existing[cell]
             if not compare:
                 out[cell] = ("collide", f"world already has {world_state}")
-            elif world_state == state:
+            elif world_status(state, world_state) == "already_in_world":
                 out[cell] = ("already_in_world", f"already in the world: {state}")
             else:
                 out[cell] = ("state_mismatch", _mismatch_reason(state, world_state))
@@ -211,7 +254,7 @@ def drawn_kinds(blocks: dict, flagged: dict, stack) -> dict:
 
 def render_json(design: dict, existing: dict, flagged: dict, meta: dict,
                 stack=None, compare: bool = False, existing_drawn: int = 0,
-                offered: dict | None = None) -> dict:
+                offered: dict | None = None, diff: dict | None = None) -> dict:
     """The render.json payload: per-cell verdicts + scene stats + every skip.
 
     counts["cells"]          design cells; ["existing_cells"] site cells compared
@@ -225,32 +268,61 @@ def render_json(design: dict, existing: dict, flagged: dict, meta: dict,
     and a reason even when the design does not own it, so a stand-in box is
     never drawn off the books. A site cell that *does* resolve is not listed:
     it is not a finding.
+
+    diff: `diff_kinds`' classification, for `--paint diff`. Every cell that view
+    draws then carries its `diff_kind` — including the world-only `extra` cells,
+    which are listed here for exactly that reason — and counts gains all four
+    diff keys (match + differs + missing == the design's cell count).
     """
     cells = []
     kinds: dict = {}
     for cell in sorted(design):
         state = design[cell]
         kind, reason = classify(cell, state, flagged, stack)
-        cells.append(_cell_entry(cell, state, kind, reason, "design"))
+        entry = _cell_entry(cell, state, kind, reason, "design")
+        if diff is not None:
+            _add_diff(entry, *diff[cell])
+        cells.append(entry)
         kinds[kind] = kinds.get(kind, 0) + 1
     for cell in sorted(offered or ()):
         if cell in design:
             continue                   # the design's own state is what is drawn
         state = offered[cell]
         kind, reason = classify(cell, state, flagged, stack)
-        if kind not in RESOLUTION_KINDS:
+        dkind, dreason = (diff or {}).get(cell, (None, None))
+        if kind not in RESOLUTION_KINDS and dkind is None:
             continue                   # the site cell drew as itself: not a finding
-        cells.append(_cell_entry(cell, state, kind, reason, "site"))
+        entry = _cell_entry(cell, state, kind, reason or dreason, "site")
+        if dkind is not None:
+            _add_diff(entry, dkind, dreason)
+        cells.append(entry)
         kinds[kind] = kinds.get(kind, 0) + 1
+    counts = {"cells": len(design), "existing_cells": len(existing),
+              "existing_drawn": existing_drawn,
+              "skipped": sum(kinds.get(k, 0) for k in RESOLUTION_KINDS), **kinds}
+    if diff is not None:
+        counts.update({k: sum(1 for v in diff.values() if v[0] == k)
+                       for k in DIFF_KINDS})
     return {
         "meta": meta,
-        "counts": {"cells": len(design), "existing_cells": len(existing),
-                   "existing_drawn": existing_drawn,
-                   "skipped": sum(kinds.get(k, 0) for k in RESOLUTION_KINDS),
-                   **kinds},
+        "counts": counts,
         "cells": cells,
         "reasons": sorted({c["reason"] for c in cells if c.get("reason")}),
     }
+
+
+def _add_diff(entry: dict, kind: str, reason: str) -> None:
+    """Add one cell's diff category (and its own reason) to a render.json entry.
+
+    `kind` is the entry's *resolution* kind; `diff_kind` is the design-vs-world
+    category the diff view paints. They answer different questions — a cell can be
+    a `placeholder` to draw and still a `match` against the world — so both are
+    kept, and the diff's reason only fills a field the resolution had nothing to
+    say about.
+    """
+    entry["diff_kind"] = kind
+    if reason and reason != entry.get("reason"):
+        entry["diff_reason"] = reason
 
 
 def _cell_entry(cell, state, kind, reason, source) -> dict:

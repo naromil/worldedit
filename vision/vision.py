@@ -241,7 +241,17 @@ def cmd_build(args) -> int:
     compare = bool(existing)
     flagged = verdict_mod.verdicts(sc.blocks, existing, stack=stack, base_y=by0,
                                    compare=compare)
-    if not existing or args.ghost == "off":
+    # --paint diff: the design against the world it is being built in. The view
+    # paints the design *and* the world's own surplus inside the site box, and
+    # paints every one of them opaque: ghosting would mute a category, and the
+    # categories are the whole point of this view (PRD §5.1, gate A10).
+    diff = (verdict_mod.diff_kinds(sc.blocks, existing)
+            if args.paint == "diff" else None)
+    if diff is not None:
+        composite = scene_mod.Scene({**{c: s for c, s in existing.items()
+                                        if c not in sc.blocks}, **sc.blocks},
+                                    sc.stack, label=sc.label, box=sc.box)
+    elif not existing or args.ghost == "off":
         composite = sc
     else:
         composite = scene_mod.overlay(sc, scene_mod.Scene(existing, stack), base=(0, 0, 0))
@@ -251,9 +261,12 @@ def cmd_build(args) -> int:
     yaws = ["NE", "NW", "SE", "SW"] if args.yaw == "all" else [args.yaw]
     stem = os.path.splitext(label)[0]
     # every cell of the drawn scene with the kind it is painted as, so the verdict
-    # paint speaks for the site's own cells too, not just the design's
-    drawn = (verdict_mod.drawn_kinds(composite.blocks, flagged, stack)
-             if args.paint == "verdict" else None)
+    # paint speaks for the site's own cells too, not just the design's — and the
+    # diff view speaks for the world's surplus as well as the design's cells
+    if args.paint == "verdict":
+        drawn = verdict_mod.drawn_kinds(composite.blocks, flagged, stack)
+    else:
+        drawn = diff
     payload, written, meta = None, [], None
     for yaw in yaws:
         edges = _edges_on(args, yaw)
@@ -275,11 +288,17 @@ def cmd_build(args) -> int:
         payload = verdict_mod.render_json(sc.blocks, existing, flagged, meta, stack=stack,
                                           compare=compare,
                                           existing_drawn=len(composite.ghost),
-                                          offered=composite.blocks)
+                                          offered=composite.blocks, diff=diff)
         legend_key = {}
         if args.paint == "verdict":
             seen = {c["kind"] for c in payload["cells"]}
             legend_key = {k: v for k, v in raster.legend().items() if k in seen}
+        elif diff is not None:
+            # the diff view's key is complete and fixed — it is the only place the
+            # four category colours are stated, and `extra` exists only in the
+            # world, so a key built from "kinds seen among the design's cells"
+            # would drop it and the picture could no longer be read
+            legend_key = raster.legend("diff")
         caption = _caption(label, sc, args, payload["counts"], site_label, anchor,
                            len(stack.source_names), meta.get("yaw", yaw),
                            edges="on" if edges else "off", zoom=zoom)
@@ -357,8 +376,7 @@ def _levels_sheet(scene, args, stack, drawn, levels=None, edges=False):
                               scene.stack, ghost=set(below))
         img, _meta = raster.render(lvl, cam, paint=args.paint, ss=args.ss,
                                    scale=args.scale, center=center, span=span,
-                                   verdicts=drawn if args.paint == "verdict" else None,
-                                   edges=edges)
+                                   verdicts=drawn, edges=edges)
         tiles.append((y, img))
     if not tiles:
         return Image.new("RGBA", (64, 64), (24, 24, 28, 255)), {"cells": 0, "tiles": 0}
@@ -517,21 +535,31 @@ def _caption(label, sc, args, counts, site_label, anchor, n_sources, yaw,
                       ("placeholder", "unrenderable", "faceless", "unresolved",
                        "state_mismatch", "already_in_world", "collide",
                        "unsupported"))
-    return " | ".join([
+    # the diff view mutes nothing, so its ghost clause is not the flag's value
+    ghost = args.ghost
+    if args.paint == "diff":
+        ghost = "n/a (diff draws every cell opaque)"
+    bits = [
         f"vision build — {label}",
         extent,
         f"design {bx0},{by0},{bz0}..{bx1},{by1},{bz1}",
         f"offset {anchor if anchor else 'none'}",
         f"camera ortho yaw={yaw} px_per_block={args.px_per_block:g} ss={args.ss} "
         f"scale={args.scale:g} pitch={args.pitch} paint={args.paint} "
-        f"ghost={args.ghost} edges={edges}",
+        f"ghost={ghost} edges={edges}",
         f"view {_view(args, zoom)}",
+    ]
+    if args.paint == "diff":
+        bits.append("diff " + " ".join(f"{k}={counts.get(k, 0)}"
+                                       for k in verdict_mod.DIFF_KINDS))
+    bits += [
         f"site {site_label}",
         f"approximations: {approx}",
         "cells with no model of their own are drawn as a labelled stand-in, "
         "never guessed",
         f"tint fixed plains (P2 deferral), no CTM; {n_sources} asset sources",
-    ])
+    ]
+    return " | ".join(bits)
 
 
 # ------------------------------------------------------------------- parser
@@ -579,8 +607,12 @@ def _add_site(p):
 
 def _add_render(p):
     """Paint, camera and view flags (PRD §5.1, §5.3, §5.4)."""
-    p.add_argument("--paint", choices=("material", "verdict", "state"),
-                   default="material")
+    p.add_argument("--paint", choices=("material", "verdict", "state", "diff"),
+                   default="material",
+                   help="material = the game's own textures (default); verdict = "
+                        "one flat colour per verdict kind; state = one flat colour "
+                        "per state string; diff = the design against the world in "
+                        "four opaque categories (match/differs/missing/extra)")
     p.add_argument("--ghost", choices=("existing", "off"), default="existing",
                    help="draw the site's blocks behind the design, or not")
     p.add_argument("--edges", choices=("auto", "on", "off"), default="auto",

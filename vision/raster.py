@@ -52,14 +52,47 @@ VERDICT_COLORS = {
     "ok": (255, 255, 255, 255),
 }
 
+# --paint diff: the four categories of "the design against the world it is being
+# built in". Every one is drawn *opaque* — the view exists to compare, so no
+# ghost alpha may mute a category, not even the world's own surplus — and the key
+# is written into the image and mirrored in render.json's meta.legend.
+# match/differs deliberately reuse the verdict paint's already_in_world /
+# state_mismatch colours: the two views name the same cells.
+DIFF_COLORS = {
+    "match": (120, 200, 140, 255),      # the world holds that cell identically
+    "differs": (255, 64, 200, 255),     # the world holds it with another state
+    "missing": (255, 200, 60, 255),     # in the design, not in the world
+    "extra": (110, 150, 235, 255),      # in the world, not in the design
+}
+
 
 def hex_color(rgba) -> str:
     return "#%02x%02x%02x" % tuple(rgba[:3])
 
 
-def legend() -> dict:
-    """-> {kind: '#rrggbb'} key for the verdict paint modes, in report order."""
-    return {k: hex_color(v) for k, v in VERDICT_COLORS.items()}
+def color_map(paint: str) -> dict:
+    """-> the flat RGBA palette a paint mode draws its kinds in."""
+    return DIFF_COLORS if paint == "diff" else VERDICT_COLORS
+
+
+def legend(paint: str = "verdict") -> dict:
+    """-> {kind: '#rrggbb'} key for a flat paint mode, in report order."""
+    return {k: hex_color(v) for k, v in color_map(paint).items()}
+
+
+def kind_color(paint: str, kind, default=None):
+    """-> the flat RGBA `kind` is painted in under `paint`.
+
+    `legend(paint)` is the same mapping, so the key drawn beside the picture and
+    the pixels in it cannot disagree. An unknown kind is never guessed silently:
+    it takes `default` (the caller's own neutral), else the mode's own.
+    """
+    palette = color_map(paint)
+    if kind in palette:
+        return palette[kind]
+    if default is not None:
+        return default
+    return palette.get("ok", (128, 128, 128, 255))
 
 
 def _basis(yaw: str, pitch: float | None = None):
@@ -443,9 +476,18 @@ def render(scene, cam: Camera, paint: str = "material", ss: int = 1, scale: floa
         crect = cell_rect(gx, gy, gz)
 
         if isinstance(res, assets_mod.Unresolved):
-            # draw a small unresolved marker: translucent voxel
-            _flat_ghost_voxel(canvas, cam, (gx, gy, gz), VERDICT_COLORS["unresolved"][:3] + (160,),
-                              to_px, project, crect)
+            # draw a small unresolved marker: translucent voxel — or, in the
+            # diff view, an opaque one in the cell's own category colour (that
+            # view draws every cell opaque and its key is read from the pixels)
+            v = (verdicts or {}).get(cell)
+            if paint == "diff":
+                _flat_ghost_voxel(canvas, cam, (gx, gy, gz),
+                                  kind_color("diff", v[0] if v else None),
+                                  to_px, project, crect, flat=True)
+            else:
+                _flat_ghost_voxel(canvas, cam, (gx, gy, gz),
+                                  VERDICT_COLORS["unresolved"][:3] + (160,),
+                                  to_px, project, crect)
             drawmeta["drawn"] += 1
             continue
 
@@ -465,11 +507,9 @@ def render(scene, cam: Camera, paint: str = "material", ss: int = 1, scale: floa
                         continue
                 texn = fc.texture
                 uv = fc.uv or (0, 0, 16, 16)
-                if paint == "verdict":
+                if paint in ("verdict", "diff"):
                     v = (verdicts or {}).get(cell)
-                    kind = v[0] if v else "ok"
-                    rgb = VERDICT_COLORS.get(kind, VERDICT_COLORS["ok"])
-                    tile = _solid_tile(rgb)
+                    tile = _solid_tile(kind_color(paint, v[0] if v else None))
                     shade = 1.0
                 elif paint == "state":
                     idx = hash(state.rsplit(":", -1)[-1]) % 6
@@ -503,9 +543,11 @@ def render(scene, cam: Camera, paint: str = "material", ss: int = 1, scale: floa
             # --paint verdict it carries the cell's own kind colour, so the picture
             # and the colour key agree.
             rgba = (70, 70, 90, 220)
-            if paint == "verdict":
+            if paint in ("verdict", "diff"):
                 v = (verdicts or {}).get(cell)
-                rgba = VERDICT_COLORS.get(v[0] if v else "placeholder", rgba)
+                default = ((70, 70, 90, 220) if paint == "diff"
+                           else VERDICT_COLORS["placeholder"])
+                rgba = kind_color(paint, v[0] if v else None, default=default)
             q = [to_px(project(cam, (gx + a / 16, gy + b / 16, gz + c2 / 16)))
                  for a, b, c2 in _corners("up", (0, 0, 0), (16, 15, 16))]
             tile = _solid_tile(rgba)
@@ -639,11 +681,21 @@ def _solid_tile(rgba):
     return a
 
 
-def _flat_ghost_voxel(canvas, cam, cell, color, to_px, project, cellrect):
-    """Top face + 2 sides, translucent — the unresolved marker."""
+def _flat_ghost_voxel(canvas, cam, cell, color, to_px, project, cellrect, flat=False):
+    """Top face + 2 sides — the unresolved marker.
+
+    Translucent by default, so a cell with no model of its own reads as a
+    stand-in rather than as a real block. `flat=True` (the diff view) draws the
+    same voxel opaque and unshaded, because that view's colour key is read off
+    the pixels: there a cell's category must be exactly the legend's colour.
+    """
     for fname in ("up", "north", "west"):
         q = [to_px(project(cam, (cell[0] + a / 16, cell[1] + b / 16, cell[2] + c2 / 16)))
              for a, b, c2 in _corners(fname, (0, 0, 0), (16, 16, 16))]
+        if flat:
+            _flat_quad(q, _solid_tile(tuple(color[:3]) + (255,)), canvas, 0, 0,
+                       shade=1.0, alpha=1.0, desat=0.0, cellrect=cellrect, face=fname)
+            continue
         tile = np.empty((4, 4, 4), np.uint8)
         tile[..., :] = color[0]
         _flat_quad(q, tile, canvas, 0, 0, shade=FACE_SHADE[fname], alpha=0.6,

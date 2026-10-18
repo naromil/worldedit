@@ -370,9 +370,69 @@ def a8():
           not bad, "; ".join(bad[:3]) or " | ".join(notes))
 
 
+def a9():
+    """A10: `--paint diff` partitions the design against the world into four
+    categories, all of them drawn *opaque* — a muted category would defeat the
+    view — and the four are stated in `counts`, in `meta.legend` and in the map's
+    own pixels, with each drawn cell carrying its category. Without a world every
+    design cell is `missing` and nothing can match or be extra."""
+    import numpy as np
+    from PIL import Image
+    out = os.path.join(_HERE, "out")
+    os.makedirs(out, exist_ok=True)
+    kinds = verdict_mod.DIFF_KINDS
+    snapshot = os.path.join(_HERE, "tests/room_ab_library_gallery.json")
+    bad, notes = [], []
+    for tag, extra, want in (("nosite", (), (0, 0, 500, 0)),
+                             ("room", ("--site-snapshot", snapshot), (403, 39, 58, 854))):
+        jp = os.path.join(out, f"chk_diff_{tag}.json")
+        pp = os.path.join(out, f"chk_diff_{tag}.png")
+        code, log = _run("build", "--schem", GALLERY, "--paint", "diff", *extra,
+                         "--json", jp, "--out", pp)
+        if code or not _exists(jp) or not _exists(pp):
+            bad.append(f"{tag}: exit={code} {log[-160:]}")
+            continue
+        doc = _json(jp)
+        meta, counts = doc["meta"], doc["counts"]
+        got = tuple(counts.get(k) for k in kinds)
+        if got != want:
+            bad.append(f"{tag}: counts {got}, want {want}")
+        if counts.get("match", 0) + counts.get("differs", 0) + counts.get("missing", 0) \
+                != counts.get("cells"):
+            bad.append(f"{tag}: match+differs+missing != the {counts.get('cells')} "
+                       f"design cells")
+        legend = meta.get("legend") or {}
+        absent = [k for k in kinds if k not in legend]
+        if absent:
+            bad.append(f"{tag}: legend lacks {absent} (has {sorted(legend)})")
+            continue
+        # the map alone: the caption's own key also paints these colours, so a
+        # count over the whole image could be satisfied by the legend swatches
+        arr = np.asarray(Image.open(pp).convert("RGB")).astype(int)
+        arr = arr[:int(meta.get("map_h", arr.shape[0])), :int(meta.get("map_w", arr.shape[1]))]
+        px = {}
+        for k in kinds:
+            h = str(legend[k]).lstrip("#")
+            rgb = np.array([int(h[i:i + 2], 16) for i in (0, 2, 4)])
+            px[k] = int((np.abs(arr - rgb).sum(-1) == 0).sum())
+        if tag == "room" and min(px.values()) < 50:
+            bad.append(f"{tag}: legend colours cover {px} px of the map — every "
+                       f"category, `extra` included, must be drawn opaque")
+        if tag == "nosite" and (px["match"] or px["differs"] or px["extra"]):
+            bad.append(f"{tag}: painted {px} with no world offered")
+        listed = collections.Counter(e.get("diff_kind") for e in doc["cells"])
+        wrong = {k: (listed.get(k, 0), want[i]) for i, k in enumerate(kinds)
+                 if listed.get(k, 0) != want[i]}
+        if wrong:
+            bad.append(f"{tag}: per-cell diff_kind {dict(listed)} != counts {want}")
+        notes.append(f"{tag} counts {got}, map px " + " ".join(f"{k}={px[k]}" for k in kinds))
+    check("A9 --paint diff: four opaque categories, in counts, legend and pixels",
+          not bad, "; ".join(bad[:2]) or " | ".join(notes))
+
+
 if __name__ == "__main__":
     print("vision acceptance harness")
-    a1(); a2(); a3(); a4(); a5(); a6(); a7(); a8()
+    a1(); a2(); a3(); a4(); a5(); a6(); a7(); a8(); a9()
     fails = [r for r in results if not r[1]]
     print(f"\n{len(results) - len(fails)}/{len(results)} passed")
     raise SystemExit(1 if fails else 0)
