@@ -705,11 +705,58 @@ def a15_multipart_conditions():
                        f"conditions reach the model)")
     except Exception as exc:
         bad.append(f"rendering the two shelf states raised {type(exc).__name__}: {exc}")
-    except Exception as exc:
-        bad.append(f"rendering the two shelf states raised {type(exc).__name__}: {exc}")
     check("A15 multipart AND conditions reach the model", not bad,
           "; ".join(bad) or f"{len(r_full.cuboids)} cuboids, occupied+empty slot textures "
                             f"present, occupied != empty")
+
+def a16_x_rotation_sense():
+    """(fails now) An `x` rotation runs the wrong way round, exactly as `y` did before
+    round 4c. The game's rule for a rod is that `facing` is the direction it *points*,
+    so the model's mount plate ends up at the opposite end of the cell: `end_rod`'s
+    plate is the 4x4 element, at y 0..1 when the rod points up. Measured now, every
+    horizontal facing puts the plate at the wrong end — all four rods point backwards.
+    The blockstates all ask for `x: 90`, so they all ride on `_rot_x`'s sign.
+    """
+    bad = []
+    st = assets_mod.Stack.from_instance(INST)
+
+    def mount_plate(state):
+        """The model's one 4x4 element: `end_rod`'s mount plate (a 4x4x1 slab on the
+        floor when the rod points up) or `lightning_rod`'s 4x4x4 tip. The 2x2 rod
+        itself has its two *smaller* dims at 2, so picking the element whose two
+        largest dimensions are both about 4 works whatever way the model is turned."""
+        r = st.resolve(state)
+        if not hasattr(r, "cuboids"):
+            return None
+        for c in r.cuboids:
+            d = sorted((c.to[0] - c.from_[0], c.to[1] - c.from_[1], c.to[2] - c.from_[2]))
+            if d[1] > 3.5 and d[2] > 3.5:
+                return c
+        return None
+
+    # state, the axis the plate travels along, and where the plate has to land
+    # end_rod's 4x4 element is its mount plate, at the end the rod points *away* from;
+    # lightning_rod's 4x4 element is the tip, at the end it points *towards*.
+    for state, axis, lo, hi in (
+            ("minecraft:end_rod[facing=north]",                     "z", 14.9, 16.1),
+            ("minecraft:end_rod[facing=south]",                     "z", -0.1,  0.1),
+            ("minecraft:end_rod[facing=east]",                      "x", -0.1,  0.1),
+            ("minecraft:end_rod[facing=west]",                      "x", 14.9, 16.1),
+            ("minecraft:lightning_rod[facing=north,powered=false]",  "z", -0.1,  0.1),
+            ("minecraft:lightning_rod[facing=east,powered=false]",   "x", 11.9, 12.1),
+    ):
+        c = mount_plate(state)
+        facing = state.split("facing=")[1].split(",")[0].split("]")[0]
+        if c is None:
+            bad.append(f"{state} resolves without a mount plate")
+            continue
+        i = 2 if axis == "z" else 0
+        got = c.from_[i]
+        if not (lo <= got <= hi):
+            bad.append(f"{state}: the model's 4x4 element sits at {axis}={got:.1f}, expected "
+                       f"{lo:.0f}..{hi:.0f} — the rod is drawn pointing the opposite way")
+    check("A16 the x rotation runs the same way as the game's", not bad,
+          "; ".join(bad) or "six rod states place their 4x4 element on the end the game does")
 
 
 CHECKS = [a1_pixel_truth, a2_level_sets, a3_cullface, a4_module_site,
@@ -717,7 +764,7 @@ CHECKS = [a1_pixel_truth, a2_level_sets, a3_cullface, a4_module_site,
           a8_no_undrawn_cell_unreported, a9_blocks_read_as_blocks,
           a10_diff_against_world, a11_interior_camera, a12_compare_panels,
           a13_clips_must_not_cull, a14_only_occluding_neighbours_cull,
-          a15_multipart_conditions]
+          a15_multipart_conditions, a16_x_rotation_sense]
 
 
 def tamper_check():
