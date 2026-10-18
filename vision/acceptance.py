@@ -568,10 +568,83 @@ def a12_compare_panels():
     check("A12 design+world panels share one camera and scale", not bad,
           "; ".join(bad) or "2- and 3-panel composites, equal panels, adjacent, labelled")
 
+def _painted(cells, **kw):
+    """Painted pixel count of a scene through the raster API — no caption, so the count
+    is geometry only."""
+    cam = kw.pop("cam", raster.Camera(yaw="NE", px_per_block=16))
+    img, _m = raster.render(scene_mod.Scene(cells), cam, paint="material", **kw)
+    a = np.asarray(img.convert("RGB")).astype(int)
+    return int((np.abs(a - BG).sum(-1) > 0).sum()), img
+
+
+# ---------------------------------------------------------------- A13
+def a13_clips_must_not_cull():
+    """(fails-now) A face may only be culled by a cell this view actually draws.
+
+    `--slice y=N` and `--only y=N` filter the drawing list, but the culling set
+    (`occupied`) is built from the whole scene, so a block whose neighbour the cut
+    removed loses the face the cut just exposed and you see the background through it.
+    Measured on a 2-high column with `slice_y=0`: 301 px where the same column with its
+    top block physically gone paints 449 — a 148 px hole where the top face should be.
+    The free camera's behind-the-eye skip is the same class."""
+    bad = []
+    lone = {(0, 0, 0): "minecraft:stone"}
+    col = {(0, 0, 0): "minecraft:stone", (0, 1, 0): "minecraft:stone"}
+    want, _ = _painted(lone)
+    for label, kw in (("--slice y=0", {"slice_y": 0}), ("--only y=0", {"only_y": 0})):
+        got, _img = _painted(col, **kw)
+        if abs(got - want) > 0.02 * want:
+            bad.append(f"{label}: a 2-high column clipped to one block paints {got} px, "
+                       f"where the same column with that block physically removed paints "
+                       f"{want} — the exposed face is culled against a cell the view does "
+                       f"not draw")
+    free = raster.PerspectiveCamera(eye=(0.5, 0.5, -1.0), look=(0.5, 0.5, -12.0), fov=70.0)
+    ahead = {(0, 0, -2): "minecraft:stone"}
+    both = {(0, 0, -2): "minecraft:stone", (0, 0, 0): "minecraft:stone"}
+    w2, _ = _painted(ahead, cam=free)
+    g2, _ = _painted(both, cam=free)
+    if w2 > 0 and abs(g2 - w2) > 0.02 * w2:
+        bad.append(f"free camera: the block in front paints {g2} px where it paints {w2} "
+                   f"alone — its neighbour sits behind the eye and is not drawn, so it may "
+                   f"not cull")
+    check("A13 a cell the view does not draw must not cull", not bad,
+          "; ".join(bad) or f"clipped column paints {want} px, the same as its own "
+                            f"surviving block")
+
+
+# ---------------------------------------------------------------- A14
+def a14_only_occluding_neighbours_cull():
+    """(fails-now) The game hides a face only when the neighbour is opaque *and* its
+    occlusion shape is full at that face. Culling on mere occupancy lets a see-through or
+    inset neighbour eat the face beside it: measured, glass, a potted plant and a banner
+    each make the pair paint *fewer* pixels than the single block alone (406, 348 and 440
+    against 449) because they cull the stone's own face — those culls are the holes. A
+    full cube must still be drawn and must still hide the faces it really covers."""
+    bad = []
+    stone = {(0, 0, 0): "minecraft:stone"}
+    base, _ = _painted(stone)
+    for label, nb in (("glass", "minecraft:glass"),
+                      ("potted cactus", "minecraft:potted_cactus"),
+                      ("banner", "minecraft:white_banner[rotation=8]"),
+                      ("bottom slab", "minecraft:stone_slab[type=bottom]"),
+                      ("top slab", "minecraft:stone_slab[type=top]")):
+        got, _img = _painted({**stone, (1, 0, 0): nb})
+        if got < base:
+            bad.append(f"a {label} east of a stone paints {got} px, fewer than the {base} px "
+                       f"of the stone alone — it culled the stone's own face")
+    got, _img = _painted({**stone, (1, 0, 0): "minecraft:stone"})
+    if got <= base:
+        bad.append(f"an opaque cube east of a stone paints {got} px, not more than {base} — "
+                   f"a full neighbour must still be drawn")
+    check("A14 only an occluding neighbour may cull a face", not bad,
+          "; ".join(bad) or f"a lone stone paints {base} px and no neighbour reduces it")
+
+
 CHECKS = [a1_pixel_truth, a2_level_sets, a3_cullface, a4_module_site,
           a5_reasons_and_caption, a6_terrain_elevation, a7_frozen_room_state,
           a8_no_undrawn_cell_unreported, a9_blocks_read_as_blocks,
-          a10_diff_against_world, a11_interior_camera, a12_compare_panels]
+          a10_diff_against_world, a11_interior_camera, a12_compare_panels,
+          a13_clips_must_not_cull, a14_only_occluding_neighbours_cull]
 
 
 def tamper_check():
