@@ -250,6 +250,7 @@ def a7():
     if doc is not None and "pitch=60" not in str(doc["meta"].get("caption") or ""):
         bad.append("--pitch 60 not in the caption")
     doc, _ = wants("--center", "11,10,7", "--span", "10",
+                   "--px-per-block", "12", "--ss", "1",
                    json_path=os.path.join(out, "chk_center.json"),
                    png_path=os.path.join(out, "chk_center.png"))
     if doc is not None:
@@ -257,7 +258,8 @@ def a7():
         cap = str(meta.get("caption") or "")
         if "centred on" not in cap or "span 10" not in cap:
             bad.append(f"--center/--span not in the caption: {cap[:90]!r}")
-        # a span of 10 blocks at 12 px/block is 120 px of map, +2 px of supersample
+        # a span of 10 blocks at an explicit 12 px/block, ss=1: 120 px of map,
+        # +2 px of supersample — the flags, not the defaults (pinned in T4)
         if meta.get("map_w") != 122:
             bad.append(f"--center/--span: map is {meta.get('map_w')} px wide, want 122")
         notes.append(f"--center/--span -> {meta.get('map_w')}x{meta.get('map_h')} px map")

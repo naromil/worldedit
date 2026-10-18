@@ -7,6 +7,13 @@ that resolves each state into cuboids. This module:
   * sorts whole CELLS by depth along the camera direction (cuboids never
     interpenetrate across cells, so cell ordering is exact — PRD §3.3);
   * culls faces against the sampled neighbour cell via each face's `cullface`;
+  * fills each face's *projected quad*: under the ortho camera a face's rectangle
+    projects to a parallelogram (a rhombus for a top face in isometric), so the
+    fill is the quad itself — one affine inverse map from screen pixels back to
+    face coordinates, not the quad's bounding rectangle. Filling the bbox instead
+    paints a perfect rectangle per cell and makes a block read as a 2-D icon;
+  * (optional) darkens each face's own outline by one pixel, inside the face, so
+    a mass of same-material blocks reads as separate volumes;
   * shades flat: up 1.0 down 0.5 N/S 0.8 E/W 0.6 (the game's own factors);
   * ghosts (desaturate + alpha) whatever the caller marks as background, i.e.
     the site's existing blocks under a design.
@@ -197,12 +204,84 @@ def _resample(tile, wpx, hpx):
                                                            Image.Resampling.NEAREST))
 
 
-def _flat_quad(quad2d, tile, canvas, ox, oy, shade, alpha, desat, cellrect):
-    """Fill an axis-aligned projected quad (it always is: ortho camera, axis-aligned box).
+_EDGE_DARKEN = 0.88
+# Faces whose texture v axis runs with world -y: the tile's top row belongs at the
+# face's high edge (the game draws side textures upright).
+_VERTICAL_FACES = ("north", "south", "west", "east")
+
+
+def _quad_fill(quad2d, tile, cellrect, canvas, edges=False, face=""):
+    """Fill the projected quad `quad2d` -> (patch, x0, y0), or None when no pixel
+    centre falls inside it.
+
+    Under an orthographic camera the map from a face's plane to the screen is
+    affine, so the face's rectangle projects to a parallelogram (a rhombus for a
+    top face in isometric) and `quad2d[0..3]` are p0, p1, p0+E, p0+F with
+    E = p1-p0 and F = p3-p0 its two edges. For every pixel centre inside, the
+    single inverse of the 2x2 system [E F] recovers the face coordinates exactly
+    — no per-triangle interpolation seam, no bounding-rectangle overdraw. The
+    patch is built clipped to `cellrect` (the owning block's pixel rect, half-open
+    like the old span fill) and to the canvas.
+
+    `edges` darkens a one-pixel rim just inside the quad's own outline; `face`
+    names the cuboid face, so a side texture is sampled with its v axis up.
+    """
+    (p0, p1, p2, p3) = [(float(u), float(v)) for u, v in quad2d]
+    ex, ey = p1[0] - p0[0], p1[1] - p0[1]
+    fx, fy = p3[0] - p0[0], p3[1] - p0[1]
+    det = ex * fy - ey * fx
+    if abs(det) < 1e-9:                 # edge-on plane: no area on screen at all
+        return None
+    th, tw = tile.shape[:2]
+    xs = [p[0] for p in (p0, p1, p2, p3)]
+    ys = [p[1] for p in (p0, p1, p2, p3)]
+    cx, cy, cw, ch = cellrect
+    x0 = max(int(math.floor(min(xs))), cx, 0)
+    x1 = min(int(math.ceil(max(xs))), cx + cw, canvas.w)
+    y0 = max(int(math.floor(min(ys))), cy, 0)
+    y1 = min(int(math.ceil(max(ys))), cy + ch, canvas.h)
+    if x1 <= x0 or y1 <= y0:
+        return None
+    qx = (np.arange(x0, x1) + 0.5)[None, :] - p0[0]
+    qy = (np.arange(y0, y1) + 0.5)[:, None] - p0[1]
+    a = (qx * fy - qy * fx) / det                       # face coords, both in (0,1)
+    b = (ex * qy - ey * qx) / det
+    inside = (a >= 0.0) & (a <= 1.0) & (b >= 0.0) & (b <= 1.0)
+    if not inside.any():
+        return None
+    col = np.clip((a * tw).astype(np.intp), 0, tw - 1)
+    v = (1.0 - b) if face in _VERTICAL_FACES else b
+    row = np.clip((v * th).astype(np.intp), 0, th - 1)
+    patch = np.zeros((y1 - y0, x1 - x0, 4), np.uint8)
+    patch[inside] = tile[row[inside], col[inside]]
+    if edges:
+        # The distance from a pixel to the edge a=const is (delta a) * |det| /
+        # |F|: invert that so the rim is one pixel wide along each direction.
+        inset_a = math.hypot(fx, fy) / abs(det)
+        inset_b = math.hypot(ex, ey) / abs(det)
+        rim = inside & ((a < inset_a) | (a > 1.0 - inset_a)
+                        | (b < inset_b) | (b > 1.0 - inset_b))
+        patch[rim, :3] = (patch[rim, :3] * _EDGE_DARKEN).astype(np.uint8)
+    return patch, x0, y0
+
+
+def _flat_quad(quad2d, tile, canvas, ox, oy, shade, alpha, desat, cellrect,
+               edges=False, face=""):
+    """Fill a face's projected quad, clamped to the owning cell's pixel rect.
 
     `quad2d` is 4 (u, v) screen-coord points; tile is (h, w, 4); `cellrect` is
-    the (x, y, w, h) pixel rect of the owning block cell, which the fill is
-    clamped into."""
+    the (x, y, w, h) pixel rect of the owning block cell. The quad is filled as
+    the quad (see `_quad_fill`); a quad that collapses to a sub-pixel sliver —
+    a chain or pane seen exactly edge-on — falls back to the half-open span fill
+    so it still paints its one-pixel silhouette."""
+    exact = _quad_fill(quad2d, tile, cellrect, canvas, edges=edges, face=face)
+    if exact is not None:
+        patch, px, py = exact
+        mul = np.array([shade, shade, shade, 1.0], np.float32)
+        patch = np.clip(patch.astype(np.float32) * mul, 0, 255).astype(np.uint8)
+        canvas.blit(px + ox, py + oy, patch, alpha=alpha, desat=desat)
+        return (px + ox, py + oy, patch.shape[1], patch.shape[0])
+
     us = [p[0] for p in quad2d]
     vs = [p[1] for p in quad2d]
     cx, cy, cw, ch = cellrect
@@ -240,7 +319,7 @@ def _flat_quad(quad2d, tile, canvas, ox, oy, shade, alpha, desat, cellrect):
 def render(scene, cam: Camera, paint: str = "material", ss: int = 1, scale: float = 1.0,
            only_y: int | None = None, arrows: bool = False, verdicts: dict | None = None,
            slice_y: int | None = None, caption: str = "", legend_key: dict | None = None,
-           center=None, span: float | None = None):
+           center=None, span: float | None = None, edges: bool = False):
     """-> (PIL Image, meta dict).
 
     scene: Scene (blocks, stack, ghost set, origin offsets)
@@ -250,6 +329,8 @@ def render(scene, cam: Camera, paint: str = "material", ss: int = 1, scale: floa
     slice_y: clip everything above this level (see inside a room).
     caption/legend_key: text strip + verdict colour key drawn into the image.
     center/span: override the auto-fit with an explicit clip box, in blocks.
+    edges: darken each face's own 1-px outline inside the face (volume readability);
+           the CLI leaves it off for verdict/state diagrams and for plan view.
     """
     blocks = scene.blocks
     if not blocks:
@@ -306,13 +387,18 @@ def render(scene, cam: Camera, paint: str = "material", ss: int = 1, scale: floa
     origin = scene.origin if hasattr(scene, "origin") else (0, 0, 0)
     drawmeta = {"drawn": 0, "culled": 0, "placeholders": 0, "faceless": 0}
 
-    # faces a camera can never see, by yaw = direction the camera LOOKS AT
+    # faces a camera can never see, by yaw. `_basis` puts the camera at
+    # d = (look_x, 1, look_z)/|·| (the yaw names where the camera *is*: NE is
+    # +x,-z), so a yaw's hidden faces are exactly those whose outward normal
+    # points away from d. Drawing the other pair paints each cell's far faces and
+    # leaves the near bottom corner unpainted — a see-through notch a bounding-box
+    # fill used to hide.
     INVISIBLE_FACES = {
         "plan": {"down"},
-        "NE": {"north", "east", "down"},     # looking toward +x,-z: sees S & W faces
-        "NW": {"north", "west", "down"},     # looking toward -x,-z: sees S & E faces
-        "SE": {"south", "east", "down"},     # looking toward +x,+z: sees N & W faces
-        "SW": {"south", "west", "down"},     # looking toward -x,+z: sees N & E faces
+        "NE": {"west", "south", "down"},     # camera at +x,-z: sees E & N faces
+        "NW": {"east", "south", "down"},     # camera at -x,-z: sees W & N faces
+        "SE": {"west", "north", "down"},     # camera at +x,+z: sees E & S faces
+        "SW": {"east", "north", "down"},     # camera at -x,+z: sees W & S faces
     }
     hidden = INVISIBLE_FACES[cam.yaw]
 
@@ -323,11 +409,24 @@ def render(scene, cam: Camera, paint: str = "material", ss: int = 1, scale: floa
 
     def cell_rect(gx, gy, gz):
         """-> (x, y, w, h) pixel rect of one block cell: the clamp every fill of
-        that cell is confined to, half-open like the fills themselves."""
-        p0 = to_px(project(cam, (gx, gy, gz)))
-        p1 = to_px(project(cam, (gx + 1, gy + 1, gz + 1)))
-        x0, x1 = sorted((int(round(p0[0])), int(round(p1[0]))))
-        y0, y1 = sorted((int(round(p0[1])), int(round(p1[1]))))
+        that cell is confined to, half-open like the fills themselves.
+
+        The rect is the *full* projected bbox of the cell's 8 corners. Two
+        diagonal corners are not enough once the camera is isometric: there the
+        silhouette's extremes come from mixed corners, and a 2-corner rect is
+        barely half the height a block needs (it would clip every block). In plan
+        view both readings coincide — u depends on x alone, v on z alone — so the
+        A1/A2 half-open cell arithmetic is unchanged.
+        """
+        us, vs = [], []
+        for dx in (0, 1):
+            for dy in (0, 1):
+                for dz in (0, 1):
+                    px_, py_ = to_px(project(cam, (gx + dx, gy + dy, gz + dz)))
+                    us.append(px_)
+                    vs.append(py_)
+        x0, y0 = int(round(min(us))), int(round(min(vs)))
+        x1, y1 = int(round(max(us))), int(round(max(vs)))
         return x0, y0, max(1, x1 - x0), max(1, y1 - y0)
 
     for cell in cells:
@@ -387,7 +486,8 @@ def render(scene, cam: Camera, paint: str = "material", ss: int = 1, scale: floa
                 _flat_quad(screenq, tile, canvas, 0, 0,
                            shade=1.0 if paint != "material" else shade,
                            alpha=0.45 if is_ghost else 1.0,
-                           desat=0.6 if is_ghost else 0.0, cellrect=crect)
+                           desat=0.6 if is_ghost else 0.0, cellrect=crect,
+                           edges=edges, face=fname)
                 drawmeta["drawn"] += 1
 
         if res.placeholder:
@@ -404,7 +504,7 @@ def render(scene, cam: Camera, paint: str = "material", ss: int = 1, scale: floa
                  for a, b, c2 in _corners("up", (0, 0, 0), (16, 15, 16))]
             tile = _solid_tile(rgba)
             _flat_quad(q, tile, canvas, 0, 0, shade=1.0, alpha=1.0, desat=0.0,
-                       cellrect=crect)
+                       cellrect=crect, face="up")
             drawmeta["placeholders"] += 1
         if res.unsupported and not res.cuboids:
             drawmeta["faceless"] += 1
@@ -541,7 +641,7 @@ def _flat_ghost_voxel(canvas, cam, cell, color, to_px, project, cellrect):
         tile = np.empty((4, 4, 4), np.uint8)
         tile[..., :] = color[0]
         _flat_quad(q, tile, canvas, 0, 0, shade=FACE_SHADE[fname], alpha=0.6,
-                   desat=0.0, cellrect=cellrect)
+                   desat=0.0, cellrect=cellrect, face=fname)
 
 
 def _draw_orientation_arrow(canvas, cam, cell, state, props, to_px, project):

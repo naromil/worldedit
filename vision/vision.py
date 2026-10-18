@@ -219,6 +219,13 @@ def _site(args, sc, stack, mod):
 
 
 def cmd_build(args) -> int:
+    # Defaults for a *render* (PRD A9): 16 px/block so a cube's side faces are a
+    # readable 8 px, and ss=2 so every edge is antialiased. Explicit flags — and
+    # --scale — keep working exactly as before.
+    if args.px_per_block is None:
+        args.px_per_block = 16.0
+    if args.ss is None:
+        args.ss = 2
     stack = _stack()
     sc, label, mod = _load_design(args, stack)
     anchor, existing, site_label, site_full = _site(args, sc, stack, mod)
@@ -500,13 +507,15 @@ def _add_render(p):
     p.add_argument("--pitch", type=float, default=None,
                    help="camera elevation in degrees (default: isometric 35.264)")
     p.add_argument("--scale", type=float, default=1.0, help="px per block multiplier")
-    p.add_argument("--px-per-block", dest="px_per_block", type=float, default=12.0)
+    p.add_argument("--px-per-block", dest="px_per_block", type=float, default=None,
+                   help="px per block (default 16; a cube's side face is then 8 px)")
     p.add_argument("--center", type=_xyz, default=None, metavar="x,y,z",
                    help="clip-box centre in design coordinates")
     p.add_argument("--span", type=float, default=None,
                    help="clip box width in blocks (with --center)")
-    p.add_argument("--ss", type=int, choices=(1, 2, 4), default=1,
-                   help="supersample then downscale")
+    p.add_argument("--ss", type=int, choices=(1, 2, 4), default=None,
+                   help="supersample then downscale (default 2: every edge is "
+                        "antialiased)")
 
 
 def main(argv=None) -> int:
