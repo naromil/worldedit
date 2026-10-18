@@ -78,11 +78,16 @@ def _mismatch_reason(design_state: str, world_state: str) -> str:
                 f"design wants {design_state}")
     diffs = _prop_diff(design_state, world_state)
     body = ", ".join(f"{k} {a} -> {b}" for k, a, b in diffs) or "properties differ"
-    # A block entity owns some of its own state, and that state is what differs
-    # (chiseled_bookshelf's per-slot occupancy). Say so only then: a plain
+    # The `slot_N_occupied` flags ARE block states: a paste carries them. What a
+    # paste from this build cannot carry is the shelf's *inventory*, which is
+    # block-entity data — our own schemgen writes none (WorldEdit's v2 .schem has a
+    # `BlockEntities` list, we leave it empty). Say so only for that case: a plain
     # property diff — a stair's facing — explains itself, and calling a stair a
     # block entity would be false.
-    note = (" (a paste does not carry the block entity)"
+    note = (" (the slot flags are block states; what a paste from this build cannot "
+            "carry is the shelf's inventory — block-entity data our own schemgen "
+            "writes none of, though the v2 .schem format has a BlockEntities list "
+            "for it)"
             if diffs and all(k.endswith("_occupied") for k, _a, _b in diffs) else "")
     return (f"state mismatch: {_name(design_state).rsplit(':', 1)[-1]} {body}{note}")
 
@@ -283,10 +288,12 @@ def render_json(design: dict, existing: dict, flagged: dict, meta: dict,
     def missing_faces(state: str) -> list:
         """The directions the model for `state` fills but never draws (cached).
 
-        A model may be closed on some sides and open on others — the game draws
-        the open side from a block entity — so a renderer reading block states
-        alone sees through it. Naming the cell is what this tool does instead of
-        inventing a face the model does not have.
+        A model may be closed on some sides and open on others — and the side it
+        omits may be drawn by *other parts of the same blockstate*, chosen by the
+        block's state (the chiseled bookshelf's six slot parts). So a hole here is
+        a face no state-driven part supplies, which is exactly what a renderer
+        reading block states alone must not paper over. Naming the cell is what
+        this tool does instead of inventing a face the model does not have.
         """
         if state not in holes:
             res = stack.resolve(state) if stack is not None else None
@@ -336,17 +343,19 @@ def render_json(design: dict, existing: dict, flagged: dict, meta: dict,
 def _add_missing_faces(entry: dict, holes: list) -> None:
     """Name a model that fills its cell yet draws no face on one of its sides.
 
-    `minecraft:chiseled_bookshelf` is the shipped example: its open front is drawn
-    in game from the block entity that holds the books, so the model has no face
-    there — and a schematic cannot carry that block entity. The cell is labelled
-    rather than given a face it does not have.
+    `minecraft:chiseled_bookshelf` is the shipped example: its five-face body has
+    no front, and the blockstate draws that face with six `_slot_*` parts, one per
+    slot, conditioned on the facing and on that slot's own state. So the real cause
+    of a hole is geometry no *state-driven* part supplies — not a block entity, and
+    not the file format: when those parts apply, the face is drawn like any other.
+    The cell is labelled rather than given a face its own blockstate never draws.
     """
     if not holes:
         return
     entry["missing_faces"] = list(holes)
     entry["face_note"] = (
-        f"the model draws no face on its {'/'.join(holes)} side — in game a block "
-        f"entity draws it there, so this render sees through")
+        f"the model draws no face on its {'/'.join(holes)} side and no state-driven "
+        f"part of its blockstate supplies one, so this render sees through")
 
 
 def _add_diff(entry: dict, kind: str, reason: str) -> None:

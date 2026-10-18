@@ -113,11 +113,15 @@ def omitted_faces(res: Resolved) -> list:
     """-> the outward directions whose whole boundary face this model never draws.
 
     A model can fill its cell and still omit a face. `minecraft:chiseled_bookshelf`
-    does: its open front is drawn in game from the block entity, so the model has no
-    face there and a renderer that cannot carry a block entity sees straight through.
-    A direction is a hole when a cuboid covers that boundary face and no cuboid draws
-    it. A merely inset model (a chain, a potted plant) is not one: nothing covers that
-    face in the first place, so there is nothing to see through.
+    is the shipped case: its five-face body has no front, and the blockstate draws
+    that face with six `_slot_*` parts, one per slot, each conditioned on the facing
+    and on that slot's own state. The omitted face is therefore a *state-driven*
+    one: when the parts that supply it apply, the cell is closed like any other;
+    when none does — a resolver that ignores `multipart` conditions — this renderer
+    sees straight through it. A direction is a hole when a cuboid covers that
+    boundary face and no cuboid draws it. A merely inset model (a chain, a potted
+    plant) is not one: nothing covers that face in the first place, so there is
+    nothing to see through.
     """
     out = []
     for d in FACES:

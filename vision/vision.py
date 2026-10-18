@@ -761,10 +761,11 @@ def _camera_notes(meta) -> list:
 def _face_hole_notes(cells) -> list:
     """-> what this render did about a model that fills its cell but omits a face.
 
-    The model has no face there (`minecraft:chiseled_bookshelf`'s open front is
-    drawn from the block entity that holds the books), so the render sees through
-    it. The honest answer is to say so and name the cells in render.json, not to
-    invent geometry or a texture for a face the model does not have.
+    The model has no face there, and no state-driven part of its blockstate
+    supplies one (`minecraft:chiseled_bookshelf`'s front is supplied by six
+    `_slot_*` parts, so it is closed whenever those apply), so the render sees
+    through it. The honest answer is to say so and name the cells in render.json,
+    not to invent geometry or a texture for a face the model does not have.
     """
     holes = [c for c in cells if c.get("missing_faces")]
     if not holes:
@@ -773,9 +774,8 @@ def _face_hole_notes(cells) -> list:
                     for c in holes})
     sides = sorted({d for c in holes for d in c["missing_faces"]})
     return [f"{len(holes)} cells ({', '.join(names)}) draw no face on their "
-            f"{'/'.join(sides)} side: the model has none because in game a block "
-            f"entity draws it there, so this render sees through — cell by cell "
-            f"in render.json"]
+            f"{'/'.join(sides)} side and no state-driven part supplies one, so this "
+            f"render sees through — cell by cell in render.json"]
 
 
 def _caption(label, sc, args, counts, site_label, anchor, n_sources, yaw,
