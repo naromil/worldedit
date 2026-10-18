@@ -281,9 +281,98 @@ def a7():
           "; ".join(bad[:3]) or " | ".join(notes))
 
 
+def a8():
+    """T3/T4: a detail view is a real zoom — `--zoom`/`--focus` frame the named
+    cell box at the detail scale (32 px/block, ss=2 by default), the caption names
+    the region *and* the resolved edge state, `--edges auto` stays off for the
+    verdict diagram, and asking for `--levels` with a zoom is refused instead of
+    silently picking one of the two."""
+    out = os.path.join(_HERE, "out")
+    os.makedirs(out, exist_ok=True)
+    bad, notes = [], []
+
+    def build(*args, tag):
+        jp = os.path.join(out, f"chk_zoom_{tag}.json")
+        pp = os.path.join(out, f"chk_zoom_{tag}.png")
+        code, log = _run("build", "--schem", GALLERY, *args, "--json", jp, "--out", pp)
+        if code or not _exists(jp) or not _exists(pp):
+            bad.append(f"{tag}: exit={code} {log[-140:]}")
+            return None
+        return _json(jp)
+
+    # --focus 8,8,8 --span 4 -> cells 6..9 on each axis, at the zoom defaults
+    doc = build("--focus", "8,8,8", "--span", "4", tag="focus")
+    if doc is not None:
+        meta = doc["meta"]
+        cap = str(meta.get("caption") or "")
+        if meta.get("zoom") != [6, 6, 6, 9, 9, 9]:
+            bad.append(f"--focus 8,8,8 --span 4: meta.zoom={meta.get('zoom')}, want 6..9")
+        for want in ("zoom cells 6,6,6..9,9,9", "(4x4x4)", "px_per_block=32", "ss=2",
+                     "edges=on", "not clipped"):
+            if want not in cap:
+                bad.append(f"zoom caption lacks {want!r}: {cap[:140]!r}")
+        if not isinstance(meta.get("map_w"), int) or meta["map_w"] < 128:
+            bad.append(f"the zoom map is {meta.get('map_w')} px wide — not a detail view")
+        notes.append(f"--focus 8,8,8 --span 4 -> {meta.get('map_w')}x{meta.get('map_h')} px, "
+                     f"zoom {meta.get('zoom')}")
+
+        # the same region at an explicit half scale is half the map: the 32 px
+        # default is what makes the detail readable, not the framing alone.
+        # (ceil() rounds the supersampled width before the /ss downscale, so the
+        # two readings of one span can differ by a couple of pixels, not by 2x.)
+        half = build("--focus", "8,8,8", "--span", "4", "--px-per-block", "16",
+                     "--ss", "1", tag="half")
+        if half is not None:
+            hw = (half.get("meta") or {}).get("map_w")
+            if not isinstance(hw, int) or abs(meta["map_w"] - 2 * hw) > 4:
+                bad.append(f"zoom map {meta.get('map_w')} px vs 2 x the 16 px/block map "
+                           f"{hw} px — the detail default is not 32 px/block")
+            else:
+                notes.append(f"16 px/block ss=1 -> {hw} px, the half-scale frame")
+
+        # --span defaults to 8, and --zoom is the same box spelled outright
+        f8 = build("--focus", "8,8,8", tag="span8")
+        zoom = build("--zoom", "6,6,6,9,9,9", tag="zoom")
+        for tag, d, want in (("--focus 8,8,8 (span default)", f8, [4, 4, 4, 11, 11, 11]),
+                             ("--zoom 6,6,6,9,9,9", zoom, [6, 6, 6, 9, 9, 9])):
+            if d is None:
+                continue
+            m = d.get("meta") or {}
+            if m.get("zoom") != want:
+                bad.append(f"{tag}: meta.zoom={m.get('zoom')}, want {want}")
+        if zoom is not None and meta.get("map_w") != (zoom["meta"].get("map_w")):
+            bad.append(f"--zoom {zoom['meta'].get('zoom')} maps to "
+                       f"{zoom['meta'].get('map_w')} px but --focus 8,8,8 --span 4 to "
+                       f"{meta.get('map_w')} px — the same region should frame the same")
+
+    # edges: auto is on for a material read, off for the verdict diagram, forced
+    # on when asked — and the caption always says which
+    for tag, args, want in (("v_auto", ("--paint", "verdict"), "edges=off"),
+                            ("v_on", ("--paint", "verdict", "--edges", "on"), "edges=on")):
+        d = build("--focus", "8,8,8", "--span", "4", *args, tag=tag)
+        if d is not None and want not in str((d.get("meta") or {}).get("caption") or ""):
+            bad.append(f"{' '.join(args)}: caption does not say {want}")
+    d = build("--yaw", "plan", "--edges", "auto", tag="plan_auto")
+    if d is not None:
+        cap = str((d.get("meta") or {}).get("caption") or "")
+        if "edges=off" not in cap:
+            bad.append("plan view with --edges auto is not reported as edges=off")
+
+    # a zoom is one view: --levels is refused, and says why
+    code, log = _run("build", "--schem", GALLERY, "--focus", "8,8,8", "--span", "4",
+                     "--levels", "--out", os.path.join(out, "chk_zoom_levels.png"))
+    if code == 0:
+        bad.append("--levels with --focus exited 0 — the two cannot both be honoured")
+    elif "drop --levels" not in log:
+        bad.append(f"--levels with --focus failed without saying why: {log[-120:]!r}")
+
+    check("A8 zoom frames the named region at the detail scale (+ edge state)",
+          not bad, "; ".join(bad[:3]) or " | ".join(notes))
+
+
 if __name__ == "__main__":
     print("vision acceptance harness")
-    a1(); a2(); a3(); a4(); a5(); a6(); a7()
+    a1(); a2(); a3(); a4(); a5(); a6(); a7(); a8()
     fails = [r for r in results if not r[1]]
     print(f"\n{len(results) - len(fails)}/{len(results)} passed")
     raise SystemExit(1 if fails else 0)
