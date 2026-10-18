@@ -643,6 +643,31 @@ def _fill_face(cam, face, corners3, tile, canvas, to_px, uv_of, shade, alpha=1.0
 
 # ---------------------------------------------------------------- main
 
+# A neighbour may hide the face beside it only if it can occlude there, and a
+# see-through texture cannot (glass, ice, leaves) whatever its shape. The test
+# is the covering face's own alpha, so it is a property of the pack in use
+# rather than a list of block names: opaque here means >= 98% of the face's
+# texels at alpha >= 250. Ice (alpha 190 everywhere) and a cutout leaf (a third
+# of its texels clear) both fail it; solid stone has no texel below 255.
+_OPAQUE_ALPHA = 250
+_OPAQUE_MIN_FRACTION = 0.02
+
+
+def _opaque_face(t, fc, face: str) -> bool:
+    """Is this face opaque enough to occlude what is behind it?
+
+    A face we cannot resolve — no entry on the covering cuboid, no texture, no
+    texels — occludes nothing. Guessing the other way would punch the hole this
+    rule exists to close.
+    """
+    if fc is None or fc.texture is None:
+        return False
+    tile = t.sample(fc.texture, fc.uv or (0, 0, 16, 16), face=face)
+    if tile is None:
+        return False
+    return float((tile[..., 3] < _OPAQUE_ALPHA).mean()) <= _OPAQUE_MIN_FRACTION
+
+
 def render(scene, cam: Camera, paint: str = "material", ss: int = 1, scale: float = 1.0,
            only_y: int | None = None, arrows: bool = False, verdicts: dict | None = None,
            slice_y: int | None = None, caption: str = "", legend_key: dict | None = None,
@@ -773,6 +798,31 @@ def render(scene, cam: Camera, paint: str = "material", ss: int = 1, scale: floa
     # the orthographic path's cull table (a free camera culls per face instead)
     hidden = INVISIBLE_FACES[cam.yaw] if not is_free else None
 
+    # A face is hidden only under the game's rule (A14): the neighbour is drawn
+    # here (`occupied`), it can occlude at all, and its shape covers the whole
+    # shared face. Culling on bare occupancy let glass, a potted plant and a
+    # banner eat the wall beside them — a see-through texture hides nothing even
+    # when its shape is a full cube. Both halves are properties of the model and
+    # the pack, not of the view, so they are cached per (state, face).
+    _occludes: dict = {}
+
+    def occludes(state: str, face: str) -> bool:
+        """May a cell in `state` hide the `face` side of the cell beside it?"""
+        key = (state, face)
+        if key not in _occludes:
+            _occludes[key] = _neighbour_occludes(state, face)
+        return _occludes[key]
+
+    def _neighbour_occludes(state: str, face: str) -> bool:
+        res = stack.resolve(state)
+        if isinstance(res, assets_mod.Unresolved):
+            return False             # an unresolved cell draws a marker, not a face
+        opp = assets_mod.OPPOSITE[face]
+        for cub in assets_mod.covering_cuboids(res, face):
+            if _opaque_face(t, cub.faces.get(opp), opp):
+                return True
+        return False
+
     dirmap = {"down": (0, -1, 0), "up": (0, 1, 0),
               "north": (0, 0, -1), "south": (0, 0, 1),
               "west": (-1, 0, 0), "east": (1, 0, 0)}
@@ -841,7 +891,7 @@ def render(scene, cam: Camera, paint: str = "material", ss: int = 1, scale: floa
                 if fc.cullface:
                     nbg = (cell[0] + dirmap[fname][0], cell[1] + dirmap[fname][1],
                            cell[2] + dirmap[fname][2])
-                    if nbg in occupied:
+                    if nbg in occupied and occludes(blocks[nbg], fname):
                         drawmeta["culled"] += 1
                         continue
                 texn = fc.texture

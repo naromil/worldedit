@@ -61,6 +61,72 @@ class Resolved:
     unsupported: str | None = None                  # why this cannot be drawn faithfully
 
 
+# --------------------------------------------------------------- cull shapes
+
+# face name -> the face on the other side of the cell
+OPPOSITE = {"down": "up", "up": "down", "north": "south", "south": "north",
+            "west": "east", "east": "west"}
+# face name -> (the axis its normal lies on, whether it points along +axis)
+FACE_AXIS = {"down": (1, False), "up": (1, True), "north": (2, False),
+             "south": (2, True), "west": (0, False), "east": (0, True)}
+
+_UNIT_EPS = 0.01
+
+
+def _reaches_plane(lo, hi, axis, plane) -> bool:
+    """Does the [lo, hi] box reach `plane` on `axis` and span 0..16 on the other two?
+
+    A model element is in 1/16 units, and models do carry float noise (a rotated
+    full cube lands on 8.9e-16, not 0), so the span test is `_UNIT_EPS`-tolerant.
+    """
+    if not (lo[axis] - _UNIT_EPS <= plane <= hi[axis] + _UNIT_EPS):
+        return False
+    return all(lo[i] <= _UNIT_EPS and hi[i] >= 16.0 - _UNIT_EPS
+               for i in range(3) if i != axis)
+
+
+def covers_own_face(cub: Cuboid, direction: str) -> bool:
+    """Does `cub` fill the cell's own boundary face looking along `direction`?"""
+    axis, positive = FACE_AXIS[direction]
+    return _reaches_plane(cub.from_, cub.to, axis, 16.0 if positive else 0.0)
+
+
+def covers_shared_face(cub: Cuboid, direction: str) -> bool:
+    """Does `cub`, read as a cuboid of the cell `direction` away from ours, fill
+    the face the two cells share?
+
+    The mirror of `covers_own_face`: the shared plane is the neighbour's own near
+    side, so a full cube and a slab resting against us both reach it, and only the
+    full cube spans the other two axes.
+    """
+    axis, positive = FACE_AXIS[direction]
+    return _reaches_plane(cub.from_, cub.to, axis, 0.0 if positive else 16.0)
+
+
+def covering_cuboids(res: Resolved, direction: str) -> list:
+    """-> the cuboids of `res` whose shape covers the whole face it shares with
+    the cell on its `direction` side (see `covers_shared_face`)."""
+    return [c for c in res.cuboids if covers_shared_face(c, direction)]
+
+
+def omitted_faces(res: Resolved) -> list:
+    """-> the outward directions whose whole boundary face this model never draws.
+
+    A model can fill its cell and still omit a face. `minecraft:chiseled_bookshelf`
+    does: its open front is drawn in game from the block entity, so the model has no
+    face there and a renderer that cannot carry a block entity sees straight through.
+    A direction is a hole when a cuboid covers that boundary face and no cuboid draws
+    it. A merely inset model (a chain, a potted plant) is not one: nothing covers that
+    face in the first place, so there is nothing to see through.
+    """
+    out = []
+    for d in FACES:
+        if any(covers_own_face(c, d) for c in res.cuboids) and \
+                not any(d in c.faces for c in res.cuboids):
+            out.append(d)
+    return out
+
+
 # ------------------------------------------------------------------- sources
 
 class _Source:
