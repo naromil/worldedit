@@ -681,10 +681,27 @@ def render(scene, cam: Camera, paint: str = "material", ss: int = 1, scale: floa
     # an eye standing inside a solid cell: drop that one cell and report it,
     # rather than fill the frame with a slab of its own interior
     eye_cell = None
+    origin = scene.origin if hasattr(scene, "origin") else (0, 0, 0)
     if is_free:
         eye_cell = tuple(int(math.floor(v)) for v in cam.eye)
         if eye_cell in blocks:
             cells = [c for c in cells if c != eye_cell]
+
+    # the cells this view will actually paint: the slice/only list, less the
+    # eye's own cell, less anything wholly behind a free camera's eye. Only these
+    # may hide a face (A13) — a block the cut dropped, the eye's own cell or a
+    # block behind the eye paints nothing here, so nothing that cell holds is
+    # covered. A ghosted world cell *is* in this set: it is painted, only dimmed.
+    def _in_view(cell):
+        if not is_free:
+            return True
+        gx, gy, gz = cell[0] + origin[0], cell[1] + origin[1], cell[2] + origin[2]
+        return any(cam.ahead((gx + dx, gy + dy, gz + dz))
+                   for dx in (0, 1) for dy in (0, 1) for dz in (0, 1))
+
+    visible = [c for c in cells if _in_view(c)]
+    behind = len(cells) - len(visible)
+    occupied = set(visible)
 
     # the frame: the scene's own silhouette at ppb px/block, in the camera's own
     # units. The free camera asks for it *without* the divide (`ortho_uv`), so
@@ -749,15 +766,13 @@ def render(scene, cam: Camera, paint: str = "material", ss: int = 1, scale: floa
     t = tex_mod.Tex(stack)
 
     ghost = scene.ghost if hasattr(scene, "ghost") else set()
-    origin = scene.origin if hasattr(scene, "origin") else (0, 0, 0)
     drawmeta = {"drawn": 0, "culled": 0, "placeholders": 0, "faceless": 0}
     if is_free:
-        drawmeta["behind"] = 0
+        drawmeta["behind"] = behind
 
     # the orthographic path's cull table (a free camera culls per face instead)
     hidden = INVISIBLE_FACES[cam.yaw] if not is_free else None
 
-    occupied = set(blocks) | (scene.other if hasattr(scene, "other") else set())
     dirmap = {"down": (0, -1, 0), "up": (0, 1, 0),
               "north": (0, 0, -1), "south": (0, 0, 1),
               "west": (-1, 0, 0), "east": (1, 0, 0)}
@@ -784,15 +799,11 @@ def render(scene, cam: Camera, paint: str = "material", ss: int = 1, scale: floa
         x1, y1 = int(round(max(us))), int(round(max(vs)))
         return x0, y0, max(1, x1 - x0), max(1, y1 - y0)
 
-    for cell in cells:
+    for cell in visible:
         state = blocks[cell]
         is_ghost = cell in ghost
         res = stack.resolve(state)
         gx, gy, gz = cell[0] + origin[0], cell[1] + origin[1], cell[2] + origin[2]
-        if is_free and not any(cam.ahead((gx + dx, gy + dy, gz + dz))
-                               for dx in (0, 1) for dy in (0, 1) for dz in (0, 1)):
-            drawmeta["behind"] += 1
-            continue
         crect = cell_rect(gx, gy, gz)
 
         if isinstance(res, assets_mod.Unresolved):
