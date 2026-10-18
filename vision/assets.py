@@ -732,15 +732,35 @@ def _ensure_ns(tex: str | None):
     return f"minecraft:{tex}"
 
 
+def _snap(v: float, tol: float = 1e-9) -> float:
+    """-> `v` with a rotation's floating-point dust removed.
+
+    cos/sin of a quarter turn are not exact in binary, so a rotation that should
+    put a face exactly on a cell boundary lands 2e-15 outside it — enough to fail
+    an exact `<= 8` and to make `omitted_faces`' covered-boundary test coin-flip.
+    Only a value *within `tol` of an integer* is snapped, so a model's own
+    fractions (0.8 for a vine, 14.98 for a sculk shrieker's inner wall) survive.
+    """
+    r = round(v)
+    return float(r) if abs(v - r) <= tol else v
+
+
 def _rot_y(c: Cuboid, deg: int, uvlock: bool) -> Cuboid:
     """Rotate a model around Y the way Minecraft variant 'y' does.
 
-    y=90 maps north(-z)->east(+x). Coordinates are (x, y, z), y stays.
+    y=90 maps north(-z)->east(+x); y=270 maps it to west. Coordinates are (x, y, z),
+    y stays. Both the points *and* the face names below follow that one sense — the
+    two anchor cases in the vanilla data are `carved_pumpkin` (`front` = the model's
+    north face via block/orientable_with_bottom, `facing=east` -> y=90, and in game
+    the carved face looks along `facing`) and `oak_stairs` (`facing=east` -> y=0 with
+    the tall half at +x, `facing=south` -> y=90). A sign slip in the point rotation
+    puts every offset element (a stair's half, a chest's latch, this shelf's six
+    slot planes) one block from where the game draws it, while the faces are still
+    named for the angle asked for.
     """
     import math
-    a = math.radians(deg)
+    a = math.radians(-deg)
     cosv, sinv = math.cos(a), math.sin(a)
-    # Minecraft's rotation matrix for variants: (x,z) -> (x cos + z sin, -x sin + z cos) normalized
     def rot(p):
         x, yy, z = p
         nx = x * cosv + z * sinv
@@ -750,7 +770,7 @@ def _rot_y(c: Cuboid, deg: int, uvlock: bool) -> Cuboid:
     def rotpt(p):
         x, yy, z = p
         nx, ny, nz = rot((x - 8, yy, z - 8))
-        return (nx + 8, ny, nz + 8)
+        return (_snap(nx + 8), _snap(ny), _snap(nz + 8))
 
     f3 = rotpt(c.from_)
     t3 = rotpt(c.to)
