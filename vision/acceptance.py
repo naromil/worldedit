@@ -32,6 +32,7 @@ for p in (ROOT, HERE, os.path.join(ROOT, "builds")):
 import verify                      # noqa: E402
 import scene as scene_mod          # noqa: E402
 import raster                      # noqa: E402
+import assets as assets_mod        # noqa: E402
 
 INST = ("/ntfs/_naromil/Minecraft/PrismLauncher/instances/"
         "CABIN- Create Above & Beyond In Newer/minecraft")
@@ -640,11 +641,74 @@ def a14_only_occluding_neighbours_cull():
           "; ".join(bad) or f"a lone stone paints {base} px and no neighbour reduces it")
 
 
+# ---------------------------------------------------------------- A15
+def a15_multipart_conditions():
+    """(fails-now) A blockstate's `multipart` parts may be conditioned on `AND` (and `OR`)
+    lists, and `_when_matches` only evaluates a plain property match or `OR` — an `"AND"`
+    key is read as a property name, so it never matches. Every chiseled_bookshelf slot
+    part is `{"AND": [{"facing": ...}, {"slot_N_occupied": ...}]}` and none of them apply:
+    the shelf resolves to its five-face base model and the front the game draws with
+    `chiseled_bookshelf_occupied` / `_empty` is missing — which is what makes the render
+    see straight through a shelf. A JSON `true` in a condition is the property being true,
+    not a wildcard."""
+    bad = []
+    st = assets_mod.Stack.from_instance(INST)
+
+    def resolve(state):
+        r = st.resolve(state)
+        tex = set()
+        for c in r.cuboids:
+            for fc in c.faces.values():
+                if fc.texture:
+                    tex.add(fc.texture)
+        return r, tex
+
+    def shelf(n_occupied, facing="west"):
+        slots = "".join(f",slot_{i}_occupied={'true' if i < n_occupied else 'false'}"
+                        for i in range(6))
+        return f"minecraft:chiseled_bookshelf[facing={facing}{slots}]"
+
+    r_full, t_full = resolve(shelf(3))
+    r_none, t_none = resolve(shelf(0))
+    OCC = "minecraft:block/chiseled_bookshelf_occupied"
+    EMP = "minecraft:block/chiseled_bookshelf_empty"
+    if len(r_full.cuboids) < 7:
+        bad.append(f"a shelf with three slots occupied resolves to {len(r_full.cuboids)} "
+                   f"cuboid(s) — one five-face base plus six slot parts is 7; the "
+                   f"'AND' slot conditions are not being evaluated")
+    if OCC not in t_full:
+        bad.append(f"no occupied-slot texture in a shelf with slots occupied "
+                   f"(textures: {sorted(t_full)})")
+    if EMP not in t_full:
+        bad.append(f"no empty-slot texture in the same shelf (textures: {sorted(t_full)})")
+    if OCC in t_none:
+        bad.append("a shelf with every slot empty still draws the occupied texture — the "
+                   "conditions are being ignored, not evaluated")
+    if [c.from_ for c in r_full.cuboids] == [c.from_ for c in r_none.cuboids] and t_full == t_none:
+        bad.append("occupied and all-empty shelves resolve identically — the slot state "
+                   "reaches nothing")
+    try:
+        a = np.asarray(raster.render(scene_mod.Scene({(0, 0, 0): shelf(3)}),
+                                     raster.Camera(yaw="NE", px_per_block=16),
+                                     paint="material")[0].convert("RGB")).astype(int)
+        b = np.asarray(raster.render(scene_mod.Scene({(0, 0, 0): shelf(0)}),
+                                     raster.Camera(yaw="NE", px_per_block=16),
+                                     paint="material")[0].convert("RGB")).astype(int)
+        if a.shape == b.shape and int((np.abs(a - b).sum(-1) > 0).sum()) == 0:
+            bad.append("an occupied shelf and an empty shelf render to identical pixels")
+    except Exception as exc:
+        bad.append(f"rendering the two shelf states raised {type(exc).__name__}: {exc}")
+    check("A15 multipart AND conditions reach the model", not bad,
+          "; ".join(bad) or f"{len(r_full.cuboids)} cuboids, occupied+empty slot textures "
+                            f"present, occupied != empty")
+
+
 CHECKS = [a1_pixel_truth, a2_level_sets, a3_cullface, a4_module_site,
           a5_reasons_and_caption, a6_terrain_elevation, a7_frozen_room_state,
           a8_no_undrawn_cell_unreported, a9_blocks_read_as_blocks,
           a10_diff_against_world, a11_interior_camera, a12_compare_panels,
-          a13_clips_must_not_cull, a14_only_occluding_neighbours_cull]
+          a13_clips_must_not_cull, a14_only_occluding_neighbours_cull,
+          a15_multipart_conditions]
 
 
 def tamper_check():
