@@ -759,12 +759,66 @@ def a16_x_rotation_sense():
           "; ".join(bad) or "six rod states place their 4x4 element on the end the game does")
 
 
+def a17_summary_surfaces_agree():
+    """(fails now) One word, two quantities, in one file. `counts` omits
+    `placeholder`, `faceless` and `unresolved` when no cell has that kind, and the CLI
+    and caption print `counts.get(k, 0)` — so a printed `placeholder=0` is an *absent
+    key*, not a measured zero, and cannot be told from a real one. Meanwhile `meta`
+    carries `faceless: 45` and `placeholders: 45`, which are the *drawing* counters for
+    cells with no geometry, so `meta.faceless` and `counts.faceless` mean different
+    things under one name. This is how round 2's false `placeholder=0` survived: a
+    missing key reads as a measured zero.
+    """
+    jpath = os.path.join(OUT, "acc_surfaces.json")
+    code, log = cli("build", "--module", MODULE, "--json", jpath,
+                    "--out", os.path.join(OUT, "acc_surfaces.png"))
+    if code != 0 or not os.path.exists(jpath):
+        check("A17 the summary surfaces agree with the sidecar", False, f"exit={code} {log[:200]}")
+        return
+    doc = load_json(jpath)
+    counts = doc.get("counts") or {}
+    meta = doc.get("meta") or {}
+    printed = ("placeholder", "unrenderable", "faceless", "unresolved",
+               "state_mismatch", "already_in_world", "collide", "unsupported")
+    bad = []
+
+    # 1. a printed zero has to be a stored zero
+    absent = [k for k in printed if k not in counts]
+    if absent:
+        bad.append(f"counts omits {absent}: the CLI and caption print counts.get(k, 0), "
+                   f"so those zeros are missing keys, not measured zeros")
+    # 2. no meta key may shadow a count or a kind under another meaning
+    norm = lambda s: s[:-1] if s.endswith("s") else s
+    shadow = sorted({m for m in meta if norm(m) in {norm(c) for c in counts} | set(printed)})
+    if shadow:
+        bad.append("meta carries " + ", ".join(f"{m}={meta[m]!r}" for m in shadow) +
+                   " under names the counts already use for other quantities "
+                   f"(counts.faceless={counts.get('faceless')!r}, counts.placeholder="
+                   f"{counts.get('placeholder')!r}) — the drawing counters need names of "
+                   "their own")
+    # 3. what a surface prints must be the sidecar's number
+    def pairs(text):
+        return {k: int(v) for k, v in re.findall(r"([a-z_]{3,})=(-?\d+)", text or "")}
+    line = next((l for l in log.splitlines() if l.startswith("approximations:")), "")
+    for surface, got in (("the CLI's approximations line", pairs(line)),
+                         ("the caption", pairs(str(meta.get("caption", ""))))):
+        wrong = {k: (v, counts.get(k)) for k, v in got.items()
+                 if k in printed and v != counts.get(k)}
+        if wrong:
+            bad.append(f"{surface} disagrees with counts: " +
+                       "; ".join(f"{k} says {a}, counts has {b}" for k, (a, b) in sorted(wrong.items())))
+
+    check("A17 the summary surfaces agree with the sidecar", not bad,
+          "; ".join(bad) or f"{len(counts)} keys, every printed one stored, "
+                             f"no meta counter shadows a count")
+
+
 CHECKS = [a1_pixel_truth, a2_level_sets, a3_cullface, a4_module_site,
           a5_reasons_and_caption, a6_terrain_elevation, a7_frozen_room_state,
           a8_no_undrawn_cell_unreported, a9_blocks_read_as_blocks,
           a10_diff_against_world, a11_interior_camera, a12_compare_panels,
           a13_clips_must_not_cull, a14_only_occluding_neighbours_cull,
-          a15_multipart_conditions, a16_x_rotation_sense]
+          a15_multipart_conditions, a16_x_rotation_sense, a17_summary_surfaces_agree]
 
 
 def tamper_check():
