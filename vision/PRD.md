@@ -239,9 +239,36 @@ asset-stack provenance (which jar/pack each texture came from).
 **Camera and scale** `--yaw NE|NW|SE|SW|plan|all`, **default `NE`** (one predictable
 output per run; `--yaw all` writes all four, which is how a symmetry read gets made),
 `--pitch`, `--scale`, `--center/--span`, `--ss 1|2|4`, `--px-per-block N`, auto-fit to
-the box. **Default scale: at least 16 px/block with `ss >= 2`** — at 12 px/block no face
-of an isolated block is larger than 15% of its pixels, so a block reads as a flat icon on
-a grid rather than a volume (gate A9).
+the box. **Default scale: at least 16 px/block with `ss >= 2`** (gate A9).
+
+**The camera is two cameras.** The five fixed views above are orthographic and remain the
+default; a block must be filled as its *projected quad*, never as that quad's axis-aligned
+bounding rectangle, or a block reads as a 2-D icon on a grid (gate A9 — this was a real
+defect through rounds 1-2, `raster.py`'s own docstring having asserted the wrong premise).
+For looking *inside* the build there is a free perspective camera:
+
+    --eye x,y,z --look x,y,z [--fov DEG]      # world coordinates, floats allowed
+
+`--eye` is the camera position and `--look` the point it aims at, so an interior view is
+"stand here, look there". Perspective means a real divide: doubling the distance shrinks
+the painted area ~4x. Faces are culled against the **eye**, not against a yaw octant, and
+the painter's order sorts by distance to the eye. Both cameras can be combined with
+`--slice`/`--only`/`--levels`/`--zoom`.
+
+**Review views.** Two additions that exist for reviewing a build against the world it is
+being built in:
+
+- `--paint diff` — four categories, each one legend entry, each drawn **opaque** (this
+  view is about comparing, so nothing may be muted by ghosting): `match` (the world holds
+  that cell identically), `differs` (the world holds it with a different state),
+  `missing` (in the design, not in the world), `extra` (in the world, not in the design).
+  The four counts go into `render.json`, and `match + differs + missing` must equal the
+  design's cell count. Gate A10 pins 403 / 39 / 58 / 854 for the gallery against the
+  frozen room, and 0 / 0 / 500 / 0 with no world offered.
+- `--compare world|design|diff|all` — one composite PNG of 2 or 3 panels, `world` first:
+  the world as it stands, the design complete, and the diff. **One camera, one scale, one
+  caption for all panels**, panel rectangles declared in `meta.panels` ([{x,y,w,h,label}])
+  so the alignment is checkable rather than assumed. Gate A12.
 
 ### 5.2 Workflow — the tool never asks a question
 
@@ -332,11 +359,16 @@ def verdicts(design: dict, existing: dict, mirror_axis: int | None = None
 # vision.py
 #   vision terrain <region_dir> <x0> <x1> <z0> <z1> [--y-min N --y-max N] [--out p.png]
 #   vision build   (--schem F | --nbt F | --script M.py | --module M:build)
-#                  [--site <region_dir> <x0> <y0> <z0>] [--paint material|verdict|state]
-#                  [--ghost existing|off] [--arrows] [--only y=N] [--slice y=N]
-#                  [--levels] [--yaw NE|NW|SE|SW|plan|all] [--pitch D] [--scale N]
-#                  [--center x,y,z] [--span N] [--ss 1|2|4] [--json out/render.json]
-#                  [--out out/x.png]
+#                  [--site <region_dir> <x0> <y0> <z0>] [--site-snapshot F.json]
+#                  [--paint material|verdict|state|diff]
+#                  [--compare world|design|diff|all] [--panels?]
+#                  [--ghost existing|off] [--edges auto|on|off] [--arrows]
+#                  [--only y=N] [--slice y=N] [--levels]
+#                  [--yaw NE|NW|SE|SW|plan|all] [--pitch D] [--scale N]
+#                  [--eye x,y,z --look x,y,z [--fov DEG]]
+#                  [--center x,y,z] [--span N] [--zoom x0,y0,z0,x1,y1,z1]
+#                  [--focus x,y,z] [--ss 1|2|4] [--px-per-block N]
+#                  [--json out/render.json] [--out out/x.png]
 #   vision cells   (same input flags as `build`, no image)
 #
 # Every flag has a default derived from the artifact (5.2); the only required argument
@@ -392,7 +424,10 @@ M4 `terrain.py` + `vision terrain` on the Above and Beyond site box; then `--arr
   | A6 | terrain luminance carries elevation **within** the modal material, and that luminance genuinely varies |
   | A7 | verdicts against the frozen room snapshot: 403 `already_in_world`, 39 `state_mismatch` |
   | A8 | every model-less cell the renderer was handed is named, with accurate reason text |
-  | A9 | blocks read as volumes at the default scale (≥16 px/block, ss≥2, three face-sized surfaces) |
+  | A9 | blocks read as volumes at the default scale: ≥16 px/block, ss≥2, and an isolated block's silhouette is an isometric hexagon (top row = one corner), not a filled rectangle |
+  | A10 | `--paint diff` partitions design vs world: 403 match / 39 differs / 58 missing / 854 extra against the frozen room, 0/0/500/0 with no world, each category present in the legend *and* in the pixels |
+  | A11 | the free camera is real perspective: doubling `--eye` distance shrinks the painted area ~4x, `--fov` changes the image, and the caption names eye/look/fov in world coordinates |
+  | A12 | `--compare` writes 2- and 3-panel composites with panels of equal size, adjacent, labelled, all inside one image |
 
   `check_vision.py` is the renderer author's own harness (10/10) and is deliberately not
   authoritative.

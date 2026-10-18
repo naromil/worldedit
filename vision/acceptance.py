@@ -396,9 +396,158 @@ def a9_blocks_read_as_blocks():
                             f"{uniq} luminances, top row {top_w}/{max_w}")
 
 
+def painted_px(path):
+    a = np.asarray(Image.open(path).convert("RGB")).astype(int)
+    return int((np.abs(a - BG).sum(-1) > 0).sum())
+
+
+def differing_frac(p1, p2):
+    a = np.asarray(Image.open(p1).convert("RGB")).astype(int)
+    b = np.asarray(Image.open(p2).convert("RGB")).astype(int)
+    if a.shape != b.shape:
+        return 1.0
+    return float((np.abs(a - b).sum(-1) > 0).mean())
+
+
+# ---------------------------------------------------------------- A10
+def a10_diff_against_world():
+    """(fails-now) `--paint diff` must classify every design cell and every world cell
+    into exactly one of four categories, and say so in the legend, the counts and the
+    pixels: match (the world holds it identically), differs (the world holds a different
+    state), missing (in the design, not in the world), extra (in the world, not in the
+    design). Without a world every design cell is missing and nothing can match."""
+    bad = []
+    j0 = os.path.join(OUT, "acc_diff_nosite.json")
+    code, log = cli("build", "--schem", GALLERY, "--paint", "diff", "--json", j0,
+                    "--out", os.path.join(OUT, "acc_diff_nosite.png"))
+    if code != 0 or not os.path.exists(j0):
+        check("A10 diff paint partitions design vs world", False,
+              f"no-site run: exit={code} {log[:200]}")
+        return
+    c0 = load_json(j0)["counts"]
+    if (c0.get("match"), c0.get("differs"), c0.get("extra")) != (0, 0, 0):
+        bad.append(f"no world offered yet match/differs/extra = "
+                   f"{c0.get('match')}/{c0.get('differs')}/{c0.get('extra')} (want 0/0/0)")
+    if c0.get("missing") != 500:
+        bad.append(f"no world offered: missing={c0.get('missing')} want 500")
+
+    j1 = os.path.join(OUT, "acc_diff_room.json")
+    png = os.path.join(OUT, "acc_diff_room.png")
+    code, log = cli("build", "--schem", GALLERY, "--site-snapshot", SNAPSHOT,
+                    "--paint", "diff", "--json", j1, "--out", png)
+    if code != 0 or not os.path.exists(j1):
+        bad.append(f"room run: exit={code} {log[:180]}")
+    else:
+        d = load_json(j1)
+        c = d["counts"]
+        for k, want in (("match", 403), ("differs", 39), ("missing", 58), ("extra", 854)):
+            if c.get(k) != want:
+                bad.append(f"counts[{k}]={c.get(k)} want {want}")
+        if sum(c.get(k, 0) for k in ("match", "differs", "missing")) != 500:
+            bad.append("match+differs+missing != the 500 design cells")
+        legend = d["meta"].get("legend") or {}
+        absent = [k for k in ("match", "differs", "missing", "extra") if k not in legend]
+        if absent:
+            bad.append(f"legend lacks {absent} (has {sorted(legend)})")
+        else:
+            arr = np.asarray(Image.open(png).convert("RGB")).astype(int)
+            for k in ("match", "differs", "missing", "extra"):
+                h = str(legend[k]).lstrip("#")
+                rgb = np.array([int(h[i:i + 2], 16) for i in (0, 2, 4)])
+                n = int((np.abs(arr - rgb).sum(-1) == 0).sum())
+                if n < 50:
+                    bad.append(f"legend colour {k}={legend[k]} covers only {n} px — a "
+                               f"world-only cell must be drawn opaque in this view, "
+                               f"not as a muted ghost")
+    check("A10 diff paint partitions design vs world", not bad,
+          "; ".join(bad) or "403 match / 39 differs / 58 missing / 854 extra, legend in pixels")
+
+
+# ---------------------------------------------------------------- A11
+def a11_interior_camera():
+    """(fails-now) A free camera for looking *inside* the build: `--eye x,y,z
+    --look x,y,z [--fov deg]`, perspective, in world coordinates, with the caption
+    saying so. Orthographic stays the default. Perspective is proved by measurement:
+    doubling the eye distance must shrink the painted area ~4x (ortho gives 1.0x), and
+    the fov must change the picture."""
+    bad = []
+    cx, cy, cz = -119 + 11, 119 + 10, 313 + 7          # design centre, world coords
+    paths = {}
+    for tag, dist, fov in (("near", 10, 70), ("far", 20, 70), ("wide", 10, 100)):
+        jp = os.path.join(OUT, f"acc_eye_{tag}.json")
+        pp = os.path.join(OUT, f"acc_eye_{tag}.png")
+        code, log = cli("build", "--schem", GALLERY, "--paint", "material",
+                        "--eye", f"{cx},{cy},{cz + dist}", "--look", f"{cx},{cy},{cz}",
+                        "--fov", str(fov), "--json", jp, "--out", pp)
+        if code != 0 or not os.path.exists(jp):
+            check("A11 free perspective camera (--eye/--look/--fov)", False,
+                  f"{tag}: exit={code} {log[:200]}")
+            return
+        paths[tag] = pp
+    near, far, wide = (painted_px(paths[t]) for t in ("near", "far", "wide"))
+    if min(near, far) < 200:
+        bad.append(f"eye at 10 and 20 blocks painted {near} and {far} px")
+    else:
+        ratio = near / far
+        if not 2.5 <= ratio <= 5.5:
+            bad.append(f"doubling the eye distance changed the painted area {near}->{far} px "
+                       f"(ratio {ratio:.2f}); perspective wants ~4, ortho gives ~1")
+    dfov = differing_frac(paths["near"], paths["wide"])
+    if dfov < 0.05:
+        bad.append(f"fov 70 vs 100 changed only {dfov:.1%} of pixels — fov is not reaching "
+                   f"the projection")
+    cap = load_json(os.path.join(OUT, "acc_eye_near.json"))["meta"].get("caption", "")
+    for token in ("eye=", "look=", "fov=", "perspective"):
+        if token not in cap:
+            bad.append(f"caption lacks {token}")
+    check("A11 free perspective camera (--eye/--look/--fov)", not bad,
+          "; ".join(bad) or f"distance ratio {near / far:.2f}x, fov changed {dfov:.0%} of "
+                            f"pixels, caption names the camera")
+
+
+# ---------------------------------------------------------------- A12
+def a12_compare_panels():
+    """(fails-now) The design and the world side by side, one camera, one scale:
+    `--compare world|design|diff|all` writes a composite whose panels are declared in
+    meta.panels. `world` = the world as it stands, `design` = the design complete,
+    `diff` = the four-category view, `all` = the three together."""
+    bad = []
+    for spec, want in (("world", 2), ("all", 3)):
+        jp = os.path.join(OUT, f"acc_cmp_{spec}.json")
+        pp = os.path.join(OUT, f"acc_cmp_{spec}.png")
+        code, log = cli("build", "--schem", GALLERY, "--site-snapshot", SNAPSHOT,
+                        "--compare", spec, "--json", jp, "--out", pp)
+        if code != 0 or not os.path.exists(jp):
+            check("A12 design+world panels share one camera and scale", False,
+                  f"--compare {spec}: exit={code} {log[:200]}")
+            return
+        panels = load_json(jp)["meta"].get("panels")
+        if not isinstance(panels, list) or len(panels) != want:
+            bad.append(f"--compare {spec} declared {panels!r}, want {want} panels")
+            continue
+        wh = {(int(p["w"]), int(p["h"])) for p in panels}
+        if len(wh) != 1:
+            bad.append(f"--compare {spec}: panels differ in size {sorted(wh)} — one camera "
+                       f"and one scale is the point of the view")
+        xs = sorted(int(p["x"]) for p in panels)
+        ws = int(panels[0]["w"])
+        if any(b - a != ws for a, b in zip(xs, xs[1:])):
+            bad.append(f"--compare {spec}: panels are not adjacent at x={xs} (w={ws})")
+        img_w, _ = Image.open(pp).size
+        if sum(int(p["w"]) for p in panels) > img_w:
+            bad.append(f"--compare {spec}: panel widths {sum(int(p['w']) for p in panels)} "
+                       f"exceed the image width {img_w}")
+        for k, label in enumerate(("world", "design")):
+            if k < len(panels) and label not in str(panels[k].get("label", "")).lower():
+                bad.append(f"--compare {spec}: panel {k} is labelled "
+                           f"{panels[k].get('label')!r}, not {label!r}")
+    check("A12 design+world panels share one camera and scale", not bad,
+          "; ".join(bad) or "2- and 3-panel composites, equal panels, adjacent, labelled")
+
 CHECKS = [a1_pixel_truth, a2_level_sets, a3_cullface, a4_module_site,
           a5_reasons_and_caption, a6_terrain_elevation, a7_frozen_room_state,
-          a8_no_undrawn_cell_unreported, a9_blocks_read_as_blocks]
+          a8_no_undrawn_cell_unreported, a9_blocks_read_as_blocks,
+          a10_diff_against_world, a11_interior_camera, a12_compare_panels]
 
 
 def tamper_check():
