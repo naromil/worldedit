@@ -117,5 +117,78 @@ class SiteSnapshotWriterTests(unittest.TestCase):
             self.assertEqual(frozen["cells"], live["cells"])
 
 
+class SnapshotLoaderValidationTests(unittest.TestCase):
+    """Item 2: `_load_snapshot` rejects malformed input with a clear SystemExit."""
+
+    def _write(self, td, doc, name="snap.json"):
+        path = os.path.join(td, name)
+        with open(path, "w") as fh:
+            if isinstance(doc, str):
+                fh.write(doc)
+            else:
+                json.dump(doc, fh)
+        return path
+
+    def _error(self, path):
+        with self.assertRaises(SystemExit) as caught:
+            vision._load_snapshot(path)
+        msg = str(caught.exception)
+        self.assertIn(path, msg)
+        return msg
+
+    def test_legacy_fixture_still_loads(self):
+        path = str(HERE / "room_ab_library_gallery.json")
+        anchor, box, cells = vision._load_snapshot(path)
+        self.assertEqual(anchor, (-119, 119, 313))
+        self.assertEqual(box, (23, 16, 15))
+        self.assertEqual(len(cells), 1296)
+        self.assertEqual(cells[(2, 7, 1)], "minecraft:cut_red_sandstone")
+
+    def test_malformed_json(self):
+        with tempfile.TemporaryDirectory() as td:
+            path = self._write(td, "{ this is not json")
+            msg = self._error(path)
+            self.assertIn("<file>", msg)
+            self.assertIn("invalid JSON", msg)
+
+    def test_missing_origin(self):
+        with tempfile.TemporaryDirectory() as td:
+            path = self._write(td, {"cells": {}})
+            msg = self._error(path)
+            self.assertIn("origin: missing", msg)
+
+    def test_bad_cell_key(self):
+        with tempfile.TemporaryDirectory() as td:
+            path = self._write(td, {"origin": [0, 0, 0],
+                                    "cells": {"1,2": "minecraft:stone"}})
+            msg = self._error(path)
+            self.assertIn("cells['1,2']", msg)
+            self.assertIn('key must be "x,y,z"', msg)
+
+    def test_non_integer_cell_key(self):
+        with tempfile.TemporaryDirectory() as td:
+            path = self._write(td, {"origin": [0, 0, 0],
+                                    "cells": {"1,2,x": "minecraft:stone"}})
+            self.assertIn("integer coordinates", self._error(path))
+
+    def test_future_version_rejected(self):
+        with tempfile.TemporaryDirectory() as td:
+            path = self._write(td, {"version": 2, "origin": [0, 0, 0],
+                                    "cells": {}})
+            msg = self._error(path)
+            self.assertIn("version", msg)
+            self.assertIn("newer than this loader supports", msg)
+
+    def test_bad_origin_box_and_state(self):
+        with tempfile.TemporaryDirectory() as td:
+            self.assertIn("origin", self._error(self._write(
+                td, {"origin": [0, "x", 0], "cells": {}}, "a.json")))
+            self.assertIn("box", self._error(self._write(
+                td, {"origin": [0, 0, 0], "box": [1, -1, 1], "cells": {}}, "b.json")))
+            self.assertIn("state must be a non-empty string", self._error(self._write(
+                td, {"origin": [0, 0, 0], "cells": {"0,0,0": ""}}, "c.json")))
+            self.assertIn("<root>", self._error(self._write(td, [1, 2, 3], "d.json")))
+
+
 if __name__ == "__main__":
     unittest.main()

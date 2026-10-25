@@ -176,14 +176,74 @@ def _load_snapshot(path):
     Format: {"origin": [X0,Y0,Z0], "box": [W,H,L], "cells": {"x,y,z": state}} with
     the cells in WORLD coordinates. design = world - origin, the same mapping the
     build scripts use, so the snapshot is read, never re-derived from the live save.
+
+    Every malformed input fails as one SystemExit naming this file and the offending
+    field. `version` is optional (absent means the legacy shape); `box` is optional
+    (it is only the outside-check annotation); a version newer than 1 is rejected
+    rather than guessed at.
     """
-    with open(path) as fh:
-        doc = json.load(fh)
-    anchor = tuple(doc["origin"])
-    box = tuple(doc.get("box") or ())
+    def bad(field, message):
+        raise SystemExit(f"site snapshot {path}: {field}: {message}")
+
+    def is_int(v):
+        return isinstance(v, int) and not isinstance(v, bool)
+
+    try:
+        with open(path) as fh:
+            doc = json.load(fh)
+    except OSError as exc:
+        bad("<file>", f"cannot read: {exc}")
+    except UnicodeDecodeError as exc:
+        bad("<file>", f"is not UTF-8 text: {exc}")
+    except json.JSONDecodeError as exc:
+        bad("<file>", f"invalid JSON: {exc}")
+
+    if not isinstance(doc, dict):
+        bad("<root>", f"expected a JSON object, got {type(doc).__name__}")
+
+    if "version" in doc:
+        version = doc["version"]
+        if not is_int(version):
+            bad("version", f"expected an integer, got {version!r}")
+        if version > 1:
+            bad("version", f"version {version} is newer than this loader supports "
+                           f"(max 1)")
+
+    if "origin" not in doc:
+        bad("origin", "missing (expected [X0,Y0,Z0])")
+    origin = doc["origin"]
+    if not (isinstance(origin, list) and len(origin) == 3
+            and all(is_int(v) for v in origin)):
+        bad("origin", f"expected a 3-integer list [X0,Y0,Z0], got {origin!r}")
+
+    if "cells" not in doc:
+        bad("cells", "missing (expected an object of \"x,y,z\" -> state)")
+    raw_cells = doc["cells"]
+    if not isinstance(raw_cells, dict):
+        bad("cells", f"expected an object, got {type(raw_cells).__name__}")
+
+    box = doc.get("box")
+    if box is not None:
+        if not (isinstance(box, list) and len(box) == 3
+                and all(is_int(v) and v >= 0 for v in box)):
+            bad("box", f"expected a 3-integer non-negative list [W,H,L], got {box!r}")
+        box = tuple(box)
+    else:
+        box = ()
+
+    anchor = tuple(origin)
     cells = {}
-    for key, state in doc["cells"].items():
-        x, y, z = (int(v) for v in key.split(","))
+    for key, state in raw_cells.items():
+        field = f"cells[{key!r}]"
+        parts = key.split(",") if isinstance(key, str) else []
+        if len(parts) != 3:
+            bad(field, 'key must be "x,y,z" (three comma-separated integers)')
+        try:
+            x, y, z = (int(v) for v in parts)
+        except ValueError:
+            bad(field, f'key must be "x,y,z" with integer coordinates, got {key!r}')
+        if not (isinstance(state, str) and state):
+            bad(field, f"state must be a non-empty string, got {state!r}")
         cells[(x - anchor[0], y - anchor[1], z - anchor[2])] = state
     return anchor, box, cells
 
