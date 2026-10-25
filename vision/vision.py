@@ -6,7 +6,7 @@
     vision build   (--schem F | --nbt F | --script M.py[:func] | --module M.py[:func])
                    [--site <region_dir> X Y Z | --site-snapshot FROZEN.json]
                    [--write-site-snapshot FROZEN.json]
-                   [--site-type origin] [--paint material|verdict|state|diff]
+                   [--site-type origin] [--paint material|verdict|state|diff|review]
                    [--compare world|design|diff|all]
                    [--ghost existing|off] [--arrows] [--only y=N] [--slice y=N]
                    [--yaw NE|NW|SE|SW|plan|all] [--pitch D] [--scale N]
@@ -471,6 +471,26 @@ def _level_cut_warnings(args, sc, anchor) -> list:
     return warnings
 
 
+def _review_warnings(args, existing) -> list:
+    """-> what `--paint review` had to decide about the world it reviews against.
+
+    Review is a fit-out inside a finished building, so the world is part of the
+    view by definition: with a site it is drawn (overriding `--ghost off`), and
+    without one there is no building to review against. Either is worth one
+    warning before the picture, never a silent substitution.
+    """
+    if getattr(args, "paint", None) != "review":
+        return []
+    if not existing:
+        return ["warning: --paint review has no world to review against: no "
+                "site anchors the design (pass --site/--site-snapshot/--script), "
+                "so only the design is drawn"]
+    if getattr(args, "ghost", None) == "off":
+        return ["warning: --paint review draws the world opaque and overrode "
+                "--ghost off"]
+    return []
+
+
 def _camera(args, yaw: str, anchor):
     """-> the camera this render draws with (PRD §5.1: there are two cameras).
 
@@ -511,7 +531,7 @@ def _panel_scene(name, sc, existing, args, stack):
     if name == "world":
         return scene_mod.Scene(existing, stack, label=f"{sc.label} — the world")
     if name == "design":
-        if existing and args.ghost == "existing":
+        if existing and (args.ghost == "existing" or args.paint == "review"):
             return scene_mod.overlay(sc, scene_mod.Scene(existing, stack), base=(0, 0, 0))
         return sc
     return scene_mod.Scene({**{c: s for c, s in existing.items() if c not in sc.blocks},
@@ -631,6 +651,8 @@ def _compare(args, sc, existing, stack, anchor, label, flagged, diff, site_label
         title=f"vision compare {args.compare} — panels left to right: {order}")
     if describe["name"] == "diff":
         legend = raster.legend("diff")
+    elif describe["paint"] == "review":
+        legend = raster.legend("review")
     elif any(p["paint"] == "verdict" for p in panels):
         seen = {c["kind"] for c in payload["cells"]}
         legend = {k: v for k, v in raster.legend("verdict").items() if k in seen}
@@ -705,6 +727,7 @@ def cmd_build(args) -> int:
     warnings = _coordinate_space_warnings(args, sc, anchor)
     warnings += _detail_frame_warnings(args, zoom, anchor)
     warnings += _level_cut_warnings(args, sc, anchor)
+    warnings += _review_warnings(args, existing)
     for warning in warnings:
         print(warning)
     by0 = sc.bounds()[0][1]
@@ -734,7 +757,9 @@ def cmd_build(args) -> int:
         composite = scene_mod.Scene({**{c: s for c, s in existing.items()
                                         if c not in sc.blocks}, **sc.blocks},
                                     sc.stack, label=sc.label, box=sc.box)
-    elif not existing or args.ghost == "off":
+    elif not existing or (args.ghost == "off" and args.paint != "review"):
+        # review is *about* the world it sits in: a site always overlays, even
+        # when --ghost off asked for the design alone (the warning above says so)
         composite = sc
     else:
         composite = scene_mod.overlay(sc, scene_mod.Scene(existing, stack), base=(0, 0, 0))
@@ -783,7 +808,9 @@ def cmd_build(args) -> int:
                                           existing_drawn=len(composite.ghost),
                                           offered=composite.blocks, diff=diff)
         legend_key = {}
-        if args.paint == "verdict":
+        if args.paint == "review":
+            legend_key = raster.legend("review")
+        elif args.paint == "verdict":
             seen = {c["kind"] for c in payload["cells"]}
             legend_key = {k: v for k, v in raster.legend().items() if k in seen}
         elif diff is not None:
@@ -1042,14 +1069,17 @@ def _zoom_frame(args, box, cam):
 def _edges_on(args, yaw: str) -> bool:
     """Resolve `--edges auto|on|off` for one yaw.
 
-    auto = on for a material volume read, off for the verdict/state diagrams
-    (those are flat by design) and off in plan view, where a cube's top face
-    already tiles into a legible grid and a rim per cell would just stripe it.
+    auto = on for a material volume read and for review (its rim is the design
+    marker), off for the verdict/state diagrams (those are flat by design) and
+    off in plan view, where a cube's top face already tiles into a legible grid
+    and a rim per cell would just stripe it.
     """
     if args.edges == "on":
         return True
     if args.edges == "off":
         return False
+    if args.paint == "review":
+        return True               # the accent rim is review's design marker
     return args.paint == "material" and yaw != "plan"
 
 
@@ -1158,6 +1188,8 @@ def _caption(label, sc, args, counts, site_label, anchor, n_sources, yaw,
     ghost = args.ghost
     if args.paint == "diff":
         ghost = "n/a (diff draws every cell opaque)"
+    elif args.paint == "review":
+        ghost = "n/a (review draws the world opaque)"
     if args.eye is not None:
         # world coordinates, as given; the design's own frame is world − offset
         camera = (f"camera perspective eye={_vec(args.eye)} look={_vec(args.look)} "
@@ -1265,12 +1297,16 @@ def _add_eye_look(p):
 
 def _add_render(p):
     """Paint, camera and view flags (PRD §5.1, §5.3, §5.4)."""
-    p.add_argument("--paint", choices=("material", "verdict", "state", "diff"),
+    p.add_argument("--paint", choices=("material", "verdict", "state", "diff",
+                                       "review"),
                    default="material",
                    help="material = the game's own textures (default); verdict = "
                         "one flat colour per verdict kind; state = one flat colour "
                         "per state string; diff = the design against the world in "
-                        "four opaque categories (match/differs/missing/extra)")
+                        "four opaque categories (match/differs/missing/extra); "
+                        "review = a fit-out inside the finished building: the "
+                        "world opaque, dim and desaturated, the design in its "
+                        "own textures with an accent rim")
     p.add_argument("--ghost", choices=("existing", "off"), default="existing",
                    help="draw the site's blocks behind the design, or not")
     p.add_argument("--compare", choices=tuple(COMPARE_PANELS), default=None,

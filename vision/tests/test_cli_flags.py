@@ -619,5 +619,113 @@ class RenderLedgerTests(unittest.TestCase):
             self.assertEqual(meta["outputs"], [compare_out])
 
 
+class ReviewPaintTests(unittest.TestCase):
+    """Item 7: review paints the world opaque and marks the design with accents."""
+
+    SNAPSHOT = str(HERE / "room_ab_library_gallery.json")
+
+    def test_palette_and_legend(self):
+        self.assertEqual(vision.raster.REVIEW_HIGHLIGHT, (255, 210, 90, 255))
+        self.assertEqual(vision.raster.legend("review"),
+                         {"world": "#6a6e78", "design": "#ffd25a"})
+        self.assertEqual(vision.raster.color_map("review"),
+                         vision.raster.REVIEW_COLORS)
+        # the older palettes are untouched
+        self.assertEqual(set(vision.raster.legend("diff")),
+                         {"match", "differs", "missing", "extra"})
+        self.assertIn("collide", vision.raster.legend("verdict"))
+
+    def _build(self, td, tag, *extra):
+        jp = os.path.join(td, f"{tag}.json")
+        out = os.path.join(td, f"{tag}.png")
+        run = subprocess.run([sys.executable, str(ROOT / "vision.py"), "build",
+                              "--script", MODULE, "--site-snapshot", self.SNAPSHOT,
+                              *extra, "--json", jp, "--out", out],
+                             capture_output=True, text=True, cwd=td, timeout=600)
+        self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+        with open(jp) as fh:
+            return json.load(fh)["meta"], out, run
+
+    @unittest.skipUnless(os.path.isdir(REGION) and os.path.exists(MODULE),
+                         "the game tree / gallery module is not available")
+    def test_cli_review_is_opaque_and_accented(self):
+        import numpy as np
+        from PIL import Image
+        with tempfile.TemporaryDirectory() as td:
+            meta, out, _run = self._build(td, "review", "--paint", "review")
+            with Image.open(out) as img:
+                review = np.asarray(img.convert("RGBA"))
+            map_px = review[:meta["map_h"], :meta["map_w"]]
+            self.assertTrue((map_px[..., 3] == 255).all(),
+                            "review left translucent pixels in the map")
+            self.assertEqual(meta["paint"], "review")
+            self.assertEqual(set(meta["legend"]), {"world", "design"})
+            self.assertIn("n/a (review draws the world opaque)", meta["caption"])
+
+            material, mout, _run = self._build(td, "material", "--paint", "material")
+            with Image.open(mout) as img:
+                material_px = np.asarray(img.convert("RGBA"))
+            self.assertFalse(review.shape == material_px.shape
+                             and bool((review == material_px).all()),
+                             "review is pixel-identical to material")
+
+            acc, aout, _run = self._build(td, "accent", "--paint", "review", "--ss", "1")
+            with Image.open(aout) as img:
+                accent = np.asarray(img.convert("RGBA"))[:acc["map_h"], :acc["map_w"]]
+            exact = np.all(accent[..., :3] == np.array((255, 210, 90)), axis=-1)
+            self.assertGreater(int(exact.sum()), 100,
+                               "no REVIEW_HIGHLIGHT rim pixels in the map")
+
+    @unittest.skipUnless(os.path.isdir(REGION) and os.path.exists(MODULE),
+                         "the game tree / gallery module is not available")
+    def test_cli_review_ghost_off_still_draws_the_world_and_warns(self):
+        import numpy as np
+        from PIL import Image
+        with tempfile.TemporaryDirectory() as td:
+            base, bout, _run = self._build(td, "base", "--paint", "review")
+            off, oout, run = self._build(td, "off", "--paint", "review",
+                                         "--ghost", "off")
+            self.assertEqual(len(off["warnings"]), 1)
+            self.assertIn("draws the world opaque and overrode --ghost off",
+                          off["warnings"][0])
+            lines = [line for line in run.stdout.splitlines()
+                     if line.startswith("warning:")]
+            self.assertEqual(len(lines), 1, run.stdout)
+            with Image.open(bout) as img:
+                a = np.asarray(img.convert("RGBA"))
+            with Image.open(oout) as img:
+                b = np.asarray(img.convert("RGBA"))
+            self.assertTrue(a.shape == b.shape and bool((a == b).all()),
+                            "--ghost off dropped the world review exists to show")
+
+    @unittest.skipUnless(os.path.exists(GALLERY),
+                         "the gallery schematic is not available")
+    def test_cli_review_without_a_site_warns(self):
+        with tempfile.TemporaryDirectory() as td:
+            jp = os.path.join(td, "ns.json")
+            out = os.path.join(td, "ns.png")
+            run = subprocess.run([sys.executable, str(ROOT / "vision.py"), "build",
+                                  "--schem", GALLERY, "--paint", "review",
+                                  "--json", jp, "--out", out],
+                                 capture_output=True, text=True, cwd=td, timeout=600)
+            self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+            with open(jp) as fh:
+                meta = json.load(fh)["meta"]
+            self.assertEqual(len(meta["warnings"]), 1)
+            self.assertIn("no world to review against", meta["warnings"][0])
+            self.assertEqual(set(meta["legend"]), {"world", "design"})
+            self.assertTrue(os.path.exists(out))
+
+    @unittest.skipUnless(os.path.isdir(REGION) and os.path.exists(MODULE),
+                         "the game tree / gallery module is not available")
+    def test_cli_compare_review_does_not_crash_and_uses_review_legend(self):
+        with tempfile.TemporaryDirectory() as td:
+            meta, _out, _run = self._build(td, "cmp", "--paint", "review",
+                                           "--compare", "design")
+            self.assertEqual(set(meta["legend"]), {"world", "design"})
+            self.assertEqual(len(meta["panels"]), 1)
+            self.assertEqual(meta.get("paint"), "review")
+
+
 if __name__ == "__main__":
     unittest.main()

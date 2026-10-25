@@ -23,8 +23,10 @@ that resolves each state into cuboids. This module:
     a mass of same-material blocks reads as separate volumes;
   * shades flat: up 1.0 down 0.5 N/S 0.8 E/W 0.6 (the game's own factors);
   * ghosts (desaturate + alpha) whatever the caller marks as background, i.e.
-    the site's existing blocks under a design — except in `--paint diff`, which
-    draws every cell opaque because its categories are the whole point;
+    the site's existing blocks under a design — except in `--paint diff` and
+    `--paint review`, which draw every cell opaque: diff's categories are the
+    whole point, and review needs the world present at full opacity while it
+    recedes (dimmed + desaturated) behind an accent-rimmed design;
   * paints the flat modes: one colour per verdict kind, per state string, or per
     diff category (match / differs / missing / extra), with `legend()` the same
     mapping the caption's colour key is drawn from.
@@ -76,18 +78,34 @@ DIFF_COLORS = {
     "extra": (110, 150, 235, 255),      # in the world, not in the design
 }
 
+# --paint review: a design reviewed inside a finished building. The world is
+# drawn *opaque* but desaturated and dimmed (ghost alpha would mute the design
+# that this view exists to show), and the design keeps its material textures —
+# the same picture as material, with two differences that make the split
+# readable: the world recedes, and the design carries an accent rim.
+REVIEW_HIGHLIGHT = (255, 210, 90, 255)
+REVIEW_COLORS = {"world": "#6a6e78", "design": "#ffd25a"}
+
 
 def hex_color(rgba) -> str:
     return "#%02x%02x%02x" % tuple(rgba[:3])
 
 
 def color_map(paint: str) -> dict:
-    """-> the flat RGBA palette a paint mode draws its kinds in."""
+    """-> the flat RGBA palette a paint mode draws its kinds in.
+
+    `review` paints materials, not kinds: its two-entry key names the dim world
+    and the accent-highlighted design, already in legend form.
+    """
+    if paint == "review":
+        return REVIEW_COLORS
     return DIFF_COLORS if paint == "diff" else VERDICT_COLORS
 
 
 def legend(paint: str = "verdict") -> dict:
     """-> {kind: '#rrggbb'} key for a flat paint mode, in report order."""
+    if paint == "review":
+        return dict(REVIEW_COLORS)
     return {k: hex_color(v) for k, v in color_map(paint).items()}
 
 
@@ -428,7 +446,7 @@ _EDGE_DARKEN = 0.88
 _VERTICAL_FACES = ("north", "south", "west", "east")
 
 
-def _quad_fill(quad2d, tile, cellrect, canvas, edges=False, face=""):
+def _quad_fill(quad2d, tile, cellrect, canvas, edges=False, face="", highlight=False):
     """Fill the projected quad `quad2d` -> (patch, x0, y0), or None when no pixel
     centre falls inside it.
 
@@ -479,12 +497,15 @@ def _quad_fill(quad2d, tile, cellrect, canvas, edges=False, face=""):
         inset_b = math.hypot(ex, ey) / abs(det)
         rim = inside & ((a < inset_a) | (a > 1.0 - inset_a)
                         | (b < inset_b) | (b > 1.0 - inset_b))
-        patch[rim, :3] = (patch[rim, :3] * _EDGE_DARKEN).astype(np.uint8)
+        if highlight:
+            patch[rim, :3] = REVIEW_HIGHLIGHT[:3]
+        else:
+            patch[rim, :3] = (patch[rim, :3] * _EDGE_DARKEN).astype(np.uint8)
     return patch, x0, y0
 
 
 def _flat_quad(quad2d, tile, canvas, ox, oy, shade, alpha, desat, cellrect,
-               edges=False, face=""):
+               edges=False, face="", highlight=False):
     """Fill a face's projected quad, clamped to the owning cell's pixel rect.
 
     `quad2d` is 4 (u, v) screen-coord points; tile is (h, w, 4); `cellrect` is
@@ -492,7 +513,8 @@ def _flat_quad(quad2d, tile, canvas, ox, oy, shade, alpha, desat, cellrect,
     the quad (see `_quad_fill`); a quad that collapses to a sub-pixel sliver —
     a chain or pane seen exactly edge-on — falls back to the half-open span fill
     so it still paints its one-pixel silhouette."""
-    exact = _quad_fill(quad2d, tile, cellrect, canvas, edges=edges, face=face)
+    exact = _quad_fill(quad2d, tile, cellrect, canvas, edges=edges, face=face,
+                       highlight=highlight)
     if exact is not None:
         patch, px, py = exact
         mul = np.array([shade, shade, shade, 1.0], np.float32)
@@ -533,7 +555,8 @@ def _flat_quad(quad2d, tile, canvas, ox, oy, shade, alpha, desat, cellrect,
 
 
 def _perspective_quad(cam: "PerspectiveCamera", corners, tile, cellrect, canvas,
-                      to_px, uv_of, edges: bool = False, face: str = ""):
+                      to_px, uv_of, edges: bool = False, face: str = "",
+                      highlight: bool = False):
     """Fill one planar face by per-pixel inverse projection (ray/plane).
 
     Under a divide a face's texture coordinate is a *rational* function of the
@@ -604,15 +627,19 @@ def _perspective_quad(cam: "PerspectiveCamera", corners, tile, cellrect, canvas,
                  & inside[1:-1, :-2] & inside[1:-1, 2:])
         rim = np.zeros_like(inside)
         rim[1:-1, 1:-1] = core & ~neigh
-        patch[rim, :3] = (patch[rim, :3] * _EDGE_DARKEN).astype(np.uint8)
+        if highlight:
+            patch[rim, :3] = REVIEW_HIGHLIGHT[:3]
+        else:
+            patch[rim, :3] = (patch[rim, :3] * _EDGE_DARKEN).astype(np.uint8)
     return patch, x0, y0
 
 
 def _flat_quad_persp(cam, corners, tile, canvas, to_px, uv_of, shade, alpha, desat,
-                     cellrect, edges: bool = False, face: str = ""):
+                     cellrect, edges: bool = False, face: str = "",
+                     highlight: bool = False):
     """`_flat_quad`'s job for the free camera: fill, shade, blit."""
     got = _perspective_quad(cam, corners, tile, cellrect, canvas, to_px, uv_of,
-                            edges=edges, face=face)
+                            edges=edges, face=face, highlight=highlight)
     if got is None:
         return
     patch, px, py = got
@@ -622,7 +649,8 @@ def _flat_quad_persp(cam, corners, tile, canvas, to_px, uv_of, shade, alpha, des
 
 
 def _fill_face(cam, face, corners3, tile, canvas, to_px, uv_of, shade, alpha=1.0,
-               desat=0.0, cellrect=None, edges: bool = False):
+               desat=0.0, cellrect=None, edges: bool = False,
+               highlight: bool = False):
     """Fill one planar face given by its 3-D corners, under either camera.
 
     The affine screen-space inverse is exact for the orthographic camera (and its
@@ -634,11 +662,11 @@ def _fill_face(cam, face, corners3, tile, canvas, to_px, uv_of, shade, alpha=1.0
     if isinstance(cam, PerspectiveCamera):
         _flat_quad_persp(cam, corners3, tile, canvas, to_px, uv_of, shade=shade,
                          alpha=alpha, desat=desat, cellrect=cellrect, edges=edges,
-                         face=face)
+                         face=face, highlight=highlight)
         return
     screenq = [to_px(cam.project(p)) for p in corners3]
     _flat_quad(screenq, tile, canvas, 0, 0, shade=shade, alpha=alpha, desat=desat,
-               cellrect=cellrect, edges=edges, face=face)
+               cellrect=cellrect, edges=edges, face=face, highlight=highlight)
 
 
 # ---------------------------------------------------------------- main
@@ -675,7 +703,7 @@ def render(scene, cam: Camera, paint: str = "material", ss: int = 1, scale: floa
     """-> (PIL Image, meta dict).
 
     scene: Scene (blocks, stack, ghost set, origin offsets)
-    paint: 'material' | 'verdict' | 'state'
+    paint: 'material' | 'verdict' | 'state' | 'diff' | 'review'
     ss:    1 | 2 | 4 supersampling then downscale.
     only_y: restrict to a design level (the level below renders ghosted).
     slice_y: clip everything above this level (see inside a room).
@@ -791,6 +819,7 @@ def render(scene, cam: Camera, paint: str = "material", ss: int = 1, scale: floa
     t = tex_mod.Tex(stack)
 
     ghost = scene.ghost if hasattr(scene, "ghost") else set()
+    review = paint == "review"
     # the view's own counters: faces painted and culled, cells drawn as a
     # labelled stand-in box, and those of them whose model carried no geometry.
     # Never named after a verdict kind, so `meta` cannot read as `counts` (A17).
@@ -869,6 +898,18 @@ def render(scene, cam: Camera, paint: str = "material", ss: int = 1, scale: floa
                 _flat_ghost_voxel(canvas, cam, (gx, gy, gz),
                                   kind_color("diff", v[0] if v else None),
                                   to_px, uv_of, crect, flat=True)
+            elif review:
+                # review's promise is an opaque world and a live design: a cell
+                # with no model of its own is still part of whichever mass it
+                # belongs to, so its stand-in is opaque too (dim in the world)
+                if is_ghost:
+                    grey = tuple(int(c * 0.55)
+                                 for c in _hex_rgba(REVIEW_COLORS["world"])[:3])
+                    rgba = grey + (255,)
+                else:
+                    rgba = VERDICT_COLORS["unresolved"]
+                _flat_ghost_voxel(canvas, cam, (gx, gy, gz), rgba,
+                                  to_px, uv_of, crect, flat=True)
             else:
                 _flat_ghost_voxel(canvas, cam, (gx, gy, gz),
                                   VERDICT_COLORS["unresolved"][:3] + (160,),
@@ -921,11 +962,17 @@ def render(scene, cam: Camera, paint: str = "material", ss: int = 1, scale: floa
 
                 corners3 = [(gx + p[0] / 16, gy + p[1] / 16, gz + p[2] / 16)
                             for p in _corners(fname, cub.from_, cub.to)]
+                # review paints materials with the material face shading, but
+                # its world is opaque, desaturated and dimmed while its design
+                # carries an accent rim; every other mode keeps its old fill
+                review_world = review and is_ghost
                 _fill_face(cam, fname, corners3, tile, canvas, to_px, uv_of,
-                           shade=1.0 if paint != "material" else shade,
-                           alpha=0.45 if is_ghost else 1.0,
-                           desat=0.6 if is_ghost else 0.0, cellrect=crect,
-                           edges=edges)
+                           shade=(1.0 if paint in ("verdict", "diff", "state")
+                                  else shade * (0.55 if review_world else 1.0)),
+                           alpha=1.0 if review else (0.45 if is_ghost else 1.0),
+                           desat=(0.5 if review_world else
+                                  0.6 if is_ghost else 0.0), cellrect=crect,
+                           edges=edges, highlight=review and not is_ghost)
                 drawmeta["drawn"] += 1
 
         if res.placeholder:
@@ -940,6 +987,11 @@ def render(scene, cam: Camera, paint: str = "material", ss: int = 1, scale: floa
                 default = ((70, 70, 90, 220) if paint == "diff"
                            else VERDICT_COLORS["placeholder"])
                 rgba = kind_color(paint, v[0] if v else None, default=default)
+            elif review:
+                # no translucent cell in review: the world's stand-in is the
+                # opaque dim grey of the world, the design's stays distinctive
+                rgba = ((70, 70, 90, 255) if is_ghost
+                        else VERDICT_COLORS["placeholder"])
             corners3 = [(gx + a / 16, gy + b / 16, gz + c2 / 16)
                         for a, b, c2 in _corners("up", (0, 0, 0), (16, 15, 16))]
             _fill_face(cam, "up", corners3, _solid_tile(rgba), canvas, to_px, uv_of,
