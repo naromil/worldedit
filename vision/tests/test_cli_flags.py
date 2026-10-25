@@ -399,5 +399,57 @@ class DesignWorldYTests(unittest.TestCase):
             self.assertIn("(world = design)", meta["caption"])
 
 
+class LevelsZoomTests(unittest.TestCase):
+    """Item 6: `--levels` honours `--zoom`/`--focus`."""
+
+    def test_level_selection(self):
+        sc = SimpleNamespace(blocks={(0, y, 0): "minecraft:stone"
+                                     for y in (7, 8, 9, 10, 12, 14)})
+        self.assertEqual(vision._levels_for_zoom(sc, None), [7, 8, 9, 10, 12, 14])
+        self.assertEqual(vision._levels_for_zoom(sc, (0, 9, 0, 10, 12, 10)),
+                         [9, 10, 12])
+        self.assertEqual(vision._levels_for_zoom(sc, (0, 20, 0, 10, 22, 10)), [])
+
+    @unittest.skipUnless(os.path.isdir(REGION) and os.path.exists(MODULE)
+                         and os.path.exists(str(HERE / "room_ab_library_gallery.json")),
+                         "the game tree / gallery module is not available")
+    def test_cli_levels_honour_zoom_and_focus(self):
+        snapshot = str(HERE / "room_ab_library_gallery.json")
+        with tempfile.TemporaryDirectory() as td:
+            def run(tag, *extra):
+                jp = os.path.join(td, f"{tag}.json")
+                res = cli("build", "--script", MODULE, "--site-snapshot", snapshot,
+                          "--levels", *extra, "--json", jp,
+                          "--out", os.path.join(td, f"{tag}.png"))
+                self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+                with open(jp) as fh:
+                    return json.load(fh)["meta"], res
+
+            plain, _ = run("plain")
+            self.assertEqual(plain["levels"], [7, 8, 9, 10, 11, 12, 13, 14])
+            self.assertEqual(plain["tiles"], 8)
+            self.assertIsNone(plain["zoom"])
+
+            zoom, _ = run("zoom", "--zoom", "0,9,0,10,12,10")
+            self.assertEqual(zoom["tiles"], 4)
+            self.assertEqual(zoom["levels"], [9, 10, 11, 12])
+            self.assertEqual(zoom["world_levels"], [128, 129, 130, 131])
+            self.assertEqual(zoom["zoom"], [0, 9, 0, 10, 12, 10])
+            self.assertLess(zoom["w"], plain["w"])
+            self.assertLess(zoom["h"], plain["h"])
+
+            focus, _ = run("focus", "--focus", "5,10,5", "--span", "6")
+            self.assertEqual(focus["zoom"], [2, 7, 2, 7, 12, 7])
+            self.assertEqual(focus["levels"], [7, 8, 9, 10, 11, 12])
+            self.assertEqual(focus["tiles"], 6)
+
+            empty, res = run("empty", "--zoom", "0,20,0,10,22,10")
+            self.assertEqual(empty["tiles"], 0)
+            self.assertEqual(empty["levels"], [])
+            self.assertEqual(empty["world_levels"], [])
+            self.assertIn("contains no design level", empty["warnings"][0])
+            self.assertIn("contains no design level", res.stdout)
+
+
 if __name__ == "__main__":
     unittest.main()

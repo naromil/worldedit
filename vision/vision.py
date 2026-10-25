@@ -627,8 +627,6 @@ def cmd_build(args) -> int:
     # more: 32 px/block (PRD §5.3 reading furniture and stairs). Explicit flags —
     # and --scale — keep working exactly as before.
     zoom = _zoom_box(args)
-    if zoom and args.levels:
-        raise SystemExit("--zoom/--focus is one detail view: drop --levels")
     if zoom and args.center:
         raise SystemExit("--zoom/--focus already frames a region: drop --center")
     if (args.eye is None) != (args.look is None):
@@ -693,6 +691,14 @@ def cmd_build(args) -> int:
         raise SystemExit("--levels draws one plan tile per level: drop --yaw all")
     yaws = ["NE", "NW", "SE", "SW"] if args.yaw == "all" else [args.yaw]
     stem = os.path.splitext(label)[0]
+    level_selection = None
+    if args.levels:
+        level_selection = _levels_for_zoom(sc, zoom)
+        if zoom and not level_selection:
+            message = (f"warning: --zoom y {zoom[1]}..{zoom[4]} contains no design "
+                       f"level; writing an empty level contact sheet")
+            print(message)
+            warnings.append(message)
     # every cell of the drawn scene with the kind it is painted as, so the verdict
     # paint speaks for the site's own cells too, not just the design's — and the
     # diff view speaks for the world's surplus as well as the design's cells
@@ -711,7 +717,8 @@ def cmd_build(args) -> int:
             center_arg, span_arg = _zoom_frame(args, zoom, cam)
         if args.levels:
             img, meta = _levels_sheet(composite, args, stack, drawn, edges=edges,
-                                      levels=sorted({c[1] for c in sc.blocks}))
+                                      levels=level_selection, zoom=zoom,
+                                      anchor=anchor)
         else:
             img, meta = raster.render(
                 composite, cam,
@@ -787,24 +794,45 @@ def cmd_build(args) -> int:
     return 0
 
 
-def _levels_sheet(scene, args, stack, drawn, levels=None, edges=False):
+def _levels_for_zoom(sc, zoom):
+    """-> the design levels a `--levels` sheet draws, in order.
+
+    No detail box: every design level, exactly as before. A `--zoom`/`--focus`
+    box selects the design levels inside its inclusive y range.
+    """
+    levels = sorted({c[1] for c in sc.blocks})
+    if zoom is None:
+        return levels
+    y0, y1 = zoom[1], zoom[4]
+    return [y for y in levels if y0 <= y <= y1]
+
+
+def _levels_sheet(scene, args, stack, drawn, levels=None, edges=False,
+                  zoom=None, anchor=None):
     """-> (PIL Image, meta): every design level as a numbered plan tile in ONE
-    image (PRD §5.3). All tiles share one framing — centred on the scene box at
-    one span — so a cell sits at the same pixel in every level.
+    image (PRD §5.3). All tiles share one framing — the scene box, or the
+    `--zoom`/`--focus` box when one is given — so a cell sits at the same pixel
+    in every level.
 
     `levels` are the *design's* levels; the site's own levels are only drawn as the
     ghosted support context below each tile.
     """
     levels = sorted(set(levels if levels is not None else
                         {c[1] for c in scene.blocks}))
-    (bx0, by0, bz0), (bx1, by1, bz1) = scene.bounds()
     cam = raster.Camera(yaw="plan", px_per_block=args.px_per_block, pitch=args.pitch)
-    pts = [cam.project((x, y, z)) for x in (bx0, bx1 + 1)
-           for y in (by0, by1 + 1) for z in (bz0, bz1 + 1)]
-    us = [p[0] for p in pts]
-    vs = [p[1] for p in pts]
-    span = max(max(us) - min(us), max(vs) - min(vs)) + 1.0
-    center = ((bx0 + bx1 + 1) / 2.0, (by0 + by1 + 1) / 2.0, (bz0 + bz1 + 1) / 2.0)
+    if zoom:
+        x0, y0, z0, x1, y1, z1 = zoom
+        center = ((x0 + x1 + 1) / 2.0, (y0 + y1 + 1) / 2.0, (z0 + z1 + 1) / 2.0)
+        span = max(x1 - x0 + 1, z1 - z0 + 1)
+    else:
+        (bx0, by0, bz0), (bx1, by1, bz1) = scene.bounds()
+        pts = [cam.project((x, y, z)) for x in (bx0, bx1 + 1)
+               for y in (by0, by1 + 1) for z in (bz0, bz1 + 1)]
+        us = [p[0] for p in pts]
+        vs = [p[1] for p in pts]
+        span = max(max(us) - min(us), max(vs) - min(vs)) + 1.0
+        center = ((bx0 + bx1 + 1) / 2.0, (by0 + by1 + 1) / 2.0,
+                  (bz0 + bz1 + 1) / 2.0)
 
     tiles = []
     for y in levels:
@@ -816,13 +844,28 @@ def _levels_sheet(scene, args, stack, drawn, levels=None, edges=False):
                                    scale=args.scale, center=center, span=span,
                                    verdicts=drawn, edges=edges)
         tiles.append((y, img))
+
+    meta_base = {"view_cells": len(scene.blocks), "levels": levels,
+                 "world_levels": ([anchor[1] + y for y in levels]
+                                  if anchor else None),
+                 "zoom": list(zoom) if zoom else None}
     if not tiles:
-        return Image.new("RGBA", (64, 64), (24, 24, 28, 255)), {"view_cells": 0, "tiles": 0}
+        return (Image.new("RGBA", (64, 64), (24, 24, 28, 255)),
+                {**meta_base, "tiles": 0})
 
     from PIL import ImageDraw
     font = raster.default_font(9)
     lh = max(12, font.getbbox("Ag")[3] + 6)
-    tw = max(t.width for _y, t in tiles) + 8
+    labels = []
+    for y in levels:
+        if zoom:
+            labels.append(f"y={y} (world {anchor[1] + y})" if anchor
+                          else f"y={y} (world = design)")
+        else:
+            labels.append(f"y={y}")
+    tw = max(max(t.width for _y, t in tiles),
+             max(font.getbbox(text)[2] - font.getbbox(text)[0]
+                 for text in labels)) + 8
     th = max(t.height for _y, t in tiles) + lh + 8
     cols = math.ceil(math.sqrt(len(tiles)))
     rows = math.ceil(len(tiles) / cols)
@@ -830,10 +873,10 @@ def _levels_sheet(scene, args, stack, drawn, levels=None, edges=False):
     dr = ImageDraw.Draw(sheet)
     for i, (y, tile) in enumerate(tiles):
         cx, cy = (i % cols) * tw, (i // cols) * th
-        dr.text((cx + 4, cy + 3), f"y={y}", fill=(235, 235, 240, 255), font=font)
+        dr.text((cx + 4, cy + 3), labels[i], fill=(235, 235, 240, 255), font=font)
         sheet.paste(tile, (cx + 4, cy + lh + 4))
-    meta = {"view_cells": len(scene.blocks), "tiles": len(tiles), "levels": levels,
-            "yaw": "plan", "paint": args.paint, "w": sheet.width, "h": sheet.height}
+    meta = {**meta_base, "tiles": len(tiles), "yaw": "plan", "paint": args.paint,
+            "w": sheet.width, "h": sheet.height}
     return sheet, meta
 
 

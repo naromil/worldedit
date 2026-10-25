@@ -283,7 +283,7 @@ def a7():
         drawn = doc["meta"].get("view_cells")
         if drawn != at_lo:
             bad.append(f"--slice: {drawn} cells drawn, want the {at_lo} at y={lo}")
-        if f"clipped above y={lo}" not in cap:
+        if f"clipped above design y={lo}" not in cap:
             bad.append(f"--slice: caption does not say it was clipped: {cap[:90]!r}")
         notes.append(f"--slice y={lo} clipped to {drawn} cells")
 
@@ -341,11 +341,12 @@ def a8():
     """T3/T4: a detail view is a real zoom — `--zoom`/`--focus` frame the named
     cell box at the detail scale (32 px/block, ss=2 by default), the caption names
     the region *and* the resolved edge state, `--edges auto` stays off for the
-    verdict diagram, and asking for `--levels` with a zoom is refused instead of
-    silently picking one of the two."""
+    verdict diagram, and `--levels` with a zoom draws exactly the levels inside the
+    zoom's y range."""
     out = os.path.join(_HERE, "out")
     os.makedirs(out, exist_ok=True)
     bad, notes = [], []
+    levels = sorted({c[1] for c in verify.decode(GALLERY)["blocks"]})
 
     def build(*args, tag):
         jp = os.path.join(out, f"chk_zoom_{tag}.json")
@@ -414,13 +415,21 @@ def a8():
         if "edges=off" not in cap:
             bad.append("plan view with --edges auto is not reported as edges=off")
 
-    # a zoom is one view: --levels is refused, and says why
-    code, log = _run("build", "--schem", GALLERY, "--focus", "8,8,8", "--span", "4",
-                     "--levels", "--out", os.path.join(out, "chk_zoom_levels.png"))
-    if code == 0:
-        bad.append("--levels with --focus exited 0 — the two cannot both be honoured")
-    elif "drop --levels" not in log:
-        bad.append(f"--levels with --focus failed without saying why: {log[-120:]!r}")
+    # --levels now honours a detail box: the sheet draws exactly the design levels
+    # inside the zoom's inclusive y range
+    doc = build("--focus", "8,8,8", "--span", "4", "--levels", tag="levels_zoom")
+    if doc is not None:
+        meta = doc["meta"]
+        zoom = meta.get("zoom")
+        if not zoom:
+            bad.append("--levels with --focus did not record meta.zoom")
+        else:
+            want = [y for y in levels if zoom[1] <= y <= zoom[4]]
+            if meta.get("tiles") != len(want) or meta.get("levels") != want:
+                bad.append(f"--levels with --focus drew levels {meta.get('levels')} "
+                           f"({meta.get('tiles')} tiles), want {want} inside {zoom}")
+            else:
+                notes.append(f"--levels inside {zoom} -> {len(want)} tiles")
 
     check("A8 zoom frames the named region at the detail scale (+ edge state)",
           not bad, "; ".join(bad[:3]) or " | ".join(notes))
