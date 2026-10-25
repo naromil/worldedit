@@ -476,6 +476,15 @@ def _level_cut_warnings(args, sc, anchor) -> list:
         warnings.append(
             f"warning: --only design y={only} is outside the design's levels "
             f"{lo}..{hi} ({world}); no cell at that level will draw")
+    elif only is not None and only not in levels:
+        # inside the range but not one of the levels that exist (a design may
+        # skip a storey): the render is empty for a different reason, and the
+        # existing levels — design and world y — are what the caller can use
+        listed = ", ".join(f"y={y} ({_level_world_text(y, anchor)})"
+                           for y in levels)
+        warnings.append(
+            f"warning: --only design y={only} has no design cells; the design's "
+            f"levels are {listed}; no cell at that level will draw")
     slice_ = getattr(args, "slice_", None)
     if slice_ is not None:
         if slice_ < lo:

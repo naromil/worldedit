@@ -523,6 +523,19 @@ class LevelCutValidationTests(unittest.TestCase):
         self.assertIn("(world = design)", self._warnings(None, only_=6)[0])
         self.assertEqual(self._warnings(self.ANCHOR, only_=7), [])
         self.assertEqual(self._warnings(self.ANCHOR, only_=14), [])
+        # inside 7..14 but not an authored level: name the gap and the levels
+        gap = self._warnings(self.ANCHOR, only_=9)
+        self.assertEqual(len(gap), 1)
+        self.assertIn("--only design y=9 has no design cells", gap[0])
+        self.assertIn("y=7 (world y=126)", gap[0])
+        self.assertIn("y=8 (world y=127)", gap[0])
+        self.assertIn("y=10 (world y=129)", gap[0])
+        self.assertIn("y=14 (world y=133)", gap[0])
+        # outside the range keeps its own message
+        for outside_y in (6, 15):
+            outside = self._warnings(self.ANCHOR, only_=outside_y)
+            self.assertEqual(len(outside), 1)
+            self.assertIn("outside the design's levels 7..14", outside[0])
         low = self._warnings(self.ANCHOR, slice_=6)
         self.assertEqual(len(low), 1)
         self.assertIn("below the design's lowest level 7", low[0])
