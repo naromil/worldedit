@@ -755,6 +755,28 @@ class ReviewPaintTests(unittest.TestCase):
             self.assertTrue(a.shape == b.shape and bool((a == b).all()),
                             "--ghost off dropped the world review exists to show")
 
+    @unittest.skipUnless(os.path.isdir(REGION) and os.path.exists(MODULE),
+                         "the game tree / gallery module is not available")
+    def test_cli_compare_review_world_panel_is_the_dim_world(self):
+        import numpy as np
+        from PIL import Image
+        with tempfile.TemporaryDirectory() as td:
+            meta, out, _run = self._build(td, "cmp-world", "--paint", "review",
+                                          "--compare", "world", "--ss", "1")
+            with Image.open(out) as img:
+                arr = np.asarray(img.convert("RGBA"))
+            accent = np.array((255, 210, 90), np.uint8)
+            counts = {}
+            for panel in meta["panels"]:
+                name = panel["label"].split(" — ")[0]
+                crop = arr[panel["y"]:panel["y"] + panel["h"],
+                           panel["x"]:panel["x"] + panel["w"]]
+                counts[name] = int(np.all(crop[..., :3] == accent, axis=-1).sum())
+            self.assertEqual(counts["world"], 0,
+                             "review's world panel got the design's amber rim")
+            self.assertGreater(counts["design"], 0)
+            self.assertEqual(set(meta["legend"]), {"world", "design"})
+
     @unittest.skipUnless(os.path.exists(GALLERY),
                          "the gallery schematic is not available")
     def test_cli_review_without_a_site_warns(self):

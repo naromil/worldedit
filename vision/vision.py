@@ -573,7 +573,12 @@ def _panel_scene(name, sc, existing, args, stack):
     paints the design and the world's own surplus together.
     """
     if name == "world":
-        return scene_mod.Scene(existing, stack, label=f"{sc.label} — the world")
+        # review's world treatment keys off the ghost set (opaque, dim,
+        # desaturated). The world panel has no design in front of it, so without
+        # this every world cell would get the design's amber rim and full
+        # material — the opposite of the mode's promise
+        return scene_mod.Scene(existing, stack, label=f"{sc.label} — the world",
+                               ghost=set(existing) if args.paint == "review" else None)
     if name == "design":
         if existing and (args.ghost == "existing" or args.paint == "review"):
             return scene_mod.overlay(sc, scene_mod.Scene(existing, stack), base=(0, 0, 0))
