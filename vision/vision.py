@@ -5,6 +5,7 @@
 
     vision build   (--schem F | --nbt F | --script M.py[:func] | --module M.py[:func])
                    [--site <region_dir> X Y Z | --site-snapshot FROZEN.json]
+                   [--write-site-snapshot FROZEN.json]
                    [--site-type origin] [--paint material|verdict|state|diff]
                    [--compare world|design|diff|all]
                    [--ghost existing|off] [--arrows] [--only y=N] [--slice y=N]
@@ -17,6 +18,7 @@
 
     vision cells   (--schem F | --nbt F | --script M.py[:func] | --module M.py[:func])
                    [--site <region_dir> X Y Z | --site-snapshot FROZEN.json]
+                   [--write-site-snapshot FROZEN.json]
                    [--site-type origin] [--json out/cells.json]
 
 Every parameter defaults from the artifact (PRD §5.2): a build script supplies its
@@ -186,6 +188,84 @@ def _load_snapshot(path):
     return anchor, box, cells
 
 
+def _live_region(args, mod):
+    """-> the region dir a live site read came from, or None."""
+    if getattr(args, "site", None):
+        return args.site[0]
+    if mod is not None:
+        return getattr(mod, "REGION_DIR", None)
+    return None
+
+
+def _snapshot_box(bounds) -> list:
+    """-> [W, H, L], the design-space box `_load_snapshot`'s outside check wants.
+
+    The loader tests `0 <= design_cell < box` per axis, so the box is the design
+    frame's upper extent (not the full min..max extent of a design that happens to
+    start away from its own origin).
+    """
+    (bx0, by0, bz0), (bx1, by1, bz1) = bounds
+    return [max(0, int(bx1)) + 1, max(0, int(by1)) + 1, max(0, int(bz1)) + 1]
+
+
+def _write_site_snapshot(path: str, anchor, cells: dict, *, region_dir=None,
+                         design_bounds=None):
+    """Freeze a live site read as the JSON `_load_snapshot` reads.
+
+    `cells` is design-space (world − anchor); the file stores world coordinates, as
+    every frozen snapshot does, so reading it back reproduces the live read exactly.
+    Written atomically: a reader never sees a half-written file. Returns
+    (path, cell_count, box).
+    """
+    ax, ay, az = (int(v) for v in anchor)
+    world = {f"{x + ax},{y + ay},{z + az}": state
+             for (x, y, z), state in sorted(cells.items())}
+    box = _snapshot_box(design_bounds) if design_bounds else None
+    doc = {"version": 1,
+           "origin": [ax, ay, az],
+           "box": box,
+           "cells": world,
+           "metadata": {"region_dir": region_dir,
+                        "design_bounds": ([list(design_bounds[0]), list(design_bounds[1])]
+                                          if design_bounds else None)}}
+    parent = os.path.dirname(os.path.abspath(path))
+    os.makedirs(parent, exist_ok=True)
+    tmp = f"{path}.tmp.{os.getpid()}"
+    try:
+        with open(tmp, "w") as fh:
+            json.dump(doc, fh, indent=1)
+            fh.write("\n")
+        os.replace(tmp, path)
+    finally:
+        if os.path.exists(tmp):        # only survives a failed write
+            os.unlink(tmp)
+    return path, len(world), box
+
+
+def _write_snapshot_if_requested(args, sc, mod, anchor, cells):
+    """Honour `--write-site-snapshot`; -> info dict or None.
+
+    Only a live site can be frozen: a design with no site has nothing to read, and
+    a `--site-snapshot` is already frozen. Both are usage errors, not silent
+    no-ops.
+    """
+    path = getattr(args, "write_site_snapshot", None)
+    if not path:
+        return None
+    if getattr(args, "site_snapshot", None):
+        raise SystemExit("--write-site-snapshot writes the live site: drop "
+                         "--site-snapshot (that site is already frozen)")
+    if anchor is None:
+        raise SystemExit("--write-site-snapshot needs a live site: pass --site or "
+                         "a build script whose module declares REGION_DIR")
+    _path, count, box = _write_site_snapshot(
+        path, anchor, cells, region_dir=_live_region(args, mod),
+        design_bounds=sc.bounds())
+    print(f"site snapshot: wrote {path} ({count} cells, origin {tuple(anchor)}, "
+          f"box {box})")
+    return {"path": path, "cells": count, "origin": list(anchor), "box": box}
+
+
 def _short_dir(path: str) -> str:
     """The last three parts of a path, for a caption that must stay readable."""
     parts = str(path).rstrip("/").split("/")
@@ -303,7 +383,7 @@ def _compare_frame(cam, blocks):
 
 
 def _compare(args, sc, existing, stack, anchor, label, flagged, diff, site_label,
-             site_full, zoom, edges):
+             site_full, zoom, edges, snapshot_info=None):
     """`--compare`: one composite PNG of 2 or 3 panels, one camera and one scale.
 
     The panels are `world` (the site as it stands), `design` (the design, over the
@@ -393,6 +473,8 @@ def _compare(args, sc, existing, stack, anchor, label, flagged, diff, site_label
     img = raster.annotate(sheet, caption, legend) if (caption or legend) else sheet
     meta.update({"caption": caption, "legend": legend, "w": img.width,
                  "h": img.height, "map_w": sheet.width, "map_h": sheet.height})
+    if snapshot_info:
+        meta["site_snapshot_written"] = snapshot_info["path"]
     payload["meta"] = meta
     out = args.out or _auto_out("out", os.path.splitext(label)[0],
                                 f"compare_{args.compare}")
@@ -440,6 +522,7 @@ def cmd_build(args) -> int:
     stack = _stack()
     sc, label, mod = _load_design(args, stack)
     anchor, existing, site_label, site_full = _site(args, sc, stack, mod)
+    snapshot_info = _write_snapshot_if_requested(args, sc, mod, anchor, existing)
     by0 = sc.bounds()[0][1]
     compare = bool(existing)
     flagged = verdict_mod.verdicts(sc.blocks, existing, stack=stack, base_y=by0,
@@ -460,7 +543,8 @@ def cmd_build(args) -> int:
         if args.yaw == "all":
             raise SystemExit("--compare is one composite: drop --yaw all")
         return _compare(args, sc, existing, stack, anchor, label, flagged, diff,
-                        site_label, site_full, zoom, _edges_on(args, args.yaw))
+                        site_label, site_full, zoom, _edges_on(args, args.yaw),
+                        snapshot_info=snapshot_info)
 
     if diff is not None:
         composite = scene_mod.Scene({**{c: s for c, s in existing.items()
@@ -529,6 +613,8 @@ def cmd_build(args) -> int:
                      "map_w": map_w, "map_h": map_h,
                      "yaws": yaws, "site": site_full,
                      "asset_sources": stack.source_names})
+        if snapshot_info:
+            meta["site_snapshot_written"] = snapshot_info["path"]
         if zoom:
             meta["zoom"] = list(zoom)
         payload["meta"] = meta
@@ -619,12 +705,15 @@ def cmd_cells(args) -> int:
     """The verdict table: same inputs as `build`, no image (PRD §5.4)."""
     stack = _stack()
     sc, label, mod = _load_design(args, stack)
-    _anchor, existing, _site_short, site_full = _site(args, sc, stack, mod)
+    anchor, existing, _site_short, site_full = _site(args, sc, stack, mod)
+    snapshot_info = _write_snapshot_if_requested(args, sc, mod, anchor, existing)
     by0 = sc.bounds()[0][1]
     compare = bool(existing)
     flagged = verdict_mod.verdicts(sc.blocks, existing, stack=stack, base_y=by0,
                                    compare=compare)
     meta = {"label": label, "site": site_full, "view_cells": len(sc.blocks)}
+    if snapshot_info:
+        meta["site_snapshot_written"] = snapshot_info["path"]
     payload = verdict_mod.render_json(sc.blocks, existing, flagged, meta, stack=stack,
                                       compare=compare,
                                       offered={**existing, **sc.blocks})
@@ -880,6 +969,9 @@ def _add_site(p):
                      help="site anchor: world position of design (0,0,0)")
     grp.add_argument("--site-snapshot", dest="site_snapshot", metavar="JSON",
                      help="frozen room snapshot (origin/box/cells, world coords)")
+    p.add_argument("--write-site-snapshot", dest="write_site_snapshot", metavar="JSON",
+                   help="freeze the live site read (module REGION_DIR or --site) "
+                        "to JSON, in the shape --site-snapshot reads")
     p.add_argument("--site-type", choices=("origin",), default="origin")
 
 
