@@ -841,6 +841,52 @@ class ReviewPaintTests(unittest.TestCase):
 
     @unittest.skipUnless(os.path.isdir(REGION) and os.path.exists(MODULE),
                          "the game tree / gallery module is not available")
+    def test_cli_compare_diff_stays_flat_under_review(self):
+        import numpy as np
+        from PIL import Image
+        with tempfile.TemporaryDirectory() as td:
+            rv_meta, rv_out, rv_run = self._build(
+                td, "rv-diff", "--paint", "review", "--compare", "diff",
+                "--edges", "off", "--ss", "1")
+            df_meta, df_out, _df_run = self._build(
+                td, "df-diff", "--paint", "diff", "--compare", "diff",
+                "--edges", "off", "--ss", "1")
+            # no review panel exists here, so review has nothing to override
+            self.assertEqual(rv_meta["warnings"], [])
+            self.assertNotIn("overrode --edges off", rv_run.stdout)
+            self.assertEqual(rv_meta["painted_px"], df_meta["painted_px"])
+            self.assertEqual(rv_meta["renders"][0]["painted_px"],
+                             df_meta["renders"][0]["painted_px"])
+            with Image.open(rv_out) as img:
+                rv_map = np.asarray(img.convert("RGBA"))[:rv_meta["map_h"],
+                                                         :rv_meta["map_w"]]
+            with Image.open(df_out) as img:
+                df_map = np.asarray(img.convert("RGBA"))[:df_meta["map_h"],
+                                                         :df_meta["map_w"]]
+            self.assertEqual(rv_map.shape, df_map.shape)
+            self.assertTrue((rv_map == df_map).all(),
+                            "review paint changed the diff panel")
+
+            # all: world/design keep review's forced edges, diff stays the flat
+            # panel that the diff-only composite drew
+            all_meta, all_out, _run = self._build(
+                td, "rv-all", "--paint", "review", "--compare", "all",
+                "--edges", "off", "--ss", "1")
+            self.assertIn("edges=on", all_meta["caption"])
+            self.assertEqual(len(all_meta["warnings"]), 1)
+            self.assertIn("overrode --edges off", all_meta["warnings"][0])
+            panel = next(p for p in all_meta["panels"]
+                         if p["label"].startswith("diff"))
+            with Image.open(all_out) as img:
+                sheet = np.asarray(img.convert("RGBA"))
+            diff_panel = sheet[panel["y"]:panel["y"] + panel["h"],
+                               panel["x"]:panel["x"] + panel["w"]]
+            self.assertEqual(diff_panel.shape, df_map.shape)
+            self.assertTrue((diff_panel == df_map).all(),
+                            "the diff panel picked up review's edges")
+
+    @unittest.skipUnless(os.path.isdir(REGION) and os.path.exists(MODULE),
+                         "the game tree / gallery module is not available")
     def test_cli_review_edges_off_still_rims_and_warns(self):
         import numpy as np
         from PIL import Image

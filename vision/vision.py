@@ -536,6 +536,10 @@ def _review_warnings(args, existing) -> list:
     """
     if getattr(args, "paint", None) != "review":
         return []
+    if getattr(args, "compare", None) == "diff":
+        # every panel is the diff view; review paints nothing, so it neither
+        # forces a rim nor has a world treatment to explain
+        return []
     warnings = []
     if not existing:
         warnings.append(
@@ -700,14 +704,19 @@ def _compare(args, sc, existing, stack, anchor, label, flagged, diff, site_label
                 {c: s for c, s in union.items() if c[1] <= cut_y})
         center, span = _compare_frame(cam, kept or union)
 
+    # the diff panel is a flat category map: a dark per-face rim would redraw
+    # boundaries the four colours already state. Review forces edges on for its
+    # own panels, so per-panel resolution is what keeps diff flat.
+    edges_used = any(edges and p["paint"] != "diff" for p in panels)
     for p in panels:
         paint = p["paint"]
         kinds = (diff if paint == "diff" else
                  verdict_mod.drawn_kinds(p["scene"].blocks, flagged, stack)
                  if paint == "verdict" else None)
+        panel_edges = edges if paint != "diff" else False
         p["img"], p["draw_meta"] = raster.render(
             p["scene"], cam, paint=paint, ss=args.ss, scale=args.scale,
-            center=center, span=span, verdicts=kinds, edges=edges,
+            center=center, span=span, verdicts=kinds, edges=panel_edges,
             only_y=args.only_, slice_y=args.slice_)
 
     sheet = Image.new("RGBA",
@@ -746,7 +755,7 @@ def _compare(args, sc, existing, stack, anchor, label, flagged, diff, site_label
                           for i, p in enumerate(panels))
     caption = _caption(
         label, sc, args, payload["counts"], site_label, anchor,
-        len(stack.source_names), cam.yaw, edges="on" if edges else "off",
+        len(stack.source_names), cam.yaw, edges="on" if edges_used else "off",
         zoom=zoom, notes=_camera_notes(meta) + _face_hole_notes(payload["cells"]),
         title=f"vision compare {args.compare} — panels left to right: {order}")
     if describe["name"] == "diff":
