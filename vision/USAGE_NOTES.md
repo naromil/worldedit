@@ -1,0 +1,181 @@
+# Usage notes — difficulties found while rendering a real design
+
+Field report from the first end-to-end pre-flight through this tool: the Othplein interior
+fit-out (1,501 blocks in 233 cells across 8 buildings), rendered against the live save
+`CABIN- Create Above & Beyond In Newer/saves/Above and Beyond` on 2026-10-17/18.
+
+- tool state: `~/Tools/worldedit` @ `793edaa`
+- bridge module: `~/Tools/worldedit/builds/othplein_fitout.py`
+- ~20 renders used, 4 wasted (3 black, 1 misread), ~25 min of render wall-clock between them
+- every claim below names the command that hit it and the artifact that shows it
+
+Everything here is a **usability** finding, not a correctness bug: the renders themselves
+were right whenever the invocation was right. The verdict counts this tool produced
+(`collide`, `unsupported`, `unresolved` per cell) found two of the three real defects in
+the design under review, so the instrument works — these are the parts that cost time
+getting to a correct invocation.
+
+---
+
+## 1. `--eye`/`--look` are world coordinates; `--zoom`/`--only`/`--focus` are design coordinates
+
+Two different coordinate spaces in one command line. The caption states it
+(`world = design + (-191, 63, 265)`), but you only read the caption after paying for the
+render.
+
+```sh
+# design numbers in the eye → three black frames
+vision.py build --script builds/othplein_fitout.py \
+  --eye 74,17.6,25 --look 91,16.5,27 --fov 70 --out vision/out/oth_state_inside.png
+# out/oth_state_inside.png, oth_station_inside.png, oth_army_inside.png: no visible geometry
+
+# corrected: world numbers (+ the design's X0/Y0/Z0)
+vision.py build --script builds/othplein_fitout.py \
+  --eye=-117,80.6,290 --look=-100,79.5,292 --fov 70 --out vision/out/oth_state_inside2.png
+```
+
+Cost: 3 renders. **Fix:** take design coordinates for the eye as well, or print a loud
+stdout line when the eye lands outside the design's own box — that catches all three cases
+immediately instead of after the render.
+
+## 2. The free camera is close to useless inside a room
+
+The frame is a window out to the scene's silhouette, not a fit, so at a room-sized standoff
+everything nearer than that window is clipped to a soft blur. Three interior shots at a 6–7
+block standoff came back unreadable:
+
+```sh
+vision.py build --script builds/othplein_fitout.py \
+  --eye=-117,80.6,294 --look=-117,79.8,288 --fov 75 --zoom 66,14,18,100,24,43 \
+  --out vision/out/oth_state_counter.png     # likewise oth_state_west.png, oth_station_counter.png
+```
+
+What works: ~12+ blocks of standoff, eye inside a tight `--zoom` around the one room
+(`oth_state_room.png`), or a cutaway (`--slice`, `oth_state_slice.png`). The caption does
+document the mechanism — *"framed at N px/block and not clipped — cells outside the box still
+occlude it"*, and the near-clip is exactly that — but it is only readable after the render.
+**Fix:** auto-fit the camera to `--zoom` when one is given, or warn when the eye is *inside*
+the clip window.
+
+## 3. `--levels` is unreadable for a design that spans many floors
+
+One tile per level, each framed at the full footprint (103×101 here), produced a 10044×8491
+sheet in which a tile's furniture is a few pixels. Verdict: not reviewable for this design.
+
+Workaround, one render per building per level:
+
+```sh
+vision.py build --script builds/othplein_fitout.py --only y=16 --ghost existing \
+  --yaw SE --zoom 66,14,18,100,24,43 --scale 3 --out vision/out/oth_state_y79.png
+```
+
+**Fix:** let `--levels` honour `--zoom`/`--focus`, or add `--tile-span N` so tiles can be
+per-building.
+
+## 4. `--only y=N` is design y — and the caption never says so
+
+The module's origin is world y63, so the ground-floor walk level 63 is design `y=0`, and
+`--only y=1` renders the layer *above* the furniture. I rendered that, saw crates, and read
+it as correct — the crates in view were on the layer above. The caption for such a render
+reads, verbatim:
+
+```
+single level y=1, level below ghosted
+zoom cells 55,0,-1..95,10,15 (41x11x17), framed at N px/block and not clipped …
+```
+
+Both numbers are design coordinates, neither says "design", and the parenthetical is the zoom
+box, not the level's extent — so `y=1` reads as "the first level" when it is actually the
+second.
+
+```sh
+--only y=1   → vision/out/oth_tech_y63.png     # one layer above the fit-out
+--only y=0   → vision/out/oth_tech_y63b.png    # the actual workshop floor
+```
+
+**Fix:** print the world y next to the design y in the caption (and in the JSON) for `--only`
+and `--slice`, and label the number as design y.
+
+## 5. Every render re-reads the whole site — no way to freeze it
+
+Each build render reads the region box fresh, 153,799 → 164,376 existing cells, for ~76 s
+per invocation regardless of how small the view is. With ~20 renders that dominates the
+session. `--site-snapshot FROZEN.json` is accepted as an *input* — `_load_snapshot()`
+(`vision.py:171`) documents the shape as `{"origin": [X0,Y0,Z0], "box": [W,H,L], "cells":
+{"x,y,z": state}}` in world coordinates — but nothing in the CLI *writes* one, so the world
+read cannot be reused without hand-building that JSON.
+
+**Fix:** a `--write-site-snapshot` flag (make it bidirectional). This is the single largest
+ergonomic win available in the tool.
+
+---
+
+## Smaller traps
+
+- **The default `--ghost existing` is right for placement, wrong for detail.** Translucent
+  world is exactly what you want for "is my furniture in the right place", but interiors go
+  mushy; detail work needs a second pass with `--ghost off`, `--slice`, or a per-building
+  `--zoom`. Budget two passes for any interior review.
+- **There is no "world opaque, design highlighted" mode.** For reviewing a fit-out *inside a
+  finished building*, opaque-existing + highlighted-design is the instrument the job wants;
+  today it is either/or.
+- **Some things can never be confirmed visually.** `minecraft:chest`, both beds and
+  `quark:dark_oak_chest` resolve to models with no `elements` (the client draws them from
+  block-entity renderers), and `amendments:wall_lantern` / `create:nixie_tube` sit behind
+  custom model loaders the resolver does not implement — 111 lights and 55 chests/beds were
+  stand-ins or placeholders in every picture. The per-cell *reason* strings are what made
+  this workable: lamp placement had to be proven numerically instead, by measuring the world's
+  own 1,767 wall lanterns — **all 1,767 have a solid block beside them along the wall**
+  (only 511 also have one below), and 86% sit at local y7 (the rest mostly y6, then floor
+  level). The design's 105 lamps now satisfy the same neighbour rule, 0 floating. Worth
+  knowing up front: *no lamp visible in a render is expected in this pack, not a defect.*
+- **A caption describes the run that produced that PNG, so it goes stale with the PNG.** If
+  the design has changed since, the counts on the image describe the old one; the
+  `--json` sidecar written by the same run is the only place to take a number from, and the
+  right habit is to re-render rather than read an old picture. Treat every count on an image
+  as a claim about the past.
+
+## What worked well
+
+- **Artifact-derived defaults.** `--script builds/othplein_fitout.py` alone gave the right
+  site, origin and footprint — no site flags on any of the 20 renders. The bridge contract
+  (`build()`, `X0/Y0/Z0/W/H/L`, `REGION_DIR`, `self_check`) was right first try.
+- **`--paint diff --json`.** The per-cell kinds (`missing`, `collide`, `unsupported`,
+  `state_mismatch`, `already_in_world`) are what caught two of the three real defects; the
+  numbers, not the images, are the tool's sharpest output.
+- **Per-cell `unresolved` reasons.** These pointed straight at 466 bare block ids that
+  otherwise would have been invisible until paste time.
+- **`assets.Stack.resolve()` is importable.** Used in-process as a verifier dozens of times
+  instead of re-rendering — the biggest time saver of the whole session.
+
+## Requests, in order of value
+
+1. `--write-site-snapshot` (freeze the world read; reuse across renders).
+2. One coordinate space for `--eye`/`--look` — or a stdout warning when the eye is outside
+   the design box.
+3. Auto-fit the free camera to `--zoom`, or warn when the eye sits inside the clip window.
+4. World y printed beside design y for `--only`/`--slice`, in the caption and the JSON.
+5. `--levels` honouring `--zoom`/`--focus`, or a `--tile-span N`.
+6. A paint mode for "world opaque, design highlighted" (interior review).
+7. Caption counts read from the same source as the JSON, so they cannot go stale.
+
+## Reproduce
+
+```sh
+cd ~/Tools/worldedit
+# the design under review
+python3 builds/othplein_design/src/design.py
+python3 builds/othplein_design/src/statefix.py --write
+
+# verdict for the whole design (numbers from the JSON, not the caption)
+python3 vision/vision.py build --script builds/othplein_fitout.py --paint diff --yaw plan \
+  --json vision/out/oth_diff_final.json --out vision/out/oth_diff_final.png
+
+# one storey with the site ghosted behind it
+python3 vision/vision.py build --script builds/othplein_fitout.py --only y=16 \
+  --ghost existing --yaw SE --zoom 66,14,18,100,24,43 --scale 3 --out vision/out/oth_state_y79_final.png
+```
+
+Renders referenced above live in `vision/out/oth_*.png`; the fit-out itself and its own notes
+are in `~/Tools/worldedit/builds/othplein_design/` (`PICK_UP_HERE.md`, `FITOUT.md`,
+`design.json`).
