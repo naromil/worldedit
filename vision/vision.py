@@ -580,6 +580,7 @@ def _compare(args, sc, existing, stack, anchor, label, flagged, diff, site_label
                  "panels": [p["rect"] for p in panels],
                  "warnings": list(warnings),
                  "asset_sources": stack.source_names})
+    meta.update(_level_meta(args, anchor))
     payload = verdict_mod.render_json(
         sc.blocks, existing, flagged, meta, stack=stack, compare=bool(existing),
         existing_drawn=len(describe["scene"].ghost),
@@ -747,6 +748,7 @@ def cmd_build(args) -> int:
                      "yaws": yaws, "site": site_full,
                      "warnings": list(warnings),
                      "asset_sources": stack.source_names})
+        meta.update(_level_meta(args, anchor))
         if snapshot_info:
             meta["site_snapshot_written"] = snapshot_info["path"]
         if zoom:
@@ -852,6 +854,7 @@ def cmd_cells(args) -> int:
                                    compare=compare)
     meta = {"label": label, "site": site_full, "view_cells": len(sc.blocks),
             "warnings": list(warnings)}
+    meta.update(_level_meta(args, anchor))
     if snapshot_info:
         meta["site_snapshot_written"] = snapshot_info["path"]
     payload = verdict_mod.render_json(sc.blocks, existing, flagged, meta, stack=stack,
@@ -944,7 +947,29 @@ def _edges_on(args, yaw: str) -> bool:
     return args.paint == "material" and yaw != "plan"
 
 
-def _view(args, zoom=None) -> str:
+def _level_meta(args, anchor) -> dict:
+    """-> the JSON's only/slice rows: design y and its world y (None if no site).
+
+    `--only`/`--slice` take design coordinates, while the caption's free camera
+    and the world box are world coordinates; a bare y is therefore ambiguous and
+    the sidecar says both.
+    """
+    def row(value):
+        if value is None:
+            return None
+        return {"design": value,
+                "world": (anchor[1] + value if anchor else None)}
+
+    return {"only": row(getattr(args, "only_", None)),
+            "slice": row(getattr(args, "slice_", None))}
+
+
+def _level_world_text(design_y, anchor) -> str:
+    """-> `world y=N`, or `world = design` when the design has no site."""
+    return f"world y={anchor[1] + design_y}" if anchor else "world = design"
+
+
+def _view(args, zoom=None, anchor=None) -> str:
     """How this render is cut up (PRD §5.3), for the caption."""
     bits = []
     if zoom:
@@ -956,9 +981,11 @@ def _view(args, zoom=None) -> str:
     if args.levels:
         bits.append("contact sheet, one plan tile per level")
     if args.only_ is not None:
-        bits.append(f"single level y={args.only_}, level below ghosted")
+        bits.append(f"single level design y={args.only_} "
+                    f"({_level_world_text(args.only_, anchor)}), level below ghosted")
     if args.slice_ is not None:
-        bits.append(f"clipped above y={args.slice_}")
+        bits.append(f"clipped above design y={args.slice_} "
+                    f"({_level_world_text(args.slice_, anchor)})")
     if args.center:
         bits.append(f"centred on {tuple(args.center)}, span {args.span}")
     return "; ".join(bits) or "whole design"
@@ -1041,7 +1068,7 @@ def _caption(label, sc, args, counts, site_label, anchor, n_sources, yaw,
         f"design {bx0},{by0},{bz0}..{bx1},{by1},{bz1}",
         f"offset {anchor if anchor else 'none'}",
         camera,
-        f"view {_view(args, zoom)}",
+        f"view {_view(args, zoom, anchor)}",
     ]
     if args.eye is not None:
         frame = (f" (world = design + {tuple(anchor)})" if anchor else

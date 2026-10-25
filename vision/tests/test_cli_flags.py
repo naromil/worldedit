@@ -333,5 +333,71 @@ class DetailFrameGuardTests(unittest.TestCase):
                 self.assertEqual(len(json.load(fh)["meta"]["warnings"]), 1)
 
 
+class DesignWorldYTests(unittest.TestCase):
+    """Item 5: `--only`/`--slice` report design y and world y, in JSON and caption."""
+
+    ANCHOR = (-119, 119, 313)
+
+    def _view(self, anchor, **kw):
+        base = dict(only_=None, slice_=None, levels=False, center=None,
+                    px_per_block=16.0)
+        base.update(kw)
+        return vision._view(SimpleNamespace(**base), anchor=anchor)
+
+    def test_meta_rows(self):
+        args = SimpleNamespace(only_=9, slice_=4)
+        self.assertEqual(vision._level_meta(args, self.ANCHOR),
+                         {"only": {"design": 9, "world": 128},
+                          "slice": {"design": 4, "world": 123}})
+        self.assertEqual(vision._level_meta(args, None),
+                         {"only": {"design": 9, "world": None},
+                          "slice": {"design": 4, "world": None}})
+
+    def test_caption_names_both_spaces(self):
+        self.assertIn("single level design y=9 (world y=128), level below ghosted",
+                      self._view(self.ANCHOR, only_=9))
+        self.assertIn("clipped above design y=9 (world y=128)",
+                      self._view(self.ANCHOR, slice_=9))
+        self.assertIn("single level design y=9 (world = design), level below ghosted",
+                      self._view(None, only_=9))
+
+    @unittest.skipUnless(os.path.isdir(REGION) and os.path.exists(MODULE)
+                         and os.path.exists(str(HERE / "room_ab_library_gallery.json"))
+                         and os.path.exists(GALLERY),
+                         "the game tree / gallery module is not available")
+    def test_cli_build_and_compare_json(self):
+        snapshot = str(HERE / "room_ab_library_gallery.json")
+        with tempfile.TemporaryDirectory() as td:
+            for flag, key, y in (("--only", "only", 9), ("--slice", "slice", 9)):
+                jp = os.path.join(td, f"{key}.json")
+                run = cli("build", "--script", MODULE, "--site-snapshot", snapshot,
+                          flag, f"y={y}", "--json", jp,
+                          "--out", os.path.join(td, f"{key}.png"))
+                self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+                with open(jp) as fh:
+                    meta = json.load(fh)["meta"]
+                self.assertEqual(meta[key], {"design": y, "world": 128})
+                self.assertIn(f"design y={y} (world y=128)", meta["caption"])
+
+            run = cli("build", "--script", MODULE, "--site-snapshot", snapshot,
+                      "--compare", "design", "--only", "y=9",
+                      "--json", os.path.join(td, "cmp.json"),
+                      "--out", os.path.join(td, "cmp.png"))
+            self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+            with open(os.path.join(td, "cmp.json")) as fh:
+                meta = json.load(fh)["meta"]
+            self.assertEqual(meta["only"], {"design": 9, "world": 128})
+            self.assertIn("design y=9 (world y=128)", meta["caption"])
+
+            run = cli("build", "--schem", GALLERY, "--only", "y=9",
+                      "--json", os.path.join(td, "ns.json"),
+                      "--out", os.path.join(td, "ns.png"))
+            self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+            with open(os.path.join(td, "ns.json")) as fh:
+                meta = json.load(fh)["meta"]
+            self.assertEqual(meta["only"], {"design": 9, "world": None})
+            self.assertIn("(world = design)", meta["caption"])
+
+
 if __name__ == "__main__":
     unittest.main()
