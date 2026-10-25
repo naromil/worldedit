@@ -263,5 +263,75 @@ class EyeCoordinateGuardTests(unittest.TestCase):
                 self.assertEqual(json.load(fh)["meta"]["warnings"], [])
 
 
+class DetailFrameGuardTests(unittest.TestCase):
+    """Item 4: an eye inside the framed detail box is called out once."""
+
+    ZOOM = (0, 9, 0, 10, 12, 10)
+    ANCHOR = (-119, 119, 313)
+
+    def _warnings(self, eye, look, zoom=ZOOM):
+        args = SimpleNamespace(eye=eye, look=look)
+        return vision._detail_frame_warnings(args, zoom, self.ANCHOR)
+
+    def test_eye_inside_box_warns(self):
+        # design (5,10,5) -> world (-114,129,318)
+        warnings = self._warnings((-114, 129, 318), (-113, 129, 319))
+        self.assertEqual(len(warnings), 1)
+        msg = warnings[0]
+        self.assertIn("inside the framed detail box", msg)
+        self.assertIn("foreground geometry is clipped/blurred", msg)
+        self.assertIn("at least ~12 blocks", msg)
+        self.assertIn("--slice/--only", msg)
+
+    def test_eye_twelve_blocks_outside_is_silent(self):
+        # design x=22 is 12 blocks past the box's x1=10, and still inside the design
+        self.assertEqual(self._warnings((-97, 129, 318), (-97, 129, 319)), [])
+
+    def test_look_inside_alone_warns(self):
+        warnings = self._warnings((-125, 140, 340), (-113, 129, 319))
+        self.assertEqual(len(warnings), 1)
+        self.assertTrue(warnings[0].startswith("warning: --look"))
+
+    def test_no_zoom_or_no_eye_is_silent(self):
+        self.assertEqual(self._warnings((-114, 129, 318), (-113, 129, 319),
+                                        zoom=None), [])
+        args = SimpleNamespace(eye=None, look=None)
+        self.assertEqual(vision._detail_frame_warnings(args, self.ZOOM,
+                                                       self.ANCHOR), [])
+
+    @unittest.skipUnless(os.path.isdir(REGION) and os.path.exists(MODULE)
+                         and os.path.exists(str(HERE / "room_ab_library_gallery.json")),
+                         "the game tree / gallery module is not available")
+    def test_cli_reports_once_in_build_cells_and_compare(self):
+        snapshot = str(HERE / "room_ab_library_gallery.json")
+        zoom = ["--zoom", "0,9,0,10,12,10"]
+        inside = ["--eye", "-114,129,318", "--look", "-113,129,319"]
+        with tempfile.TemporaryDirectory() as td:
+            for cmd in ("build", "cells"):
+                run = cli(cmd, "--script", MODULE, "--site-snapshot", snapshot,
+                          *zoom, *inside, "--json", os.path.join(td, f"{cmd}.json"),
+                          *(["--out", os.path.join(td, "d.png")] if cmd == "build" else []))
+                self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+                lines = [line for line in run.stdout.splitlines()
+                         if line.startswith("warning:")]
+                self.assertEqual(len(lines), 1, run.stdout)
+                self.assertIn("framed detail box", lines[0])
+                with open(os.path.join(td, f"{cmd}.json")) as fh:
+                    warnings = json.load(fh)["meta"]["warnings"]
+                self.assertEqual(len(warnings), 1)
+                self.assertIn("framed detail box", warnings[0])
+
+            run = cli("build", "--script", MODULE, "--site-snapshot", snapshot,
+                      "--compare", "design", *zoom, *inside,
+                      "--json", os.path.join(td, "cmp.json"),
+                      "--out", os.path.join(td, "cmp.png"))
+            self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+            lines = [line for line in run.stdout.splitlines()
+                     if line.startswith("warning:")]
+            self.assertEqual(len(lines), 1, run.stdout)
+            with open(os.path.join(td, "cmp.json")) as fh:
+                self.assertEqual(len(json.load(fh)["meta"]["warnings"]), 1)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -402,6 +402,39 @@ def _coordinate_space_warnings(args, sc, anchor) -> list:
             f"--eye/--look are WORLD coordinates (world = design + anchor){hint}"]
 
 
+def _detail_frame_warnings(args, zoom, anchor) -> list:
+    """-> one warning when the free camera stands inside the framed detail box.
+
+    `--zoom`/`--focus` are design-space cell boxes and the scene is framed, not
+    clipped, so an eye inside the box puts the near plane through the room the
+    detail view exists to show. The field report paid three unreadable renders
+    for this; name the mistake before drawing, once per run, never fatally.
+    """
+    if not zoom or getattr(args, "eye", None) is None or getattr(args, "look", None) is None:
+        return []
+    off = tuple(anchor) if anchor else (0, 0, 0)
+    x0, y0, z0, x1, y1, z1 = zoom
+    lo = (x0 - 1, y0 - 1, z0 - 1)
+    hi = (x1 + 2, y1 + 2, z1 + 2)          # the cell box expanded by one block
+
+    def inside(point):
+        design = tuple(float(point[i]) - off[i] for i in range(3))
+        return all(lo[i] <= design[i] < hi[i] for i in range(3))
+
+    bad = [name for name, point in (("--eye", args.eye), ("--look", args.look))
+           if inside(point)]
+    if not bad:
+        return []
+    who = " and ".join(f"{name} {_vec(getattr(args, 'eye' if name == '--eye' else 'look'))}"
+                       for name in bad)
+    verb = "lies" if len(bad) == 1 else "lie"
+    return [f"warning: {who} {verb} inside the framed detail box "
+            f"{x0},{y0},{z0}..{x1},{y1},{z1} (design) expanded by 1 block; the free "
+            f"camera stands inside the framed detail box, foreground geometry is "
+            f"clipped/blurred — stand off at least ~12 blocks or use --slice/--only "
+            f"to look inside"]
+
+
 def _camera(args, yaw: str, anchor):
     """-> the camera this render draws with (PRD §5.1: there are two cameras).
 
@@ -620,6 +653,7 @@ def cmd_build(args) -> int:
     anchor, existing, site_label, site_full = _site(args, sc, stack, mod)
     snapshot_info = _write_snapshot_if_requested(args, sc, mod, anchor, existing)
     warnings = _coordinate_space_warnings(args, sc, anchor)
+    warnings += _detail_frame_warnings(args, zoom, anchor)
     for warning in warnings:
         print(warning)
     by0 = sc.bounds()[0][1]
@@ -804,10 +838,12 @@ def _levels_sheet(scene, args, stack, drawn, levels=None, edges=False):
 def cmd_cells(args) -> int:
     """The verdict table: same inputs as `build`, no image (PRD §5.4)."""
     stack = _stack()
+    zoom = _zoom_box(args)
     sc, label, mod = _load_design(args, stack)
     anchor, existing, _site_short, site_full = _site(args, sc, stack, mod)
     snapshot_info = _write_snapshot_if_requested(args, sc, mod, anchor, existing)
     warnings = _coordinate_space_warnings(args, sc, anchor)
+    warnings += _detail_frame_warnings(args, zoom, anchor)
     for warning in warnings:
         print(warning)
     by0 = sc.bounds()[0][1]
@@ -1132,6 +1168,18 @@ def _add_render(p):
                    help="px per block (default 16; a cube's side face is then 8 px)")
     p.add_argument("--center", type=_xyz, default=None, metavar="x,y,z",
                    help="clip-box centre in design coordinates")
+    _add_detail(p)
+    p.add_argument("--ss", type=int, choices=(1, 2, 4), default=None,
+                   help="supersample then downscale (default 2: every edge is "
+                        "antialiased)")
+
+
+def _add_detail(p):
+    """The design-space detail box (`--zoom`, or `--focus` + `--span`).
+
+    `cells` takes them too: the free camera's detail-frame guard is about the
+    flags, and the field report hit the mistake before any image was produced.
+    """
     p.add_argument("--span", type=float, default=None,
                    help="clip box width in blocks (with --center), or the width "
                         "of a --focus detail box")
@@ -1141,9 +1189,6 @@ def _add_render(p):
                         "higher px/block; the scene is framed, not clipped")
     p.add_argument("--focus", type=_xyz, default=None, metavar="x,y,z",
                    help="detail view centred on a cell (with --span, default 8)")
-    p.add_argument("--ss", type=int, choices=(1, 2, 4), default=None,
-                   help="supersample then downscale (default 2: every edge is "
-                        "antialiased)")
 
 
 def main(argv=None) -> int:
@@ -1170,7 +1215,7 @@ def main(argv=None) -> int:
     b.set_defaults(fn=cmd_build)
 
     c = sub.add_parser("cells", help="the verdict table, no image")
-    _add_source(c); _add_site(c); _add_eye_look(c)
+    _add_source(c); _add_site(c); _add_eye_look(c); _add_detail(c)
     c.add_argument("--json", default=None)
     c.set_defaults(fn=cmd_cells)
 
