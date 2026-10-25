@@ -644,6 +644,14 @@ def _compare(args, sc, existing, stack, anchor, label, flagged, diff, site_label
     payload["meta"] = meta
     out = args.out or _auto_out("out", os.path.splitext(label)[0],
                                 f"compare_{args.compare}")
+    meta["renders"] = [{
+        "yaw": meta.get("yaw", cam.yaw), "out": out,
+        "w": img.width, "h": img.height,
+        "map_w": meta["map_w"], "map_h": meta["map_h"],
+        "view_cells": meta.get("view_cells"),
+        "painted_px": meta.get("painted_px"),
+        "empty_frame": meta.get("empty_frame", False)}]
+    meta["outputs"] = [out]
     os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
     img.save(out)
     if args.json:
@@ -751,7 +759,7 @@ def cmd_build(args) -> int:
     else:
         drawn = diff
 
-    payload, written, meta = None, [], None
+    payload, written, renders, meta = None, [], [], None
     for yaw in yaws:
         edges = _edges_on(args, yaw)
         cam = _camera(args, yaw, anchor)
@@ -814,8 +822,19 @@ def cmd_build(args) -> int:
         os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
         img.save(out)
         written.append(out)
+        # one ledger entry per written image: `--yaw all` used to leave a payload
+        # describing only the last yaw, with no record of the other three files
+        renders.append({
+            "yaw": meta.get("yaw", yaw), "out": out,
+            "w": img.width, "h": img.height,
+            "map_w": map_w, "map_h": map_h,
+            "view_cells": meta.get("view_cells"),
+            "painted_px": meta.get("painted_px"),
+            "empty_frame": meta.get("empty_frame", False)})
 
     if args.json:
+        payload["meta"]["renders"] = renders
+        payload["meta"]["outputs"] = written
         os.makedirs(os.path.dirname(args.json) or ".", exist_ok=True)
         with open(args.json, "w") as fh:
             json.dump(payload, fh, indent=1)

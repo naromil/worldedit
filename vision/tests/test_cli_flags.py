@@ -550,5 +550,74 @@ class LevelCutValidationTests(unittest.TestCase):
                 self.assertFalse(os.path.exists(jp))
 
 
+class RenderLedgerTests(unittest.TestCase):
+    """Item 10: the sidecar records every written image, not just the last yaw."""
+
+    SNAPSHOT = str(HERE / "room_ab_library_gallery.json")
+
+    def _run(self, td, *args):
+        return subprocess.run([sys.executable, str(ROOT / "vision.py"), *args],
+                              capture_output=True, text=True, cwd=td, timeout=600)
+
+    def _build(self, td, tag, *extra):
+        jp = os.path.join(td, f"{tag}.json")
+        run = self._run(td, "build", "--script", MODULE,
+                        "--site-snapshot", self.SNAPSHOT, *extra, "--json", jp)
+        self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+        with open(jp) as fh:
+            return json.load(fh)["meta"]
+
+    @unittest.skipUnless(os.path.isdir(REGION) and os.path.exists(MODULE),
+                         "the game tree / gallery module is not available")
+    def test_cli_yaw_all_records_every_render(self):
+        from PIL import Image
+        with tempfile.TemporaryDirectory() as td:
+            meta = self._build(td, "yaws", "--yaw", "all")
+            renders = meta["renders"]
+            self.assertEqual([r["yaw"] for r in renders],
+                             ["NE", "NW", "SE", "SW"])
+            self.assertEqual(meta["outputs"], [r["out"] for r in renders])
+            self.assertEqual(len(meta["outputs"]), 4)
+            self.assertEqual(meta["yaw"], "SW")   # last yaw stays, for compatibility
+            for entry in renders:
+                self.assertTrue(os.path.exists(entry["out"]), entry["out"])
+                with Image.open(entry["out"]) as img:
+                    self.assertEqual((entry["w"], entry["h"]), img.size)
+                self.assertGreater(entry["map_w"], 0)
+                self.assertGreater(entry["map_h"], 0)
+                self.assertGreater(entry["view_cells"], 0)
+                self.assertIn("painted_px", entry)
+                self.assertFalse(entry["empty_frame"])
+
+    @unittest.skipUnless(os.path.isdir(REGION) and os.path.exists(MODULE),
+                         "the game tree / gallery module is not available")
+    def test_cli_single_render_has_one_entry(self):
+        with tempfile.TemporaryDirectory() as td:
+            out = os.path.join(td, "one.png")
+            meta = self._build(td, "one", "--yaw", "NE", "--out", out)
+            self.assertEqual(len(meta["renders"]), 1)
+            self.assertEqual(meta["renders"][0]["yaw"], "NE")
+            self.assertEqual(meta["renders"][0]["out"], out)
+            self.assertEqual(meta["outputs"], [out])
+
+    @unittest.skipUnless(os.path.isdir(REGION) and os.path.exists(MODULE),
+                         "the game tree / gallery module is not available")
+    def test_cli_levels_and_compare_record_their_output(self):
+        with tempfile.TemporaryDirectory() as td:
+            levels_out = os.path.join(td, "levels.png")
+            meta = self._build(td, "levels", "--levels", "--out", levels_out)
+            self.assertEqual(len(meta["renders"]), 1)
+            self.assertEqual(meta["renders"][0]["yaw"], "plan")
+            self.assertEqual(meta["outputs"], [levels_out])
+
+            compare_out = os.path.join(td, "compare.png")
+            meta = self._build(td, "compare", "--compare", "design",
+                               "--out", compare_out)
+            self.assertEqual(len(meta["renders"]), 1)
+            self.assertEqual(meta["renders"][0]["yaw"], "NE")
+            self.assertEqual(meta["renders"][0]["out"], compare_out)
+            self.assertEqual(meta["outputs"], [compare_out])
+
+
 if __name__ == "__main__":
     unittest.main()
