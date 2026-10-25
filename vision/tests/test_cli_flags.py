@@ -727,5 +727,113 @@ class ReviewPaintTests(unittest.TestCase):
             self.assertEqual(meta.get("paint"), "review")
 
 
+class EmptyFrameTests(unittest.TestCase):
+    """Item 8: a frame that paints no scene pixels is measured and called out."""
+
+    SNAPSHOT = str(HERE / "room_ab_library_gallery.json")
+    FAR = ("--eye", "10000,10000,10000", "--look", "10001,10001,10001")
+
+    def test_raster_measures_the_map_before_the_caption(self):
+        stack = vision._stack()
+        sc = vision.scene_mod.Scene({(0, 0, 0): "minecraft:stone"}, stack)
+        cam = vision.raster.Camera(yaw="NE", px_per_block=16)
+        _img, plain = vision.raster.render(sc, cam, paint="material")
+        _img2, captioned = vision.raster.render(sc, cam, paint="material",
+                                                caption="a caption panel")
+        self.assertGreater(plain["painted_px"], 0)
+        self.assertGreater(plain["painted_fraction"], 0.0)
+        self.assertFalse(plain["empty_frame"])
+        # the caption panel is not scene pixels: it must not change the count
+        self.assertEqual(plain["painted_px"], captioned["painted_px"])
+
+        _blank, empty = vision.raster.render(vision.scene_mod.Scene({}, stack), cam)
+        self.assertEqual(empty["painted_px"], 0)
+        self.assertEqual(empty["painted_fraction"], 0.0)
+        self.assertTrue(empty["empty_frame"])
+
+    def _build(self, td, tag, *extra):
+        jp = os.path.join(td, f"{tag}.json")
+        out = os.path.join(td, f"{tag}.png")
+        run = subprocess.run([sys.executable, str(ROOT / "vision.py"), "build",
+                              "--script", MODULE, "--site-snapshot", self.SNAPSHOT,
+                              *extra, "--json", jp, "--out", out],
+                             capture_output=True, text=True, cwd=td, timeout=600)
+        self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+        with open(jp) as fh:
+            return json.load(fh)["meta"], out, run
+
+    def _empty_lines(self, run):
+        return [line for line in run.stdout.splitlines() if "(empty frame)" in line]
+
+    @unittest.skipUnless(os.path.isdir(REGION) and os.path.exists(MODULE),
+                         "the game tree / gallery module is not available")
+    def test_cli_normal_and_empty_build(self):
+        with tempfile.TemporaryDirectory() as td:
+            meta, out, run = self._build(td, "norm")
+            self.assertTrue(os.path.exists(out))
+            self.assertGreater(meta["painted_px"], 0)
+            self.assertGreater(meta["painted_fraction"], 0.0)
+            self.assertFalse(meta["empty_frame"])
+            self.assertEqual(meta["renders"][0]["painted_px"], meta["painted_px"])
+            self.assertFalse(meta["renders"][0]["empty_frame"])
+            self.assertEqual(self._empty_lines(run), [])
+
+            meta, out, run = self._build(td, "far", *self.FAR)
+            self.assertTrue(os.path.exists(out), "the empty PNG must still be written")
+            self.assertEqual(meta["painted_px"], 0)
+            self.assertEqual(meta["painted_fraction"], 0.0)
+            self.assertTrue(meta["empty_frame"])
+            self.assertTrue(meta["renders"][0]["empty_frame"])
+            lines = self._empty_lines(run)
+            self.assertEqual(len(lines), 1, run.stdout)
+            self.assertIn("eye (10000, 10000, 10000)", lines[0])
+            self.assertIn("anchor (-119, 119, 313)", lines[0])
+            self.assertIn(lines[0], meta["warnings"])
+
+    @unittest.skipUnless(os.path.isdir(REGION) and os.path.exists(MODULE),
+                         "the game tree / gallery module is not available")
+    def test_cli_levels_aggregate_their_tiles(self):
+        with tempfile.TemporaryDirectory() as td:
+            meta, _out, run = self._build(td, "levels", "--levels")
+            self.assertEqual(meta["tiles"], 8)
+            self.assertGreater(meta["painted_px"], 0)
+            self.assertFalse(meta["empty_frame"])
+            self.assertEqual(meta["renders"][0]["painted_px"], meta["painted_px"])
+            self.assertFalse(meta["renders"][0]["empty_frame"])
+            self.assertEqual(self._empty_lines(run), [])
+
+            # a zoom box holding no design level selects no tile: blank sheet
+            meta, _out, run = self._build(td, "none", "--levels",
+                                          "--zoom", "0,20,0,10,22,10")
+            self.assertEqual(meta["tiles"], 0)
+            self.assertEqual(meta["painted_px"], 0)
+            self.assertTrue(meta["empty_frame"])
+            self.assertEqual(meta["renders"][0]["yaw"], "plan")
+            lines = self._empty_lines(run)
+            self.assertEqual(len(lines), 1, run.stdout)
+
+    @unittest.skipUnless(os.path.isdir(REGION) and os.path.exists(MODULE),
+                         "the game tree / gallery module is not available")
+    def test_cli_compare_aggregates_its_panels(self):
+        with tempfile.TemporaryDirectory() as td:
+            meta, _out, run = self._build(td, "cmp", "--compare", "world")
+            self.assertGreater(meta["painted_px"], 0)
+            self.assertFalse(meta["empty_frame"])
+            self.assertEqual(meta["painted_px"],
+                             sum(p["painted_px"] for p in meta["panels"]))
+            self.assertTrue(all(not p["empty_frame"] for p in meta["panels"]))
+            self.assertEqual(self._empty_lines(run), [])
+
+            meta, _out, run = self._build(td, "cmp0", "--compare", "world",
+                                          *self.FAR)
+            self.assertEqual(meta["painted_px"], 0)
+            self.assertEqual(meta["painted_fraction"], 0.0)
+            self.assertTrue(meta["empty_frame"])
+            self.assertTrue(all(p["empty_frame"] for p in meta["panels"]))
+            lines = self._empty_lines(run)
+            self.assertEqual(len(lines), 1, run.stdout)
+            self.assertIn(lines[0], meta["warnings"])
+
+
 if __name__ == "__main__":
     unittest.main()

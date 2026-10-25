@@ -715,7 +715,9 @@ def render(scene, cam: Camera, paint: str = "material", ss: int = 1, scale: floa
     blocks = scene.blocks
     if not blocks:
         img = Image.new("RGBA", (64, 64), (24, 24, 28, 255))
-        return img, {"view_cells": 0, "w": 64, "h": 64}
+        return img, {"view_cells": 0, "w": 64, "h": 64,
+                     "painted_px": 0, "painted_fraction": 0.0,
+                     "empty_frame": True}
 
     # the renderer's own copy of the camera at this run's scale — an explicit
     # Camera wins over the scene's stored yaw, and a free camera stays free
@@ -776,7 +778,9 @@ def render(scene, cam: Camera, paint: str = "material", ss: int = 1, scale: floa
                     frame_pts.append((x, y, z))
     if not frame_pts:
         img = Image.new("RGBA", (64, 64), (24, 24, 28, 255))
-        return img, {"view_cells": 0, "w": 64, "h": 64}
+        return img, {"view_cells": 0, "w": 64, "h": 64,
+                     "painted_px": 0, "painted_fraction": 0.0,
+                     "empty_frame": True}
     uvs = [cam.ortho_uv(p) for p in frame_pts]
     u_lo, u_hi = min(q[0] for q in uvs), max(q[0] for q in uvs)
     v_lo, v_hi = min(q[1] for q in uvs), max(q[1] for q in uvs)
@@ -1009,10 +1013,19 @@ def render(scene, cam: Camera, paint: str = "material", ss: int = 1, scale: floa
     out = canvas.to_pil()
     if ss > 1:
         out = out.resize((max(1, W // ss), max(1, H // ss)), Image.Resampling.LANCZOS)
+    # painted pixels are measured on the map itself, before the caption/legend
+    # panel: the panel's text and swatches are not scene pixels, and calling an
+    # empty frame painted because its caption drew would hide the failure
+    map_px = np.asarray(out.convert("RGBA"))
+    bg = np.array((24, 24, 28), np.uint8)
+    painted = int(np.any(map_px[..., :3] != bg, axis=-1).sum())
+    painted_fraction = painted / float(max(1, out.width * out.height))
     if caption or legend_key:
         out = annotate(out, caption, legend_key)
     meta = {"view_cells": len(cells), "w": out.width, "h": out.height,
-            "yaw": cam.yaw, "projection": cam.name(), "paint": paint, **drawmeta}
+            "yaw": cam.yaw, "projection": cam.name(), "paint": paint,
+            "painted_px": painted, "painted_fraction": painted_fraction,
+            "empty_frame": painted == 0 or painted_fraction < 1e-6, **drawmeta}
     if is_free:
         # the free camera's own parameters, so render.json can be read without
         # decoding the caption; the eye's own cell is reported, never hidden

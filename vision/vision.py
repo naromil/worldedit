@@ -491,6 +491,30 @@ def _review_warnings(args, existing) -> list:
     return []
 
 
+def _empty_frame_warning(args, anchor) -> str:
+    """-> the one line an empty frame earns: likely causes, then the values.
+
+    A PNG that is pure background is a real answer the tool must not ship
+    silently: the eye may be in design coordinates, the cut may have dropped
+    every cell, the detail frame may point elsewhere, or the design may be
+    empty. The chosen camera values are printed so the mistake is checkable.
+    """
+    message = ("warning: the render painted no scene pixels (empty frame) — check "
+               "--eye/--look are world coordinates (world = design + anchor), the "
+               "--only/--slice level, the --zoom/--focus frame, or whether the "
+               "design is empty")
+    detail = []
+    if getattr(args, "eye", None) is not None:
+        detail.append(f"eye {_vec(args.eye)}, look {_vec(args.look)}")
+    if anchor:
+        detail.append(f"anchor {tuple(anchor)}")
+    elif getattr(args, "eye", None) is not None:
+        detail.append("no site anchor: world = design")
+    if detail:
+        message += " (" + "; ".join(detail) + ")"
+    return message
+
+
 def _camera(args, yaw: str, anchor):
     """-> the camera this render draws with (PRD §5.1: there are two cameras).
 
@@ -622,7 +646,10 @@ def _compare(args, sc, existing, stack, anchor, label, flagged, diff, site_label
     for p in panels:
         sheet.paste(p["img"], (x, 0))
         p["rect"] = {"x": x, "y": 0, "w": p["img"].width, "h": p["img"].height,
-                     "label": f"{p['name']} — {gloss[p['name']]}"}
+                     "label": f"{p['name']} — {gloss[p['name']]}",
+                     "painted_px": p["draw_meta"].get("painted_px", 0),
+                     "painted_fraction": p["draw_meta"].get("painted_fraction", 0.0),
+                     "empty_frame": p["draw_meta"].get("empty_frame", False)}
         dr.text((x + 6, 6), p["rect"]["label"], fill=(240, 240, 245, 255), font=font)
         x += p["img"].width
 
@@ -659,10 +686,20 @@ def _compare(args, sc, existing, stack, anchor, label, flagged, diff, site_label
     else:
         legend = {}
     img = raster.annotate(sheet, caption, legend) if (caption or legend) else sheet
+    # every panel's own count, aggregated: the composite is empty only when no
+    # panel painted anything (one live panel is a composite still worth reading)
+    painted = sum(int(p["draw_meta"].get("painted_px", 0)) for p in panels)
+    painted_fraction = painted / float(max(1, sheet.width * sheet.height))
     meta.update({"caption": caption, "legend": legend, "w": img.width,
-                 "h": img.height, "map_w": sheet.width, "map_h": sheet.height})
+                 "h": img.height, "map_w": sheet.width, "map_h": sheet.height,
+                 "painted_px": painted, "painted_fraction": painted_fraction,
+                 "empty_frame": painted == 0 or painted_fraction < 1e-6})
     if snapshot_info:
         meta["site_snapshot_written"] = snapshot_info["path"]
+    if meta["empty_frame"]:
+        message = _empty_frame_warning(args, anchor)
+        print(message)
+        meta["warnings"] = list(warnings) + [message]
     payload["meta"] = meta
     out = args.out or _auto_out("out", os.path.splitext(label)[0],
                                 f"compare_{args.compare}")
@@ -859,6 +896,17 @@ def cmd_build(args) -> int:
             "painted_px": meta.get("painted_px"),
             "empty_frame": meta.get("empty_frame", False)})
 
+    # one warning per run, not per yaw: the run is empty only when every frame
+    # it wrote painted nothing (the per-image flags stay in meta.renders), and
+    # the PNG/JSON are still written — an empty frame is a finding, not a crash
+    empty = bool(renders) and all(r["empty_frame"] for r in renders)
+    payload["meta"]["empty_frame"] = empty
+    if empty:
+        message = _empty_frame_warning(args, anchor)
+        print(message)
+        warnings.append(message)
+        payload["meta"]["warnings"] = list(warnings)
+
     if args.json:
         payload["meta"]["renders"] = renders
         payload["meta"]["outputs"] = written
@@ -924,24 +972,27 @@ def _levels_sheet(scene, args, stack, drawn, levels=None, edges=False,
         center = ((bx0 + bx1 + 1) / 2.0, (by0 + by1 + 1) / 2.0,
                   (bz0 + bz1 + 1) / 2.0)
 
-    tiles = []
+    tiles, tile_painted = [], []
     for y in levels:
         below = {c: s for c, s in scene.blocks.items() if c[1] < y}
         lvl = scene_mod.Scene({**below, **{c: s for c, s in scene.blocks.items()
                                            if c[1] == y}},
                               scene.stack, ghost=set(below))
-        img, _meta = raster.render(lvl, cam, paint=args.paint, ss=args.ss,
-                                   scale=args.scale, center=center, span=span,
-                                   verdicts=drawn, edges=edges)
+        img, tile_meta = raster.render(lvl, cam, paint=args.paint, ss=args.ss,
+                                       scale=args.scale, center=center, span=span,
+                                       verdicts=drawn, edges=edges)
         tiles.append((y, img))
+        tile_painted.append(int(tile_meta.get("painted_px", 0)))
 
     meta_base = {"view_cells": len(scene.blocks), "levels": levels,
                  "world_levels": ([anchor[1] + y for y in levels]
                                   if anchor else None),
                  "zoom": list(zoom) if zoom else None}
     if not tiles:
+        # no level selected: the sheet is the blank canvas, and that is empty
         return (Image.new("RGBA", (64, 64), (24, 24, 28, 255)),
-                {**meta_base, "tiles": 0})
+                {**meta_base, "tiles": 0, "yaw": "plan", "paint": args.paint,
+                 "painted_px": 0, "painted_fraction": 0.0, "empty_frame": True})
 
     from PIL import ImageDraw
     font = raster.default_font(9)
@@ -965,8 +1016,15 @@ def _levels_sheet(scene, args, stack, drawn, levels=None, edges=False,
         cx, cy = (i % cols) * tw, (i // cols) * th
         dr.text((cx + 4, cy + 3), labels[i], fill=(235, 235, 240, 255), font=font)
         sheet.paste(tile, (cx + 4, cy + lh + 4))
+    # the sheet's own count is the sum of what its tiles painted; the labels and
+    # margins drawn between them are not scene pixels. Empty only if every tile
+    # is empty — one painted level makes the contact sheet worth reading.
+    painted = sum(tile_painted)
+    painted_fraction = painted / float(max(1, sheet.width * sheet.height))
     meta = {**meta_base, "tiles": len(tiles), "yaw": "plan", "paint": args.paint,
-            "w": sheet.width, "h": sheet.height}
+            "w": sheet.width, "h": sheet.height,
+            "painted_px": painted, "painted_fraction": painted_fraction,
+            "empty_frame": painted == 0 or painted_fraction < 1e-6}
     return sheet, meta
 
 
