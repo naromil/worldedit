@@ -193,9 +193,14 @@ def _read_site(region_dir, anchor, box, stack):
 def _load_snapshot(path):
     """-> (anchor, box, {design_cell: state}) from a frozen room snapshot.
 
-    Format: {"origin": [X0,Y0,Z0], "box": [W,H,L], "cells": {"x,y,z": state}} with
+    Format: {"origin": [X0,Y0,Z0], "box": ..., "cells": {"x,y,z": state}} with
     the cells in WORLD coordinates. design = world - origin, the same mapping the
     build scripts use, so the snapshot is read, never re-derived from the live save.
+
+    `box` is the design-space box the outside check uses, in either shape:
+    the legacy 3-int upper extent [W,H,L] (cells must satisfy 0 <= c < W/H/L), or
+    the current 6-int inclusive box [x0,y0,z0,x1,y1,z1] (cells must satisfy
+    x0 <= x <= x1 etc.), which can cover negative design coordinates.
 
     Every malformed input fails as one SystemExit naming this file and the offending
     field. `version` is optional (absent means the legacy shape); `box` is optional
@@ -244,9 +249,19 @@ def _load_snapshot(path):
 
     box = doc.get("box")
     if box is not None:
-        if not (isinstance(box, list) and len(box) == 3
-                and all(is_int(v) and v >= 0 for v in box)):
-            bad("box", f"expected a 3-integer non-negative list [W,H,L], got {box!r}")
+        if not (isinstance(box, list) and all(is_int(v) for v in box)
+                and len(box) in (3, 6)):
+            bad("box", "expected a 3-integer [W,H,L] or 6-integer "
+                       f"[x0,y0,z0,x1,y1,z1] list, got {box!r}")
+        if len(box) == 3:
+            if any(v < 0 for v in box):
+                bad("box", f"expected a 3-integer non-negative list [W,H,L], "
+                           f"got {box!r}")
+        else:
+            x0, y0, z0, x1, y1, z1 = box
+            if x0 > x1 or y0 > y1 or z0 > z1:
+                bad("box", f"6-integer box must have min <= max per axis, "
+                           f"got {box!r}")
         box = tuple(box)
     else:
         box = ()
@@ -278,14 +293,15 @@ def _live_region(args, mod):
 
 
 def _snapshot_box(bounds) -> list:
-    """-> [W, H, L], the design-space box `_load_snapshot`'s outside check wants.
+    """-> [x0,y0,z0,x1,y1,z1], the inclusive design-space box the snapshot covers.
 
-    The loader tests `0 <= design_cell < box` per axis, so the box is the design
-    frame's upper extent (not the full min..max extent of a design that happens to
-    start away from its own origin).
+    The box is min..max per axis, not an upper extent: a design may start away
+    from its own origin or hold negative design coordinates, and an upper extent
+    alone would make those cells look outside their own snapshot. `_load_snapshot`
+    still accepts the legacy 3-int [W,H,L] form for older files.
     """
     (bx0, by0, bz0), (bx1, by1, bz1) = bounds
-    return [max(0, int(bx1)) + 1, max(0, int(by1)) + 1, max(0, int(bz1)) + 1]
+    return [int(bx0), int(by0), int(bz0), int(bx1), int(by1), int(bz1)]
 
 
 def _write_site_snapshot(path: str, anchor, cells: dict, *, region_dir=None,
@@ -361,10 +377,18 @@ def _site(args, sc, stack, mod):
         anchor, snap_box, cells = _load_snapshot(args.site_snapshot)
         full = (f"frozen snapshot {args.site_snapshot} @ {anchor}"
                 + (f" box {snap_box}" if snap_box else ""))
-        outside = [c for c in sc.blocks
-                   if snap_box and not (0 <= c[0] < snap_box[0]
-                                        and 0 <= c[1] < snap_box[1]
-                                        and 0 <= c[2] < snap_box[2])]
+        if len(snap_box) == 6:
+            x0, y0, z0, x1, y1, z1 = snap_box
+            outside = [c for c in sc.blocks
+                       if not (x0 <= c[0] <= x1 and y0 <= c[1] <= y1
+                               and z0 <= c[2] <= z1)]
+        elif len(snap_box) == 3:
+            outside = [c for c in sc.blocks
+                       if not (0 <= c[0] < snap_box[0]
+                               and 0 <= c[1] < snap_box[1]
+                               and 0 <= c[2] < snap_box[2])]
+        else:
+            outside = []
         if outside:
             print(f"warning: {len(outside)} design cells fall outside the frozen "
                   f"snapshot box {snap_box}; they are judged with no world state")

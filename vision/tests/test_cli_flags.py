@@ -55,12 +55,12 @@ class SiteSnapshotWriterTests(unittest.TestCase):
 
             self.assertEqual(written, path)
             self.assertEqual(count, 2)
-            self.assertEqual(box, [3, 2, 3])
+            self.assertEqual(box, [0, 0, 0, 2, 1, 2])
             with open(path) as fh:
                 doc = json.load(fh)
             self.assertEqual(doc["version"], 1)
             self.assertEqual(doc["origin"], [10, 20, 30])
-            self.assertEqual(doc["box"], [3, 2, 3])
+            self.assertEqual(doc["box"], [0, 0, 0, 2, 1, 2])
             self.assertIn("10,20,30", doc["cells"])
             self.assertEqual(doc["cells"]["12,21,32"], "minecraft:dirt")
             self.assertEqual(doc["metadata"]["region_dir"], "/region")
@@ -69,11 +69,45 @@ class SiteSnapshotWriterTests(unittest.TestCase):
             # the loader's own mapping reproduces the live read exactly
             anchor, loaded_box, design = vision._load_snapshot(path)
             self.assertEqual(anchor, (10, 20, 30))
-            self.assertEqual(loaded_box, (3, 2, 3))
+            self.assertEqual(loaded_box, (0, 0, 0, 2, 1, 2))
             self.assertEqual(design, cells)
 
             leftovers = [p for p in os.listdir(td) if ".tmp." in p]
             self.assertEqual(leftovers, [], "atomic write left a temporary file")
+
+    def test_cli_negative_design_box_reloads_without_outside_warning(self):
+        cells = {(-2, 0, 0): "minecraft:stone", (5, 3, 4): "minecraft:dirt"}
+        bounds = ((-2, 0, 0), (5, 3, 4))
+        with tempfile.TemporaryDirectory() as td:
+            module = os.path.join(td, f"neg_design_{os.getpid()}.py")
+            with open(module, "w") as fh:
+                fh.write("class _Build:\n"
+                         "    blocks = {(-2, 0, 0): 'minecraft:stone',\n"
+                         "              (5, 3, 4): 'minecraft:dirt'}\n\n"
+                         "def build():\n"
+                         "    return _Build()\n")
+            snap = os.path.join(td, "neg.json")
+            _path, count, box = vision._write_site_snapshot(
+                snap, (10, 20, 30), cells, design_bounds=bounds)
+            self.assertEqual(box, [-2, 0, 0, 5, 3, 4])
+            self.assertEqual(count, 2)
+
+            run = cli("build", "--script", module, "--site-snapshot", snap,
+                      "--json", os.path.join(td, "neg-out.json"),
+                      "--out", os.path.join(td, "neg-out.png"))
+            self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+            self.assertNotIn("outside the frozen snapshot box", run.stdout)
+            self.assertNotIn("outside the frozen snapshot box", run.stderr)
+            with open(os.path.join(td, "neg-out.json")) as fh:
+                meta = json.load(fh)["meta"]
+            self.assertNotIn("outside the frozen snapshot box",
+                             " ".join(meta["warnings"]))
+            self.assertNotIn("outside the frozen snapshot box", meta["caption"])
+
+            anchor, loaded_box, design = vision._load_snapshot(snap)
+            self.assertEqual(anchor, (10, 20, 30))
+            self.assertEqual(loaded_box, (-2, 0, 0, 5, 3, 4))
+            self.assertEqual(design, cells)
 
     def test_requires_a_live_site(self):
         args = SimpleNamespace(write_site_snapshot="/tmp/x.json", site_snapshot=None)
@@ -143,6 +177,25 @@ class SnapshotLoaderValidationTests(unittest.TestCase):
         self.assertEqual(box, (23, 16, 15))
         self.assertEqual(len(cells), 1296)
         self.assertEqual(cells[(2, 7, 1)], "minecraft:cut_red_sandstone")
+
+    def test_legacy_and_six_int_boxes_both_load(self):
+        with tempfile.TemporaryDirectory() as td:
+            legacy = self._write(td, {"version": 1, "origin": [0, 0, 0],
+                                      "box": [3, 2, 4], "cells": {}}, "legacy.json")
+            self.assertEqual(vision._load_snapshot(legacy)[1], (3, 2, 4))
+            modern = self._write(td, {"version": 1, "origin": [0, 0, 0],
+                                      "box": [-2, 0, -1, 5, 3, 4], "cells": {}},
+                                 "modern.json")
+            self.assertEqual(vision._load_snapshot(modern)[1],
+                             (-2, 0, -1, 5, 3, 4))
+
+    def test_six_int_box_with_inverted_axis_is_rejected(self):
+        with tempfile.TemporaryDirectory() as td:
+            msg = self._error(self._write(
+                td, {"origin": [0, 0, 0], "box": [5, 0, 0, 2, 3, 4],
+                     "cells": {}}, "inverted.json"))
+            self.assertIn("box", msg)
+            self.assertIn("min <= max", msg)
 
     def test_malformed_json(self):
         with tempfile.TemporaryDirectory() as td:
