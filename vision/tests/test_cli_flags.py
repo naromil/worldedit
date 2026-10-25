@@ -451,5 +451,104 @@ class LevelsZoomTests(unittest.TestCase):
             self.assertIn("contains no design level", res.stdout)
 
 
+class LevelCutValidationTests(unittest.TestCase):
+    """Item 9: a no-op cut warns and still draws; exclusive cuts are refused."""
+
+    ANCHOR = (-119, 119, 313)
+    SNAPSHOT = str(HERE / "room_ab_library_gallery.json")
+
+    def _warnings(self, anchor, **kw):
+        args = SimpleNamespace(only_=None, slice_=None)
+        for key, value in kw.items():
+            setattr(args, key, value)
+        sc = SimpleNamespace(blocks={(0, y, 0): "minecraft:stone"
+                                     for y in (7, 8, 10, 14)})
+        return vision._level_cut_warnings(args, sc, anchor)
+
+    def test_messages(self):
+        self.assertEqual(
+            self._warnings(self.ANCHOR, only_=99),
+            ["warning: --only design y=99 is outside the design's levels 7..14 "
+             "(world 126..133); no cell at that level will draw"])
+        self.assertIn("(world = design)", self._warnings(None, only_=6)[0])
+        self.assertEqual(self._warnings(self.ANCHOR, only_=7), [])
+        self.assertEqual(self._warnings(self.ANCHOR, only_=14), [])
+        low = self._warnings(self.ANCHOR, slice_=6)
+        self.assertEqual(len(low), 1)
+        self.assertIn("below the design's lowest level 7", low[0])
+        self.assertIn("clips every design cell", low[0])
+        high = self._warnings(self.ANCHOR, slice_=14)
+        self.assertEqual(len(high), 1)
+        self.assertIn("clips nothing", high[0])
+        self.assertEqual(self._warnings(self.ANCHOR, slice_=13), [])
+        self.assertEqual(self._warnings(self.ANCHOR), [])
+
+    def _run(self, td, *args):
+        return subprocess.run([sys.executable, str(ROOT / "vision.py"), *args],
+                              capture_output=True, text=True, cwd=td, timeout=600)
+
+    @unittest.skipUnless(os.path.isdir(REGION) and os.path.exists(MODULE),
+                         "the game tree / gallery module is not available")
+    def test_cli_noop_cuts_warn_and_still_write(self):
+        with tempfile.TemporaryDirectory() as td:
+            cases = (("only", ("--only", "y=99"), "no cell at that level will draw"),
+                     ("slice-high", ("--slice", "y=99"), "clips nothing"),
+                     ("slice-low", ("--slice", "y=-5"), "clips every design cell"))
+            for tag, cut, text in cases:
+                png = os.path.join(td, f"{tag}.png")
+                jp = os.path.join(td, f"{tag}.json")
+                run = self._run(td, "build", "--script", MODULE,
+                                "--site-snapshot", self.SNAPSHOT, *cut,
+                                "--json", jp, "--out", png)
+                self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+                self.assertTrue(os.path.exists(png))
+                lines = [line for line in run.stdout.splitlines()
+                         if line.startswith("warning:")]
+                self.assertEqual(len(lines), 1, run.stdout)
+                self.assertIn(text, lines[0])
+                with open(jp) as fh:
+                    meta = json.load(fh)["meta"]
+                self.assertEqual(meta["warnings"], lines)
+
+    @unittest.skipUnless(os.path.isdir(REGION) and os.path.exists(MODULE),
+                         "the game tree / gallery module is not available")
+    def test_cli_valid_cuts_stay_silent(self):
+        with tempfile.TemporaryDirectory() as td:
+            for tag, extra in (("only", ("--only", "y=9")),
+                               ("slice", ("--slice", "y=9")),
+                               ("levels", ("--levels",))):
+                jp = os.path.join(td, f"{tag}.json")
+                run = self._run(td, "build", "--script", MODULE,
+                                "--site-snapshot", self.SNAPSHOT, *extra,
+                                "--json", jp, "--out", os.path.join(td, f"{tag}.png"))
+                self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+                self.assertNotIn("warning:", run.stdout)
+                with open(jp) as fh:
+                    self.assertEqual(json.load(fh)["meta"]["warnings"], [])
+
+    @unittest.skipUnless(os.path.isdir(REGION) and os.path.exists(MODULE),
+                         "the game tree / gallery module is not available")
+    def test_cli_exclusive_cuts_are_refused(self):
+        with tempfile.TemporaryDirectory() as td:
+            cases = (
+                (("--levels", "--only", "y=9"),
+                 "--levels is a contact sheet: drop --only/--slice"),
+                (("--levels", "--slice", "y=9"),
+                 "--levels is a contact sheet: drop --only/--slice"),
+                (("--only", "y=9", "--slice", "y=9"),
+                 "pick one cut: --only y=N or --slice y=N"),
+            )
+            for i, (cut, message) in enumerate(cases):
+                png = os.path.join(td, f"no{i}.png")
+                jp = os.path.join(td, f"no{i}.json")
+                run = self._run(td, "build", "--script", MODULE,
+                                "--site-snapshot", self.SNAPSHOT, *cut,
+                                "--json", jp, "--out", png)
+                self.assertNotEqual(run.returncode, 0, run.stdout + run.stderr)
+                self.assertIn(message, run.stderr)
+                self.assertFalse(os.path.exists(png))
+                self.assertFalse(os.path.exists(jp))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -435,6 +435,42 @@ def _detail_frame_warnings(args, zoom, anchor) -> list:
             f"to look inside"]
 
 
+def _level_cut_warnings(args, sc, anchor) -> list:
+    """-> warnings for `--only`/`--slice` cuts that leave nothing to look at.
+
+    Both flags take *design* y. A level outside the design's own range draws no
+    cell, and a slice below the lowest level or at/above the highest changes
+    nothing; each is a no-op the picture alone cannot explain, so name it once
+    before drawing (never fatally — the PNG is still written).
+    """
+    levels = sorted({c[1] for c in sc.blocks})
+    if not levels:
+        return []
+    lo, hi = levels[0], levels[-1]
+
+    world = (f"world {anchor[1] + lo}..{anchor[1] + hi}" if anchor
+             else "world = design")
+    warnings = []
+    only = getattr(args, "only_", None)
+    if only is not None and not lo <= only <= hi:
+        warnings.append(
+            f"warning: --only design y={only} is outside the design's levels "
+            f"{lo}..{hi} ({world}); no cell at that level will draw")
+    slice_ = getattr(args, "slice_", None)
+    if slice_ is not None:
+        if slice_ < lo:
+            warnings.append(
+                f"warning: --slice design y={slice_} is below the design's lowest "
+                f"level {lo} ({_level_world_text(lo, anchor)}); it clips every "
+                f"design cell, so nothing will draw")
+        elif slice_ >= hi:
+            warnings.append(
+                f"warning: --slice design y={slice_} is at or above the design's "
+                f"highest level {hi} ({_level_world_text(hi, anchor)}); it clips "
+                f"nothing")
+    return warnings
+
+
 def _camera(args, yaw: str, anchor):
     """-> the camera this render draws with (PRD §5.1: there are two cameras).
 
@@ -622,6 +658,13 @@ def _compare(args, sc, existing, stack, anchor, label, flagged, diff, site_label
 
 
 def cmd_build(args) -> int:
+    # a contact sheet already draws every level, and one render takes one cut:
+    # stacking the view-cut flags would silently honour just one of them, so
+    # refuse before loading assets rather than write a picture that lies
+    if args.levels and (args.only_ is not None or args.slice_ is not None):
+        raise SystemExit("--levels is a contact sheet: drop --only/--slice")
+    if args.only_ is not None and args.slice_ is not None:
+        raise SystemExit("pick one cut: --only y=N or --slice y=N")
     # Defaults for a *render* (PRD A9): 16 px/block so a cube's side faces are a
     # readable 8 px, and ss=2 so every edge is antialiased. A detail view wants
     # more: 32 px/block (PRD §5.3 reading furniture and stairs). Explicit flags —
@@ -653,6 +696,7 @@ def cmd_build(args) -> int:
     snapshot_info = _write_snapshot_if_requested(args, sc, mod, anchor, existing)
     warnings = _coordinate_space_warnings(args, sc, anchor)
     warnings += _detail_frame_warnings(args, zoom, anchor)
+    warnings += _level_cut_warnings(args, sc, anchor)
     for warning in warnings:
         print(warning)
     by0 = sc.bounds()[0][1]
