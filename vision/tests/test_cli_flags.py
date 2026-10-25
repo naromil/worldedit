@@ -232,25 +232,39 @@ class EyeCoordinateGuardTests(unittest.TestCase):
                           "--json", os.path.join(td, f"{cmd}.json"),
                           *(["--out", os.path.join(td, "bad.png")] if cmd == "build" else []))
                 self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
-                self.assertEqual(
-                    sum(1 for line in run.stdout.splitlines()
-                        if line.startswith("warning:")), 1, run.stdout)
+                lines = [line for line in run.stdout.splitlines()
+                         if line.startswith("warning:")]
+                self.assertTrue(lines[0].startswith(
+                    "warning: --eye (74, 17.6, 25) and --look"), run.stdout)
+                # build also renders: this is the 3-black-frames case, so the
+                # empty-frame warning is a second, independent warning; cells
+                # writes no image and so has only the coordinate guard
+                self.assertEqual(len(lines), 2 if cmd == "build" else 1, run.stdout)
+                if cmd == "build":
+                    self.assertIn("painted no scene pixels (empty frame)", lines[1])
                 with open(os.path.join(td, f"{cmd}.json")) as fh:
-                    warnings = json.load(fh)["meta"]["warnings"]
-                self.assertEqual(len(warnings), 1)
+                    meta = json.load(fh)["meta"]
+                self.assertEqual(meta["warnings"], lines)
+                if cmd == "build":
+                    self.assertTrue(meta["empty_frame"])
 
-            # --compare takes the same guard, once for the composite
+            # --compare takes the same guard, once for the composite, and its
+            # empty frame earns the same second warning
             run = cli("build", "--script", MODULE, "--site-snapshot", snapshot,
                       "--compare", "design", "--eye", "74,17.6,25",
                       "--look", "91,16.5,27",
                       "--json", os.path.join(td, "cmp.json"),
                       "--out", os.path.join(td, "cmp.png"))
             self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
-            self.assertEqual(
-                sum(1 for line in run.stdout.splitlines()
-                    if line.startswith("warning:")), 1, run.stdout)
+            lines = [line for line in run.stdout.splitlines()
+                     if line.startswith("warning:")]
+            self.assertTrue(lines[0].startswith("warning: --eye"), run.stdout)
+            self.assertEqual(len(lines), 2, run.stdout)
+            self.assertIn("painted no scene pixels (empty frame)", lines[1])
             with open(os.path.join(td, "cmp.json")) as fh:
-                self.assertEqual(len(json.load(fh)["meta"]["warnings"]), 1)
+                meta = json.load(fh)["meta"]
+            self.assertEqual(meta["warnings"], lines)
+            self.assertTrue(meta["empty_frame"])
 
             # an eye inside the gallery's world box says nothing
             run = cli("build", "--script", MODULE, "--site-snapshot", snapshot,
@@ -491,10 +505,12 @@ class LevelCutValidationTests(unittest.TestCase):
                          "the game tree / gallery module is not available")
     def test_cli_noop_cuts_warn_and_still_write(self):
         with tempfile.TemporaryDirectory() as td:
-            cases = (("only", ("--only", "y=99"), "no cell at that level will draw"),
-                     ("slice-high", ("--slice", "y=99"), "clips nothing"),
-                     ("slice-low", ("--slice", "y=-5"), "clips every design cell"))
-            for tag, cut, text in cases:
+            cases = (("only", ("--only", "y=99"),
+                      "no cell at that level will draw", False),
+                     ("slice-high", ("--slice", "y=99"), "clips nothing", False),
+                     ("slice-low", ("--slice", "y=-5"),
+                      "clips every design cell", True))
+            for tag, cut, text, empty in cases:
                 png = os.path.join(td, f"{tag}.png")
                 jp = os.path.join(td, f"{tag}.json")
                 run = self._run(td, "build", "--script", MODULE,
@@ -504,11 +520,16 @@ class LevelCutValidationTests(unittest.TestCase):
                 self.assertTrue(os.path.exists(png))
                 lines = [line for line in run.stdout.splitlines()
                          if line.startswith("warning:")]
-                self.assertEqual(len(lines), 1, run.stdout)
-                self.assertIn(text, lines[0])
+                # a slice below every cell leaves an empty frame, which earns
+                # its own warning; the two cuts that still paint pixels keep one
+                self.assertEqual(len(lines), 2 if empty else 1, run.stdout)
+                self.assertTrue(any(text in line for line in lines), run.stdout)
                 with open(jp) as fh:
                     meta = json.load(fh)["meta"]
                 self.assertEqual(meta["warnings"], lines)
+                self.assertEqual(meta["empty_frame"], empty)
+                if empty:
+                    self.assertIn("painted no scene pixels (empty frame)", lines[1])
 
     @unittest.skipUnless(os.path.isdir(REGION) and os.path.exists(MODULE),
                          "the game tree / gallery module is not available")
