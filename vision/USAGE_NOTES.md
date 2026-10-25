@@ -179,3 +179,24 @@ python3 vision/vision.py build --script builds/othplein_fitout.py --only y=16 \
 Renders referenced above live in `vision/out/oth_*.png`; the fit-out itself and its own notes
 are in `~/Tools/worldedit/builds/othplein_design/` (`PICK_UP_HERE.md`, `FITOUT.md`,
 `design.json`).
+
+---
+
+## Implemented 2026-10-25
+
+The ten usability fixes in this series, and where each one now lives:
+
+1. **Freeze the world read** — `--write-site-snapshot FROZEN.json` writes the live site read in the shape `--site-snapshot` loads (origin/box/cells + the design bounds), and `meta.site_snapshot_written` names the file. `build` and `cells` both accept it.
+2. **Snapshot validation** — `--site-snapshot` input is checked before use: invalid JSON, a missing or ill-typed `origin`, a negative `box`, a malformed/integer-less cell key, an empty state and a `version` newer than this loader all raise a `SystemExit` naming the file and the field.
+3. **Eye outside the design** — `--eye/--look` are world coordinates; when they land outside the design's world box (expanded by 2 blocks) one stdout warning names the box and the anchor, is stored in `meta.warnings`, and the PNG is still written.
+4. **Eye inside the detail frame** — when the free camera stands inside a `--zoom`/`--focus` box, one warning says the foreground is clipped/blurred and points at `--slice`/`--only`; same exit-0, `meta.warnings` rule.
+5. **World y beside design y** — `--only`/`--slice` stay design-space cuts, but the caption says `(world y=N)` (or `(world = design)` with no site) and `meta.only`/`meta.slice` are `{"design": N, "world": M|null}`.
+6. **`--levels` honours `--zoom`/`--focus`** — the contact sheet draws only the design levels inside the box's y range, `meta.levels`/`meta.world_levels` say which, and a box holding no level writes the blank sheet plus a warning.
+7. **`--paint review`** — the fit-out view: the world is drawn opaque, dimmed (0.55×) and desaturated (0.5), the design keeps its material textures with a 1-px `REVIEW_HIGHLIGHT = (255, 210, 90)` rim; `meta.legend` is exactly world/design, `--ghost off` is overridden with a warning when a site exists, and a no-site run warns that there is no world to review against.
+8. **Empty-frame guard** — `raster.render` reports `painted_px`/`painted_fraction` measured on the map *before* caption/legend annotation, plus `empty_frame`; `build` warns once when every written frame painted nothing (PNG/JSON still written). `--levels` sums its tiles' counts (empty only if every tile is empty); `--compare` sums its panels, puts each panel's count in `meta.panels`, and warns only when every panel is empty.
+9. **Cut validation** — `--only y=N` outside the design's levels, and `--slice y=N` below the lowest / at-or-above the highest, warn before rendering (exit 0, in `meta.warnings`). `--levels` with `--only`/`--slice`, and `--only` with `--slice`, exit non-zero before writing any PNG or JSON.
+10. **Per-render JSON ledger** — `--yaw all --json` stores `meta.renders` with one `{yaw, out, w, h, map_w, map_h, view_cells, painted_px, empty_frame}` per written image and `meta.outputs` with every path; `--levels` writes one entry with yaw `plan`, `--compare` one with the camera's yaw, and the top-level `meta.yaw` still names the last render for compatibility.
+
+Regression coverage lives in `tests/test_cli_flags.py`; the gates are
+`python3 -m unittest tests.test_cli_flags`, `python3 acceptance.py` and
+`python3 check_vision.py`.

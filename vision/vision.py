@@ -30,6 +30,26 @@ There are two cameras (PRD §5.1). The five fixed yaw views are orthographic and
 stay the default; `--eye/--look/--fov` is a free perspective camera in world
 coordinates for looking *inside* a build. `--compare` puts 2 or 3 views of the
 same camera side by side in one PNG.
+
+`--paint review` is the fit-out view: the site's world is drawn opaque, dimmed
+and desaturated, while the design keeps its own material textures and a 1-px
+accent rim, so what the paste adds inside the finished building is readable at
+one glance (its key is `meta.legend` = world/design).
+
+View cuts: `--only y=N` draws one design level (the level below ghosted),
+`--slice y=N` clips everything above it, and `--levels` is one plan tile per
+level, honouring `--zoom`/`--focus`. `--only` and `--slice` take design y; their
+no-op/empty cases warn before the PNG (exit 0), their world y is in the sidecar,
+and the two are mutually exclusive — neither may be combined with `--levels`;
+those conflicts exit non-zero before anything is written.
+
+The `--json` sidecar's `meta` carries the view facts (`yaw`, `yaws`, `warnings`,
+`only`/`slice` as design+world y, `legend`), the measured frame (`painted_px`,
+`painted_fraction`, `empty_frame`), and the render ledger: `renders` has one
+entry per written image (`yaw`, `out`, `w`, `h`, `map_w`, `map_h`, `view_cells`,
+`painted_px`, `empty_frame`) and `outputs` lists every written path. `--yaw all`
+writes one entry per yaw; `--levels` and `--compare` write one. The top-level
+`yaw` still names the last render, for compatibility.
 """
 from __future__ import annotations
 
@@ -1379,9 +1399,13 @@ def _add_render(p):
                         "(auto: on for material, off for verdict/state and plan)")
     p.add_argument("--arrows", action="store_true", help="annotate facing/axis cells")
     p.add_argument("--only", dest="only_", type=_level, default=None, metavar="y=N",
-                   help="one storey: level y=N with the level below ghosted")
+                   help="one storey: design level y=N with the level below "
+                        "ghosted; warns when the design has no cell there; not "
+                        "with --levels or --slice")
     p.add_argument("--slice", dest="slice_", type=_level, default=None, metavar="y=N",
-                   help="clip everything above y=N (see inside a room)")
+                   help="clip everything above design y=N (see inside a room); "
+                        "warns when it clips every design cell or nothing; not "
+                        "with --levels or --only")
     p.add_argument("--yaw", choices=raster.YAW_PRESETS + ("all",), default="NE",
                    help="camera yaw; 'all' writes NE, NW, SE and SW")
     p.add_argument("--pitch", type=float, default=None,
@@ -1436,8 +1460,14 @@ def main(argv=None) -> int:
     b = sub.add_parser("build", help="render a design")
     _add_source(b); _add_site(b); _add_render(b)
     b.add_argument("--levels", action="store_true",
-                   help="one plan tile per level, tiled into one PNG")
-    b.add_argument("--json", default=None)
+                   help="one plan tile per level, tiled into one PNG; --zoom/"
+                        "--focus select the levels it draws (and exclude --only/"
+                        "--slice)")
+    b.add_argument("--json", default=None,
+                   help="render sidecar: counts and per-cell verdicts plus meta "
+                        "(warnings, legend, only/slice design+world y, "
+                        "painted_px/painted_fraction/empty_frame, and the "
+                        "renders/outputs ledger of every written PNG)")
     b.add_argument("--out", default=None)
     b.set_defaults(fn=cmd_build)
 
