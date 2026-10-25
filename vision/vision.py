@@ -34,7 +34,9 @@ same camera side by side in one PNG.
 `--paint review` is the fit-out view: the site's world is drawn opaque, dimmed
 and desaturated, while the design keeps its own material textures and a 1-px
 accent rim, so what the paste adds inside the finished building is readable at
-one glance (its key is `meta.legend` = world/design).
+one glance (its key is `meta.legend` = world/design). The rim is the design
+marker, so review forces it on even when `--edges off` is passed, warning that
+it overrode the request.
 
 View cuts: `--only y=N` draws one design level (the level below ghosted),
 `--slice y=N` clips everything above it, and `--levels` is one plan tile per
@@ -534,14 +536,19 @@ def _review_warnings(args, existing) -> list:
     """
     if getattr(args, "paint", None) != "review":
         return []
+    warnings = []
     if not existing:
-        return ["warning: --paint review has no world to review against: no "
-                "site anchors the design (pass --site/--site-snapshot/--script), "
-                "so only the design is drawn"]
-    if getattr(args, "ghost", None) == "off":
-        return ["warning: --paint review draws the world opaque and overrode "
-                "--ghost off"]
-    return []
+        warnings.append(
+            "warning: --paint review has no world to review against: no "
+            "site anchors the design (pass --site/--site-snapshot/--script), "
+            "so only the design is drawn")
+    elif getattr(args, "ghost", None) == "off":
+        warnings.append("warning: --paint review draws the world opaque and "
+                        "overrode --ghost off")
+    if getattr(args, "edges", None) == "off":
+        warnings.append("warning: --paint review forces its design rim on and "
+                        "overrode --edges off")
+    return warnings
 
 
 def _empty_frame_warning(args, anchor) -> str:
@@ -1196,14 +1203,18 @@ def _edges_on(args, yaw: str) -> bool:
     auto = on for a material volume read and for review (its rim is the design
     marker), off for the verdict/state diagrams (those are flat by design) and
     off in plan view, where a cube's top face already tiles into a legible grid
-    and a rim per cell would just stripe it.
+    and a rim per cell would just stripe it. Review forces it on even when
+    `--edges off` is given, because the rim is what marks the design; the CLI
+    warns that it overrode the request.
     """
+    if args.paint == "review":
+        # the accent rim is review's design marker, not an edge finish: it is
+        # forced on even when --edges off asks otherwise (with a warning)
+        return True
     if args.edges == "on":
         return True
     if args.edges == "off":
         return False
-    if args.paint == "review":
-        return True               # the accent rim is review's design marker
     return args.paint == "material" and yaw != "plan"
 
 
@@ -1430,7 +1441,8 @@ def _add_render(p):
                         "four opaque categories (match/differs/missing/extra); "
                         "review = a fit-out inside the finished building: the "
                         "world opaque, dim and desaturated, the design in its "
-                        "own textures with an accent rim")
+                        "own textures with an accent rim that is always drawn "
+                        "(it overrides --edges off, with a warning)")
     p.add_argument("--ghost", choices=("existing", "off"), default="existing",
                    help="draw the site's blocks behind the design, or not")
     p.add_argument("--compare", choices=tuple(COMPARE_PANELS), default=None,
@@ -1442,7 +1454,9 @@ def _add_render(p):
     p.add_argument("--edges", choices=("auto", "on", "off"), default="auto",
                    help="darken each face's own 1-px outline so a mass of "
                         "same-material blocks reads as separate volumes "
-                        "(auto: on for material, off for verdict/state and plan)")
+                        "(auto: on for material and review, off for verdict/"
+                        "state and plan; review forces it on even if off is "
+                        "given, and warns)")
     p.add_argument("--arrows", action="store_true", help="annotate facing/axis cells")
     p.add_argument("--only", dest="only_", type=_level, default=None, metavar="y=N",
                    help="one storey: design level y=N with the level below "

@@ -841,6 +841,27 @@ class ReviewPaintTests(unittest.TestCase):
 
     @unittest.skipUnless(os.path.isdir(REGION) and os.path.exists(MODULE),
                          "the game tree / gallery module is not available")
+    def test_cli_review_edges_off_still_rims_and_warns(self):
+        import numpy as np
+        from PIL import Image
+        with tempfile.TemporaryDirectory() as td:
+            meta, out, run = self._build(td, "edges-off", "--paint", "review",
+                                         "--edges", "off", "--ss", "1")
+            self.assertEqual(len(meta["warnings"]), 1)
+            self.assertIn("overrode --edges off", meta["warnings"][0])
+            lines = [line for line in run.stdout.splitlines()
+                     if line.startswith("warning:")]
+            self.assertEqual(lines, meta["warnings"])
+            self.assertIn("edges=on", meta["caption"])
+            with Image.open(out) as img:
+                arr = np.asarray(img.convert("RGBA"))[:meta["map_h"],
+                                                      :meta["map_w"]]
+            exact = np.all(arr[..., :3] == np.array((255, 210, 90)), axis=-1)
+            self.assertGreater(int(exact.sum()), 100,
+                               "review dropped its rim under --edges off")
+
+    @unittest.skipUnless(os.path.isdir(REGION) and os.path.exists(MODULE),
+                         "the game tree / gallery module is not available")
     def test_cli_review_ghost_off_still_draws_the_world_and_warns(self):
         import numpy as np
         from PIL import Image
