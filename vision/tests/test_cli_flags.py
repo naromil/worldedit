@@ -778,9 +778,6 @@ class ReviewPaintTests(unittest.TestCase):
             meta, out, _run = self._build(td, "review", "--paint", "review")
             with Image.open(out) as img:
                 review = np.asarray(img.convert("RGBA"))
-            map_px = review[:meta["map_h"], :meta["map_w"]]
-            self.assertTrue((map_px[..., 3] == 255).all(),
-                            "review left translucent pixels in the map")
             self.assertEqual(meta["paint"], "review")
             self.assertEqual(set(meta["legend"]), {"world", "design"})
             self.assertIn("n/a (review draws the world opaque)", meta["caption"])
@@ -798,6 +795,49 @@ class ReviewPaintTests(unittest.TestCase):
             exact = np.all(accent[..., :3] == np.array((255, 210, 90)), axis=-1)
             self.assertGreater(int(exact.sum()), 100,
                                "no REVIEW_HIGHLIGHT rim pixels in the map")
+
+    def test_review_ghost_is_opaque_not_blended(self):
+        """A white tile makes ghost compositing measurable, not just plausible.
+
+        The canvas is opaque, so checking the PNG's alpha channel cannot tell an
+        opaque ghost from an alpha-blended one. Here the same single ghost cell is
+        drawn twice over the background with Tex.sample patched to solid white:
+        material's 0.45 ghost blends halfway to the background, review's opaque
+        world must land clearly closer to white.
+        """
+        import numpy as np
+        from unittest import mock
+        stack = vision._stack()
+        # `minecraft:stone` resolves to four identical cuboids in this pack, so
+        # a ghosted stone cell composites four 0.45 layers and reads *lighter*
+        # than one opaque dim layer; smooth_stone is a single cuboid, which is
+        # what makes one alpha blend vs one opaque layer measurable.
+        sc = vision.scene_mod.Scene({(0, 0, 0): "minecraft:smooth_stone"}, stack,
+                                    ghost={(0, 0, 0)})
+        cam = vision.raster.Camera(yaw="plan", px_per_block=16)
+
+        def white_sample(self, *args, **kwargs):
+            return np.full((16, 16, 4), 255, np.uint8)
+
+        frame = {"ss": 1, "scale": 1.0, "center": (0.5, 0.5, 0.5), "span": 3.0}
+        with mock.patch.object(vision.raster.tex_mod.Tex, "sample", white_sample):
+            mat_img, _mat_meta = vision.raster.render(sc, cam, paint="material",
+                                                      **frame)
+            rev_img, _rev_meta = vision.raster.render(sc, cam, paint="review",
+                                                      **frame)
+        mid = (mat_img.width // 2, mat_img.height // 2)
+        mat_px = mat_img.getpixel(mid)
+        rev_px = rev_img.getpixel(mid)
+        bg = (24, 24, 28)
+
+        def distance(px):
+            return sum(abs(px[i] - bg[i]) for i in range(3))
+
+        self.assertGreater(distance(rev_px), distance(mat_px) + 20,
+                           f"review {rev_px} is not clearly more opaque than the "
+                           f"material ghost {mat_px}")
+        self.assertEqual(rev_px[3], 255)
+        self.assertLess(mat_px[3], 255)
 
     @unittest.skipUnless(os.path.isdir(REGION) and os.path.exists(MODULE),
                          "the game tree / gallery module is not available")
