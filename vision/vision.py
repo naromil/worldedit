@@ -646,7 +646,14 @@ def _compare(args, sc, existing, stack, anchor, label, flagged, diff, site_label
         union: dict = {}
         for p in panels:
             union.update(p["scene"].blocks)
-        center, span = _compare_frame(cam, union)
+        # the cut is part of the view, so the shared frame must be built from
+        # the cells it keeps, not from everything the panels hold — otherwise
+        # the composite would still be scaled for geometry no panel draws.
+        # --only and --slice are mutually exclusive (cmd_build rejects both).
+        cut_y = args.only_ if args.only_ is not None else args.slice_
+        kept = (union if cut_y is None else
+                {c: s for c, s in union.items() if c[1] <= cut_y})
+        center, span = _compare_frame(cam, kept or union)
 
     for p in panels:
         paint = p["paint"]
@@ -655,7 +662,8 @@ def _compare(args, sc, existing, stack, anchor, label, flagged, diff, site_label
                  if paint == "verdict" else None)
         p["img"], p["draw_meta"] = raster.render(
             p["scene"], cam, paint=paint, ss=args.ss, scale=args.scale,
-            center=center, span=span, verdicts=kinds, edges=edges)
+            center=center, span=span, verdicts=kinds, edges=edges,
+            only_y=args.only_, slice_y=args.slice_)
 
     sheet = Image.new("RGBA",
                       (sum(p["img"].width for p in panels),

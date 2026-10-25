@@ -403,6 +403,42 @@ class DesignWorldYTests(unittest.TestCase):
             self.assertEqual(meta["only"], {"design": 9, "world": 128})
             self.assertIn("design y=9 (world y=128)", meta["caption"])
 
+            # the cut is drawn, not merely recorded: the same composite without
+            # it has other pixels and another painted count
+            run = cli("build", "--script", MODULE, "--site-snapshot", snapshot,
+                      "--compare", "design",
+                      "--json", os.path.join(td, "cmp_all.json"),
+                      "--out", os.path.join(td, "cmp_all.png"))
+            self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+            with open(os.path.join(td, "cmp_all.json")) as fh:
+                whole = json.load(fh)["meta"]
+            self.assertNotEqual(meta["painted_px"], whole["painted_px"])
+            import numpy as np
+            from PIL import Image
+            with Image.open(os.path.join(td, "cmp.png")) as img:
+                cut_map = np.asarray(img.convert("RGBA"))[:meta["map_h"],
+                                                          :meta["map_w"]]
+            with Image.open(os.path.join(td, "cmp_all.png")) as img:
+                whole_map = np.asarray(img.convert("RGBA"))[:whole["map_h"],
+                                                            :whole["map_w"]]
+            self.assertTrue(cut_map.shape != whole_map.shape
+                            or bool((cut_map != whole_map).any()),
+                            "the compare cut changed no map pixel")
+
+            # a cut that keeps nothing is still a valid composite: empty frame,
+            # warning, PNG written, exit 0
+            run = cli("build", "--script", MODULE, "--site-snapshot", snapshot,
+                      "--compare", "design", "--only", "y=-99",
+                      "--json", os.path.join(td, "cmp_empty.json"),
+                      "--out", os.path.join(td, "cmp_empty.png"))
+            self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+            self.assertIn("painted no scene pixels (empty frame)", run.stdout)
+            self.assertTrue(os.path.exists(os.path.join(td, "cmp_empty.png")))
+            with open(os.path.join(td, "cmp_empty.json")) as fh:
+                empty = json.load(fh)["meta"]
+            self.assertTrue(empty["empty_frame"])
+            self.assertEqual(empty["painted_px"], 0)
+
             run = cli("build", "--schem", GALLERY, "--only", "y=9",
                       "--json", os.path.join(td, "ns.json"),
                       "--out", os.path.join(td, "ns.png"))
