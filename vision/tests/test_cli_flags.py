@@ -778,6 +778,11 @@ class ReviewPaintTests(unittest.TestCase):
             meta, out, _run = self._build(td, "review", "--paint", "review")
             with Image.open(out) as img:
                 review = np.asarray(img.convert("RGBA"))
+            map_px = review[:meta["map_h"], :meta["map_w"]]
+            # Canvas.blit writes the blended source alpha, so a ghost left at
+            # 0.45 would show up here: review's whole map must be opaque
+            self.assertTrue((map_px[..., 3] == 255).all(),
+                            "review left translucent pixels in the map")
             self.assertEqual(meta["paint"], "review")
             self.assertEqual(set(meta["legend"]), {"world", "design"})
             self.assertIn("n/a (review draws the world opaque)", meta["caption"])
@@ -797,13 +802,14 @@ class ReviewPaintTests(unittest.TestCase):
                                "no REVIEW_HIGHLIGHT rim pixels in the map")
 
     def test_review_ghost_is_opaque_not_blended(self):
-        """A white tile makes ghost compositing measurable, not just plausible.
+        """Isolate one ghost cell's alpha blend with a solid white tile.
 
-        The canvas is opaque, so checking the PNG's alpha channel cannot tell an
-        opaque ghost from an alpha-blended one. Here the same single ghost cell is
-        drawn twice over the background with Tex.sample patched to solid white:
-        material's 0.45 ghost blends halfway to the background, review's opaque
-        world must land clearly closer to white.
+        `Canvas.blit` writes the blended source alpha, so a translucent ghost
+        leaves alpha below 255 in the map — the whole-map alpha check in the CLI
+        test catches any such pixel. This test isolates one ghost: the same cell
+        is drawn twice over the background with Tex.sample patched to solid
+        white, material's 0.45 ghost blends toward the background, review's
+        opaque world lands clearly closer to white, and their alphas differ.
         """
         import numpy as np
         from unittest import mock
