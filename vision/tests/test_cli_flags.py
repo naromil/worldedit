@@ -190,5 +190,78 @@ class SnapshotLoaderValidationTests(unittest.TestCase):
             self.assertIn("<root>", self._error(self._write(td, [1, 2, 3], "d.json")))
 
 
+class EyeCoordinateGuardTests(unittest.TestCase):
+    """Item 3: the free camera outside the design's world box is called out once."""
+
+    BOUNDS = ((0, 7, 0), (22, 14, 14))
+    ANCHOR = (-119, 119, 313)
+
+    def _warnings(self, eye, look):
+        args = SimpleNamespace(eye=eye, look=look)
+        return vision._coordinate_space_warnings(args, _Scene(self.BOUNDS), self.ANCHOR)
+
+    def test_design_coordinates_warn_once(self):
+        warnings = self._warnings((74, 17.6, 25), (91, 16.5, 27))
+        self.assertEqual(len(warnings), 1)
+        msg = warnings[0]
+        self.assertTrue(msg.startswith("warning: --eye (74, 17.6, 25) and --look"))
+        self.assertIn("outside the design's world box", msg)
+        self.assertIn("WORLD coordinates", msg)
+        self.assertIn("add (-119, 119, 313)", msg)
+
+    def test_inside_the_world_box_is_silent(self):
+        self.assertEqual(self._warnings((-110, 127, 320), (-104, 127, 324)), [])
+
+    def test_two_block_tolerance(self):
+        # design x 0..22 + anchor = -119..-97; expanded by 2 -> -121..-95
+        self.assertEqual(self._warnings((-121, 124, 311), (-95, 135, 329)), [])
+        self.assertEqual(len(self._warnings((-122, 124, 311), (-95, 135, 329))), 1)
+
+    def test_no_eye_no_warning(self):
+        self.assertEqual(self._warnings(None, None), [])
+
+    @unittest.skipUnless(os.path.isdir(REGION) and os.path.exists(MODULE)
+                         and os.path.exists(str(HERE / "room_ab_library_gallery.json")),
+                         "the game tree / gallery module is not available")
+    def test_reproduced_field_report(self):
+        snapshot = str(HERE / "room_ab_library_gallery.json")
+        with tempfile.TemporaryDirectory() as td:
+            for cmd in ("build", "cells"):
+                run = cli(cmd, "--script", MODULE, "--site-snapshot", snapshot,
+                          "--eye", "74,17.6,25", "--look", "91,16.5,27",
+                          "--json", os.path.join(td, f"{cmd}.json"),
+                          *(["--out", os.path.join(td, "bad.png")] if cmd == "build" else []))
+                self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+                self.assertEqual(
+                    sum(1 for line in run.stdout.splitlines()
+                        if line.startswith("warning:")), 1, run.stdout)
+                with open(os.path.join(td, f"{cmd}.json")) as fh:
+                    warnings = json.load(fh)["meta"]["warnings"]
+                self.assertEqual(len(warnings), 1)
+
+            # --compare takes the same guard, once for the composite
+            run = cli("build", "--script", MODULE, "--site-snapshot", snapshot,
+                      "--compare", "design", "--eye", "74,17.6,25",
+                      "--look", "91,16.5,27",
+                      "--json", os.path.join(td, "cmp.json"),
+                      "--out", os.path.join(td, "cmp.png"))
+            self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+            self.assertEqual(
+                sum(1 for line in run.stdout.splitlines()
+                    if line.startswith("warning:")), 1, run.stdout)
+            with open(os.path.join(td, "cmp.json")) as fh:
+                self.assertEqual(len(json.load(fh)["meta"]["warnings"]), 1)
+
+            # an eye inside the gallery's world box says nothing
+            run = cli("build", "--script", MODULE, "--site-snapshot", snapshot,
+                      "--eye", "-110,127,320", "--look", "-104,127,324",
+                      "--json", os.path.join(td, "ok.json"),
+                      "--out", os.path.join(td, "ok.png"))
+            self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+            self.assertNotIn("warning:", run.stdout)
+            with open(os.path.join(td, "ok.json")) as fh:
+                self.assertEqual(json.load(fh)["meta"]["warnings"], [])
+
+
 if __name__ == "__main__":
     unittest.main()

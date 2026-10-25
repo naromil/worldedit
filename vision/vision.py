@@ -367,6 +367,41 @@ def _site(args, sc, stack, mod):
     return None, {}, "none", "none"
 
 
+def _coordinate_space_warnings(args, sc, anchor) -> list:
+    """-> one warning when the free camera stands outside the design's world box.
+
+    `--eye`/`--look` are world coordinates while `--zoom`/`--only`/`--focus` are
+    design coordinates, and the two differ by the anchor. Passing design numbers
+    to the free camera is the field report's most expensive mistake (three black
+    frames), so say so once, before the render, naming the world box and the
+    anchor — never once per yaw, and never fatally.
+    """
+    if getattr(args, "eye", None) is None or getattr(args, "look", None) is None:
+        return []
+    (bx0, by0, bz0), (bx1, by1, bz1) = sc.bounds()
+    ax, ay, az = anchor if anchor else (0, 0, 0)
+    lo = (ax + bx0 - 2, ay + by0 - 2, az + bz0 - 2)
+    hi = (ax + bx1 + 2, ay + by1 + 2, az + bz1 + 2)
+
+    def outside(point):
+        return not all(lo[i] <= point[i] <= hi[i] for i in range(3))
+
+    bad = [name for name, point in (("--eye", args.eye), ("--look", args.look))
+           if outside(point)]
+    if not bad:
+        return []
+    who = " and ".join(f"{name} {_vec(getattr(args, 'eye' if name == '--eye' else 'look'))}"
+                       for name in bad)
+    verb = "is" if len(bad) == 1 else "are"
+    box_text = (f"x {lo[0]}..{hi[0]}, y {lo[1]}..{hi[1]}, z {lo[2]}..{hi[2]}")
+    anchor_text = f"({ax}, {ay}, {az})" if anchor else "none (the design has no site)"
+    hint = (f"; if you passed design coordinates, add {anchor_text}"
+            if anchor else "")
+    return [f"warning: {who} {verb} outside the design's world box {box_text} "
+            f"(design bounds + anchor {anchor_text}, expanded by 2 blocks); "
+            f"--eye/--look are WORLD coordinates (world = design + anchor){hint}"]
+
+
 def _camera(args, yaw: str, anchor):
     """-> the camera this render draws with (PRD §5.1: there are two cameras).
 
@@ -443,7 +478,7 @@ def _compare_frame(cam, blocks):
 
 
 def _compare(args, sc, existing, stack, anchor, label, flagged, diff, site_label,
-             site_full, zoom, edges, snapshot_info=None):
+             site_full, zoom, edges, snapshot_info=None, warnings=()):
     """`--compare`: one composite PNG of 2 or 3 panels, one camera and one scale.
 
     The panels are `world` (the site as it stands), `design` (the design, over the
@@ -510,6 +545,7 @@ def _compare(args, sc, existing, stack, anchor, label, flagged, diff, site_label
     meta.update({"label": label, "site": site_full, "yaws": [cam.yaw],
                  "compare": args.compare,
                  "panels": [p["rect"] for p in panels],
+                 "warnings": list(warnings),
                  "asset_sources": stack.source_names})
     payload = verdict_mod.render_json(
         sc.blocks, existing, flagged, meta, stack=stack, compare=bool(existing),
@@ -583,6 +619,9 @@ def cmd_build(args) -> int:
     sc, label, mod = _load_design(args, stack)
     anchor, existing, site_label, site_full = _site(args, sc, stack, mod)
     snapshot_info = _write_snapshot_if_requested(args, sc, mod, anchor, existing)
+    warnings = _coordinate_space_warnings(args, sc, anchor)
+    for warning in warnings:
+        print(warning)
     by0 = sc.bounds()[0][1]
     compare = bool(existing)
     flagged = verdict_mod.verdicts(sc.blocks, existing, stack=stack, base_y=by0,
@@ -604,7 +643,7 @@ def cmd_build(args) -> int:
             raise SystemExit("--compare is one composite: drop --yaw all")
         return _compare(args, sc, existing, stack, anchor, label, flagged, diff,
                         site_label, site_full, zoom, _edges_on(args, args.yaw),
-                        snapshot_info=snapshot_info)
+                        snapshot_info=snapshot_info, warnings=warnings)
 
     if diff is not None:
         composite = scene_mod.Scene({**{c: s for c, s in existing.items()
@@ -672,6 +711,7 @@ def cmd_build(args) -> int:
                      "w": img.width, "h": img.height,
                      "map_w": map_w, "map_h": map_h,
                      "yaws": yaws, "site": site_full,
+                     "warnings": list(warnings),
                      "asset_sources": stack.source_names})
         if snapshot_info:
             meta["site_snapshot_written"] = snapshot_info["path"]
@@ -767,11 +807,15 @@ def cmd_cells(args) -> int:
     sc, label, mod = _load_design(args, stack)
     anchor, existing, _site_short, site_full = _site(args, sc, stack, mod)
     snapshot_info = _write_snapshot_if_requested(args, sc, mod, anchor, existing)
+    warnings = _coordinate_space_warnings(args, sc, anchor)
+    for warning in warnings:
+        print(warning)
     by0 = sc.bounds()[0][1]
     compare = bool(existing)
     flagged = verdict_mod.verdicts(sc.blocks, existing, stack=stack, base_y=by0,
                                    compare=compare)
-    meta = {"label": label, "site": site_full, "view_cells": len(sc.blocks)}
+    meta = {"label": label, "site": site_full, "view_cells": len(sc.blocks),
+            "warnings": list(warnings)}
     if snapshot_info:
         meta["site_snapshot_written"] = snapshot_info["path"]
     payload = verdict_mod.render_json(sc.blocks, existing, flagged, meta, stack=stack,
@@ -1035,6 +1079,21 @@ def _add_site(p):
     p.add_argument("--site-type", choices=("origin",), default="origin")
 
 
+def _add_eye_look(p):
+    """The free camera's two world-space points.
+
+    `cells` takes them too though it writes no image: the coordinate-space guard is
+    about the flags, and the field report hit the mistake before the render existed.
+    """
+    p.add_argument("--eye", type=_xyz, default=None, metavar="x,y,z",
+                   help="free perspective camera: where to stand, in world "
+                        "coordinates (the frame --site's X Y Z are in; floats "
+                        "allowed, so you can stand between blocks)")
+    p.add_argument("--look", type=_xyz, default=None, metavar="x,y,z",
+                   help="free perspective camera: the point to aim at, in world "
+                        "coordinates (with --eye)")
+
+
 def _add_render(p):
     """Paint, camera and view flags (PRD §5.1, §5.3, §5.4)."""
     p.add_argument("--paint", choices=("material", "verdict", "state", "diff"),
@@ -1064,13 +1123,7 @@ def _add_render(p):
                    help="camera yaw; 'all' writes NE, NW, SE and SW")
     p.add_argument("--pitch", type=float, default=None,
                    help="camera elevation in degrees (default: isometric 35.264)")
-    p.add_argument("--eye", type=_xyz, default=None, metavar="x,y,z",
-                   help="free perspective camera: where to stand, in world "
-                        "coordinates (the frame --site's X Y Z are in; floats "
-                        "allowed, so you can stand between blocks)")
-    p.add_argument("--look", type=_xyz, default=None, metavar="x,y,z",
-                   help="free perspective camera: the point to aim at, in world "
-                        "coordinates (with --eye)")
+    _add_eye_look(p)
     p.add_argument("--fov", type=float, default=70.0, metavar="DEG",
                    help="free camera: the frame's vertical field of view — the "
                         "lens (default 70; narrow is a long lens)")
@@ -1117,7 +1170,7 @@ def main(argv=None) -> int:
     b.set_defaults(fn=cmd_build)
 
     c = sub.add_parser("cells", help="the verdict table, no image")
-    _add_source(c); _add_site(c)
+    _add_source(c); _add_site(c); _add_eye_look(c)
     c.add_argument("--json", default=None)
     c.set_defaults(fn=cmd_cells)
 
