@@ -1,0 +1,17 @@
+# bytecode
+__pycache__/
+
+# WorldEdit CLI: gradle output and the runtime dir bin/wecli pins its CWD to
+cli/build/
+cli/.gradle/
+run/
+
+# render scratch (regenerable from builds/ + vision/)
+out/
+builds/**/*.png
+
+# world data copied out of a save (large, re-read from the save when needed)
+*.mca
+
+# agent round briefs / logs
+.supervision/

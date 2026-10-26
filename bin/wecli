@@ -1,0 +1,11 @@
+#!/bin/sh
+# wecli — run the WorldEdit CLI from this tree's single workdir.
+#
+# WorldEdit CLI resolves its data/config dir relative to the CWD: launched from
+# anywhere else it silently recreates a fresh ~2 MB worldedit/ cache plus logs/
+# in that directory (that is where ~/worldedit and ~/Tools/mc-build/worldedit
+# came from). This wrapper pins the CWD to run/ so there is exactly one cache.
+set -e
+ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+cd "$ROOT/run"
+exec "$ROOT/cli/build/install/wecli/bin/wecli" "$@"

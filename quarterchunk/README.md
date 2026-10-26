@@ -1,0 +1,89 @@
+# quarterchunk — the QC Unit rules, executable
+
+Lives at `~/Tools/worldedit/quarterchunk/`: the Quarterchunk toolchain is part of the worldedit
+build tree, because the surveyors import `worldscan` from the parent directory and `qcmodel`'s
+output is written by the parent's `schemgen.py`. The parent `README.md` describes that tree.
+
+`qcmodel.py` is an independent Python port of the Quarterchunk (QC) Unit block rules that
+`~/Projects/QCSimple` implements in Java. It exists so a QC building can be reasoned about,
+measured and generated outside the JavaFX app.
+
+## Verify it first (it is the whole point)
+
+```bash
+cd ~/Tools/worldedit/quarterchunk && python3 verify_golden.py
+# PASS: 7254 / 7254 blocks identical to QCSimple's golden export baseline
+```
+
+`verify_golden.py` rebuilds QCSimple's own test fixture and compares every block against
+`~/Projects/QCSimple/src/test/resources/golden/unit-export-baseline.txt` — the app's
+checked-in golden file. A failure means this port drifted from the Java contract, not that
+the baseline is wrong.
+
+Ground truth also cross-checked against the app's recorded smoke test: one isolated unit
+exports as a **13x13x13** structure of **750 blocks** in **6 palette entries**.
+
+## Use it
+
+```python
+import sys; sys.path.insert(0, "/home/naromil/Tools/worldedit/quarterchunk")
+import qcmodel as Q
+
+lay = Q.Layout()
+lay.add(0, 1, 0, Q.QCUnit(walls=("east",), gates=("east",)))   # unit at dx 0, layer 1, dz 0
+lay.add(1, 1, 0, Q.QCUnit(walls=("west",), gates=("west",)))   # its east neighbour shares a gate
+
+blocks = Q.export(lay)          # {(x, y, z): "minecraft:polished_deepslate", ...}
+```
+
+* Layer keys are the **editor layer numbers** (`>= 1`) used by QCCore; the export writes a unit
+  at layer `dy` with its origin at `8*dy` on the Y axis. QCSimple's own golden dump uses the same
+  convention.
+* `Q.QCUnit(walls=("east","south"), gates=("south",))` — flags per horizontal side
+  (`north`, `east`, `south`, `west`).
+* `Q.export(lay, palette)` overrides roles: `framework`, `row`, `column`, `wall`, `floor`,
+  `innerWall`, `gate`, `outerWall`, `innerColumn`. A structure role set to `None` switches that
+  component off (`isEmpty()` in the Java); a byte map (`[[[...]]]`, index `[x][y][z]`, `0` = place)
+  replaces the built-in default structure.
+* The block map is **sparse** — gaps are absent keys, never air — which is what Create's
+  schematicannon wants. Rebase it by the minimum corner to get file coordinates.
+
+## Reading existing buildings out of the world
+
+The surveyors are read-only (they only read `.mca` region files) and take the same box plus the
+lattice residue `<ax> <ay> <az>` of the complex being read:
+
+```bash
+R="…/saves/Above and Beyond/region"
+python3 cityscan.py  "$R" -200 -64 248 376 -64 180 --dump /tmp/city.pickle   # coarse per-level census
+python3 qcsurvey.py  "$R" -192 -152 280 328 -57 -6 0 0 0                     # palette by position class
+python3 qcanalyse.py storeys|layout|edges|lights|windows|skin|roads|slice|section "$R" <x0> <x1> <z0> <z1> <y0> <y1> <ax> <ay> <az>
+```
+
+* `storeys` — a cell map per level (`R` room, `#` partial, `.` empty, `_` paved, `o` low).
+* `layout` — how many of each cell's four sides are walled, and whether it carries a gate
+  (`g`); streets read as runs of `0/1`, buildings as `3/4`.
+* `edges` — per shared side: `wall` / `gate` (a floor-level passage; a window does not count) /
+  `entry` / `open`, plus the dominant block and the wall's depth.
+* `slice` — block-resolution horizontal slices at local y 1 and 4, plus the measured **wall
+  depth and free-interior width** over every room cell in the box. This is the mode that settles
+  "how thick is a wall / how wide is the free space"; it samples *off* the centre line, because
+  doors and windows are centred by convention.
+* `section` — one vertical cross-section through the cells (local x -3..11, y -2..10): the facade
+  in profile, showing wall thickness, the floor/ceiling slab and the decoration's real depth.
+* `lights`, `windows`, `skin`, `roads` — the placement rules, by offset inside the cell.
+* `qcsurvey.py` — the full palette of a box split into floor / ceiling / walls / interior /
+  skin, which is the fastest way to copy a building's style.
+
+Findings from the user's Othplein world, and the house-style rules they imply, are written up
+in the `quarterchunk-buildings` skill under `references/conventions.md`.
+
+## Not implemented yet
+
+* Writing `.schem` / `.nbt`. When that is needed, feed the block map into
+  `~/Tools/worldedit/schemgen.py` (`save_structure(..., include_air=False)` for the cannon,
+  `save(..., volume=...)` for WorldEdit) — see the `minecraft-schematic-builder` skill.
+* Block **states**: the components emit a bare block id (`minecraft:spruce_log`), exactly like
+  `NBTGenerator.convertToBlockTag`, so the game's default state applies (`axis=y` for a log is
+  the default, so columns look right; stairs would not rotate). States have to be attached
+  deliberately at build time.

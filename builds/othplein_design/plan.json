@@ -1,0 +1,874 @@
+{
+"-15,9,36": [
+"STATE",
+"counter"
+],
+"-14,9,36": [
+"STATE",
+"passage"
+],
+"-13,9,36": [
+"STATE",
+"cell"
+],
+"-15,9,37": [
+"STATE",
+"office"
+],
+"-13,9,37": [
+"STATE",
+"lift"
+],
+"-15,10,36": [
+"STATE",
+"counter"
+],
+"-14,10,36": [
+"STATE",
+"passage"
+],
+"-13,10,36": [
+"STATE",
+"office"
+],
+"-15,10,37": [
+"STATE",
+"office"
+],
+"-13,10,37": [
+"STATE",
+"lift"
+],
+"-15,11,36": [
+"STATE",
+"counter"
+],
+"-14,11,36": [
+"STATE",
+"passage"
+],
+"-13,11,36": [
+"STATE",
+"office"
+],
+"-15,11,37": [
+"STATE",
+"canteen"
+],
+"-13,11,37": [
+"STATE",
+"lift"
+],
+"-15,12,36": [
+"STATE",
+"counter"
+],
+"-14,12,36": [
+"STATE",
+"passage"
+],
+"-13,12,36": [
+"STATE",
+"strong"
+],
+"-15,12,37": [
+"STATE",
+"office"
+],
+"-13,12,37": [
+"STATE",
+"lift"
+],
+"-15,13,36": [
+"STATE",
+"board"
+],
+"-14,13,36": [
+"STATE",
+"passage"
+],
+"-13,13,36": [
+"STATE",
+"office"
+],
+"-15,13,37": [
+"STATE",
+"cell"
+],
+"-13,13,37": [
+"STATE",
+"lift"
+],
+"-15,14,36": [
+"STATE",
+"board"
+],
+"-14,14,36": [
+"STATE",
+"passage"
+],
+"-13,14,36": [
+"STATE",
+"lib"
+],
+"-15,14,37": [
+"STATE",
+"store"
+],
+"-13,14,37": [
+"STATE",
+"lift"
+],
+"-15,7,33": [
+"TECH",
+"workshop"
+],
+"-14,7,33": [
+"TECH",
+"machine"
+],
+"-15,8,33": [
+"TECH",
+"lab"
+],
+"-14,8,33": [
+"TECH",
+"store"
+],
+"-15,9,33": [
+"TECH",
+"lab"
+],
+"-14,9,33": [
+"TECH",
+"machine"
+],
+"-15,10,33": [
+"TECH",
+"machine"
+],
+"-14,10,33": [
+"TECH",
+"store"
+],
+"-15,11,33": [
+"TECH",
+"office"
+],
+"-14,11,33": [
+"TECH",
+"lib"
+],
+"-16,12,34": [
+"TECH",
+"pumps"
+],
+"-15,12,34": [
+"TECH",
+"pumps"
+],
+"-14,12,34": [
+"TECH",
+"store"
+],
+"-15,13,33": [
+"TECH",
+"machine"
+],
+"-14,13,33": [
+"TECH",
+"store"
+],
+"-15,14,33": [
+"TECH",
+"store"
+],
+"-14,14,33": [
+"TECH",
+"passage"
+],
+"-23,7,43": [
+"ARMY",
+"watch"
+],
+"-23,7,44": [
+"ARMY",
+"arm"
+],
+"-24,8,43": [
+"ARMY",
+"bunk"
+],
+"-23,8,43": [
+"ARMY",
+"office"
+],
+"-23,8,44": [
+"ARMY",
+"store"
+],
+"-23,8,45": [
+"ARMY",
+"bunk"
+],
+"-21,9,41": [
+"ARMY",
+"arm"
+],
+"-20,9,41": [
+"ARMY",
+"watch"
+],
+"-22,9,42": [
+"ARMY",
+"office"
+],
+"-24,9,43": [
+"ARMY",
+"store"
+],
+"-23,9,43": [
+"ARMY",
+"arm"
+],
+"-24,9,44": [
+"ARMY",
+"passage"
+],
+"-23,9,44": [
+"ARMY",
+"bunk"
+],
+"-24,9,45": [
+"ARMY",
+"arm"
+],
+"-22,9,45": [
+"ARMY",
+"canteen"
+],
+"-21,10,41": [
+"ARMY",
+"office"
+],
+"-24,10,42": [
+"ARMY",
+"bunk"
+],
+"-24,10,43": [
+"ARMY",
+"store"
+],
+"-24,10,44": [
+"ARMY",
+"passage"
+],
+"-24,10,45": [
+"ARMY",
+"arm"
+],
+"-22,10,45": [
+"ARMY",
+"board"
+],
+"-24,11,43": [
+"ARMY",
+"store"
+],
+"-24,11,44": [
+"ARMY",
+"passage"
+],
+"-24,11,45": [
+"ARMY",
+"arm"
+],
+"-22,11,45": [
+"ARMY",
+"office"
+],
+"-20,11,45": [
+"ARMY",
+"board"
+],
+"-24,12,42": [
+"ARMY",
+"office"
+],
+"-24,12,43": [
+"ARMY",
+"store"
+],
+"-24,12,44": [
+"ARMY",
+"passage"
+],
+"-24,12,45": [
+"ARMY",
+"arm"
+],
+"-24,13,42": [
+"ARMY",
+"office"
+],
+"-21,13,42": [
+"ARMY",
+"watch"
+],
+"-20,13,42": [
+"ARMY",
+"watch"
+],
+"-24,13,43": [
+"ARMY",
+"passage"
+],
+"-23,13,43": [
+"ARMY",
+"arm"
+],
+"-20,13,43": [
+"ARMY",
+"office"
+],
+"-23,13,44": [
+"ARMY",
+"store"
+],
+"-22,13,45": [
+"ARMY",
+"bunk"
+],
+"-20,13,45": [
+"ARMY",
+"store"
+],
+"-24,14,42": [
+"ARMY",
+"watch"
+],
+"-24,14,43": [
+"ARMY",
+"passage"
+],
+"-23,14,43": [
+"ARMY",
+"arm"
+],
+"-23,14,44": [
+"ARMY",
+"bunk"
+],
+"-22,14,45": [
+"ARMY",
+"store"
+],
+"-20,14,45": [
+"ARMY",
+"watch"
+],
+"-17,8,40": [
+"STATION",
+"office"
+],
+"-17,8,41": [
+"STATION",
+"store"
+],
+"-18,9,39": [
+"STATION",
+"counter"
+],
+"-17,9,39": [
+"STATION",
+"office"
+],
+"-16,9,39": [
+"GARDEN",
+"garden"
+],
+"-18,9,40": [
+"STATION",
+"wait"
+],
+"-19,9,41": [
+"STATION",
+"wait"
+],
+"-18,9,41": [
+"STATION",
+"office"
+],
+"-17,9,41": [
+"STATION",
+"store"
+],
+"-19,9,42": [
+"STATION",
+"office"
+],
+"-18,9,42": [
+"STATION",
+"wait"
+],
+"-18,10,39": [
+"STATION",
+"wait"
+],
+"-17,10,39": [
+"STATION",
+"office"
+],
+"-16,10,39": [
+"GARDEN",
+"garden"
+],
+"-18,10,40": [
+"STATION",
+"office"
+],
+"-17,10,40": [
+"STATION",
+"lib"
+],
+"-16,10,40": [
+"GARDEN",
+"store"
+],
+"-18,10,41": [
+"STATION",
+"office"
+],
+"-17,10,41": [
+"STATION",
+"wait"
+],
+"-16,10,41": [
+"GARDEN",
+"passage"
+],
+"-18,11,39": [
+"STATION",
+"wait"
+],
+"-17,11,39": [
+"STATION",
+"wait"
+],
+"-18,11,40": [
+"STATION",
+"canteen"
+],
+"-17,11,40": [
+"STATION",
+"office"
+],
+"-18,11,41": [
+"STATION",
+"store"
+],
+"-17,11,41": [
+"STATION",
+"counter"
+],
+"-18,11,43": [
+"STATION",
+"office"
+],
+"-17,11,43": [
+"STATION",
+"office"
+],
+"-18,11,44": [
+"STATION",
+"store"
+],
+"-18,12,39": [
+"STATION",
+"passage"
+],
+"-17,12,39": [
+"STATION",
+"counter"
+],
+"-18,12,40": [
+"STATION",
+"office"
+],
+"-17,12,40": [
+"STATION",
+"store"
+],
+"-18,12,41": [
+"STATION",
+"wait"
+],
+"-17,12,41": [
+"STATION",
+"store"
+],
+"-17,12,43": [
+"STATION",
+"planter"
+],
+"-16,12,43": [
+"GARDEN",
+"passage"
+],
+"-17,12,44": [
+"STATION",
+"passage"
+],
+"-16,12,44": [
+"GARDEN",
+"passage"
+],
+"-19,13,42": [
+"STATION",
+"wait"
+],
+"-18,13,42": [
+"STATION",
+"office"
+],
+"-19,13,43": [
+"STATION",
+"store"
+],
+"-18,13,43": [
+"STATION",
+"store"
+],
+"-16,13,43": [
+"ACADEMY",
+"desks"
+],
+"-16,13,44": [
+"ACADEMY",
+"workshop"
+],
+"-19,14,42": [
+"STATION",
+"board"
+],
+"-18,14,42": [
+"STATION",
+"wait"
+],
+"-14,7,39": [
+"GARDEN",
+"garden"
+],
+"-13,7,39": [
+"GARDEN",
+"garden"
+],
+"-13,7,40": [
+"GARDEN",
+"passage"
+],
+"-14,7,41": [
+"GARDEN",
+"garden"
+],
+"-13,7,41": [
+"GARDEN",
+"store"
+],
+"-14,8,39": [
+"GARDEN",
+"garden"
+],
+"-13,8,39": [
+"GARDEN",
+"garden"
+],
+"-13,8,40": [
+"GARDEN",
+"passage"
+],
+"-14,8,41": [
+"GARDEN",
+"garden"
+],
+"-13,8,41": [
+"GARDEN",
+"store"
+],
+"-15,9,39": [
+"GARDEN",
+"garden"
+],
+"-14,9,39": [
+"GARDEN",
+"garden"
+],
+"-13,9,39": [
+"GARDEN",
+"garden"
+],
+"-14,9,40": [
+"GARDEN",
+"passage"
+],
+"-14,9,41": [
+"GARDEN",
+"garden"
+],
+"-15,9,42": [
+"GARDEN",
+"garden"
+],
+"-14,9,42": [
+"GARDEN",
+"passage"
+],
+"-13,9,42": [
+"GARDEN",
+"office"
+],
+"-14,9,43": [
+"GARDEN",
+"passage"
+],
+"-13,9,43": [
+"GARDEN",
+"store"
+],
+"-14,9,44": [
+"GARDEN",
+"garden"
+],
+"-13,9,44": [
+"GARDEN",
+"garden"
+],
+"-15,10,41": [
+"GARDEN",
+"garden"
+],
+"-14,10,41": [
+"GARDEN",
+"garden"
+],
+"-15,10,42": [
+"GARDEN",
+"garden"
+],
+"-14,10,42": [
+"GARDEN",
+"passage"
+],
+"-13,10,42": [
+"GARDEN",
+"garden"
+],
+"-14,10,43": [
+"GARDEN",
+"garden"
+],
+"-13,10,43": [
+"GARDEN",
+"store"
+],
+"-15,11,40": [
+"GARDEN",
+"planter"
+],
+"-15,11,41": [
+"GARDEN",
+"planter"
+],
+"-15,11,42": [
+"GARDEN",
+"planter"
+],
+"-15,12,40": [
+"UNDER",
+"store"
+],
+"-14,12,40": [
+"UNDER",
+"passage"
+],
+"-15,12,43": [
+"UNDER",
+"store"
+],
+"-14,12,43": [
+"UNDER",
+"passage"
+],
+"-13,12,43": [
+"UNDER",
+"store"
+],
+"-15,12,44": [
+"GARDEN",
+"store"
+],
+"-14,12,44": [
+"GARDEN",
+"passage"
+],
+"-13,12,44": [
+"GARDEN",
+"passage"
+],
+"-14,13,39": [
+"GARDEN",
+"passage"
+],
+"-23,7,36": [
+"STORE",
+"store"
+],
+"-22,7,36": [
+"STORE",
+"store"
+],
+"-22,7,37": [
+"STORE",
+"store"
+],
+"-23,7,38": [
+"STORE",
+"store"
+],
+"-22,7,38": [
+"STORE",
+"passage"
+],
+"-24,8,36": [
+"STORE",
+"workshop"
+],
+"-22,8,36": [
+"STORE",
+"store"
+],
+"-23,8,37": [
+"STORE",
+"board"
+],
+"-24,8,38": [
+"STORE",
+"store"
+],
+"-22,8,38": [
+"STORE",
+"store"
+],
+"-24,9,36": [
+"STORE",
+"store"
+],
+"-23,9,36": [
+"STORE",
+"store"
+],
+"-22,9,36": [
+"STORE",
+"store"
+],
+"-24,9,37": [
+"STORE",
+"store"
+],
+"-22,9,37": [
+"STORE",
+"store"
+],
+"-24,9,38": [
+"STORE",
+"store"
+],
+"-23,9,38": [
+"STORE",
+"store"
+],
+"-22,9,38": [
+"STORE",
+"passage"
+],
+"-21,11,36": [
+"STORE",
+"passage"
+],
+"-21,11,37": [
+"STORE",
+"store"
+],
+"-23,12,36": [
+"STORE",
+"store"
+],
+"-22,12,36": [
+"STORE",
+"store"
+],
+"-23,12,37": [
+"STORE",
+"store"
+],
+"-22,12,37": [
+"STORE",
+"store"
+],
+"-24,12,38": [
+"STORE",
+"office"
+],
+"-23,12,38": [
+"STORE",
+"store"
+],
+"-22,12,38": [
+"STORE",
+"store"
+],
+"-21,12,38": [
+"STORE",
+"board"
+],
+"-24,13,38": [
+"STORE",
+"passage"
+],
+"-23,13,38": [
+"STORE",
+"passage"
+],
+"-22,13,38": [
+"STORE",
+"store"
+],
+"-21,13,38": [
+"STORE",
+"store"
+],
+"-24,14,38": [
+"STORE",
+"store"
+],
+"-22,14,38": [
+"STORE",
+"passage"
+],
+"-12,13,44": [
+"ACADEMY",
+"lib"
+],
+"-16,13,45": [
+"ACADEMY",
+"store"
+],
+"-14,13,45": [
+"ACADEMY",
+"desks"
+],
+"-12,13,45": [
+"ACADEMY",
+"workshop"
+]
+}

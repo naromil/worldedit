@@ -1,0 +1,793 @@
+# rooms: 664   empty (0 interior blocks): 133
+# distinct interior motifs among furnished rooms: 395
+
+[  7 rooms] rechiseled:cobblestone_brick_paving:56  rechiseled:stone_small_bricks:28  stone_brick_wall:23  rechiseled:stone_tiles:14  stone_brick_stairs:9
+        j7(y62)i-23z360 j7(y62)i-21z360 j7(y62)i-19z360 j7(y62)i-13z360 j7(y62)i-11z296 j7(y62)i-11z312 j7(y62)i-11z328
+[  6 rooms] gray_concrete:19  white_concrete:10  create:framed_glass_pane:10  pearlescent_froglight:1
+        j8(y70)i-16z264 j9(y78)i-16z264 j10(y86)i-16z264 j11(y94)i-16z264 j13(y110)i-16z264 j14(y118)i-16z264
+[  6 rooms] heavy_weighted_pressure_plate:1
+        j9(y78)i-13z296 j10(y86)i-13z296 j11(y94)i-13z296 j12(y102)i-13z296 j13(y110)i-13z296 j14(y118)i-13z296
+[  6 rooms] create:framed_glass_pane:56  smooth_stone:28  stone_brick_slab:21
+        j10(y86)i-23z328 j10(y86)i-22z328 j10(y86)i-21z264 j10(y86)i-21z288 j10(y86)i-21z296 j10(y86)i-21z320
+[  6 rooms] create:cut_limestone_bricks:28  create:cut_limestone_brick_wall:24  create:vertical_framed_glass_pane:20  createdeco:iron_catwalk_stairs:14  createdeco:iron_catwalk:6
+        j12(y102)i-24z288 j12(y102)i-24z296 j13(y110)i-24z288 j13(y110)i-24z296 j14(y118)i-24z288 j14(y118)i-24z296
+[  6 rooms] lantern:1  oak_fence:1
+        j12(y102)i-11z344 j12(y102)i-11z360 j13(y110)i-23z360 j13(y110)i-15z360 j13(y110)i-13z360 j14(y118)i-23z360
+[  6 rooms] dark_oak_planks:78  polished_blackstone_bricks:38  dark_oak_door:8  red_carpet:7  dark_oak_fence:2
+        j13(y110)i-20z264 j13(y110)i-20z272 j13(y110)i-19z264 j13(y110)i-19z272 j13(y110)i-18z264 j13(y110)i-18z272
+[  6 rooms] dark_oak_planks:68  polished_blackstone_bricks:26  red_carpet:7  dark_oak_door:4
+        j14(y118)i-20z264 j14(y118)i-20z272 j14(y118)i-19z264 j14(y118)i-19z272 j14(y118)i-18z264 j14(y118)i-18z272
+[  5 rooms] stone_brick_wall:2
+        j7(y62)i-14z312 j8(y70)i-14z312 j9(y78)i-15z336 j9(y78)i-14z320 j10(y86)i-15z328
+[  5 rooms] create:cut_limestone_brick_wall:24  create:andesite_bars:7
+        j12(y102)i-23z304 j12(y102)i-22z304 j12(y102)i-21z304 j13(y110)i-23z304 j13(y110)i-22z304
+[  4 rooms] rechiseled:cobblestone_brick_paving:35  stone_brick_wall:23  rechiseled:stone_small_bricks:14  stone_brick_stairs:10  rechiseled:stone_tiles:7
+        j7(y62)i-24z288 j7(y62)i-24z304 j7(y62)i-24z336 j7(y62)i-24z352
+[  4 rooms] deepslate_bricks:26  lantern:2
+        j8(y70)i-24z296 j8(y70)i-23z288 j8(y70)i-23z304 j8(y70)i-22z296
+[  4 rooms] lava:210  polished_andesite:63  glowstone:14  create:industrial_iron_window:7
+        j9(y78)i-12z360 j9(y78)i-11z352 j10(y86)i-12z360 j10(y86)i-11z352
+[  4 rooms] iron_bars:15  create:limestone_pillar:6  create:cut_limestone_bricks:4
+        j12(y102)i-23z288 j12(y102)i-23z296 j12(y102)i-22z288 j12(y102)i-22z296
+[  4 rooms] stone_brick_stairs:20  oak_trapdoor:17  stone_brick_wall:12  chiseled_stone_bricks:8  glowstone:6
+        j12(y102)i-16z288 j12(y102)i-14z304 j12(y102)i-13z280 j12(y102)i-13z304
+[  4 rooms] iron_bars:24  architects_palette:sheet_metal_block:12  create:cut_limestone_brick_wall:12  iron_trapdoor:12  redstone_wire:7
+        j13(y110)i-23z288 j13(y110)i-23z296 j13(y110)i-22z288 j13(y110)i-22z296
+[  4 rooms] redstone_wire:24  architects_palette:sheet_metal_block:19  create:cut_limestone_brick_wall:8  iron_trapdoor:8  create:cut_limestone_brick_stairs:4
+        j14(y118)i-23z288 j14(y118)i-23z296 j14(y118)i-22z288 j14(y118)i-22z296
+[  3 rooms] rechiseled:cobblestone_brick_paving:70  stone_brick_wall:23  rechiseled:stone_small_bricks:21  stone_brick_stairs:10  rechiseled:stone_tiles:7
+        j7(y62)i-20z360 j7(y62)i-11z288 j7(y62)i-11z320
+[  3 rooms] lava:252  polished_andesite:63  glowstone:14  create:industrial_iron_window:14
+        j8(y70)i-12z352 j9(y78)i-12z352 j10(y86)i-12z352
+[  3 rooms] quark:yellow_framed_glass_pane:35  create:metal_girder:10  decorative_blocks:chain:6
+        j9(y78)i-11z256 j10(y86)i-11z256 j11(y94)i-11z256
+[  3 rooms] quark:yellow_framed_glass_pane:49  create:metal_girder:14  lantern:1  oak_fence:1
+        j9(y78)i-11z264 j10(y86)i-11z264 j11(y94)i-11z264
+[  3 rooms] create:andesite_bars:14  rechiseled:cobbled_deepslate_pillar_connecting:14  deepslate_brick_stairs:4
+        j10(y86)i-24z336 j13(y110)i-24z336 j14(y118)i-24z336
+[  3 rooms] create:andesite_bars:14
+        j11(y94)i-21z272 j11(y94)i-21z288 j11(y94)i-21z296
+[  3 rooms] create:andesite_bars:14  create:track:7  snow:3
+        j11(y94)i-20z280 j11(y94)i-19z280 j11(y94)i-18z280
+[  3 rooms] stone_brick_stairs:20  oak_trapdoor:17  stone_brick_wall:12  chiseled_stone_bricks:8  create:andesite_bars:7
+        j11(y94)i-15z280 j11(y94)i-14z280 j11(y94)i-13z280
+[  3 rooms] stone_brick_stairs:20  oak_trapdoor:17  stone_brick_wall:12  chiseled_stone_bricks:8  create:track:7
+        j11(y94)i-15z304 j11(y94)i-14z304 j11(y94)i-13z304
+[  3 rooms] dark_oak_stairs:33  polished_blackstone_bricks:24  tconstruct:red_clear_stained_glass_pane:18  dark_oak_fence:17  red_carpet:7
+        j13(y110)i-19z256 j13(y110)i-18z256 j14(y118)i-18z256
+[  3 rooms] sandstone_stairs:34  sandstone_wall:1  chiseled_sandstone:1  lectern:1
+        j13(y110)i-13z320 j13(y110)i-13z328 j13(y110)i-13z336
+[  3 rooms] stone_brick_stairs:20  oak_trapdoor:17  red_sandstone_stairs:16  red_sandstone_wall:12  stone_brick_wall:12
+        j14(y118)i-15z304 j14(y118)i-14z304 j14(y118)i-13z304
+[  2 rooms] deepslate_bricks:52  lantern:4
+        j7(y62)i-23z296 j9(y78)i-23z296
+[  2 rooms] deepslate_bricks:13  lantern:1
+        j7(y62)i-22z280 j7(y62)i-22z312
+[  2 rooms] stone_brick_stairs:39  stone_brick_wall:22
+        j7(y62)i-14z320 j9(y78)i-15z328
+[  2 rooms] architects_palette:sheet_metal_block:7
+        j8(y70)i-24z304 j9(y78)i-24z304
+[  2 rooms] create:andesite_bars:7
+        j8(y70)i-17z320 j8(y70)i-17z328
+[  2 rooms] create:andesite_bars:14  oak_leaves:7
+        j8(y70)i-13z336 j9(y78)i-16z320
+[  2 rooms] lava:210  polished_andesite:63  glowstone:14  create:industrial_iron_window:7  oak_trapdoor:1
+        j8(y70)i-12z360 j8(y70)i-11z352
+[  2 rooms] rechiseled:cobbled_deepslate_pillar_connecting:14  deepslate_brick_wall:7  deepslate_brick_stairs:5
+        j9(y78)i-23z344 j9(y78)i-23z352
+[  2 rooms] prismarine_bricks:14  sandstone_wall:12  deepslate_brick_wall:7  prismarine_wall:3  chiseled_sandstone:2
+        j9(y78)i-19z328 j9(y78)i-18z336
+[  2 rooms] polished_deepslate:22  chiseled_deepslate:9  deepslate_brick_wall:9  createdeco:industrial_iron_bars:9  deepslate_brick_stairs:2
+        j9(y78)i-19z336 j9(y78)i-19z360
+[  2 rooms] prismarine_bricks:7
+        j9(y78)i-17z312 j9(y78)i-17z328
+[  2 rooms] lava:175  polished_andesite:63  glowstone:14  lantern:1  oak_fence:1
+        j9(y78)i-11z360 j10(y86)i-11z360
+[  2 rooms] create:framed_glass_pane:48  smooth_stone:24  stone_brick_slab:18  create:andesite_bars:2
+        j10(y86)i-24z328 j10(y86)i-21z256
+[  2 rooms] create:framed_glass_pane:56  smooth_stone:28  stone_brick_slab:21  create:metal_girder:11  deepslate_brick_stairs:1
+        j10(y86)i-18z344 j10(y86)i-18z352
+[  2 rooms] create:andesite_bars:14  create:track:7
+        j11(y94)i-22z280 j11(y94)i-19z304
+[  2 rooms] chest:48  furnace:8
+        j11(y94)i-20z344 j11(y94)i-20z352
+[  2 rooms] create:dark_oak_window:32  dark_oak_fence:31  sandstone:14  create:andesite_encased_shaft:7  sandstone_slab:6
+        j11(y94)i-17z336 j12(y102)i-17z336
+[  2 rooms] stone_brick_stairs:20  oak_trapdoor:17  stone_brick_wall:12  create:andesite_bars:8  chiseled_stone_bricks:8
+        j11(y94)i-16z288 j11(y94)i-16z296
+[  2 rooms] sandstone_slab:7  create:track:7  stone_brick_wall:7
+        j11(y94)i-16z320 j11(y94)i-16z328
+[  2 rooms] lava:120  polished_andesite:63  glowstone:14  create:industrial_iron_window:7
+        j11(y94)i-12z360 j11(y94)i-11z352
+[  2 rooms] create:andesite_bars:8  create:track:4  create:fake_track:3
+        j11(y94)i-11z288 j11(y94)i-11z296
+[  2 rooms] redstone_wire:12
+        j12(y102)i-21z288 j12(y102)i-21z296
+[  2 rooms] oak_slab:4  another_furniture:white_tall_stool:4  oak_stairs:3  oak_log:2  supplementaries:sconce:2
+        j12(y102)i-20z360 j12(y102)i-19z360
+[  2 rooms] tconstruct:red_clear_stained_glass_pane:35  dark_oak_stairs:33  dark_oak_fence:17  polished_blackstone_bricks:14  amendments:wall_lantern:1
+        j12(y102)i-19z256 j12(y102)i-18z256
+[  2 rooms] polished_blackstone_bricks:15  polished_blackstone_brick_stairs:6  amendments:wall_lantern:4  supplementaries:sconce:3
+        j12(y102)i-19z272 j12(y102)i-18z272
+[  2 rooms] create:framed_glass_pane:56  smooth_stone:28  stone_brick_slab:21  dark_oak_stairs:7  biomesoplenty:orange_maple_leaves:7
+        j12(y102)i-19z280 j12(y102)i-18z280
+[  2 rooms] sandstone_wall:48  prismarine_brick_slab:21  sandstone_slab:14  oak_slab:4  lantern:4
+        j12(y102)i-18z344 j12(y102)i-18z352
+[  2 rooms] stone_brick_stairs:25  oak_trapdoor:17  stone_brick_wall:12  chiseled_stone_bricks:8  rechiseled:cobblestone_pillar_connecting:7
+        j12(y102)i-16z296 j12(y102)i-14z280
+[  2 rooms] sandstone_slab:55  car:guard_rail:7
+        j12(y102)i-16z320 j12(y102)i-16z328
+[  2 rooms] create:cut_limestone_brick_wall:24  create:andesite_bars:14
+        j13(y110)i-23z280 j14(y118)i-22z304
+[  2 rooms] rechiseled:cobbled_deepslate_pillar_connecting:35  create:andesite_bars:10  amendments:wall_lantern:5  deepslate_brick_stairs:3  stone_pressure_plate:2
+        j13(y110)i-23z336 j14(y118)i-23z336
+[  2 rooms] rechiseled:cobbled_deepslate_pillar_connecting:7  create:andesite_bars:7  deepslate_brick_stairs:6
+        j13(y110)i-22z360 j14(y118)i-22z360
+[  2 rooms] polished_blackstone_bricks:24  tconstruct:red_clear_stained_glass_pane:18  red_carpet:9  dark_oak_fence:9  dark_oak_stairs:7
+        j13(y110)i-20z256 j14(y118)i-19z256
+[  2 rooms] dark_oak_fence:16  stone_brick_wall:14  create:andesite_bars:12  dark_oak_slab:8  cobblestone_wall:7
+        j13(y110)i-20z336 j13(y110)i-19z336
+[  2 rooms] biomesoplenty:tall_lavender:42  dark_oak_fence:16  dark_oak_slab:8  create:andesite_bars:7  dark_oak_stairs:6
+        j13(y110)i-20z360 j14(y118)i-20z360
+[  2 rooms] biomesoplenty:tall_lavender:42  dark_oak_fence:16  dark_oak_slab:8  create:andesite_bars:7  dark_oak_stairs:5
+        j13(y110)i-19z360 j14(y118)i-19z360
+[  2 rooms] dark_oak_fence:16  dark_oak_slab:8  create:andesite_bars:8  dark_oak_stairs:6  oak_slab:4
+        j13(y110)i-18z344 j14(y118)i-18z344
+[  2 rooms] quark:blue_framed_glass_pane:77  ad_astra:iron_pillar:14  dark_oak_stairs:7  dark_oak_fence:7  dark_oak_trapdoor:6
+        j13(y110)i-17z264 j14(y118)i-17z264
+[  2 rooms] stone_brick_stairs:16  oak_trapdoor:13  stone_brick_wall:8  chiseled_stone_bricks:6  glowstone:5
+        j13(y110)i-16z288 j14(y118)i-16z288
+[  2 rooms] sandstone_stairs:34  chiseled_sandstone:1  lectern:1  sandstone_wall:1
+        j13(y110)i-15z320 j13(y110)i-15z336
+[  2 rooms] createdeco:andesite_catwalk_railing:1
+        j13(y110)i-14z264 j14(y118)i-14z264
+[  2 rooms] iron_trapdoor:28  red_sandstone_stairs:4  cut_sandstone:2  lantern:1
+        j14(y118)i-15z336 j14(y118)i-13z336
+[  1 rooms] rechiseled:cobblestone_brick_paving:62  stone_brick_wall:26  rechiseled:stone_small_bricks:21  stone_brick_stairs:15  chiseled_stone_bricks:9
+        j7(y62)i-24z256
+[  1 rooms] rechiseled:cobblestone_brick_paving:28  stone_brick_wall:23  rechiseled:stone_small_bricks:20  deepslate_bricks:13  stone_brick_stairs:9
+        j7(y62)i-24z280
+[  1 rooms] rechiseled:cobblestone_brick_paving:26  rechiseled:stone_small_bricks:23  stone_brick_wall:23  stone_brick_stairs:9  rechiseled:stone_tiles:7
+        j7(y62)i-24z296
+[  1 rooms] rechiseled:cobblestone_brick_paving:28  rechiseled:stone_small_bricks:21  stone_brick_wall:19  deepslate_bricks:13  stone_brick_stairs:9
+        j7(y62)i-24z312
+[  1 rooms] rechiseled:cobblestone_brick_paving:35  quark:blue_blossom_leaves:29  stone_brick_wall:23  rechiseled:stone_small_bricks:14  stone_brick_stairs:13
+        j7(y62)i-24z320
+[  1 rooms] rechiseled:cobblestone_brick_paving:28  stone_brick_wall:23  rechiseled:stone_small_bricks:21  quark:blue_blossom_leaves:13  stone_brick_stairs:9
+        j7(y62)i-24z328
+[  1 rooms] rechiseled:cobblestone_brick_paving:28  stone_brick_wall:23  rechiseled:stone_small_bricks:21  stone_brick_stairs:9  rechiseled:stone_tiles:7
+        j7(y62)i-24z344
+[  1 rooms] rechiseled:cobblestone_brick_paving:84  rechiseled:stone_small_bricks:35  stone_brick_wall:25  stone_brick_stairs:13  chiseled_stone_bricks:8
+        j7(y62)i-24z360
+[  1 rooms] rechiseled:cobbled_deepslate_pillar_connecting:28  create:andesite_bars:10  deepslate_brick_wall:7  amendments:wall_lantern:5  deepslate_brick_stairs:3
+        j7(y62)i-23z336
+[  1 rooms] rechiseled:cobblestone_brick_paving:70  dark_oak_leaves:28  stone_brick_wall:23  rechiseled:stone_small_bricks:21  grass:13
+        j7(y62)i-22z360
+[  1 rooms] birch_leaves:52  rechiseled:cobblestone_brick_paving:28  stone_brick_wall:23  rechiseled:stone_small_bricks:21  stone_brick_stairs:9
+        j7(y62)i-21z256
+[  1 rooms] rechiseled:cobblestone_brick_paving:35  wheat:27  stone_brick_wall:23  rechiseled:stone_small_bricks:14  stone_brick_stairs:13
+        j7(y62)i-20z256
+[  1 rooms] rechiseled:cobblestone_brick_paving:27  stone_brick_wall:26  rechiseled:stone_small_bricks:22  wheat:15  stone_brick_stairs:9
+        j7(y62)i-19z256
+[  1 rooms] deepslate_brick_wall:9  lily_pad:7  verdant_froglight:7  lantern:2
+        j7(y62)i-19z320
+[  1 rooms] deepslate_brick_wall:9  verdant_froglight:7  lantern:2
+        j7(y62)i-19z328
+[  1 rooms] biomesoplenty:jacaranda_leaves:22  deepslate_brick_wall:12  sugar_cane:3  lantern:1
+        j7(y62)i-19z336
+[  1 rooms] rechiseled:cobblestone_brick_paving:35  stone_brick_wall:26  wheat:23  stone_brick_stairs:15  rechiseled:stone_small_bricks:14
+        j7(y62)i-18z256
+[  1 rooms] wheat:39  stone_brick_stairs:7  stone_brick_wall:3  oak_fence:3  hay_block:1
+        j7(y62)i-18z264
+[  1 rooms] stone_brick_stairs:13  oak_fence:7  wheat:6  lantern:5  stone_brick_wall:4
+        j7(y62)i-18z272
+[  1 rooms] biomesoplenty:jacaranda_leaves:23  biomesoplenty:red_maple_leaves:18  verdant_froglight:7
+        j7(y62)i-18z336
+[  1 rooms] rechiseled:cobblestone_brick_paving:70  stone_brick_wall:23  stone_brick_slab:23  rechiseled:stone_small_bricks:21  stone_brick_stairs:10
+        j7(y62)i-18z360
+[  1 rooms] birch_leaves:34  rechiseled:cobblestone_brick_paving:28  stone_brick_wall:23  rechiseled:stone_small_bricks:21  hay_block:13
+        j7(y62)i-17z256
+[  1 rooms] quark:blue_framed_glass_pane:77  ad_astra:iron_pillar:14  birch_leaves:8  barrel:4  oak_fence:3
+        j7(y62)i-17z264
+[  1 rooms] spruce_fence:12  stone_brick_wall:10  lantern:4  stone_brick_stairs:4  supplementaries:stone_tile_stairs:3
+        j7(y62)i-17z272
+[  1 rooms] oak_leaves:29  oak_slab:16  oak_fence:12  oak_stairs:11  oak_log:5
+        j7(y62)i-17z320
+[  1 rooms] grass:9
+        j7(y62)i-17z328
+[  1 rooms] create:dark_oak_window:32  dark_oak_fence:28  biomesoplenty:red_maple_leaves:18  sandstone:14  create:andesite_encased_shaft:7
+        j7(y62)i-17z336
+[  1 rooms] rechiseled:cobblestone_brick_paving:56  rechiseled:stone_small_bricks:28  stone_brick_wall:23  stone_brick_slab:21  rechiseled:stone_tiles:14
+        j7(y62)i-17z360
+[  1 rooms] rechiseled:cobblestone_brick_paving:35  create:framed_glass_pane:32  gray_concrete:30  stone_brick_wall:23  rechiseled:stone_small_bricks:14
+        j7(y62)i-16z256
+[  1 rooms] gray_concrete:14  oak_leaves:7
+        j7(y62)i-16z264
+[  1 rooms] architects_palette:sheet_metal_block:35  create:industrial_iron_block:26  create:basin:16  create:mechanical_press:16  architects_palette:flint_tile_wall:14
+        j7(y62)i-16z288
+[  1 rooms] quark:yellow_blossom_leaves:59  stone_brick_wall:23  oak_trapdoor:19  architects_palette:flint_tile_wall:7  stone_brick_stairs:7
+        j7(y62)i-16z296
+[  1 rooms] oak_fence:16  create:framed_glass:14  oak_slab:13  create:framed_glass_pane:13  oak_leaves:12
+        j7(y62)i-16z304
+[  1 rooms] oak_slab:20  oak_planks:17  architects_palette:heavy_stone_bricks:15  oak_fence:12  glass_pane:10
+        j7(y62)i-16z312
+[  1 rooms] rechiseled:cobblestone_brick_paving:70  stone_brick_wall:34  stone_brick_stairs:23  rechiseled:stone_small_bricks:21  rechiseled:stone_tiles:7
+        j7(y62)i-16z360
+[  1 rooms] rechiseled:cobblestone_brick_paving:28  gray_concrete:24  create:framed_glass_pane:24  stone_brick_wall:23  rechiseled:stone_small_bricks:21
+        j7(y62)i-15z256
+[  1 rooms] grass_block:7  snow:6  grass:1
+        j7(y62)i-15z272
+[  1 rooms] lantern:4  stone_brick_wall:4  grass:2
+        j7(y62)i-15z312
+[  1 rooms] rechiseled:cobblestone_brick_paving:56  stone_brick_wall:28  rechiseled:stone_small_bricks:28  rechiseled:stone_tiles:14  stone_brick_stairs:9
+        j7(y62)i-15z360
+[  1 rooms] rechiseled:cobblestone_brick_paving:35  gray_concrete:24  create:framed_glass_pane:24  stone_brick_wall:23  rechiseled:stone_small_bricks:14
+        j7(y62)i-14z256
+[  1 rooms] grass_block:7  snow:2  grass:2
+        j7(y62)i-14z272
+[  1 rooms] grass_block:33  grass:12  dirt:9  smooth_stone:7  oak_leaves:7
+        j7(y62)i-14z336
+[  1 rooms] oak_log:45  grass_block:42  dirt:16  stone_brick_wall:11  grass:5
+        j7(y62)i-14z344
+[  1 rooms] grass_block:48  oak_leaves:46  dirt:8  oxeye_daisy:4  oak_log:4
+        j7(y62)i-14z352
+[  1 rooms] rechiseled:cobblestone_brick_paving:70  stone_brick_wall:23  rechiseled:stone_small_bricks:21  stone_brick_stairs:10  grass_block:7
+        j7(y62)i-14z360
+[  1 rooms] rechiseled:cobblestone_brick_paving:28  gray_concrete:23  stone_brick_wall:22  rechiseled:stone_small_bricks:21  create:framed_glass_pane:12
+        j7(y62)i-13z256
+[  1 rooms] grass_block:6  gray_concrete:6  stone_brick_stairs:3  snow:2  dirt:1
+        j7(y62)i-13z272
+[  1 rooms] oak_leaves:50  dirt:36  grass_block:34  grass:10  smooth_stone:7
+        j7(y62)i-13z336
+[  1 rooms] oak_leaves:55  dirt:52  grass_block:48  grass:5  oak_log:4
+        j7(y62)i-13z344
+[  1 rooms] dirt:94  grass_block:48  stone:4  oak_log:3  oxeye_daisy:1
+        j7(y62)i-13z352
+[  1 rooms] smooth_stone:7  oak_leaves:7  lantern:2  stone_brick_wall:2
+        j7(y62)i-12z328
+[  1 rooms] lava:253  polished_andesite:73  create:industrial_iron_window:10  glowstone:7
+        j7(y62)i-12z352
+[  1 rooms] lava:210  polished_andesite:77  rechiseled:cobblestone_brick_paving:35  glowstone:7  rechiseled:stone_small_bricks:7
+        j7(y62)i-12z360
+[  1 rooms] rechiseled:cobblestone_brick_paving:98  createdeco:industrial_iron_bars:34  stone_brick_wall:25  rechiseled:stone_small_bricks:21  stone_brick_stairs:13
+        j7(y62)i-11z256
+[  1 rooms] rechiseled:cobblestone_brick_paving:56  createdeco:industrial_iron_bars:42  rechiseled:stone_small_bricks:28  stone_brick_wall:23  rechiseled:stone_tiles:14
+        j7(y62)i-11z264
+[  1 rooms] rechiseled:cobblestone_brick_paving:70  stone_brick_wall:23  rechiseled:stone_small_bricks:21  stone_brick_stairs:13  rechiseled:stone_tiles:7
+        j7(y62)i-11z272
+[  1 rooms] rechiseled:cobblestone_brick_paving:56  rechiseled:stone_small_bricks:28  stone_brick_wall:23  rechiseled:stone_tiles:14  stone_brick_stairs:8
+        j7(y62)i-11z280
+[  1 rooms] rechiseled:cobblestone_brick_paving:70  stone_brick_wall:23  rechiseled:stone_small_bricks:21  stone_brick_stairs:10  architects_palette:sheet_metal_block:7
+        j7(y62)i-11z304
+[  1 rooms] rechiseled:cobblestone_brick_paving:70  stone_brick_wall:22  rechiseled:stone_small_bricks:21  stone_brick_stairs:9  chiseled_stone_bricks:7
+        j7(y62)i-11z336
+[  1 rooms] rechiseled:cobblestone_brick_paving:56  rechiseled:stone_small_bricks:28  stone_brick_wall:21  rechiseled:stone_tiles:14  chiseled_stone_bricks:8
+        j7(y62)i-11z344
+[  1 rooms] lava:211  polished_andesite:76  rechiseled:cobblestone_brick_paving:35  glowstone:7  rechiseled:stone_small_bricks:7
+        j7(y62)i-11z352
+[  1 rooms] lava:175  polished_andesite:77  rechiseled:cobblestone_brick_paving:56  rechiseled:stone_small_bricks:14  rechiseled:stone_tiles:7
+        j7(y62)i-11z360
+[  1 rooms] deepslate_bricks:13  create:andesite_bars:8  architects_palette:sheet_metal_block:7  oak_trapdoor:1  lantern:1
+        j8(y70)i-24z280
+[  1 rooms] deepslate_bricks:13  create:andesite_bars:8  oak_trapdoor:1  lantern:1
+        j8(y70)i-24z312
+[  1 rooms] quark:blue_blossom_leaves:214  rechiseled:stone_waves_connecting:11  quark:blossom_log:9  stone_brick_slab:7  stone_brick_wall:6
+        j8(y70)i-24z328
+[  1 rooms] quark:blue_blossom_leaves:17  rechiseled:cobbled_deepslate_pillar_connecting:14  rechiseled:stone_waves_connecting:7  create:andesite_bars:7  stone_brick_slab:4
+        j8(y70)i-24z336
+[  1 rooms] rechiseled:stone_waves_connecting:11  stone_brick_slab:7  stone_brick_wall:6  snow:2  oak_trapdoor:1
+        j8(y70)i-24z344
+[  1 rooms] rechiseled:stone_waves_connecting:13  stone_brick_slab:9  stone_brick_wall:6  oak_trapdoor:1  snow:1
+        j8(y70)i-24z360
+[  1 rooms] spruce_log:28
+        j8(y70)i-23z296
+[  1 rooms] quark:blue_blossom_leaves:49  rechiseled:cobbled_deepslate_pillar_connecting:35  create:andesite_bars:10  amendments:wall_lantern:5  deepslate_brick_stairs:3
+        j8(y70)i-23z336
+[  1 rooms] rechiseled:stone_waves_connecting:11  stone_brick_wall:8  stone_brick_slab:8  snow:2  oak_trapdoor:2
+        j8(y70)i-23z360
+[  1 rooms] rechiseled:cobbled_deepslate_pillar_connecting:21  obsidian:15  create:andesite_bars:11  polished_deepslate:11  amendments:wall_lantern:5
+        j8(y70)i-22z336
+[  1 rooms] obsidian:15  rechiseled:stone_waves_connecting:11  polished_deepslate:11  rechiseled:cobbled_deepslate_pillar_connecting:7  stone_brick_slab:7
+        j8(y70)i-22z360
+[  1 rooms] obsidian:27  rechiseled:stone_waves_connecting:11  stone_brick_wall:8  stone_brick_slab:8  polished_deepslate:7
+        j8(y70)i-21z360
+[  1 rooms] obsidian:27  rechiseled:stone_waves_connecting:11  stone_brick_slab:7  polished_deepslate:7  stone_brick_wall:6
+        j8(y70)i-20z360
+[  1 rooms] dark_oak_log:28  grass_block:15  deepslate_brick_stairs:11  rechiseled:stone_waves_connecting:10  deepslate_brick_slab:9
+        j8(y70)i-19z256
+[  1 rooms] create:andesite_bars:14  spruce_leaves:13
+        j8(y70)i-19z320
+[  1 rooms] spruce_leaves:14  create:andesite_bars:14  deepslate_brick_stairs:1
+        j8(y70)i-19z328
+[  1 rooms] obsidian:15  polished_deepslate:13  create:andesite_bars:11  spruce_leaves:7  stone_brick_wall:2
+        j8(y70)i-19z336
+[  1 rooms] obsidian:15  rechiseled:stone_waves_connecting:11  polished_deepslate:11  stone_brick_wall:8  stone_brick_slab:8
+        j8(y70)i-19z360
+[  1 rooms] stone_brick_stairs:39  stone_brick_wall:22  deepslate_brick_stairs:1  biomesoplenty:red_maple_leaves:1
+        j8(y70)i-18z336
+[  1 rooms] grass:11  fruitsdelight:lemon_tree:4  oak_trapdoor:1  deepslate_brick_stairs:1  dandelion:1
+        j8(y70)i-18z360
+[  1 rooms] quark:yellow_blossom_leaves:224  quark:blossom_log:14
+        j8(y70)i-17z296
+[  1 rooms] quark:yellow_blossom_leaves:115  create:framed_glass_pane:20  oak_stairs:9  quark:blossom_log:4  oak_slab:3
+        j8(y70)i-17z304
+[  1 rooms] create:dark_oak_window:32  dark_oak_fence:31  sandstone:14  create:andesite_encased_shaft:7  biomesoplenty:red_maple_leaves:1
+        j8(y70)i-17z336
+[  1 rooms] architects_palette:sheet_metal_block:35  create:industrial_iron_block:28  architects_palette:flint_tile_wall:14  create:fluid_tank:7  storagedrawers:oak_trim:6
+        j8(y70)i-16z288
+[  1 rooms] quark:yellow_blossom_leaves:46  create:framed_glass:29  oak_planks:10  smooth_stone:7  oak_stairs:3
+        j8(y70)i-16z304
+[  1 rooms] oak_stairs:20  create:andesite_bars:8  oak_leaves:6  oak_planks:5  oak_slab:5
+        j8(y70)i-16z312
+[  1 rooms] oak_leaves:14  create:andesite_bars:14
+        j8(y70)i-15z312
+[  1 rooms] cave_vines_plant:12  rechiseled:stone_waves_connecting:11  stone_brick_wall:8  stone_brick_slab:8  cave_vines:2
+        j8(y70)i-15z360
+[  1 rooms] stone_brick_stairs:39  stone_brick_wall:36
+        j8(y70)i-14z320
+[  1 rooms] oak_leaves:29  oak_planks:12  oak_log:6  oak_fence:6  vine:4
+        j8(y70)i-14z336
+[  1 rooms] oak_leaves:81  oak_planks:57  oak_log:29  oak_fence:13  spruce_fence:13
+        j8(y70)i-14z344
+[  1 rooms] create:andesite_bars:13  oak_leaves:7  oak_fence_gate:1
+        j8(y70)i-14z352
+[  1 rooms] rechiseled:stone_waves_connecting:11  stone_brick_slab:7  stone_brick_wall:6  oak_fence:2  oak_trapdoor:1
+        j8(y70)i-14z360
+[  1 rooms] create:andesite_bars:14  oak_leaves:7  vine:3  quark:cut_vine:1
+        j8(y70)i-13z344
+[  1 rooms] create:andesite_bars:13  oak_leaves:7  oak_log:2
+        j8(y70)i-13z352
+[  1 rooms] quark:yellow_framed_glass_pane:35  rechiseled:stone_waves_connecting:13  stone_brick_slab:9  stone_brick_wall:6  oak_trapdoor:1
+        j8(y70)i-11z256
+[  1 rooms] quark:yellow_framed_glass_pane:49  rechiseled:stone_waves_connecting:11  stone_brick_wall:8  stone_brick_slab:8  create:metal_girder:7
+        j8(y70)i-11z264
+[  1 rooms] rechiseled:stone_waves_connecting:11  stone_brick_slab:7  stone_brick_wall:6  oak_trapdoor:1
+        j8(y70)i-11z320
+[  1 rooms] lava:175  polished_andesite:63  glowstone:15  oak_trapdoor:2  stone_brick_wall:2
+        j8(y70)i-11z360
+[  1 rooms] deepslate_bricks:13  create:andesite_bars:8  architects_palette:sheet_metal_block:7  lantern:1
+        j9(y78)i-24z280
+[  1 rooms] deepslate_bricks:13  create:andesite_bars:8  lantern:1
+        j9(y78)i-24z312
+[  1 rooms] quark:blue_blossom_leaves:26  create:andesite_bars:7
+        j9(y78)i-24z328
+[  1 rooms] create:andesite_bars:14  rechiseled:cobbled_deepslate_pillar_connecting:14  deepslate_brick_stairs:4  quark:blue_blossom_leaves:2
+        j9(y78)i-24z336
+[  1 rooms] quark:blue_blossom_leaves:23
+        j9(y78)i-23z328
+[  1 rooms] rechiseled:cobbled_deepslate_pillar_connecting:21  create:andesite_bars:13  amendments:wall_lantern:4  stone_pressure_plate:2
+        j9(y78)i-23z336
+[  1 rooms] rechiseled:cobbled_deepslate_pillar_connecting:7  deepslate_brick_wall:7  deepslate_brick_stairs:6  lantern:1  oak_fence:1
+        j9(y78)i-23z360
+[  1 rooms] polished_deepslate:22  rechiseled:cobbled_deepslate_pillar_connecting:21  deepslate_bricks:10  chiseled_deepslate:9  deepslate_brick_wall:9
+        j9(y78)i-22z336
+[  1 rooms] polished_deepslate:22  chiseled_deepslate:9  deepslate_brick_wall:9  createdeco:industrial_iron_bars:9  snow:8
+        j9(y78)i-22z360
+[  1 rooms] deepslate_brick_wall:9
+        j9(y78)i-21z328
+[  1 rooms] deepslate_brick_wall:7
+        j9(y78)i-20z328
+[  1 rooms] dark_oak_leaves:61  dark_oak_fence:13  dark_oak_log:11  deepslate_brick_stairs:8  create:andesite_bars:7
+        j9(y78)i-19z256
+[  1 rooms] prismarine_bricks:14
+        j9(y78)i-18z320
+[  1 rooms] deepslate_brick_wall:7  create:andesite_bars:7
+        j9(y78)i-18z360
+[  1 rooms] create:framed_glass_trapdoor:17  prismarine_bricks:12  water:11  prismarine_wall:9  chiseled_sandstone:6
+        j9(y78)i-17z320
+[  1 rooms] create:dark_oak_window:32  dark_oak_fence:28  sandstone:14  prismarine_bricks:7  create:andesite_bars:7
+        j9(y78)i-17z336
+[  1 rooms] architects_palette:sheet_metal_block:43  tconstruct:seared_bricks:42  create:industrial_iron_block:28  storagedrawers:oak_trim:14  architects_palette:flint_tile_wall:14
+        j9(y78)i-16z288
+[  1 rooms] quark:yellow_blossom_leaves:75  create:framed_glass:31  smooth_stone:7  quark:blossom_log:4  snow:1
+        j9(y78)i-16z304
+[  1 rooms] grass_block:21  stone_brick_stairs:18  water:14  gray_concrete:12  oak_trapdoor:9
+        j9(y78)i-14z280
+[  1 rooms] create:andesite_bars:12
+        j9(y78)i-14z360
+[  1 rooms] rechiseled:cobbled_deepslate_pillar_connecting:21  create:andesite_bars:10  amendments:wall_lantern:5  stone_pressure_plate:2
+        j10(y86)i-23z336
+[  1 rooms] rechiseled:cobbled_deepslate_pillar_connecting:7  create:andesite_bars:7  deepslate_brick_stairs:7  lantern:1  oak_fence:1
+        j10(y86)i-23z360
+[  1 rooms] rechiseled:cobbled_deepslate_pillar_connecting:21  createdeco:industrial_iron_bars:9  create:metal_girder:8  amendments:wall_lantern:5  deepslate_brick_stairs:3
+        j10(y86)i-22z336
+[  1 rooms] create:metal_girder:14  createdeco:industrial_iron_bars:9  deepslate_brick_stairs:3  chiseled_deepslate:1
+        j10(y86)i-22z360
+[  1 rooms] create:framed_glass_pane:56  smooth_stone:52  stone_brick_slab:21  architects_palette:sheet_metal_block:7
+        j10(y86)i-21z304
+[  1 rooms] create:framed_glass_pane:36  smooth_stone:28  stone_brick_slab:21  deepslate_brick_wall:2
+        j10(y86)i-21z312
+[  1 rooms] stone_brick_slab:37  smooth_stone:12
+        j10(y86)i-21z328
+[  1 rooms] deepslate_bricks:18  deepslate_tile_slab:17  dark_oak_fence:10  deepslate_tile_stairs:8  polished_basalt:7
+        j10(y86)i-19z264
+[  1 rooms] create:metal_girder:14  createdeco:industrial_iron_bars:9  deepslate_brick_stairs:3  chiseled_deepslate:1  lantern:1
+        j10(y86)i-19z360
+[  1 rooms] sandstone_wall:1
+        j10(y86)i-18z320
+[  1 rooms] create:framed_glass_pane:56  smooth_stone:28  stone_brick_slab:21  create:metal_girder:8  deepslate_brick_stairs:1
+        j10(y86)i-18z336
+[  1 rooms] create:framed_glass_pane:40  smooth_stone:20  stone_brick_slab:15  create:metal_girder:11  create:andesite_bars:2
+        j10(y86)i-18z360
+[  1 rooms] sandstone_wall:19
+        j10(y86)i-17z320
+[  1 rooms] create:dark_oak_window:32  dark_oak_fence:31  sandstone:14  create:framed_glass_pane:7  create:andesite_encased_shaft:7
+        j10(y86)i-17z336
+[  1 rooms] architects_palette:sheet_metal_block:35  create:industrial_iron_block:26  create:gearbox:26  create:belt:20  create:encased_chain_drive:14
+        j10(y86)i-16z288
+[  1 rooms] sandstone_wall:7
+        j10(y86)i-16z312
+[  1 rooms] stone_brick_stairs:15  oak_trapdoor:13  create:framed_glass_pane:12  architects_palette:sheet_metal_block:7  chiseled_stone_bricks:6
+        j10(y86)i-14z280
+[  1 rooms] create:andesite_bars:12  oak_leaves:8  lantern:1  oak_fence:1
+        j10(y86)i-11z312
+[  1 rooms] create:andesite_bars:11  create:track:7  create:fake_track:2  create:polished_cut_limestone:1
+        j11(y94)i-24z280
+[  1 rooms] vine:34  create:andesite_bars:11  create:track:7  mossy_cobblestone_wall:7  snow:4
+        j11(y94)i-24z304
+[  1 rooms] vine:69  architects_palette:tuff_bricks:25  quark:mossy_cobblestone_bricks:17  quark:chiseled_tuff_bricks:6  quark:cut_vine:2
+        j11(y94)i-24z312
+[  1 rooms] vine:84  architects_palette:chiseled_tuff:15  quark:tuff_pillar:12  architects_palette:tuff_bricks:8  quark:mossy_cobblestone_bricks:7
+        j11(y94)i-24z320
+[  1 rooms] vine:70  quark:mossy_cobblestone_bricks:29  architects_palette:tuff_bricks:13  quark:chiseled_tuff_bricks:6  quark:cut_vine:2
+        j11(y94)i-24z328
+[  1 rooms] vine:34  create:andesite_bars:14  rechiseled:cobbled_deepslate_pillar_connecting:14  mossy_cobblestone_wall:7  deepslate_brick_stairs:4
+        j11(y94)i-24z336
+[  1 rooms] create:andesite_bars:15  create:track:7  create:fake_track:1
+        j11(y94)i-23z280
+[  1 rooms] vine:35  create:andesite_bars:15  mossy_cobblestone_wall:14  create:track:7  create:fake_track:1
+        j11(y94)i-23z304
+[  1 rooms] vine:67  quark:cut_vine:8
+        j11(y94)i-23z312
+[  1 rooms] vine:73  quark:cut_vine:8
+        j11(y94)i-23z328
+[  1 rooms] vine:28  rechiseled:cobbled_deepslate_pillar_connecting:21  mossy_cobblestone_wall:14  create:andesite_bars:10  amendments:wall_lantern:5
+        j11(y94)i-23z336
+[  1 rooms] rechiseled:cobbled_deepslate_pillar_connecting:7  create:andesite_bars:7  deepslate_brick_stairs:6  createdeco:andesite_catwalk_stairs:2  lantern:1
+        j11(y94)i-23z360
+[  1 rooms] vine:35  create:andesite_bars:14  mossy_cobblestone_wall:14  create:track:7  snow:3
+        j11(y94)i-22z304
+[  1 rooms] vine:69  quark:cut_vine:8
+        j11(y94)i-22z312
+[  1 rooms] vine:70  quark:cut_vine:8
+        j11(y94)i-22z328
+[  1 rooms] quark:lavender_blossom_leaves:68  snow:7  createdeco:andesite_catwalk_stairs:3  createdeco:andesite_catwalk_railing:1
+        j11(y94)i-22z352
+[  1 rooms] create:metal_girder:34  create:andesite_bars:7
+        j11(y94)i-22z360
+[  1 rooms] create:andesite_bars:18  create:track:7  smooth_stone:4
+        j11(y94)i-21z280
+[  1 rooms] vine:35  create:andesite_bars:16  mossy_cobblestone_wall:12  create:track:7  smooth_stone:4
+        j11(y94)i-21z304
+[  1 rooms] vine:62  quark:cut_vine:8
+        j11(y94)i-21z312
+[  1 rooms] vine:73  quark:cut_vine:6
+        j11(y94)i-21z320
+[  1 rooms] vine:61  quark:cut_vine:8
+        j11(y94)i-21z328
+[  1 rooms] quark:lavender_blossom_leaves:54  oak_fence:15  oak_slab:8  oak_stairs:6  quark:blossom_log:1
+        j11(y94)i-21z344
+[  1 rooms] quark:lavender_blossom_leaves:61  oak_fence:15  oak_slab:8  oak_stairs:6  quark:blossom_log:2
+        j11(y94)i-21z352
+[  1 rooms] create:metal_girder:34  create:andesite_bars:7  lantern:1  oak_fence:1
+        j11(y94)i-21z360
+[  1 rooms] create:andesite_bars:14  create:track:7  mossy_cobblestone_wall:7
+        j11(y94)i-20z304
+[  1 rooms] oak_fence:15  create:metal_girder:10  oak_slab:8  create:andesite_bars:7  oak_stairs:6
+        j11(y94)i-20z360
+[  1 rooms] dark_oak_fence:18  deepslate_tile_stairs:16  deepslate_tile_slab:8  deepslate_brick_wall:4  dark_oak_planks:4
+        j11(y94)i-19z264
+[  1 rooms] barrel:20  oak_log:18  crafting_table:2  loom:1  stonecutter:1
+        j11(y94)i-19z344
+[  1 rooms] oak_stairs:28  oak_fence:16  anvil:9  oak_planks:8  chain:6
+        j11(y94)i-19z352
+[  1 rooms] oak_fence:16  create:metal_girder:10  oak_slab:8  create:andesite_bars:7  oak_stairs:6
+        j11(y94)i-19z360
+[  1 rooms] create:andesite_bars:7  create:track:7  sandstone_slab:7  end_stone:5  chiseled_sandstone:2
+        j11(y94)i-18z304
+[  1 rooms] create:ornate_iron_window_pane:70  create:andesite_bars:16  stone_brick_wall:14  sandstone_slab:7
+        j11(y94)i-18z336
+[  1 rooms] oak_fence:15  create:andesite_bars:13  oak_slab:8  oak_stairs:6
+        j11(y94)i-18z344
+[  1 rooms] oak_fence:15  create:andesite_bars:14  oak_slab:8  oak_stairs:6
+        j11(y94)i-18z352
+[  1 rooms] create:andesite_bars:31  stone_brick_wall:15
+        j11(y94)i-18z360
+[  1 rooms] create:andesite_bars:15  create:track:7  snow:1  create:fake_track:1
+        j11(y94)i-17z280
+[  1 rooms] createdeco:industrial_iron_catwalk_stairs:14  createdeco:industrial_iron_catwalk:10  createdeco:industrial_iron_catwalk_railing:10  createdeco:industrial_iron_support:9
+        j11(y94)i-17z288
+[  1 rooms] create:framed_glass_pane:8
+        j11(y94)i-17z296
+[  1 rooms] create:andesite_bars:8  create:track:7  sandstone_slab:7  end_stone:5  chiseled_sandstone:2
+        j11(y94)i-17z304
+[  1 rooms] create:andesite_bars:7  create:track:7  smooth_stone:7  snow:4  create:fake_track:2
+        j11(y94)i-16z280
+[  1 rooms] sandstone_slab:7  stone_brick_wall:6  create:track:4  create:fake_track:3
+        j11(y94)i-16z312
+[  1 rooms] dark_oak_fence:14  stone_brick_wall:8  create:track:4  create:fake_track:3
+        j11(y94)i-16z336
+[  1 rooms] create:andesite_bars:15  create:track:7  smooth_stone:7  create:fake_track:1
+        j11(y94)i-12z280
+[  1 rooms] lava:144  polished_andesite:63  glowstone:14  create:industrial_iron_window:14
+        j11(y94)i-12z352
+[  1 rooms] create:andesite_bars:11  create:track:7  create:fake_track:2
+        j11(y94)i-11z280
+[  1 rooms] stone_brick_stairs:5  create:track:4  smooth_stone:3  create:fake_track:3  lantern:1
+        j11(y94)i-11z312
+[  1 rooms] smooth_stone:7  stone_brick_stairs:7  create:track:7
+        j11(y94)i-11z320
+[  1 rooms] smooth_stone:7  stone_brick_stairs:7  create:track:7  lantern:1  oak_fence:1
+        j11(y94)i-11z328
+[  1 rooms] stone_brick_stairs:5  create:track:4  smooth_stone:3  create:fake_track:3
+        j11(y94)i-11z336
+[  1 rooms] stone_brick_wall:6  create:fake_track:2  lantern:1  oak_fence:1
+        j11(y94)i-11z344
+[  1 rooms] lava:100  polished_andesite:63  glowstone:14  lantern:1  oak_fence:1
+        j11(y94)i-11z360
+[  1 rooms] create:framed_glass_pane:48  create:limestone_pillar:21  smooth_stone:19  stone_brick_slab:18  create:cut_limestone_brick_wall:16
+        j12(y102)i-24z280
+[  1 rooms] create:limestone_pillar:21  create:cut_limestone_brick_wall:16  create:andesite_bars:9  trials:chiseled_tuff_bricks:1
+        j12(y102)i-24z304
+[  1 rooms] quark:tuff_pillar:15  quark:tuff_bricks:12  quark:green_framed_glass_pane:8  trials:chiseled_tuff_bricks:7  quark:chiseled_tuff_bricks:6
+        j12(y102)i-24z320
+[  1 rooms] rechiseled:cobbled_deepslate_pillar_connecting:14  create:andesite_bars:13  deepslate_brick_stairs:4  trials:chiseled_tuff_bricks:1
+        j12(y102)i-24z336
+[  1 rooms] create:framed_glass_pane:56  smooth_stone:26  create:cut_limestone_brick_wall:24  stone_brick_slab:21
+        j12(y102)i-23z280
+[  1 rooms] createdeco:andesite_catwalk_railing:8  rechiseled:cobbled_deepslate_pillar_connecting:7  deepslate_brick_stairs:6  lantern:1  oak_fence:1
+        j12(y102)i-23z360
+[  1 rooms] create:vertical_framed_glass_pane:35  dark_oak_stairs:7  stone_bricks:6  dark_oak_fence:6  mossy_cobblestone_slab:5
+        j12(y102)i-22z264
+[  1 rooms] create:framed_glass_pane:56  smooth_stone:25  create:cut_limestone_brick_wall:24  stone_brick_slab:21  rechiseled:obsidian_pillars_connecting:7
+        j12(y102)i-22z280
+[  1 rooms] another_furniture:white_tall_stool:4  oak_log:2  supplementaries:sconce:2
+        j12(y102)i-22z360
+[  1 rooms] tconstruct:red_clear_stained_glass_pane:35  red_carpet:15  polished_blackstone_bricks:14  dark_oak_stairs:7  dark_oak_fence:6
+        j12(y102)i-21z256
+[  1 rooms] red_carpet:27  rechiseled:obsidian_pillars_connecting:24  polished_blackstone_brick_stairs:16  amendments:wall_lantern:4  chiseled_polished_blackstone:4
+        j12(y102)i-21z264
+[  1 rooms] rechiseled:obsidian_pillars_connecting:24  red_carpet:21  polished_blackstone_brick_stairs:16  amendments:wall_lantern:4  chiseled_polished_blackstone:4
+        j12(y102)i-21z272
+[  1 rooms] stone_brick_slab:37  create:cut_limestone_brick_wall:19  smooth_stone:10  dark_oak_fence:6  amendments:wall_lantern:1
+        j12(y102)i-21z280
+[  1 rooms] quark:lavender_blossom_leaves:87  oak_slab:4  oak_stairs:3  quark:blossom_log:1
+        j12(y102)i-21z344
+[  1 rooms] quark:lavender_blossom_leaves:30  oak_slab:4  oak_stairs:3
+        j12(y102)i-21z352
+[  1 rooms] another_furniture:white_tall_stool:4  oak_log:2  supplementaries:sconce:2  lantern:1  oak_fence:1
+        j12(y102)i-21z360
+[  1 rooms] tconstruct:red_clear_stained_glass_pane:35  dark_oak_stairs:33  dark_oak_fence:17  polished_blackstone_bricks:14  red_carpet:8
+        j12(y102)i-20z256
+[  1 rooms] amendments:wall_lantern:4  polished_blackstone_brick_stairs:3
+        j12(y102)i-20z272
+[  1 rooms] create:framed_glass_pane:56  smooth_stone:27  stone_brick_slab:21  dark_oak_stairs:7  create:limestone_pillar:7
+        j12(y102)i-20z280
+[  1 rooms] moss_carpet:35  oak_trapdoor:7  dirt:3  amendments:wall_lantern:2  biomesoplenty:pink_daffodil:1
+        j12(y102)i-20z344
+[  1 rooms] oak_trapdoor:26  oak_leaves:14  dirt:8  oak_fence:2  lantern:2
+        j12(y102)i-20z352
+[  1 rooms] moss_carpet:43  oak_leaves:5  oak_trapdoor:3  dirt:2  biomesoplenty:blue_hydrangea:2
+        j12(y102)i-19z344
+[  1 rooms] oak_stairs:28  oak_trapdoor:18  oak_fence:18  oak_planks:8  dirt:4
+        j12(y102)i-19z352
+[  1 rooms] amendments:wall_lantern:4
+        j12(y102)i-18z264
+[  1 rooms] create:framed_glass_pane:69  createdeco:industrial_iron_window:13  biomesoplenty:orange_maple_leaves:7  sandstone_slab:7  car:guard_rail:4
+        j12(y102)i-18z304
+[  1 rooms] sandstone_wall:48  sandstone_slab:19  prismarine_brick_slab:18  lantern:4
+        j12(y102)i-18z336
+[  1 rooms] sandstone_wall:34  prismarine_brick_slab:18  sandstone_slab:12  lantern:4
+        j12(y102)i-18z360
+[  1 rooms] rechiseled:obsidian_pillars_connecting:21  create:andesite_bars:5  dark_oak_stairs:3  dark_oak_fence:3
+        j12(y102)i-17z256
+[  1 rooms] quark:blue_framed_glass_pane:77  create:framed_glass_pane:14  ad_astra:iron_pillar:14  dark_oak_stairs:7  dark_oak_fence:6
+        j12(y102)i-17z264
+[  1 rooms] create:framed_glass_pane:49  dark_oak_stairs:7  rechiseled:cobblestone_pillar_connecting:7  dark_oak_fence:6  stone_brick_stairs:6
+        j12(y102)i-17z272
+[  1 rooms] smooth_stone:23  create:framed_glass_pane:22  rechiseled:obsidian_pillars_connecting:7  stone_brick_slab:6  stone_brick_stairs:2
+        j12(y102)i-17z280
+[  1 rooms] createdeco:industrial_iron_catwalk_stairs:14  createdeco:industrial_iron_support:10  createdeco:industrial_iron_catwalk:6  createdeco:industrial_iron_catwalk_railing:5  stone_brick_stairs:1
+        j12(y102)i-17z288
+[  1 rooms] create:framed_glass_pane:21  car:guard_rail:7  sandstone_slab:7  stone_brick_stairs:1
+        j12(y102)i-17z304
+[  1 rooms] sandstone_wall:28  prismarine_brick_slab:21  sandstone_slab:14  lantern:5  oak_fence:1
+        j12(y102)i-17z360
+[  1 rooms] gray_concrete:29  create:framed_glass_pane:10  pearlescent_froglight:1
+        j12(y102)i-16z264
+[  1 rooms] car:guard_rail:26  car:asphalt:12  car:asphalt_slope_flat_lower:12  car:asphalt_slab:9  car:asphalt_slope_flat_upper:9
+        j12(y102)i-16z272
+[  1 rooms] rechiseled:cobblestone_pillar_connecting:7  smooth_stone:7  stone_brick_stairs:6
+        j12(y102)i-16z280
+[  1 rooms] smooth_stone:7  car:guard_rail:4  stone_brick_stairs:1
+        j12(y102)i-16z304
+[  1 rooms] sandstone_slab:7  car:guard_rail:7
+        j12(y102)i-16z312
+[  1 rooms] dark_oak_fence:14  rechiseled:cobblestone_pillar_connecting:14  stone_brick_stairs:6  car:guard_rail:6
+        j12(y102)i-16z336
+[  1 rooms] sandstone_wall:28  prismarine_brick_slab:21  sandstone_slab:14  lantern:4  snow:2
+        j12(y102)i-16z360
+[  1 rooms] car:guard_rail:24  car:asphalt_slope_flat_lower:9  car:asphalt:6  car:asphalt_slope_flat_upper:6  car:asphalt_slab:3
+        j12(y102)i-15z272
+[  1 rooms] stone_brick_stairs:26  oak_trapdoor:17  stone_brick_wall:12  chiseled_stone_bricks:8  rechiseled:cobblestone_pillar_connecting:7
+        j12(y102)i-15z280
+[  1 rooms] stone_brick_stairs:56  stone_brick_wall:34  oak_trapdoor:14  chiseled_stone_bricks:8  glowstone:6
+        j12(y102)i-15z304
+[  1 rooms] sandstone_wall:28  prismarine_brick_slab:21  sandstone_slab:14  snow:13  lantern:5
+        j12(y102)i-15z360
+[  1 rooms] car:guard_rail:2
+        j12(y102)i-14z272
+[  1 rooms] sandstone_wall:28  prismarine_brick_slab:21  snow:16  sandstone_slab:14  lantern:4
+        j12(y102)i-14z360
+[  1 rooms] gray_concrete:7  car:guard_rail:6  stone_brick_wall:2  lantern:1
+        j12(y102)i-13z272
+[  1 rooms] sandstone_wall:28  prismarine_brick_slab:21  sandstone_slab:14  snow:14  lantern:5
+        j12(y102)i-13z360
+[  1 rooms] create:industrial_iron_block:7  stone_brick_wall:6  chiseled_stone_bricks:5  stone_brick_slab:3  stone_brick_stairs:2
+        j12(y102)i-12z360
+[  1 rooms] create:limestone_pillar:21  create:andesite_bars:16  create:cut_limestone_brick_wall:16
+        j13(y110)i-24z280
+[  1 rooms] create:limestone_pillar:21  create:cut_limestone_brick_wall:16  create:andesite_bars:10
+        j13(y110)i-24z304
+[  1 rooms] supplementaries:sconce_wall:3
+        j13(y110)i-20z344
+[  1 rooms] quartz_block:142  quartz_slab:50  quartz_pillar:20  create:framed_glass_pane:12  water:6
+        j13(y110)i-20z352
+[  1 rooms] supplementaries:sconce_wall:2
+        j13(y110)i-19z344
+[  1 rooms] oak_stairs:28  oak_fence:18  oak_planks:8  oak_trapdoor:7  oak_pressure_plate:1
+        j13(y110)i-19z352
+[  1 rooms] cobblestone:42  obsidian:30  create:framed_glass:14  stone:12  cobblestone_wall:7
+        j13(y110)i-18z312
+[  1 rooms] obsidian:56  cobblestone:49  stone:42
+        j13(y110)i-18z320
+[  1 rooms] cobblestone:49  obsidian:30  cave_vines:11  cave_vines_plant:11  stone:8
+        j13(y110)i-18z328
+[  1 rooms] stone_brick_wall:21  create:andesite_bars:10  oak_log:7  cobblestone_wall:7
+        j13(y110)i-18z336
+[  1 rooms] dark_oak_fence:16  create:andesite_bars:14  sandstone_stairs:13  sandstone_wall:11  dark_oak_slab:8
+        j13(y110)i-18z352
+[  1 rooms] create:andesite_bars:12  oak_log:7
+        j13(y110)i-18z360
+[  1 rooms] rechiseled:obsidian_pillars_connecting:21  dark_oak_stairs:3  dark_oak_trapdoor:3  dark_oak_fence:3
+        j13(y110)i-17z256
+[  1 rooms] cobblestone:14  create:framed_glass:14  cobblestone_wall:7
+        j13(y110)i-17z320
+[  1 rooms] create:dark_oak_window:32  dark_oak_fence:31  sandstone:14  create:andesite_encased_shaft:7  cobblestone_wall:3
+        j13(y110)i-17z336
+[  1 rooms] sandstone_wall:21  sandstone_stairs:12  chiseled_sandstone:3  oak_leaves:2  lantern:1
+        j13(y110)i-17z344
+[  1 rooms] stone_brick_wall:10  sandstone_wall:8  sandstone_stairs:7  create:andesite_bars:3  oak_leaves:3
+        j13(y110)i-17z360
+[  1 rooms] sandstone_stairs:26  sandstone_wall:20  dark_oak_fence:14  oak_leaves:10  chiseled_sandstone:8
+        j13(y110)i-16z336
+[  1 rooms] stone_brick_stairs:16  sandstone_stairs:14  oak_trapdoor:13  sandstone_wall:12  stone_brick_wall:8
+        j13(y110)i-15z304
+[  1 rooms] sandstone_stairs:29
+        j13(y110)i-15z312
+[  1 rooms] sandstone_stairs:30  dark_oak_fence:20  dark_oak_planks:18  sandstone:10  lantern:2
+        j13(y110)i-15z328
+[  1 rooms] sandstone_wall:18  stone_brick_stairs:16  oak_trapdoor:13  sandstone_stairs:12  stone_brick_wall:8
+        j13(y110)i-14z304
+[  1 rooms] sandstone_stairs:13
+        j13(y110)i-14z312
+[  1 rooms] sandstone_stairs:24  sandstone_wall:2
+        j13(y110)i-14z320
+[  1 rooms] sandstone_stairs:16  sandstone_wall:1
+        j13(y110)i-14z328
+[  1 rooms] sandstone_stairs:27  sandstone_wall:2
+        j13(y110)i-14z336
+[  1 rooms] biomesoplenty:maple_log:31  biomesoplenty:maple_planks:14  spruce_fence:12  gray_concrete:7  stone_brick_stairs:5
+        j13(y110)i-13z272
+[  1 rooms] biomesoplenty:maple_log:35  biomesoplenty:maple_planks:34  stone_brick_stairs:25  oak_trapdoor:17  stone_brick_wall:12
+        j13(y110)i-13z280
+[  1 rooms] stone_brick_stairs:20  oak_trapdoor:17  sandstone_stairs:14  sandstone_wall:12  stone_brick_wall:12
+        j13(y110)i-13z304
+[  1 rooms] sandstone_stairs:30  cut_sandstone:6
+        j13(y110)i-13z312
+[  1 rooms] architects_palette:sheet_metal_block:28  sandstone_stairs:22  create:framed_glass:21  sandstone_wall:14  oak_leaves:7
+        j13(y110)i-12z344
+[  1 rooms] architects_palette:sheet_metal_block:12
+        j13(y110)i-12z352
+[  1 rooms] architects_palette:sheet_metal_block:28  create:framed_glass:21  lantern:1  oak_fence:1
+        j13(y110)i-11z344
+[  1 rooms] sandstone_stairs:14  architects_palette:sheet_metal_block:12  sandstone_wall:10  oak_leaves:6  chiseled_sandstone:3
+        j13(y110)i-11z352
+[  1 rooms] sandstone_wall:8  sandstone_stairs:7  chiseled_sandstone:3  oak_leaves:3  lantern:2
+        j13(y110)i-11z360
+[  1 rooms] create:limestone_pillar:21  create:cut_limestone_brick_wall:16  create:andesite_bars:7
+        j14(y118)i-24z280
+[  1 rooms] create:limestone_pillar:21  create:andesite_bars:16  create:cut_limestone_brick_wall:16  createdeco:industrial_iron_catwalk_railing:2
+        j14(y118)i-24z304
+[  1 rooms] create:cut_limestone_brick_wall:24  createdeco:industrial_iron_catwalk_stairs:18  createdeco:industrial_iron_catwalk_railing:17
+        j14(y118)i-23z280
+[  1 rooms] create:cut_limestone_brick_wall:24  createdeco:industrial_iron_catwalk_stairs:18  create:andesite_bars:14
+        j14(y118)i-23z304
+[  1 rooms] stone_brick_wall:28  create:framed_glass:24  dirt:12  create:andesite_bars:10  ae2:cable_bus:7
+        j14(y118)i-21z312
+[  1 rooms] stone_brick_wall:28  create:framed_glass:28  dirt:14  create:andesite_bars:10  ae2:cable_bus:7
+        j14(y118)i-21z320
+[  1 rooms] stone_brick_wall:28  create:framed_glass:28  create:andesite_bars:10  dirt:10  ae2:cable_bus:7
+        j14(y118)i-21z328
+[  1 rooms] polished_blackstone_bricks:24  red_carpet:21  tconstruct:red_clear_stained_glass_pane:18  dark_oak_stairs:7  dark_oak_fence:7
+        j14(y118)i-20z256
+[  1 rooms] stone:83  dirt:39  cobblestone:34  create:framed_glass:28  coal_ore:10
+        j14(y118)i-20z312
+[  1 rooms] stone:152  dirt:42  coal_ore:17  cobblestone:14
+        j14(y118)i-20z320
+[  1 rooms] stone:73  dirt:39  cobblestone:34  coal_ore:23  dark_oak_fence:12
+        j14(y118)i-20z328
+[  1 rooms] dark_oak_fence:16  create:andesite_bars:11  dark_oak_slab:8  ae2:cable_bus:7  stone_brick_wall:7
+        j14(y118)i-20z336
+[  1 rooms] oak_slab:57  another_furniture:white_curtain:24  black_carpet:22  stripped_oak_log:20  red_carpet:20
+        j14(y118)i-20z344
+[  1 rooms] oak_slab:30  oak_fence:27  another_furniture:white_curtain:24  red_carpet:13  black_carpet:12
+        j14(y118)i-20z352
+[  1 rooms] stone:81  dirt:42  create:framed_glass:28  cobblestone:28  coal_ore:10
+        j14(y118)i-19z312
+[  1 rooms] stone:143  dirt:49  coal_ore:5
+        j14(y118)i-19z320
+[  1 rooms] stone:137  dirt:42  cobblestone:21  coal_ore:20  cave_vines:7
+        j14(y118)i-19z328
+[  1 rooms] dark_oak_fence:16  stone_brick_wall:14  create:andesite_bars:12  dark_oak_slab:8  dark_oak_stairs:6
+        j14(y118)i-19z336
+[  1 rooms] oak_slab:26  oak_fence:24  bookshelf:15  stripped_oak_log:6  another_furniture:oak_bench:4
+        j14(y118)i-19z344
+[  1 rooms] oak_fence:31  oak_stairs:28  oak_slab:16  oak_trapdoor:11  oak_planks:8
+        j14(y118)i-19z352
+[  1 rooms] stone:82  dirt:42  create:framed_glass:28  cobblestone:28  coal_ore:14
+        j14(y118)i-18z312
+[  1 rooms] stone:115  dirt:49  coal_ore:3
+        j14(y118)i-18z320
+[  1 rooms] stone:64  dirt:40  cobblestone:33  coal_ore:18  dark_oak_fence:12
+        j14(y118)i-18z328
+[  1 rooms] stone_brick_wall:14  create:andesite_bars:9  oak_log:7
+        j14(y118)i-18z336
+[  1 rooms] oak_log:7  create:andesite_bars:6  sandstone_wall:5
+        j14(y118)i-18z360
+[  1 rooms] rechiseled:obsidian_pillars_connecting:21  create:andesite_bars:7  dark_oak_stairs:3  dark_oak_trapdoor:3  dark_oak_fence:3
+        j14(y118)i-17z256
+[  1 rooms] create:framed_glass:28  dirt:19  stone_brick_wall:14  cobblestone:12  create:andesite_bars:6
+        j14(y118)i-17z312
+[  1 rooms] create:framed_glass:28  dirt:21  cobblestone:14  stone_brick_wall:14  cave_vines:7
+        j14(y118)i-17z320
+[  1 rooms] create:framed_glass:28  stone_brick_wall:14  dirt:13  cobblestone:10  oak_fence:6
+        j14(y118)i-17z328
+[  1 rooms] create:dark_oak_window:32  dark_oak_fence:28  sandstone:15  create:andesite_encased_shaft:7  create:andesite_bars:5
+        j14(y118)i-17z336
+[  1 rooms] sandstone_wall:18  sandstone_stairs:14  chiseled_sandstone:3  stone_brick_wall:2  lantern:1
+        j14(y118)i-17z344
+[  1 rooms] sandstone_wall:13  sandstone_stairs:8  stone_brick_wall:5  chiseled_sandstone:3  lantern:2
+        j14(y118)i-17z360
+[  1 rooms] sandstone_stairs:27  sandstone_wall:20  dark_oak_fence:14  chiseled_sandstone:8  lantern:2
+        j14(y118)i-16z336
+[  1 rooms] sandstone_stairs:28  dark_oak_fence:17  red_sandstone_stairs:14  red_sandstone_wall:12  dark_oak_planks:12
+        j14(y118)i-15z328
+[  1 rooms] cut_sandstone:7  lectern:2  lantern:2
+        j14(y118)i-14z312
+[  1 rooms] cut_sandstone:7  redstone_block:2  redstone_lamp:2  lectern:2  lantern:2
+        j14(y118)i-14z320
+[  1 rooms] iron_trapdoor:24  red_sandstone_stairs:12  red_sandstone_wall:8  chiseled_red_sandstone:3  lectern:2
+        j14(y118)i-14z328
+[  1 rooms] cut_red_sandstone:12  water:9  tconstruct:potted_earth_slime_fern:2  lantern:2  chain:1
+        j14(y118)i-14z336
+[  1 rooms] biomesoplenty:maple_log:24  stone_brick_stairs:11  gray_concrete:7  spruce_fence:4  stone_brick_slab:3
+        j14(y118)i-13z272
+[  1 rooms] stone_brick_stairs:44  biomesoplenty:maple_log:37  oak_trapdoor:17  stone_brick_wall:12  biomesoplenty:maple_planks:8
+        j14(y118)i-13z280
+[  1 rooms] red_sandstone_stairs:18  red_sandstone_wall:12  chiseled_red_sandstone:4  cut_sandstone:2  lantern:1
+        j14(y118)i-13z328
+[  1 rooms] sandstone_stairs:22  sandstone_wall:17  chiseled_sandstone:11  lantern:2
+        j14(y118)i-12z336
+[  1 rooms] decorative_blocks:chain:7  create:metal_girder:6  createdeco:industrial_iron_bars:6
+        j14(y118)i-11z256
+[  1 rooms] create:metal_girder:13  createdeco:industrial_iron_bars:6  stone_brick_wall:1  lantern:1  oak_fence:1
+        j14(y118)i-11z264
+[  1 rooms] create:andesite_bars:12  lantern:1  oak_fence:1
+        j14(y118)i-11z280
+[  1 rooms] sandstone_stairs:16  sandstone_wall:12  create:andesite_bars:7  chiseled_sandstone:4  lantern:2
+        j14(y118)i-11z344
+[  1 rooms] sandstone_stairs:16  sandstone_wall:12  create:andesite_bars:7  chiseled_sandstone:4  lantern:1
+        j14(y118)i-11z352
+[  1 rooms] create:andesite_bars:9  sandstone_stairs:8  sandstone_wall:8  chiseled_sandstone:3  lantern:2
+        j14(y118)i-11z360

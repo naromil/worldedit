@@ -1,0 +1,414 @@
+# cells with structure 2263
+# rooms (empty, indoors, >=2 walls, built floor): 81
+# paved-floor enclosed cells (street/arcade/bridge): 32
+# stair bays (empty): 11
+# open-top walled cells (no ceiling): 9
+# other empty indoor bays (0-1 walls, part of a hall): 128
+# rooms by floor: {7: 11, 8: 8, 9: 21, 10: 11, 11: 8, 12: 5, 13: 15, 14: 2}
+
+===== ROOMS =====
+R y62 walk63 cell i-15 k33 x-120..-112 z264..272 | walls2 ['gray_concrete', 'gray_concrete'] | floor white_concrete ceil white_concrete | doors N7 E7 W3 | lights - | int none
+      N/E/S/W -> N:open  E:open  S:[14f grass_block:7,snow:6,grass:1]  W:[21f gray_concrete:14,oak_leaves:7 wall projectred_illumination:white_inverted_illumar_lamp]
+      above:[0f ]  below:[nothing]
+R y62 walk63 cell i-23 k36 x-184..-176 z288..296 | walls2 ['deepslate_bricks', 'deepslate_bricks'] | floor spruce_planks ceil spruce_planks | doors N3 E7 S3 W7 | lights - | int none
+      N/E/S/W -> N:[13f deepslate_bricks:13 wall spruce_fence]  E:open  S:[52f deepslate_bricks:52 wall deepslate_bricks]  W:open
+      above:[26f deepslate_bricks:26]  below:[nothing]
+R y62 walk63 cell i-22 k36 x-176..-168 z288..296 | walls2 ['deepslate_bricks', 'deepslate_bricks'] | floor spruce_planks ceil spruce_planks | doors N3 E3 S7 W7 | lights - | int none
+      N/E/S/W -> N:[13f deepslate_bricks:13]  E:[15f deepslate_bricks:13,chiseled_deepslate:2]  S:open  W:open
+      above:[0f ]  below:[nothing]
+R y62 walk63 cell i-22 k37 x-176..-168 z296..304 | walls2 ['deepslate_bricks', 'deepslate_bricks'] | floor spruce_planks ceil spruce_planks | doors N7 E3 S7 W3 | lights - | int none
+      N/E/S/W -> N:open  E:[27f deepslate_bricks:13,create:nixie_tube:8,chiseled_deepslate:6]  S:open  W:[52f deepslate_bricks:52 wall deepslate_bricks]
+      above:[26f deepslate_bricks:26]  below:[nothing]
+R y62 walk63 cell i-23 k38 x-184..-176 z304..312 | walls2 ['deepslate_bricks', 'deepslate_bricks'] | floor spruce_planks ceil spruce_planks | doors N3 E7 S3 W7 | lights - | int none
+      N/E/S/W -> N:[52f deepslate_bricks:52 wall deepslate_bricks]  E:open  S:[13f deepslate_bricks:13 wall stone_brick_stairs]  W:open
+      above:[26f deepslate_bricks:26]  below:[nothing]
+R y62 walk63 cell i-22 k38 x-176..-168 z304..312 | walls2 ['deepslate_bricks', 'deepslate_bricks'] | floor spruce_planks ceil spruce_planks | doors N7 E3 S3 W7 | lights - | int none
+      N/E/S/W -> N:open  E:[15f deepslate_bricks:13,chiseled_deepslate:2]  S:[13f deepslate_bricks:13 wall smooth_stone]  W:open
+      above:[0f ]  below:[nothing]
+R y62 walk63 cell i-14 k39 x-112..-104 z312..320 | walls3 ['polished_granite', 'polished_granite', 'polished_granite'] | floor stone_bricks ceil stone_bricks | doors E7 W3 | lights - | int [('stone_brick_wall', 2)]
+      N/E/S/W -> N:[14f oak_leaves:7,smooth_stone:7 wall rechiseled:stone_small_bricks]  E:open  S:[0f  wall polished_granite]  W:[2f grass:2 wall smooth_stone]
+      above:[0f ]  below:[nothing]
+R y62 walk63 cell i-13 k39 x-104..-96 z312..320 | walls2 ['polished_granite', 'polished_granite'] | floor stone_bricks ceil stone_bricks | doors S7 W7 | lights - | int none
+      N/E/S/W -> N:[25f oak_leaves:14,smooth_stone:7,chiseled_stone_bricks:4 wall rechiseled:stone_small_bricks]  E:[14f smooth_stone:7,oak_leaves:7]  S:open  W:open
+      above:[0f ]  below:[nothing]
+R y62 walk63 cell i-14 k41 x-112..-104 z328..336 | walls2 ['polished_granite', 'polished_granite'] | floor stone_bricks ceil stone_bricks | doors N7 E7 | lights - | int none
+      N/E/S/W -> N:open  E:open  S:[88f grass_block:33,grass:12,dirt:9 wall stone_brick_wall]  W:[33f oak_leaves:14,grass_block:7,smooth_stone:7 wall fruitsdelight:orange_leaves]
+      above:[0f ]  below:[nothing]
+R y62 walk63 cell i-13 k41 x-104..-96 z328..336 | walls2 ['polished_granite', 'polished_granite'] | floor stone_bricks ceil stone_bricks | doors N7 W7 | lights - | int none
+      N/E/S/W -> N:open  E:[14f smooth_stone:7,oak_leaves:7]  S:[146f oak_leaves:50,dirt:36,grass_block:34 wall oak_leaves]  W:open
+      above:[0f ]  below:[nothing]
+R y62 walk63 cell i-23 k43 x-184..-176 z344..352 | walls2 ['deepslate_bricks', 'deepslate_bricks'] | floor deepslate_bricks ceil deepslate_bricks | doors S7 W7 | lights - | int none
+      N/E/S/W -> N:[30f rechiseled:cobbled_deepslate_pillar_connecting:28,stone_pressure_plate:2]  E:[14f rechiseled:cobbled_deepslate_pillar_connecting:14 wall stone_brick_wall]  S:open  W:open
+      above:[0f ]  below:[nothing]
+R y70 walk71 cell i-24 k36 x-192..-184 z288..296 | walls4 ['deepslate_bricks', 'deepslate_bricks', 'deepslate_bricks', 'deepslate_bricks'] | floor spruce_planks ceil spruce_planks | doors N3 E3 S3 W3 | lights - | int none
+      N/E/S/W -> N:[20f deepslate_bricks:13,architects_palette:sheet_metal_block:7 wall create:andesite_bars]  E:[26f deepslate_bricks:26 wall deepslate_bricks]  S:[26f deepslate_bricks:26 wall deepslate_bricks]  W:[62f rechiseled:cobblestone_brick_paving:27,deepslate_bricks:13,rechiseled:stone_small_bricks:9]
+      above:[0f ]  below:[62f rechiseled:cobblestone_brick_paving:35,rechiseled:stone_small_bricks:14]
+R y70 walk71 cell i-22 k36 x-176..-168 z288..296 | walls4 ['deepslate_bricks', 'deepslate_bricks', 'deepslate_bricks', 'deepslate_bricks'] | floor spruce_planks ceil spruce_planks | doors N3 E3 S3 W3 | lights - | int none
+      N/E/S/W -> N:[24f deepslate_bricks:13,birch_leaves:11 wall birch_leaves]  E:[13f deepslate_bricks:13]  S:[26f deepslate_bricks:26 wall deepslate_bricks]  W:[26f deepslate_bricks:26 wall deepslate_bricks]
+      above:[0f ]  below:[0f ]
+R y70 walk71 cell i-22 k38 x-176..-168 z304..312 | walls4 ['deepslate_bricks', 'deepslate_bricks', 'deepslate_bricks', 'deepslate_bricks'] | floor spruce_planks ceil spruce_planks | doors N3 E3 S3 W3 | lights - | int none
+      N/E/S/W -> N:[26f deepslate_bricks:26 wall deepslate_bricks]  E:[13f deepslate_bricks:13]  S:[35f spruce_leaves:22,deepslate_bricks:13 wall spruce_log]  W:[26f deepslate_bricks:26 wall deepslate_bricks]
+      above:[0f ]  below:[0f ]
+R y70 walk71 cell i-14 k39 x-112..-104 z312..320 | walls3 ['polished_granite', 'polished_granite', 'polished_granite'] | floor stone_bricks ceil stone_bricks | doors E7 W3 | lights - | int [('stone_brick_wall', 2)]
+      N/E/S/W -> N:[4f chiseled_stone_bricks:4 wall rechiseled:stone_small_bricks]  E:open  S:[0f  wall polished_granite]  W:[14f oak_leaves:14 wall smooth_stone]
+      above:[0f ]  below:[0f ]
+R y70 walk71 cell i-13 k39 x-104..-96 z312..320 | walls2 ['polished_granite', 'polished_granite'] | floor stone_bricks ceil stone_bricks | doors S7 W7 | lights - | int none
+      N/E/S/W -> N:[2f chiseled_stone_bricks:2 wall rechiseled:stone_small_bricks]  E:[0f ]  S:open  W:open
+      above:[0f ]  below:[0f ]
+R y70 walk71 cell i-14 k41 x-112..-104 z328..336 | walls2 ['polished_granite', 'polished_granite'] | floor stone_bricks ceil stone_bricks | doors N7 E7 | lights - | int none
+      N/E/S/W -> N:open  E:open  S:[56f oak_leaves:29,oak_planks:12,oak_log:6 wall oak_leaves]  W:[0f ]
+      above:[0f ]  below:[0f ]
+R y70 walk71 cell i-13 k41 x-104..-96 z328..336 | walls2 ['polished_granite', 'polished_granite'] | floor stone_bricks ceil stone_bricks | doors N7 E3 S3 W7 | lights - | int none
+      N/E/S/W -> N:open  E:[14f oak_leaves:14 wall smooth_stone]  S:[7f oak_leaves:7 wall smooth_stone]  W:open
+      above:[0f ]  below:[0f ]
+R y70 walk71 cell i-23 k43 x-184..-176 z344..352 | walls2 ['deepslate_bricks', 'deepslate_bricks'] | floor deepslate_bricks ceil deepslate_bricks | doors S7 W7 | lights - | int none
+      N/E/S/W -> N:[86f quark:blue_blossom_leaves:49,rechiseled:cobbled_deepslate_pillar_connecting:35,stone_pressure_plate:2 wall quark:blue_blossom_leaves]  E:[77f obsidian:27,deepslate_bricks:25,rechiseled:cobbled_deepslate_pillar_connecting:14 wall obsidian]  S:open  W:open
+      above:[14f rechiseled:cobbled_deepslate_pillar_connecting:14]  below:[0f ]
+R y78 walk79 cell i-24 k36 x-192..-184 z288..296 | walls2 ['deepslate_bricks', 'deepslate_bricks'] | floor spruce_planks ceil spruce_planks | doors N3 E7 S7 W3 | lights - | int none
+      N/E/S/W -> N:[20f deepslate_bricks:13,architects_palette:sheet_metal_block:7 wall create:andesite_bars]  E:open  S:open  W:[62f rechiseled:cobblestone_brick_paving:27,deepslate_bricks:13,rechiseled:stone_small_bricks:9]
+      above:[7f architects_palette:sheet_metal_block:7]  below:[0f ]
+R y78 walk79 cell i-23 k36 x-184..-176 z288..296 | walls2 ['deepslate_bricks', 'deepslate_bricks'] | floor spruce_planks ceil spruce_planks | doors N3 E7 S3 W7 | lights - | int none
+      N/E/S/W -> N:[13f deepslate_bricks:13]  E:open  S:[52f deepslate_bricks:52 wall deepslate_bricks]  W:open
+      above:[0f ]  below:[26f deepslate_bricks:26]
+R y78 walk79 cell i-22 k36 x-176..-168 z288..296 | walls2 ['deepslate_bricks', 'deepslate_bricks'] | floor spruce_planks ceil spruce_planks | doors N3 E3 S7 W7 | lights - | int none
+      N/E/S/W -> N:[13f deepslate_bricks:13]  E:[13f deepslate_bricks:13]  S:open  W:open
+      above:[0f ]  below:[0f ]
+R y78 walk79 cell i-24 k37 x-192..-184 z296..304 | walls2 ['deepslate_bricks', 'deepslate_bricks'] | floor spruce_planks ceil spruce_planks | doors N7 E3 S7 W3 | lights - | int none
+      N/E/S/W -> N:open  E:[52f deepslate_bricks:52 wall deepslate_bricks]  S:open  W:[67f rechiseled:cobblestone_brick_paving:21,rechiseled:stone_small_bricks:20,deepslate_bricks:13]
+      above:[7f architects_palette:sheet_metal_block:7]  below:[26f deepslate_bricks:26]
+R y78 walk79 cell i-22 k37 x-176..-168 z296..304 | walls2 ['deepslate_bricks', 'deepslate_bricks'] | floor spruce_planks ceil spruce_planks | doors N7 E3 S7 W3 | lights - | int none
+      N/E/S/W -> N:open  E:[13f deepslate_bricks:13]  S:open  W:[52f deepslate_bricks:52 wall deepslate_bricks]
+      above:[0f ]  below:[26f deepslate_bricks:26]
+R y78 walk79 cell i-23 k38 x-184..-176 z304..312 | walls2 ['deepslate_bricks', 'deepslate_bricks'] | floor spruce_planks ceil spruce_planks | doors N3 E7 S3 W7 | lights - | int none
+      N/E/S/W -> N:[52f deepslate_bricks:52 wall deepslate_bricks]  E:open  S:[13f deepslate_bricks:13]  W:open
+      above:[7f architects_palette:sheet_metal_block:7]  below:[26f deepslate_bricks:26]
+R y78 walk79 cell i-22 k38 x-176..-168 z304..312 | walls2 ['deepslate_bricks', 'deepslate_bricks'] | floor spruce_planks ceil spruce_planks | doors N7 E3 S3 W7 | lights - | int none
+      N/E/S/W -> N:open  E:[13f deepslate_bricks:13]  S:[13f deepslate_bricks:13]  W:open
+      above:[7f architects_palette:sheet_metal_block:7]  below:[0f ]
+R y78 walk79 cell i-18 k39 x-144..-136 z312..320 | walls4 ['prismarine_bricks', 'prismarine_bricks', 'prismarine_bricks', 'prismarine_bricks'] | floor prismarine ceil prismarine | doors - | lights - | int none
+      N/E/S/W -> N:[16f prismarine_bricks:14,chiseled_sandstone:2]  E:[7f prismarine_bricks:7 wall prismarine_bricks]  S:[14f prismarine_bricks:14 wall prismarine_bricks]  W:[16f prismarine_bricks:14,chiseled_sandstone:2 wall deepslate_brick_stairs]
+      above:[0f ]  below:[0f ]
+R y78 walk79 cell i-16 k39 x-128..-120 z312..320 | walls3 ['polished_granite', 'polished_granite', 'prismarine_bricks'] | floor stone_bricks ceil stone_bricks | doors E7 | lights - | int none
+      N/E/S/W -> N:[87f quark:yellow_blossom_leaves:75,smooth_stone:7,quark:blossom_log:4 wall quark:yellow_blossom_leaves]  E:open  S:[7f oak_leaves:7 wall dark_prismarine]  W:[7f prismarine_bricks:7 wall prismarine_bricks]
+      above:[0f ]  below:[11f oak_leaves:6,oak_planks:5]
+R y78 walk79 cell i-15 k39 x-120..-112 z312..320 | walls3 ['polished_granite', 'polished_granite', 'polished_granite'] | floor stone_bricks ceil stone_bricks | doors E3 W7 | lights - | int none
+      N/E/S/W -> N:[8f chiseled_stone_bricks:8 wall rechiseled:stone_small_bricks]  E:[0f  wall polished_granite]  S:[0f  wall smooth_stone]  W:open
+      above:[0f ]  below:[14f oak_leaves:14]
+R y78 walk79 cell i-14 k39 x-112..-104 z312..320 | walls2 ['polished_granite', 'polished_granite'] | floor stone_bricks ceil smooth_stone | doors N3 E3 S5 W3 | lights - | int none
+      N/E/S/W -> N:open  E:[0f  wall polished_granite]  S:open  W:[0f  wall polished_granite]
+      above:[7f oak_leaves:7]  below:[0f ]
+R y78 walk79 cell i-13 k39 x-104..-96 z312..320 | walls4 ['polished_granite', 'polished_granite', 'polished_granite', 'polished_granite'] | floor stone_bricks ceil stone_bricks | doors W3 | lights - | int none
+      N/E/S/W -> N:[8f chiseled_stone_bricks:8 wall rechiseled:stone_small_bricks]  E:[0f ]  S:[0f  wall smooth_stone]  W:[0f  wall polished_granite]
+      above:[0f ]  below:[0f ]
+R y78 walk79 cell i-21 k41 x-168..-160 z328..336 | walls2 ['deepslate_bricks', 'deepslate_brick_wall'] | floor polished_deepslate ceil stone_bricks | doors E5 | lights - | int [('deepslate_brick_wall', 9)]
+      N/E/S/W -> N:open  E:open  S:[24f polished_deepslate:16,chiseled_deepslate:8]  W:[0f  wall smooth_stone]
+      above:[12f smooth_stone:12]  below:[0f ]
+R y78 walk79 cell i-18 k41 x-144..-136 z328..336 | walls4 ['prismarine_bricks', 'prismarine_bricks', 'prismarine_bricks', 'prismarine_bricks'] | floor prismarine ceil stone_bricks | doors - | lights - | int none
+      N/E/S/W -> N:[14f prismarine_bricks:14 wall prismarine_bricks]  E:[7f prismarine_bricks:7 wall prismarine_bricks]  S:[16f prismarine_bricks:14,chiseled_sandstone:2 wall create:ornate_iron_window_pane]  W:[16f prismarine_bricks:14,chiseled_sandstone:2 wall deepslate_brick_wall]
+      above:[0f ]  below:[0f ]
+R y78 walk79 cell i-14 k41 x-112..-104 z328..336 | walls4 ['polished_granite', 'polished_granite', 'polished_granite', 'polished_granite'] | floor stone_bricks ceil stone_bricks | doors N3 E3 S3 W3 | lights - | int none
+      N/E/S/W -> N:[0f  wall smooth_stone]  E:[0f  wall smooth_stone]  S:[0f  wall polished_diorite]  W:[0f  wall smooth_stone]
+      above:[0f ]  below:[0f ]
+R y78 walk79 cell i-15 k42 x-120..-112 z336..344 | walls3 ['polished_diorite', 'polished_diorite', 'polished_diorite'] | floor stone_bricks ceil stone_bricks | doors E7 | lights - | int [('stone_brick_wall', 2)]
+      N/E/S/W -> N:[0f  wall smooth_stone]  E:open  S:[61f sweet_berry_bush:35,vine:19,quark:cut_vine:7 wall smooth_stone]  W:[0f  wall create:dark_oak_window]
+      above:[0f ]  below:[7f smooth_stone:7]
+R y78 walk79 cell i-13 k42 x-104..-96 z336..344 | walls2 ['polished_diorite', 'polished_diorite'] | floor stone_bricks ceil stone_bricks | doors S7 W7 | lights - | int none
+      N/E/S/W -> N:[0f  wall smooth_stone]  E:[0f ]  S:open  W:open
+      above:[0f ]  below:[7f oak_leaves:7]
+R y78 walk79 cell i-24 k43 x-192..-184 z344..352 | walls2 ['deepslate_bricks', 'deepslate_bricks'] | floor deepslate_bricks ceil deepslate_bricks | doors S7 W7 | lights - | int none
+      N/E/S/W -> N:[16f rechiseled:cobbled_deepslate_pillar_connecting:14,quark:blue_blossom_leaves:2 wall quark:blue_blossom_leaves]  E:[14f rechiseled:cobbled_deepslate_pillar_connecting:14 wall deepslate_bricks]  S:open  W:open
+      above:[0f ]  below:[13f rechiseled:stone_waves_connecting:11,snow:2]
+R y78 walk79 cell i-13 k43 x-104..-96 z344..352 | walls2 ['polished_diorite', 'polished_diorite'] | floor stone_bricks ceil stone_bricks | doors N7 W7 | lights - | int none
+      N/E/S/W -> N:open  E:[0f ]  S:[0f  wall smooth_stone]  W:open
+      above:[0f ]  below:[11f oak_leaves:7,vine:3]
+R y78 walk79 cell i-14 k44 x-112..-104 z352..360 | walls3 ['polished_diorite', 'polished_diorite', 'polished_diorite'] | floor stone_bricks ceil stone_bricks | doors N7 S3 | lights - | int none
+      N/E/S/W -> N:open  E:[0f  wall stone_brick_wall]  S:[0f  wall rechiseled:cobblestone_brick_paving]  W:[66f sweet_berry_bush:41,vine:19,quark:cut_vine:6]
+      above:[0f ]  below:[7f oak_leaves:7]
+R y78 walk79 cell i-13 k44 x-104..-96 z352..360 | walls3 ['polished_diorite', 'stone_brick_wall', 'polished_diorite'] | floor smooth_stone ceil smooth_stone | doors E3 S5 | lights - | int none
+      N/E/S/W -> N:[0f  wall polished_diorite]  E:[329f lava:252,polished_andesite:63,create:industrial_iron_window:14 wall lava]  S:open  W:[0f  wall polished_diorite]
+      above:[0f ]  below:[9f oak_leaves:7,oak_log:2]
+R y86 walk87 cell i-18 k39 x-144..-136 z312..320 | walls2 ['prismarine_bricks', 'prismarine_bricks'] | floor prismarine ceil prismarine | doors E7 S7 | lights - | int none
+      N/E/S/W -> N:[7f architects_palette:sheet_metal_block:7]  E:open  S:open  W:[0f ]
+      above:[0f ]  below:[0f ]
+R y86 walk87 cell i-17 k39 x-136..-128 z312..320 | walls3 ['prismarine_bricks', 'dark_prismarine', 'prismarine_bricks'] | floor prismarine ceil prismarine | doors E3 W7 | lights - | int none
+      N/E/S/W -> N:[7f architects_palette:sheet_metal_block:7]  E:[0f  wall stone_brick_stairs]  S:[0f  wall dark_prismarine]  W:open
+      above:[0f ]  below:[7f prismarine_bricks:7]
+R y86 walk87 cell i-18 k40 x-144..-136 z320..328 | walls3 ['prismarine_bricks', 'prismarine_bricks', 'prismarine_bricks'] | floor prismarine ceil prismarine | doors N7 S3 | lights - | int [('sandstone_wall', 1)]
+      N/E/S/W -> N:open  E:[0f  wall dark_prismarine]  S:[0f  wall smooth_stone]  W:[0f ]
+      above:[0f ]  below:[14f prismarine_bricks:14]
+R y86 walk87 cell i-17 k40 x-136..-128 z320..328 | walls3 ['prismarine_bricks', 'dark_prismarine', 'prismarine_bricks'] | floor prismarine_brick_stairs ceil prismarine | doors E5 | lights - | int [('sandstone_wall', 19)]
+      N/E/S/W -> N:[0f  wall prismarine_bricks]  E:open  S:[0f ]  W:[0f  wall prismarine_bricks]
+      above:[0f ]  below:[29f prismarine_bricks:12,water:11]
+R y86 walk87 cell i-18 k41 x-144..-136 z328..336 | walls3 ['prismarine_bricks', 'smooth_stone', 'stone_bricks'] | floor stone_bricks ceil prismarine | doors N3 E6 S3 W3 | lights - | int none
+      N/E/S/W -> N:[0f  wall prismarine_bricks]  E:open  S:[28f smooth_stone:28 wall smooth_stone]  W:[28f smooth_stone:28 wall smooth_stone]
+      above:[0f ]  below:[0f ]
+R y86 walk87 cell i-17 k41 x-136..-128 z328..336 | walls2 ['dark_prismarine', None] | floor stone_bricks ceil prismarine | doors E6 S3 W6 | lights - | int none
+      N/E/S/W -> N:[0f  wall prismarine_bricks]  E:open  S:[55f create:dark_oak_window:32,sandstone:14,create:andesite_encased_shaft:7]  W:open
+      above:[0f ]  below:[7f prismarine_bricks:7]
+R y86 walk87 cell i-15 k42 x-120..-112 z336..344 | walls3 ['polished_diorite', 'polished_diorite', 'polished_diorite'] | floor stone_bricks ceil smooth_stone | doors E7 | lights - | int none
+      N/E/S/W -> N:[0f  wall stone_brick_stairs]  E:open  S:[0f  wall smooth_stone]  W:[0f  wall create:dark_oak_window]
+      above:[3f smooth_stone:3]  below:[0f ]
+R y86 walk87 cell i-13 k42 x-104..-96 z336..344 | walls2 ['polished_diorite', 'polished_diorite'] | floor stone_bricks ceil smooth_stone | doors S7 W7 | lights - | int none
+      N/E/S/W -> N:[7f oak_leaves:7 wall oak_leaves]  E:[0f ]  S:open  W:open
+      above:[6f smooth_stone:6]  below:[0f ]
+R y86 walk87 cell i-24 k43 x-192..-184 z344..352 | walls2 ['deepslate_bricks', 'deepslate_bricks'] | floor deepslate_bricks ceil deepslate_bricks | doors S7 W7 | lights - | int none
+      N/E/S/W -> N:[14f rechiseled:cobbled_deepslate_pillar_connecting:14 wall trials:chiseled_tuff_bricks]  E:[14f rechiseled:cobbled_deepslate_pillar_connecting:14 wall polished_deepslate]  S:open  W:open
+      above:[0f ]  below:[0f ]
+R y86 walk87 cell i-14 k43 x-112..-104 z344..352 | walls2 ['polished_diorite', 'polished_diorite'] | floor stone_bricks ceil smooth_stone | doors N7 E7 S3 | lights - | int none
+      N/E/S/W -> N:open  E:open  S:[0f  wall lantern]  W:[0f  wall smooth_stone]
+      above:[14f grass_block:7,sweet_berry_bush:7]  below:[0f ]
+R y86 walk87 cell i-13 k43 x-104..-96 z344..352 | walls2 ['polished_diorite', 'polished_diorite'] | floor stone_bricks ceil smooth_stone | doors N7 W7 | lights - | int none
+      N/E/S/W -> N:open  E:[0f ]  S:[0f  wall smooth_stone]  W:open
+      above:[10f grass_block:7,sweet_berry_bush:3]  below:[0f ]
+R y94 walk95 cell i-23 k35 x-184..-176 z280..288 | walls2 [None, 'create:limestone_pillar'] | floor smooth_stone ceil smooth_stone | doors S3 | lights - | int [('create:andesite_bars', 15), ('create:track', 7), ('create:fake_track', 1)]
+      N/E/S/W -> N:[0f ]  E:open  S:[0f  wall create:polished_cut_limestone]  W:open
+      above:[26f smooth_stone:26]  below:[7f architects_palette:sheet_metal_block:7]
+R y94 walk95 cell i-22 k35 x-176..-168 z280..288 | walls2 ['polished_blackstone', 'create:limestone_pillar'] | floor smooth_stone ceil smooth_stone | doors - | lights - | int [('create:andesite_bars', 14), ('create:track', 7)]
+      N/E/S/W -> N:[0f  wall polished_blackstone]  E:open  S:[0f  wall create:polished_cut_limestone]  W:open
+      above:[32f smooth_stone:25,rechiseled:obsidian_pillars_connecting:7]  below:[7f architects_palette:sheet_metal_block:7]
+R y94 walk95 cell i-20 k38 x-160..-152 z304..312 | walls2 ['create:polished_cut_limestone', 'quark:tuff_pillar'] | floor smooth_stone ceil smooth_stone | doors - | lights - | int [('create:andesite_bars', 14), ('create:track', 7), ('mossy_cobblestone_wall', 7)]
+      N/E/S/W -> N:[0f  wall create:polished_cut_limestone]  E:open  S:[35f vine:35 wall quark:tuff_pillar]  W:open
+      above:[20f biomesoplenty:orange_maple_leaves:13,create:limestone_pillar:7]  below:[7f architects_palette:sheet_metal_block:7]
+R y94 walk95 cell i-19 k38 x-152..-144 z304..312 | walls2 [None, 'sandstone_wall'] | floor smooth_stone ceil smooth_stone | doors - | lights - | int [('create:andesite_bars', 14), ('create:track', 7)]
+      N/E/S/W -> N:[0f ]  E:open  S:[0f  wall sandstone_wall]  W:open
+      above:[14f biomesoplenty:orange_maple_leaves:14]  below:[14f architects_palette:sheet_metal_block:7,sandstone:7]
+R y94 walk95 cell i-18 k39 x-144..-136 z312..320 | walls2 ['prismarine_bricks', 'prismarine_bricks'] | floor prismarine ceil prismarine | doors E4 S7 | lights - | int none
+      N/E/S/W -> N:[7f end_stone:5,chiseled_sandstone:2]  E:open  S:open  W:[0f ]
+      above:[0f ]  below:[0f ]
+R y94 walk95 cell i-17 k39 x-136..-128 z312..320 | walls2 ['prismarine_bricks', 'prismarine_bricks'] | floor prismarine ceil prismarine | doors S7 W4 | lights - | int none
+      N/E/S/W -> N:[7f end_stone:5,chiseled_sandstone:2]  E:[0f  wall stone_brick_wall]  S:open  W:open
+      above:[0f ]  below:[0f ]
+R y94 walk95 cell i-17 k41 x-136..-128 z328..336 | walls2 ['prismarine_bricks', 'prismarine_bricks'] | floor prismarine ceil prismarine | doors N7 S3 W7 | lights - | int none
+      N/E/S/W -> N:open  E:[0f ]  S:[55f create:dark_oak_window:32,sandstone:14,create:andesite_encased_shaft:7]  W:open
+      above:[0f ]  below:[0f ]
+R y94 walk95 cell i-24 k43 x-192..-184 z344..352 | walls2 ['deepslate_bricks', 'deepslate_bricks'] | floor deepslate_bricks ceil deepslate_bricks | doors S7 W7 | lights - | int none
+      N/E/S/W -> N:[48f vine:34,rechiseled:cobbled_deepslate_pillar_connecting:14 wall quark:mossy_cobblestone_bricks]  E:[14f rechiseled:cobbled_deepslate_pillar_connecting:14 wall oak_fence]  S:open  W:open
+      above:[0f ]  below:[0f ]
+R y102 walk103 cell i-17 k39 x-136..-128 z312..320 | walls2 ['prismarine_bricks', 'prismarine_bricks'] | floor prismarine ceil prismarine | doors S7 W7 | lights - | int none
+      N/E/S/W -> N:[0f  wall createdeco:industrial_iron_window]  E:[0f  wall sandstone_stairs]  S:open  W:open
+      above:[12f cobblestone:12]  below:[0f ]
+R y102 walk103 cell i-18 k41 x-144..-136 z328..336 | walls2 ['prismarine_bricks', 'prismarine_bricks'] | floor prismarine ceil prismarine | doors N7 E7 S5 | lights - | int none
+      N/E/S/W -> N:open  E:open  S:[0f  wall oak_fence]  W:[0f ]
+      above:[109f cobblestone:49,obsidian:30]  below:[0f ]
+R y102 walk103 cell i-17 k41 x-136..-128 z328..336 | walls2 ['prismarine_bricks', 'prismarine_bricks'] | floor prismarine ceil prismarine | doors N7 S3 W7 | lights - | int none
+      N/E/S/W -> N:open  E:[0f  wall sandstone_stairs]  S:[55f create:dark_oak_window:32,sandstone:14,create:andesite_encased_shaft:7 wall stone_brick_wall]  W:open
+      above:[14f cobblestone:14]  below:[0f ]
+R y102 walk103 cell i-18 k42 x-144..-136 z336..344 | walls2 ['prismarine_bricks', 'sandstone_wall'] | floor dark_prismarine ceil rechiseled:stone_path_connecting | doors N5 E5 S3 W4 | lights {'lantern': 1} | int [('sandstone_wall', 48), ('sandstone_slab', 19), ('prismarine_brick_slab', 18)]
+      N/E/S/W -> N:[0f  wall dark_prismarine]  E:open  S:open  W:[0f  wall oak_fence]
+      above:[7f oak_log:7]  below:[0f ]
+R y102 walk103 cell i-24 k43 x-192..-184 z344..352 | walls2 ['deepslate_bricks', 'deepslate_bricks'] | floor deepslate_bricks ceil deepslate_bricks | doors S7 W7 | lights - | int none
+      N/E/S/W -> N:[15f rechiseled:cobbled_deepslate_pillar_connecting:14,trials:chiseled_tuff_bricks:1 wall trials:chiseled_tuff_bricks]  E:[14f rechiseled:cobbled_deepslate_pillar_connecting:14 wall polished_deepslate]  S:open  W:open
+      above:[0f ]  below:[0f ]
+R y110 walk111 cell i-14 k39 x-112..-104 z312..320 | walls4 ['sandstone', 'sandstone_wall', 'sandstone_wall', 'sandstone_wall'] | floor sandstone ceil sandstone | doors N3 E5 S5 W5 | lights - | int [('sandstone_stairs', 13)]
+      N/E/S/W -> N:[11f chiseled_stone_bricks:6,chiseled_sandstone:3,oak_leaves:2 wall rechiseled:stone_small_bricks]  E:[6f cut_sandstone:6 wall sandstone]  S:[0f  wall sandstone_wall]  W:[0f  wall sandstone]
+      above:[9f cut_sandstone:7,lectern:2]  below:[0f ]
+R y110 walk111 cell i-14 k40 x-112..-104 z320..328 | walls4 ['sandstone_wall', 'sandstone', 'sandstone_wall', 'sandstone'] | floor sandstone ceil sandstone | doors N5 E3 S5 W3 | lights - | int [('sandstone_stairs', 24), ('sandstone_wall', 2)]
+      N/E/S/W -> N:[0f  wall sandstone]  E:[2f chiseled_sandstone:1,lectern:1 wall sandstone]  S:[0f  wall sandstone_wall]  W:[2f chiseled_sandstone:1,lectern:1 wall sandstone]
+      above:[11f cut_sandstone:7,redstone_block:2]  below:[0f ]
+R y110 walk111 cell i-14 k41 x-112..-104 z328..336 | walls3 ['sandstone_wall', 'sandstone', 'sandstone_wall'] | floor sandstone ceil sandstone | doors N5 E3 S5 W5 | lights - | int [('sandstone_stairs', 16), ('sandstone_wall', 1)]
+      N/E/S/W -> N:[0f  wall sandstone_wall]  E:[2f chiseled_sandstone:1,lectern:1 wall sandstone]  S:[0f  wall sandstone]  W:open
+      above:[5f chiseled_red_sandstone:3,lectern:2]  below:[0f ]
+R y110 walk111 cell i-14 k42 x-112..-104 z336..344 | walls4 ['sandstone_wall', 'sandstone', 'sandstone', 'sandstone'] | floor sandstone ceil sandstone | doors N5 E3 W3 | lights - | int [('sandstone_stairs', 27), ('sandstone_wall', 2)]
+      N/E/S/W -> N:[0f  wall sandstone_wall]  E:[2f chiseled_sandstone:1,lectern:1 wall sandstone]  S:[46f water:38,chiseled_sandstone:4,createdeco:brass_facade:4 wall createdeco:brass_facade]  W:[2f chiseled_sandstone:1,lectern:1 wall sandstone]
+      above:[23f cut_red_sandstone:12,water:9]  below:[0f ]
+R y110 walk111 cell i-23 k43 x-184..-176 z344..352 | walls2 ['deepslate_bricks', 'deepslate_bricks'] | floor deepslate_bricks ceil deepslate_bricks | doors S7 W7 | lights - | int none
+      N/E/S/W -> N:[37f rechiseled:cobbled_deepslate_pillar_connecting:35,stone_pressure_plate:2]  E:[14f rechiseled:cobbled_deepslate_pillar_connecting:14]  S:open  W:open
+      above:[0f ]  below:[14f rechiseled:cobbled_deepslate_pillar_connecting:14]
+R y110 walk111 cell i-20 k43 x-160..-152 z344..352 | walls3 ['oak_planks', 'oak_planks', 'oak_planks'] | floor stripped_oak_log ceil stripped_oak_log | doors E7 | lights - | int [('supplementaries:sconce_wall', 3)]
+      N/E/S/W -> N:[0f ]  E:open  S:[174f quartz_block:142,quartz_pillar:20,water:6 wall oak_planks]  W:[0f ]
+      above:[64f another_furniture:white_curtain:24,stripped_oak_log:20]  below:[7f dirt:3,biomesoplenty:pink_daffodil:1]
+R y110 walk111 cell i-19 k43 x-152..-144 z344..352 | walls2 ['oak_planks', 'oak_planks'] | floor stripped_oak_log ceil stripped_oak_log | doors S7 W7 | lights - | int [('supplementaries:sconce_wall', 2)]
+      N/E/S/W -> N:[0f  wall dark_prismarine]  E:[0f  wall sandstone_wall]  S:open  W:open
+      above:[35f bookshelf:15,stripped_oak_log:6]  below:[11f oak_leaves:5,dirt:2]
+R y110 walk111 cell i-16 k43 x-128..-120 z344..352 | walls3 ['sandstone', 'sandstone', 'sandstone'] | floor sandstone ceil sandstone | doors S5 W3 | lights - | int none
+      N/E/S/W -> N:[18f oak_leaves:10,chiseled_sandstone:8 wall cut_sandstone]  E:[44f water:33,chiseled_sandstone:8,createdeco:brass_facade:3 wall cut_sandstone]  S:open  W:[5f chiseled_sandstone:3,oak_leaves:2 wall sandstone_wall]
+      above:[3f sandstone:1,chiseled_sandstone:1]  below:[4f snow:4]
+R y110 walk111 cell i-16 k44 x-128..-120 z352..360 | walls2 ['sandstone', 'sandstone'] | floor sandstone ceil sandstone | doors N5 S5 | lights - | int none
+      N/E/S/W -> N:open  E:[44f water:32,chiseled_sandstone:8,createdeco:brass_facade:4 wall cut_sandstone]  S:open  W:[11f oak_leaves:7,chiseled_sandstone:4 wall sandstone_stairs]
+      above:[0f ]  below:[8f snow:8]
+R y110 walk111 cell i-23 k45 x-184..-176 z360..368 | walls2 ['deepslate_bricks', 'rechiseled:cobblestone_brick_paving'] | floor deepslate_bricks ceil deepslate_bricks | doors N7 E2 S2 W7 | lights {'lantern': 1} | int [('lantern', 1), ('oak_fence', 1)]
+      N/E/S/W -> N:open  E:[7f rechiseled:cobbled_deepslate_pillar_connecting:7 wall create:andesite_bars]  S:[27f rechiseled:stone_small_bricks:14,rechiseled:stone_tiles:7,chiseled_stone_bricks:6]  W:open
+      above:[0f ]  below:[7f rechiseled:cobbled_deepslate_pillar_connecting:7]
+R y110 walk111 cell i-16 k45 x-128..-120 z360..368 | walls2 ['rechiseled:cobblestone_brick_paving', 'sandstone'] | floor sandstone ceil sandstone | doors N5 E6 W2 | lights - | int none
+      N/E/S/W -> N:open  E:open  S:[20f rechiseled:stone_small_bricks:7,rechiseled:stone_tiles:7,chiseled_stone_bricks:6]  W:[6f oak_leaves:3,chiseled_sandstone:3 wall create:andesite_bars]
+      above:[0f ]  below:[2f snow:2]
+R y110 walk111 cell i-15 k45 x-120..-112 z360..368 | walls2 ['sandstone', 'rechiseled:cobblestone_brick_paving'] | floor sandstone ceil sandstone | doors E6 S2 W6 | lights {'lantern': 1} | int [('lantern', 1), ('oak_fence', 1)]
+      N/E/S/W -> N:[44f water:32,chiseled_sandstone:8,createdeco:brass_facade:4 wall cut_sandstone]  E:open  S:[27f rechiseled:stone_small_bricks:14,rechiseled:stone_tiles:7,chiseled_stone_bricks:6]  W:open
+      above:[0f ]  below:[13f snow:13]
+R y110 walk111 cell i-14 k45 x-112..-104 z360..368 | walls2 ['sandstone', 'rechiseled:cobblestone_brick_paving'] | floor sandstone ceil sandstone | doors E6 W6 | lights - | int none
+      N/E/S/W -> N:[46f water:38,createdeco:brass_facade:4,chiseled_sandstone:4 wall createdeco:brass_facade]  E:open  S:[20f rechiseled:stone_small_bricks:7,rechiseled:stone_tiles:7,chiseled_stone_bricks:6]  W:open
+      above:[0f ]  below:[16f snow:16]
+R y110 walk111 cell i-13 k45 x-104..-96 z360..368 | walls2 ['sandstone', 'rechiseled:cobblestone_brick_paving'] | floor sandstone ceil sandstone | doors E6 S2 W6 | lights {'lantern': 1} | int [('lantern', 1), ('oak_fence', 1)]
+      N/E/S/W -> N:[44f water:32,chiseled_sandstone:8,createdeco:brass_facade:4 wall cut_sandstone]  E:open  S:[27f rechiseled:stone_small_bricks:14,rechiseled:stone_tiles:7,chiseled_stone_bricks:6]  W:open
+      above:[0f ]  below:[14f snow:14]
+R y110 walk111 cell i-12 k45 x-96..-88 z360..368 | walls2 ['sandstone', 'rechiseled:cobblestone_brick_paving'] | floor architects_palette:sheet_metal_block ceil sandstone | doors N5 E2 W6 | lights - | int none
+      N/E/S/W -> N:open  E:[6f chiseled_sandstone:3,oak_leaves:3 wall rechiseled:cobblestone_brick_paving]  S:[20f rechiseled:stone_small_bricks:7,rechiseled:stone_tiles:7,chiseled_stone_bricks:6]  W:open
+      above:[0f ]  below:[12f create:industrial_iron_block:7,chiseled_stone_bricks:5]
+R y118 walk119 cell i-23 k43 x-184..-176 z344..352 | walls2 ['deepslate_bricks', 'deepslate_bricks'] | floor deepslate_bricks ceil deepslate_bricks | doors S7 W7 | lights - | int none
+      N/E/S/W -> N:[37f rechiseled:cobbled_deepslate_pillar_connecting:35,stone_pressure_plate:2]  E:[14f rechiseled:cobbled_deepslate_pillar_connecting:14]  S:open  W:open
+      above:[0f ]  below:[0f ]
+R y118 walk119 cell i-23 k45 x-184..-176 z360..368 | walls2 ['deepslate_bricks', 'rechiseled:cobblestone_brick_paving'] | floor deepslate_bricks ceil deepslate_bricks | doors N7 E2 S2 W7 | lights {'lantern': 1} | int [('lantern', 1), ('oak_fence', 1)]
+      N/E/S/W -> N:open  E:[7f rechiseled:cobbled_deepslate_pillar_connecting:7 wall create:andesite_bars]  S:[27f rechiseled:stone_small_bricks:14,rechiseled:stone_tiles:7,chiseled_stone_bricks:6]  W:open
+      above:[0f ]  below:[0f ]
+
+===== PAVED-FLOOR ENCLOSED (street-like) =====
+P y78 walk79 cell i-15 k36 x-120..-112 z288..296 | walls2 ['rechiseled:stone_small_bricks', 'rechiseled:stone_small_bricks'] | floor rechiseled:stone_crushed_connecting ceil rechiseled:stone_crushed_connecting | doors E7 S7 | lights - | int none
+      N/E/S/W -> N:[124f fruitsdelight:mango_leaves:52,grass_block:22,water:12 wall fruitsdelight:mango_leaves]  E:open  S:open  W:[219f architects_palette:sheet_metal_block:43,tconstruct:seared_bricks:42,create:industrial_iron_block:28 wall architects_palette:sheet_metal_block]
+      above:[0f ]  below:[41f rechiseled:stone_diagonal_bricks_connecting:40,stone_bricks:1]
+P y78 walk79 cell i-13 k36 x-104..-96 z288..296 | walls2 ['rechiseled:stone_small_bricks', 'rechiseled:stone_small_bricks'] | floor rechiseled:stone_crushed_connecting ceil rechiseled:stone_crushed_connecting | doors S7 W7 | lights - | int none
+      N/E/S/W -> N:[124f fruitsdelight:mango_leaves:52,grass_block:22,water:12 wall fruitsdelight:mango_leaves]  E:[8f chiseled_stone_bricks:8]  S:open  W:open
+      above:[0f ]  below:[49f rechiseled:stone_diagonal_bricks_connecting:49]
+P y78 walk79 cell i-15 k37 x-120..-112 z296..304 | walls2 ['rechiseled:stone_small_bricks', 'rechiseled:stone_small_bricks'] | floor rechiseled:stone_crushed_connecting ceil rechiseled:stone_crushed_connecting | doors N7 E7 | lights - | int none
+      N/E/S/W -> N:open  E:open  S:[8f chiseled_stone_bricks:8 wall polished_granite]  W:[50f quark:yellow_blossom_leaves:37,chiseled_stone_bricks:8,snow:5 wall quark:yellow_blossom_leaves]
+      above:[0f ]  below:[41f rechiseled:stone_diagonal_bricks_connecting:40,stone_bricks:1]
+P y78 walk79 cell i-24 k45 x-192..-184 z360..368 | walls2 ['deepslate_bricks', 'rechiseled:cobblestone_brick_paving'] | floor rechiseled:stone_path_connecting ceil rechiseled:stone_path_connecting | doors N7 E2 W7 | lights - | int none
+      N/E/S/W -> N:open  E:[7f rechiseled:cobbled_deepslate_pillar_connecting:7 wall deepslate_bricks]  S:[20f rechiseled:stone_small_bricks:7,rechiseled:stone_tiles:7,chiseled_stone_bricks:6]  W:open
+      above:[0f ]  below:[14f rechiseled:stone_waves_connecting:13,snow:1]
+P y78 walk79 cell i-18 k45 x-144..-136 z360..368 | walls2 ['rechiseled:cobblestone_brick_paving', 'deepslate_bricks'] | floor rechiseled:stone_path_connecting ceil rechiseled:stone_path_connecting | doors N6 E4 W2 | lights - | int [('deepslate_brick_wall', 7), ('create:andesite_bars', 7)]
+      N/E/S/W -> N:open  E:open  S:[20f rechiseled:stone_small_bricks:7,rechiseled:stone_tiles:7,chiseled_stone_bricks:6]  W:[31f polished_deepslate:22,chiseled_deepslate:9 wall polished_deepslate]
+      above:[20f smooth_stone:20]  below:[17f grass:11,fruitsdelight:lemon_tree:4]
+P y78 walk79 cell i-14 k45 x-112..-104 z360..368 | walls2 ['polished_diorite', 'rechiseled:cobblestone_brick_paving'] | floor rechiseled:stone_path_connecting ceil stone_bricks | doors N3 E3 W3 | lights - | int [('create:andesite_bars', 12)]
+      N/E/S/W -> N:[0f  wall polished_diorite]  E:open  S:[20f rechiseled:stone_small_bricks:7,rechiseled:stone_tiles:7,chiseled_stone_bricks:6]  W:open
+      above:[0f ]  below:[11f rechiseled:stone_waves_connecting:11]
+P y86 walk87 cell i-15 k36 x-120..-112 z288..296 | walls2 ['rechiseled:stone_small_bricks', 'rechiseled:stone_small_bricks'] | floor rechiseled:stone_crushed_connecting ceil rechiseled:stone_crushed_connecting | doors E7 S7 | lights - | int none
+      N/E/S/W -> N:[25f fruitsdelight:mango_leaves:10,chiseled_stone_bricks:8,architects_palette:sheet_metal_block:7]  E:open  S:open  W:[168f architects_palette:sheet_metal_block:35,create:industrial_iron_block:26,create:gearbox:26 wall architects_palette:sheet_metal_block]
+      above:[0f ]  below:[0f ]
+P y86 walk87 cell i-13 k36 x-104..-96 z288..296 | walls2 ['rechiseled:stone_small_bricks', 'rechiseled:stone_small_bricks'] | floor rechiseled:stone_crushed_connecting ceil rechiseled:stone_crushed_connecting | doors S7 W7 | lights - | int none
+      N/E/S/W -> N:[25f fruitsdelight:mango_leaves:10,chiseled_stone_bricks:8,architects_palette:sheet_metal_block:7]  E:[8f chiseled_stone_bricks:8]  S:open  W:open
+      above:[0f ]  below:[0f ]
+P y86 walk87 cell i-15 k37 x-120..-112 z296..304 | walls2 ['rechiseled:stone_small_bricks', 'rechiseled:stone_small_bricks'] | floor rechiseled:stone_crushed_connecting ceil rechiseled:stone_crushed_connecting | doors N7 E7 | lights - | int none
+      N/E/S/W -> N:open  E:open  S:[22f chiseled_stone_bricks:8,oak_leaves:7,architects_palette:sheet_metal_block:7 wall create:andesite_bars]  W:[16f chiseled_stone_bricks:8,createdeco:andesite_support:7,architects_palette:sheet_metal_block:1]
+      above:[0f ]  below:[0f ]
+P y86 walk87 cell i-24 k45 x-192..-184 z360..368 | walls2 ['deepslate_bricks', 'rechiseled:cobblestone_brick_paving'] | floor rechiseled:stone_path_connecting ceil rechiseled:stone_path_connecting | doors N7 E2 W7 | lights - | int none
+      N/E/S/W -> N:open  E:[7f rechiseled:cobbled_deepslate_pillar_connecting:7 wall polished_deepslate]  S:[20f rechiseled:stone_small_bricks:7,rechiseled:stone_tiles:7,chiseled_stone_bricks:6]  W:open
+      above:[0f ]  below:[0f ]
+P y94 walk95 cell i-15 k36 x-120..-112 z288..296 | walls2 ['rechiseled:stone_small_bricks', 'rechiseled:stone_small_bricks'] | floor rechiseled:stone_crushed_connecting ceil rechiseled:stone_crushed_connecting | doors E7 S7 | lights - | int none
+      N/E/S/W -> N:[8f chiseled_stone_bricks:8]  E:open  S:open  W:[9f chiseled_stone_bricks:8,snow:1 wall createdeco:industrial_iron_catwalk_railing]
+      above:[0f ]  below:[0f ]
+P y94 walk95 cell i-13 k36 x-104..-96 z288..296 | walls2 ['rechiseled:stone_small_bricks', 'rechiseled:stone_small_bricks'] | floor rechiseled:stone_crushed_connecting ceil rechiseled:stone_crushed_connecting | doors S7 W7 | lights - | int none
+      N/E/S/W -> N:[8f chiseled_stone_bricks:8]  E:[8f chiseled_stone_bricks:8]  S:open  W:open
+      above:[0f ]  below:[0f ]
+P y94 walk95 cell i-15 k37 x-120..-112 z296..304 | walls2 ['rechiseled:stone_small_bricks', 'rechiseled:stone_small_bricks'] | floor rechiseled:stone_crushed_connecting ceil rechiseled:stone_crushed_connecting | doors N7 E7 | lights - | int none
+      N/E/S/W -> N:open  E:open  S:[8f chiseled_stone_bricks:8]  W:[9f chiseled_stone_bricks:8,snow:1]
+      above:[0f ]  below:[0f ]
+P y94 walk95 cell i-24 k45 x-192..-184 z360..368 | walls2 ['deepslate_bricks', 'rechiseled:cobblestone_brick_paving'] | floor rechiseled:stone_path_connecting ceil rechiseled:stone_path_connecting | doors N7 E2 W7 | lights - | int none
+      N/E/S/W -> N:open  E:[7f rechiseled:cobbled_deepslate_pillar_connecting:7 wall create:metal_girder]  S:[20f rechiseled:stone_small_bricks:7,rechiseled:stone_tiles:7,chiseled_stone_bricks:6]  W:open
+      above:[0f ]  below:[0f ]
+P y94 walk95 cell i-22 k45 x-176..-168 z360..368 | walls2 ['rechiseled:cobblestone_brick_paving', 'create:metal_girder'] | floor rechiseled:stone_path_connecting ceil oak_slab | doors E2 W2 | lights - | int [('create:metal_girder', 34), ('create:andesite_bars', 7)]
+      N/E/S/W -> N:open  E:open  S:[20f rechiseled:stone_small_bricks:7,rechiseled:stone_tiles:7,chiseled_stone_bricks:6]  W:[7f rechiseled:cobbled_deepslate_pillar_connecting:7 wall deepslate_bricks]
+      above:[6f another_furniture:white_tall_stool:4,oak_log:2]  below:[1f chiseled_deepslate:1]
+P y94 walk95 cell i-21 k45 x-168..-160 z360..368 | walls2 ['create:metal_girder', 'rechiseled:cobblestone_brick_paving'] | floor rechiseled:stone_path_connecting ceil oak_slab | doors E2 S2 W2 | lights {'lantern': 1} | int [('create:metal_girder', 34), ('create:andesite_bars', 7), ('lantern', 1)]
+      N/E/S/W -> N:open  E:[0f  wall oak_fence]  S:[27f rechiseled:stone_small_bricks:14,rechiseled:stone_tiles:7,chiseled_stone_bricks:6]  W:open
+      above:[6f another_furniture:white_tall_stool:4,oak_log:2]  below:[0f ]
+P y94 walk95 cell i-20 k45 x-160..-152 z360..368 | walls2 ['rechiseled:cobblestone_brick_paving', 'create:metal_girder'] | floor rechiseled:stone_path_connecting ceil oak_slab | doors E2 W2 | lights - | int [('oak_fence', 15), ('create:metal_girder', 10), ('oak_slab', 8)]
+      N/E/S/W -> N:open  E:open  S:[20f rechiseled:stone_small_bricks:7,rechiseled:stone_tiles:7,chiseled_stone_bricks:6]  W:[0f  wall create:metal_girder]
+      above:[6f another_furniture:white_tall_stool:4,oak_log:2]  below:[0f ]
+P y102 walk103 cell i-15 k36 x-120..-112 z288..296 | walls2 ['rechiseled:stone_small_bricks', 'rechiseled:stone_small_bricks'] | floor rechiseled:stone_crushed_connecting ceil rechiseled:stone_crushed_connecting | doors E7 S7 | lights - | int none
+      N/E/S/W -> N:[15f chiseled_stone_bricks:8,rechiseled:cobblestone_pillar_connecting:7]  E:open  S:open  W:[8f chiseled_stone_bricks:8 wall createdeco:industrial_iron_catwalk_railing]
+      above:[0f ]  below:[0f ]
+P y102 walk103 cell i-13 k36 x-104..-96 z288..296 | walls2 ['rechiseled:stone_small_bricks', 'rechiseled:stone_small_bricks'] | floor rechiseled:stone_crushed_connecting ceil rechiseled:stone_crushed_connecting | doors S7 W7 | lights - | int none
+      N/E/S/W -> N:[10f chiseled_stone_bricks:8,car:sign_post:1,car:sign:1 wall car:guard_rail]  E:[8f chiseled_stone_bricks:8]  S:open  W:open
+      above:[0f ]  below:[0f ]
+P y102 walk103 cell i-15 k37 x-120..-112 z296..304 | walls2 ['rechiseled:stone_small_bricks', 'rechiseled:stone_small_bricks'] | floor rechiseled:stone_crushed_connecting ceil rechiseled:stone_crushed_connecting | doors N7 E7 | lights - | int none
+      N/E/S/W -> N:open  E:open  S:[8f chiseled_stone_bricks:8 wall stone_brick_wall]  W:[15f chiseled_stone_bricks:8,rechiseled:cobblestone_pillar_connecting:7]
+      above:[0f ]  below:[0f ]
+P y102 walk103 cell i-17 k38 x-136..-128 z304..312 | walls2 ['prismarine_bricks', 'sandstone_wall'] | floor rechiseled:stone_path_connecting ceil rechiseled:stone_path_connecting | doors N3 E4 W2 | lights - | int [('create:framed_glass_pane', 21), ('car:guard_rail', 7), ('sandstone_slab', 7)]
+      N/E/S/W -> N:open  E:open  S:[0f  wall dark_prismarine]  W:[20f createdeco:industrial_iron_window:13,biomesoplenty:orange_maple_leaves:7 wall sandstone_wall]
+      above:[0f ]  below:[7f end_stone:5,chiseled_sandstone:2]
+P y102 walk103 cell i-16 k39 x-128..-120 z312..320 | walls2 ['sandstone_wall', 'prismarine_bricks'] | floor rechiseled:stone_path_connecting ceil sandstone_slab | doors N4 E7 S4 | lights - | int [('sandstone_slab', 7), ('car:guard_rail', 7)]
+      N/E/S/W -> N:open  E:open  S:[0f  wall sandstone_wall]  W:[0f  wall dark_prismarine]
+      above:[5f chiseled_sandstone:3,oak_leaves:2]  below:[0f ]
+P y102 walk103 cell i-16 k40 x-128..-120 z320..328 | walls3 ['sandstone_wall', 'sandstone_wall', 'prismarine_bricks'] | floor rechiseled:stone_path_connecting ceil dark_prismarine | doors N4 E7 S4 | lights - | int [('sandstone_slab', 55), ('car:guard_rail', 7)]
+      N/E/S/W -> N:[0f  wall sandstone_wall]  E:open  S:[0f  wall sandstone_wall]  W:[0f  wall dark_prismarine]
+      above:[17f oak_leaves:7,biomesoplenty:goldenrod:6]  below:[0f ]
+P y102 walk103 cell i-16 k41 x-128..-120 z328..336 | walls3 ['sandstone_wall', 'sandstone_wall', 'prismarine_bricks'] | floor rechiseled:stone_path_connecting ceil dark_prismarine | doors N4 E7 S4 | lights - | int [('sandstone_slab', 55), ('car:guard_rail', 7)]
+      N/E/S/W -> N:[0f  wall sandstone_wall]  E:open  S:[14f rechiseled:cobblestone_pillar_connecting:14 wall stone_brick_wall]  W:[0f  wall dark_prismarine]
+      above:[17f oak_leaves:7,biomesoplenty:goldenrod:6]  below:[0f ]
+P y102 walk103 cell i-24 k45 x-192..-184 z360..368 | walls2 ['deepslate_bricks', 'rechiseled:cobblestone_brick_paving'] | floor rechiseled:stone_path_connecting ceil rechiseled:stone_path_connecting | doors N7 E2 W7 | lights - | int none
+      N/E/S/W -> N:open  E:[7f rechiseled:cobbled_deepslate_pillar_connecting:7 wall oak_fence]  S:[20f rechiseled:stone_small_bricks:7,rechiseled:stone_tiles:7,chiseled_stone_bricks:6]  W:open
+      above:[0f ]  below:[0f ]
+P y102 walk103 cell i-11 k45 x-88..-80 z360..368 | walls2 ['rechiseled:cobblestone_brick_paving', 'rechiseled:cobblestone_brick_paving'] | floor rechiseled:stone_path_connecting ceil rechiseled:stone_path_connecting | doors N7 E2 S2 W7 | lights {'lantern': 1} | int [('lantern', 1), ('oak_fence', 1)]
+      N/E/S/W -> N:open  E:[27f rechiseled:stone_small_bricks:14,rechiseled:stone_tiles:7,chiseled_stone_bricks:6]  S:[27f rechiseled:stone_small_bricks:14,rechiseled:stone_tiles:7,chiseled_stone_bricks:6]  W:open
+      above:[6f chiseled_sandstone:3,oak_leaves:3]  below:[163f lava:100,polished_andesite:63]
+P y110 walk111 cell i-15 k36 x-120..-112 z288..296 | walls2 ['rechiseled:stone_small_bricks', 'rechiseled:stone_small_bricks'] | floor rechiseled:stone_crushed_connecting ceil rechiseled:stone_crushed_connecting | doors E7 S7 W3 | lights - | int none
+      N/E/S/W -> N:[12f chiseled_stone_bricks:8,everycomp:af/quark/blossom_bench:4 wall everycomp:af/quark/blossom_bench]  E:open  S:open  W:[6f chiseled_stone_bricks:6 wall rechiseled:cobblestone_pillar_connecting]
+      above:[0f ]  below:[0f ]
+P y110 walk111 cell i-13 k36 x-104..-96 z288..296 | walls2 ['rechiseled:stone_small_bricks', 'rechiseled:stone_small_bricks'] | floor rechiseled:stone_crushed_connecting ceil rechiseled:stone_crushed_connecting | doors S7 W7 | lights - | int none
+      N/E/S/W -> N:[88f biomesoplenty:maple_log:35,biomesoplenty:maple_planks:34,chiseled_stone_bricks:8 wall biomesoplenty:maple_planks]  E:[36f architects_palette:sheet_metal_block:28,chiseled_stone_bricks:8 wall ochre_froglight]  S:open  W:open
+      above:[0f ]  below:[0f ]
+P y110 walk111 cell i-15 k37 x-120..-112 z296..304 | walls2 ['rechiseled:stone_small_bricks', 'rechiseled:stone_small_bricks'] | floor rechiseled:stone_crushed_connecting ceil rechiseled:stone_crushed_connecting | doors N7 E7 S3 | lights - | int none
+      N/E/S/W -> N:open  E:open  S:[17f oak_leaves:7,chiseled_stone_bricks:6,chiseled_sandstone:4 wall sandstone]  W:[8f chiseled_stone_bricks:8 wall stone_brick_stairs]
+      above:[0f ]  below:[0f ]
+P y118 walk119 cell i-15 k36 x-120..-112 z288..296 | walls2 ['rechiseled:stone_small_bricks', 'rechiseled:stone_small_bricks'] | floor rechiseled:stone_crushed_connecting ceil rechiseled:stone_crushed_connecting | doors E7 S7 W3 | lights - | int none
+      N/E/S/W -> N:[15f chiseled_stone_bricks:8,ae2:cable_bus:7]  E:open  S:open  W:[6f chiseled_stone_bricks:6 wall chiseled_stone_bricks]
+      above:[0f ]  below:[0f ]
+P y118 walk119 cell i-13 k36 x-104..-96 z288..296 | walls2 ['rechiseled:stone_small_bricks', 'rechiseled:stone_small_bricks'] | floor rechiseled:stone_crushed_connecting ceil rechiseled:stone_crushed_connecting | doors S7 W7 | lights - | int none
+      N/E/S/W -> N:[60f biomesoplenty:maple_log:37,biomesoplenty:maple_planks:8,chiseled_stone_bricks:8 wall biomesoplenty:maple_log]  E:[8f chiseled_stone_bricks:8 wall smooth_stone]  S:open  W:open
+      above:[0f ]  below:[0f ]
+P y118 walk119 cell i-15 k37 x-120..-112 z296..304 | walls2 ['rechiseled:stone_small_bricks', 'rechiseled:stone_small_bricks'] | floor rechiseled:stone_crushed_connecting ceil rechiseled:stone_crushed_connecting | doors N7 E7 | lights - | int none
+      N/E/S/W -> N:open  E:open  S:[12f chiseled_stone_bricks:8,chiseled_red_sandstone:4 wall red_sandstone]  W:[10f chiseled_stone_bricks:8,supplementaries:statue:2 wall smooth_stone]
+      above:[0f ]  below:[0f ]
+
+===== OPEN-TOP =====
+C y62 walk63 cell i-15 k36 x-120..-112 z288..296 | walls2 ['rechiseled:stone_small_bricks', 'rechiseled:stone_small_bricks'] | floor rechiseled:stone_crushed_connecting ceil rechiseled:stone_small_bricks | doors E7 S7 | lights - | int none
+      N/E/S/W -> N:[18f oak_leaves:14,chiseled_stone_bricks:4]  E:open  S:open  W:[151f architects_palette:sheet_metal_block:35,create:industrial_iron_block:26,create:basin:16 wall architects_palette:sheet_metal_block]
+      above:[41f rechiseled:stone_diagonal_bricks_connecting:40,stone_bricks:1]  below:[nothing]
+C y62 walk63 cell i-13 k36 x-104..-96 z288..296 | walls2 ['rechiseled:stone_small_bricks', 'rechiseled:stone_small_bricks'] | floor rechiseled:stone_crushed_connecting ceil rechiseled:stone_small_bricks | doors S7 W7 | lights - | int none
+      N/E/S/W -> N:[18f oak_leaves:14,chiseled_stone_bricks:4]  E:[11f oak_leaves:7,chiseled_stone_bricks:4]  S:open  W:open
+      above:[49f rechiseled:stone_diagonal_bricks_connecting:49]  below:[nothing]
+C y62 walk63 cell i-15 k37 x-120..-112 z296..304 | walls2 ['rechiseled:stone_small_bricks', 'rechiseled:stone_small_bricks'] | floor rechiseled:stone_crushed_connecting ceil rechiseled:stone_small_bricks | doors N7 E7 | lights - | int none
+      N/E/S/W -> N:open  E:open  S:[12f oak_leaves:7,chiseled_stone_bricks:4,smooth_stone:1 wall smooth_stone]  W:[67f quark:yellow_blossom_leaves:59,chiseled_stone_bricks:4,quark:blossom_log:2 wall quark:blossom_log]
+      above:[41f rechiseled:stone_diagonal_bricks_connecting:40,stone_bricks:1]  below:[nothing]
+C y78 walk79 cell i-13 k41 x-104..-96 z328..336 | walls2 ['polished_diorite', 'polished_granite'] | floor stone_bricks ceil smooth_stone | doors W3 | lights - | int [('stone_brick_wall', 2)]
+      N/E/S/W -> N:open  E:open  S:[0f  wall polished_diorite]  W:[0f  wall polished_granite]
+      above:[7f oak_leaves:7]  below:[0f ]
+C y78 walk79 cell i-16 k42 x-128..-120 z336..344 | walls3 ['smooth_stone', 'polished_diorite', 'create:dark_oak_window'] | floor smooth_stone ceil smooth_stone | doors N3 | lights - | int [('dark_oak_fence', 14)]
+      N/E/S/W -> N:[16f prismarine_bricks:14,chiseled_sandstone:2 wall dark_prismarine]  E:[0f  wall polished_diorite]  S:open  W:[63f create:dark_oak_window:32,sandstone:14,prismarine_bricks:7 wall dark_prismarine]
+      above:[0f ]  below:[2f chiseled_stone_bricks:2]
+C y86 walk87 cell i-13 k44 x-104..-96 z352..360 | walls2 ['polished_diorite', 'stone_brick_wall'] | floor smooth_stone ceil smooth_stone | doors E3 S6 | lights - | int none
+      N/E/S/W -> N:[0f  wall polished_diorite]  E:[329f lava:252,polished_andesite:63,create:industrial_iron_window:14 wall lava]  S:open  W:open
+      above:[0f ]  below:[0f ]
+C y118 walk119 cell i-12 k43 x-96..-88 z344..352 | walls2 ['sandstone', 'sandstone'] | floor sandstone ceil cut_sandstone | doors N3 S6 | lights - | int [('oak_wall_sign', 1)]
+      N/E/S/W -> N:[11f chiseled_sandstone:11 wall cut_sandstone]  E:[4f chiseled_sandstone:4 wall rechiseled:cobblestone_brick_paving]  S:open  W:open
+      above:[0f ]  below:[41f architects_palette:sheet_metal_block:28,oak_leaves:7]
+C y118 walk119 cell i-16 k45 x-128..-120 z360..368 | walls2 ['rechiseled:cobblestone_brick_paving', 'sandstone'] | floor sandstone ceil rechiseled:stone_path_connecting | doors N6 E7 W2 | lights - | int none
+      N/E/S/W -> N:open  E:open  S:[20f rechiseled:stone_small_bricks:7,rechiseled:stone_tiles:7,chiseled_stone_bricks:6]  W:[3f chiseled_sandstone:3]
+      above:[0f ]  below:[0f ]
+C y118 walk119 cell i-12 k45 x-96..-88 z360..368 | walls2 ['sandstone', 'rechiseled:cobblestone_brick_paving'] | floor sandstone ceil rechiseled:stone_path_connecting | doors N6 E2 W7 | lights - | int none
+      N/E/S/W -> N:open  E:[3f chiseled_sandstone:3 wall rechiseled:cobblestone_brick_paving]  S:[20f rechiseled:stone_small_bricks:7,rechiseled:stone_tiles:7,chiseled_stone_bricks:6]  W:open
+      above:[0f ]  below:[0f ]
+
+===== STAIR BAYS =====
+S y62 walk63 cell i-14 k40 x-112..-104 z320..328 | walls2 ['polished_granite', 'polished_granite'] | floor stone_bricks ceil stone_bricks | doors E7 S7 | lights - | int [('stone_brick_stairs', 39), ('stone_brick_wall', 22)]
+      N/E/S/W -> N:[0f  wall polished_granite]  E:open  S:open  W:[24f oak_leaves:14,smooth_stone:7,grass_block:2 wall fruitsdelight:orange_leaves]
+      above:[0f ]  below:[nothing]
+S y70 walk71 cell i-14 k40 x-112..-104 z320..328 | walls2 ['polished_granite', 'polished_granite'] | floor stone_bricks ceil stone_bricks | doors E7 S7 | lights - | int [('stone_brick_stairs', 39), ('stone_brick_wall', 36)]
+      N/E/S/W -> N:[0f  wall polished_granite]  E:open  S:open  W:[0f  wall smooth_stone]
+      above:[0f ]  below:[0f ]
+S y78 walk79 cell i-15 k41 x-120..-112 z328..336 | walls2 ['polished_granite', 'polished_diorite'] | floor create:framed_glass ceil stone_bricks | doors N6 E3 W3 | lights - | int [('stone_brick_stairs', 39), ('stone_brick_wall', 22)]
+      N/E/S/W -> N:open  E:[0f  wall polished_granite]  S:[0f  wall polished_diorite]  W:open
+      above:[0f ]  below:[0f ]
+S y110 walk111 cell i-15 k39 x-120..-112 z312..320 | walls4 ['sandstone', 'sandstone_wall', 'sandstone', 'sandstone'] | floor sandstone ceil sandstone | doors E5 W3 | lights - | int [('sandstone_stairs', 29)]
+      N/E/S/W -> N:[17f oak_leaves:7,chiseled_stone_bricks:6,chiseled_sandstone:4 wall rechiseled:stone_small_bricks]  E:[0f  wall sandstone_wall]  S:[2f chiseled_sandstone:1,lectern:1 wall sandstone]  W:[5f chiseled_sandstone:3,oak_leaves:2 wall prismarine_bricks]
+      above:[52f bookshelf:32,cut_red_sandstone:8]  below:[0f ]
+S y110 walk111 cell i-20 k42 x-160..-152 z336..344 | walls1 ['oak_planks'] | floor rechiseled:stone_path_connecting ceil rechiseled:stone_path_connecting | doors N7 E3 W3 | lights - | int [('dark_oak_fence', 16), ('stone_brick_wall', 14), ('create:andesite_bars', 12)]
+      N/E/S/W -> N:open  E:open  S:[0f  wall oak_planks]  W:open
+      above:[7f ae2:cable_bus:7]  below:[0f ]
+S y110 walk111 cell i-19 k42 x-152..-144 z336..344 | walls1 ['oak_planks'] | floor rechiseled:stone_path_connecting ceil rechiseled:stone_path_connecting | doors N6 E3 W3 | lights - | int [('dark_oak_fence', 16), ('stone_brick_wall', 14), ('create:andesite_bars', 12)]
+      N/E/S/W -> N:open  E:open  S:[0f ]  W:open
+      above:[0f ]  below:[0f ]
+S y110 walk111 cell i-18 k43 x-144..-136 z344..352 | walls1 ['oak_planks'] | floor rechiseled:stone_path_connecting ceil rechiseled:stone_path_connecting | doors N3 E5 S3 | lights - | int [('dark_oak_fence', 16), ('dark_oak_slab', 8), ('create:andesite_bars', 8)]
+      N/E/S/W -> N:open  E:open  S:open  W:[0f ]
+      above:[0f ]  below:[0f ]
+S y110 walk111 cell i-18 k44 x-144..-136 z352..360 | walls1 ['oak_planks'] | floor rechiseled:stone_path_connecting ceil rechiseled:stone_path_connecting | doors N3 E4 S3 | lights - | int [('dark_oak_fence', 16), ('create:andesite_bars', 14), ('sandstone_stairs', 13)]
+      N/E/S/W -> N:open  E:open  S:open  W:[9f oak_planks:8,oak_pressure_plate:1 wall oak_log]
+      above:[0f ]  below:[0f ]
+S y118 walk119 cell i-23 k35 x-184..-176 z280..288 | walls1 ['create:cut_limestone_bricks'] | floor createdeco:industrial_iron_catwalk ceil rechiseled:stone_squares_connecting | doors N5 W4 | lights - | int [('create:cut_limestone_brick_wall', 24), ('createdeco:industrial_iron_catwalk_stairs', 18), ('createdeco:industrial_iron_catwalk_railing', 17)]
+      N/E/S/W -> N:open  E:open  S:[43f redstone_wire:24,architects_palette:sheet_metal_block:19 wall create:cut_limestone_bricks]  W:open
+      above:[0f ]  below:[0f ]
+S y118 walk119 cell i-23 k38 x-184..-176 z304..312 | walls1 ['create:cut_limestone_bricks'] | floor createdeco:industrial_iron_catwalk ceil createdeco:industrial_iron_catwalk | doors E3 S7 | lights - | int [('create:cut_limestone_brick_wall', 24), ('createdeco:industrial_iron_catwalk_stairs', 18), ('create:andesite_bars', 14)]
+      N/E/S/W -> N:[43f redstone_wire:24,architects_palette:sheet_metal_block:19 wall create:cut_limestone_bricks]  E:open  S:open  W:open
+      above:[0f ]  below:[0f ]
+S y118 walk119 cell i-19 k42 x-152..-144 z336..344 | walls2 [None, 'oak_planks'] | floor rechiseled:stone_path_connecting ceil rechiseled:stone_squares_connecting | doors E3 W3 | lights - | int [('dark_oak_fence', 16), ('stone_brick_wall', 14), ('create:andesite_bars', 12)]
+      N/E/S/W -> N:[234f stone:137,dirt:42,cobblestone:21 wall coal_ore]  E:open  S:[35f bookshelf:15,stripped_oak_log:6,another_furniture:oak_bench:4 wall oak_fence]  W:open
+      above:[0f ]  below:[0f ]

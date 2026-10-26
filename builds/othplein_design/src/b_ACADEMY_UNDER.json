@@ -1,0 +1,285 @@
+[
+ {
+  "i": -15,
+  "j": 12,
+  "k": 40,
+  "y": 102,
+  "walk": 103,
+  "x": -120,
+  "z": 320,
+  "fmat": "stone_path_connecting",
+  "cmat": "sandstone",
+  "walls": 0,
+  "doors": {
+   "N": 6
+  },
+  "inside": {},
+  "cls": "bare-paved"
+ },
+ {
+  "i": -14,
+  "j": 12,
+  "k": 40,
+  "y": 102,
+  "walk": 103,
+  "x": -112,
+  "z": 320,
+  "fmat": "stone_path_connecting",
+  "cmat": "sandstone",
+  "walls": 0,
+  "doors": {
+   "N": 5
+  },
+  "inside": {},
+  "cls": "bare-paved"
+ },
+ {
+  "i": -13,
+  "j": 12,
+  "k": 40,
+  "y": 102,
+  "walk": 103,
+  "x": -104,
+  "z": 320,
+  "fmat": "stone_path_connecting",
+  "cmat": "sandstone",
+  "walls": 0,
+  "doors": {
+   "N": 3,
+   "S": 4
+  },
+  "inside": {
+   "car:guard_rail": 7
+  },
+  "cls": "paved"
+ },
+ {
+  "i": -15,
+  "j": 12,
+  "k": 41,
+  "y": 102,
+  "walk": 103,
+  "x": -120,
+  "z": 328,
+  "fmat": "stone_path_connecting",
+  "cmat": "sandstone",
+  "walls": 0,
+  "doors": {},
+  "inside": {},
+  "cls": "bare-paved"
+ },
+ {
+  "i": -14,
+  "j": 12,
+  "k": 41,
+  "y": 102,
+  "walk": 103,
+  "x": -112,
+  "z": 328,
+  "fmat": "stone_path_connecting",
+  "cmat": "sandstone",
+  "walls": 0,
+  "doors": {},
+  "inside": {},
+  "cls": "bare-paved"
+ },
+ {
+  "i": -13,
+  "j": 12,
+  "k": 41,
+  "y": 102,
+  "walk": 103,
+  "x": -104,
+  "z": 328,
+  "fmat": "stone_path_connecting",
+  "cmat": "sandstone",
+  "walls": 0,
+  "doors": {
+   "N": 4,
+   "S": 4
+  },
+  "inside": {
+   "car:guard_rail": 7
+  },
+  "cls": "paved"
+ },
+ {
+  "i": -15,
+  "j": 12,
+  "k": 42,
+  "y": 102,
+  "walk": 103,
+  "x": -120,
+  "z": 336,
+  "fmat": "stone_path_connecting",
+  "cmat": "sandstone",
+  "walls": 0,
+  "doors": {},
+  "inside": {},
+  "cls": "bare-paved"
+ },
+ {
+  "i": -14,
+  "j": 12,
+  "k": 42,
+  "y": 102,
+  "walk": 103,
+  "x": -112,
+  "z": 336,
+  "fmat": "stone_path_connecting",
+  "cmat": "sandstone",
+  "walls": 0,
+  "doors": {},
+  "inside": {},
+  "cls": "bare-paved"
+ },
+ {
+  "i": -13,
+  "j": 12,
+  "k": 42,
+  "y": 102,
+  "walk": 103,
+  "x": -104,
+  "z": 336,
+  "fmat": "stone_path_connecting",
+  "cmat": "sandstone",
+  "walls": 0,
+  "doors": {
+   "N": 4,
+   "S": 1
+  },
+  "inside": {
+   "car:guard_rail": 7
+  },
+  "cls": "paved"
+ },
+ {
+  "i": -15,
+  "j": 12,
+  "k": 43,
+  "y": 102,
+  "walk": 103,
+  "x": -120,
+  "z": 344,
+  "fmat": "stone_path_connecting",
+  "cmat": "smooth_sandstone",
+  "walls": 0,
+  "doors": {
+   "S": 3
+  },
+  "inside": {
+   "sandstone": 49,
+   "snow": 4
+  },
+  "cls": "paved"
+ },
+ {
+  "i": -14,
+  "j": 12,
+  "k": 43,
+  "y": 102,
+  "walk": 103,
+  "x": -112,
+  "z": 344,
+  "fmat": "stone_path_connecting",
+  "cmat": "smooth_sandstone",
+  "walls": 0,
+  "doors": {
+   "S": 3
+  },
+  "inside": {
+   "sandstone": 49,
+   "snow": 4
+  },
+  "cls": "paved"
+ },
+ {
+  "i": -13,
+  "j": 12,
+  "k": 43,
+  "y": 102,
+  "walk": 103,
+  "x": -104,
+  "z": 344,
+  "fmat": "stone_path_connecting",
+  "cmat": "smooth_sandstone",
+  "walls": 0,
+  "doors": {
+   "N": 1,
+   "S": 3
+  },
+  "inside": {
+   "sandstone": 49,
+   "snow": 4
+  },
+  "cls": "paved"
+ },
+ {
+  "i": -14,
+  "j": 13,
+  "k": 40,
+  "y": 110,
+  "walk": 111,
+  "x": -112,
+  "z": 320,
+  "fmat": "sandstone",
+  "cmat": "sandstone",
+  "walls": 2,
+  "doors": {
+   "N": 5,
+   "E": 3,
+   "S": 5,
+   "W": 3
+  },
+  "inside": {
+   "sandstone_stairs": 24,
+   "sandstone_wall": 2
+  },
+  "cls": "stairbay"
+ },
+ {
+  "i": -14,
+  "j": 13,
+  "k": 41,
+  "y": 110,
+  "walk": 111,
+  "x": -112,
+  "z": 328,
+  "fmat": "sandstone",
+  "cmat": "sandstone",
+  "walls": 1,
+  "doors": {
+   "N": 5,
+   "E": 3,
+   "S": 5,
+   "W": 5
+  },
+  "inside": {
+   "sandstone_stairs": 16,
+   "sandstone_wall": 1
+  },
+  "cls": "stairbay"
+ },
+ {
+  "i": -14,
+  "j": 13,
+  "k": 42,
+  "y": 110,
+  "walk": 111,
+  "x": -112,
+  "z": 336,
+  "fmat": "sandstone",
+  "cmat": "sandstone",
+  "walls": 3,
+  "doors": {
+   "N": 5,
+   "E": 3,
+   "W": 3
+  },
+  "inside": {
+   "sandstone_stairs": 27,
+   "sandstone_wall": 2
+  },
+  "cls": "stairbay"
+ }
+]

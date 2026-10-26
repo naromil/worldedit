@@ -1,0 +1,4176 @@
+{
+ "rooms": [
+  {
+   "i": -15,
+   "j": 7,
+   "k": 33,
+   "y": 62,
+   "x": -120,
+   "z": 264,
+   "floor_mat": "white_concrete",
+   "ceil_mat": "white_concrete",
+   "walls": {
+    "N": 0,
+    "E": 0,
+    "S": 49,
+    "W": 31
+   },
+   "wall_mats": {
+    "N": null,
+    "E": null,
+    "S": "gray_concrete",
+    "W": "gray_concrete"
+   },
+   "doors": {
+    "N": 7,
+    "E": 7,
+    "S": 0,
+    "W": 3
+   },
+   "interior": {},
+   "lights": {}
+  },
+  {
+   "i": -23,
+   "j": 7,
+   "k": 36,
+   "y": 62,
+   "x": -184,
+   "z": 288,
+   "floor_mat": "spruce_planks",
+   "ceil_mat": "spruce_planks",
+   "walls": {
+    "N": 37,
+    "E": 0,
+    "S": 37,
+    "W": 0
+   },
+   "wall_mats": {
+    "N": "deepslate_bricks",
+    "E": null,
+    "S": "deepslate_bricks",
+    "W": null
+   },
+   "doors": {
+    "N": 3,
+    "E": 7,
+    "S": 3,
+    "W": 7
+   },
+   "interior": {},
+   "lights": {}
+  },
+  {
+   "i": -22,
+   "j": 7,
+   "k": 36,
+   "y": 62,
+   "x": -176,
+   "z": 288,
+   "floor_mat": "spruce_planks",
+   "ceil_mat": "spruce_planks",
+   "walls": {
+    "N": 37,
+    "E": 37,
+    "S": 0,
+    "W": 0
+   },
+   "wall_mats": {
+    "N": "deepslate_bricks",
+    "E": "deepslate_bricks",
+    "S": null,
+    "W": null
+   },
+   "doors": {
+    "N": 3,
+    "E": 3,
+    "S": 7,
+    "W": 7
+   },
+   "interior": {},
+   "lights": {}
+  },
+  {
+   "i": -22,
+   "j": 7,
+   "k": 37,
+   "y": 62,
+   "x": -176,
+   "z": 296,
+   "floor_mat": "spruce_planks",
+   "ceil_mat": "spruce_planks",
+   "walls": {
+    "N": 0,
+    "E": 37,
+    "S": 0,
+    "W": 37
+   },
+   "wall_mats": {
+    "N": null,
+    "E": "deepslate_bricks",
+    "S": null,
+    "W": "deepslate_bricks"
+   },
+   "doors": {
+    "N": 7,
+    "E": 3,
+    "S": 7,
+    "W": 3
+   },
+   "interior": {},
+   "lights": {}
+  },
+  {
+   "i": -23,
+   "j": 7,
+   "k": 38,
+   "y": 62,
+   "x": -184,
+   "z": 304,
+   "floor_mat": "spruce_planks",
+   "ceil_mat": "spruce_planks",
+   "walls": {
+    "N": 37,
+    "E": 0,
+    "S": 37,
+    "W": 0
+   },
+   "wall_mats": {
+    "N": "deepslate_bricks",
+    "E": null,
+    "S": "deepslate_bricks",
+    "W": null
+   },
+   "doors": {
+    "N": 3,
+    "E": 7,
+    "S": 3,
+    "W": 7
+   },
+   "interior": {},
+   "lights": {}
+  },
+  {
+   "i": -22,
+   "j": 7,
+   "k": 38,
+   "y": 62,
+   "x": -176,
+   "z": 304,
+   "floor_mat": "spruce_planks",
+   "ceil_mat": "spruce_planks",
+   "walls": {
+    "N": 0,
+    "E": 37,
+    "S": 37,
+    "W": 0
+   },
+   "wall_mats": {
+    "N": null,
+    "E": "deepslate_bricks",
+    "S": "deepslate_bricks",
+    "W": null
+   },
+   "doors": {
+    "N": 7,
+    "E": 3,
+    "S": 3,
+    "W": 7
+   },
+   "interior": {},
+   "lights": {}
+  },
+  {
+   "i": -14,
+   "j": 7,
+   "k": 39,
+   "y": 62,
+   "x": -112,
+   "z": 312,
+   "floor_mat": "stone_bricks",
+   "ceil_mat": "stone_bricks",
+   "walls": {
+    "N": 49,
+    "E": 14,
+    "S": 21,
+    "W": 34
+   },
+   "wall_mats": {
+    "N": "polished_granite",
+    "E": "polished_granite",
+    "S": "polished_granite",
+    "W": "polished_granite"
+   },
+   "doors": {
+    "N": 0,
+    "E": 7,
+    "S": 1,
+    "W": 3
+   },
+   "interior": {
+    "stone_brick_wall": 2
+   },
+   "lights": {}
+  },
+  {
+   "i": -13,
+   "j": 7,
+   "k": 39,
+   "y": 62,
+   "x": -104,
+   "z": 312,
+   "floor_mat": "stone_bricks",
+   "ceil_mat": "stone_bricks",
+   "walls": {
+    "N": 49,
+    "E": 49,
+    "S": 14,
+    "W": 14
+   },
+   "wall_mats": {
+    "N": "polished_granite",
+    "E": "polished_granite",
+    "S": "polished_granite",
+    "W": "polished_granite"
+   },
+   "doors": {
+    "N": 0,
+    "E": 0,
+    "S": 7,
+    "W": 7
+   },
+   "interior": {},
+   "lights": {}
+  },
+  {
+   "i": -14,
+   "j": 7,
+   "k": 41,
+   "y": 62,
+   "x": -112,
+   "z": 328,
+   "floor_mat": "stone_bricks",
+   "ceil_mat": "stone_bricks",
+   "walls": {
+    "N": 14,
+    "E": 14,
+    "S": 49,
+    "W": 49
+   },
+   "wall_mats": {
+    "N": "polished_granite",
+    "E": "polished_granite",
+    "S": "polished_granite",
+    "W": "polished_granite"
+   },
+   "doors": {
+    "N": 7,
+    "E": 7,
+    "S": 0,
+    "W": 0
+   },
+   "interior": {},
+   "lights": {}
+  },
+  {
+   "i": -13,
+   "j": 7,
+   "k": 41,
+   "y": 62,
+   "x": -104,
+   "z": 328,
+   "floor_mat": "stone_bricks",
+   "ceil_mat": "stone_bricks",
+   "walls": {
+    "N": 14,
+    "E": 49,
+    "S": 49,
+    "W": 14
+   },
+   "wall_mats": {
+    "N": "polished_granite",
+    "E": "polished_granite",
+    "S": "polished_granite",
+    "W": "polished_granite"
+   },
+   "doors": {
+    "N": 7,
+    "E": 0,
+    "S": 0,
+    "W": 7
+   },
+   "interior": {},
+   "lights": {}
+  },
+  {
+   "i": -23,
+   "j": 7,
+   "k": 43,
+   "y": 62,
+   "x": -184,
+   "z": 344,
+   "floor_mat": "deepslate_bricks",
+   "ceil_mat": "deepslate_bricks",
+   "walls": {
+    "N": 49,
+    "E": 49,
+    "S": 14,
+    "W": 14
+   },
+   "wall_mats": {
+    "N": "deepslate_bricks",
+    "E": "deepslate_bricks",
+    "S": "deepslate_bricks",
+    "W": "deepslate_bricks"
+   },
+   "doors": {
+    "N": 0,
+    "E": 0,
+    "S": 7,
+    "W": 7
+   },
+   "interior": {},
+   "lights": {}
+  },
+  {
+   "i": -24,
+   "j": 8,
+   "k": 36,
+   "y": 70,
+   "x": -192,
+   "z": 288,
+   "floor_mat": "spruce_planks",
+   "ceil_mat": "spruce_planks",
+   "walls": {
+    "N": 37,
+    "E": 37,
+    "S": 37,
+    "W": 37
+   },
+   "wall_mats": {
+    "N": "deepslate_bricks",
+    "E": "deepslate_bricks",
+    "S": "deepslate_bricks",
+    "W": "deepslate_bricks"
+   },
+   "doors": {
+    "N": 3,
+    "E": 3,
+    "S": 3,
+    "W": 3
+   },
+   "interior": {},
+   "lights": {}
+  },
+  {
+   "i": -22,
+   "j": 8,
+   "k": 36,
+   "y": 70,
+   "x": -176,
+   "z": 288,
+   "floor_mat": "spruce_planks",
+   "ceil_mat": "spruce_planks",
+   "walls": {
+    "N": 37,
+    "E": 37,
+    "S": 37,
+    "W": 37
+   },
+   "wall_mats": {
+    "N": "deepslate_bricks",
+    "E": "deepslate_bricks",
+    "S": "deepslate_bricks",
+    "W": "deepslate_bricks"
+   },
+   "doors": {
+    "N": 3,
+    "E": 3,
+    "S": 3,
+    "W": 3
+   },
+   "interior": {},
+   "lights": {}
+  },
+  {
+   "i": -22,
+   "j": 8,
+   "k": 38,
+   "y": 70,
+   "x": -176,
+   "z": 304,
+   "floor_mat": "spruce_planks",
+   "ceil_mat": "spruce_planks",
+   "walls": {
+    "N": 37,
+    "E": 37,
+    "S": 37,
+    "W": 37
+   },
+   "wall_mats": {
+    "N": "deepslate_bricks",
+    "E": "deepslate_bricks",
+    "S": "deepslate_bricks",
+    "W": "deepslate_bricks"
+   },
+   "doors": {
+    "N": 3,
+    "E": 3,
+    "S": 3,
+    "W": 3
+   },
+   "interior": {},
+   "lights": {}
+  },
+  {
+   "i": -14,
+   "j": 8,
+   "k": 39,
+   "y": 70,
+   "x": -112,
+   "z": 312,
+   "floor_mat": "stone_bricks",
+   "ceil_mat": "stone_bricks",
+   "walls": {
+    "N": 49,
+    "E": 14,
+    "S": 21,
+    "W": 34
+   },
+   "wall_mats": {
+    "N": "polished_granite",
+    "E": "polished_granite",
+    "S": "polished_granite",
+    "W": "polished_granite"
+   },
+   "doors": {
+    "N": 0,
+    "E": 7,
+    "S": 1,
+    "W": 3
+   },
+   "interior": {
+    "stone_brick_wall": 2
+   },
+   "lights": {}
+  },
+  {
+   "i": -13,
+   "j": 8,
+   "k": 39,
+   "y": 70,
+   "x": -104,
+   "z": 312,
+   "floor_mat": "stone_bricks",
+   "ceil_mat": "stone_bricks",
+   "walls": {
+    "N": 49,
+    "E": 49,
+    "S": 14,
+    "W": 14
+   },
+   "wall_mats": {
+    "N": "polished_granite",
+    "E": "polished_granite",
+    "S": "polished_granite",
+    "W": "polished_granite"
+   },
+   "doors": {
+    "N": 0,
+    "E": 0,
+    "S": 7,
+    "W": 7
+   },
+   "interior": {},
+   "lights": {}
+  },
+  {
+   "i": -14,
+   "j": 8,
+   "k": 41,
+   "y": 70,
+   "x": -112,
+   "z": 328,
+   "floor_mat": "stone_bricks",
+   "ceil_mat": "stone_bricks",
+   "walls": {
+    "N": 14,
+    "E": 14,
+    "S": 49,
+    "W": 49
+   },
+   "wall_mats": {
+    "N": "polished_granite",
+    "E": "polished_granite",
+    "S": "polished_granite",
+    "W": "polished_granite"
+   },
+   "doors": {
+    "N": 7,
+    "E": 7,
+    "S": 0,
+    "W": 0
+   },
+   "interior": {},
+   "lights": {}
+  },
+  {
+   "i": -13,
+   "j": 8,
+   "k": 41,
+   "y": 70,
+   "x": -104,
+   "z": 328,
+   "floor_mat": "stone_bricks",
+   "ceil_mat": "stone_bricks",
+   "walls": {
+    "N": 14,
+    "E": 34,
+    "S": 34,
+    "W": 14
+   },
+   "wall_mats": {
+    "N": "polished_granite",
+    "E": "polished_granite",
+    "S": "polished_granite",
+    "W": "polished_granite"
+   },
+   "doors": {
+    "N": 7,
+    "E": 3,
+    "S": 3,
+    "W": 7
+   },
+   "interior": {},
+   "lights": {}
+  },
+  {
+   "i": -23,
+   "j": 8,
+   "k": 43,
+   "y": 70,
+   "x": -184,
+   "z": 344,
+   "floor_mat": "deepslate_bricks",
+   "ceil_mat": "deepslate_bricks",
+   "walls": {
+    "N": 49,
+    "E": 49,
+    "S": 14,
+    "W": 14
+   },
+   "wall_mats": {
+    "N": "deepslate_bricks",
+    "E": "deepslate_bricks",
+    "S": "deepslate_bricks",
+    "W": "deepslate_bricks"
+   },
+   "doors": {
+    "N": 0,
+    "E": 0,
+    "S": 7,
+    "W": 7
+   },
+   "interior": {},
+   "lights": {}
+  },
+  {
+   "i": -24,
+   "j": 9,
+   "k": 36,
+   "y": 78,
+   "x": -192,
+   "z": 288,
+   "floor_mat": "spruce_planks",
+   "ceil_mat": "spruce_planks",
+   "walls": {
+    "N": 37,
+    "E": 0,
+    "S": 0,
+    "W": 37
+   },
+   "wall_mats": {
+    "N": "deepslate_bricks",
+    "E": null,
+    "S": null,
+    "W": "deepslate_bricks"
+   },
+   "doors": {
+    "N": 3,
+    "E": 7,
+    "S": 7,
+    "W": 3
+   },
+   "interior": {},
+   "lights": {}
+  },
+  {
+   "i": -23,
+   "j": 9,
+   "k": 36,
+   "y": 78,
+   "x": -184,
+   "z": 288,
+   "floor_mat": "spruce_planks",
+   "ceil_mat": "spruce_planks",
+   "walls": {
+    "N": 37,
+    "E": 0,
+    "S": 37,
+    "W": 0
+   },
+   "wall_mats": {
+    "N": "deepslate_bricks",
+    "E": null,
+    "S": "deepslate_bricks",
+    "W": null
+   },
+   "doors": {
+    "N": 3,
+    "E": 7,
+    "S": 3,
+    "W": 7
+   },
+   "interior": {},
+   "lights": {}
+  },
+  {
+   "i": -22,
+   "j": 9,
+   "k": 36,
+   "y": 78,
+   "x": -176,
+   "z": 288,
+   "floor_mat": "spruce_planks",
+   "ceil_mat": "spruce_planks",
+   "walls": {
+    "N": 37,
+    "E": 37,
+    "S": 0,
+    "W": 0
+   },
+   "wall_mats": {
+    "N": "deepslate_bricks",
+    "E": "deepslate_bricks",
+    "S": null,
+    "W": null
+   },
+   "doors": {
+    "N": 3,
+    "E": 3,
+    "S": 7,
+    "W": 7
+   },
+   "interior": {},
+   "lights": {}
+  },
+  {
+   "i": -24,
+   "j": 9,
+   "k": 37,
+   "y": 78,
+   "x": -192,
+   "z": 296,
+   "floor_mat": "spruce_planks",
+   "ceil_mat": "spruce_planks",
+   "walls": {
+    "N": 0,
+    "E": 37,
+    "S": 0,
+    "W": 37
+   },
+   "wall_mats": {
+    "N": null,
+    "E": "deepslate_bricks",
+    "S": null,
+    "W": "deepslate_bricks"
+   },
+   "doors": {
+    "N": 7,
+    "E": 3,
+    "S": 7,
+    "W": 3
+   },
+   "interior": {},
+   "lights": {}
+  },
+  {
+   "i": -22,
+   "j": 9,
+   "k": 37,
+   "y": 78,
+   "x": -176,
+   "z": 296,
+   "floor_mat": "spruce_planks",
+   "ceil_mat": "spruce_planks",
+   "walls": {
+    "N": 0,
+    "E": 37,
+    "S": 0,
+    "W": 37
+   },
+   "wall_mats": {
+    "N": null,
+    "E": "deepslate_bricks",
+    "S": null,
+    "W": "deepslate_bricks"
+   },
+   "doors": {
+    "N": 7,
+    "E": 3,
+    "S": 7,
+    "W": 3
+   },
+   "interior": {},
+   "lights": {}
+  },
+  {
+   "i": -23,
+   "j": 9,
+   "k": 38,
+   "y": 78,
+   "x": -184,
+   "z": 304,
+   "floor_mat": "spruce_planks",
+   "ceil_mat": "spruce_planks",
+   "walls": {
+    "N": 37,
+    "E": 0,
+    "S": 37,
+    "W": 0
+   },
+   "wall_mats": {
+    "N": "deepslate_bricks",
+    "E": null,
+    "S": "deepslate_bricks",
+    "W": null
+   },
+   "doors": {
+    "N": 3,
+    "E": 7,
+    "S": 3,
+    "W": 7
+   },
+   "interior": {},
+   "lights": {}
+  },
+  {
+   "i": -22,
+   "j": 9,
+   "k": 38,
+   "y": 78,
+   "x": -176,
+   "z": 304,
+   "floor_mat": "spruce_planks",
+   "ceil_mat": "spruce_planks",
+   "walls": {
+    "N": 0,
+    "E": 37,
+    "S": 37,
+    "W": 0
+   },
+   "wall_mats": {
+    "N": null,
+    "E": "deepslate_bricks",
+    "S": "deepslate_bricks",
+    "W": null
+   },
+   "doors": {
+    "N": 7,
+    "E": 3,
+    "S": 3,
+    "W": 7
+   },
+   "interior": {},
+   "lights": {}
+  },
+  {
+   "i": -18,
+   "j": 9,
+   "k": 39,
+   "y": 78,
+   "x": -144,
+   "z": 312,
+   "floor_mat": "prismarine",
+   "ceil_mat": "prismarine",
+   "walls": {
+    "N": 49,
+    "E": 45,
+    "S": 45,
+    "W": 49
+   },
+   "wall_mats": {
+    "N": "prismarine_bricks",
+    "E": "prismarine_bricks",
+    "S": "prismarine_bricks",
+    "W": "prismarine_bricks"
+   },
+   "doors": {
+    "N": 0,
+    "E": 1,
+    "S": 1,
+    "W": 0
+   },
+   "interior": {},
+   "lights": {}
+  },
+  {
+   "i": -16,
+   "j": 9,
+   "k": 39,
+   "y": 78,
+   "x": -128,
+   "z": 312,
+   "floor_mat": "stone_bricks",
+   "ceil_mat": "stone_bricks",
+   "walls": {
+    "N": 49,
+    "E": 14,
+    "S": 49,
+    "W": 49
+   },
+   "wall_mats": {
+    "N": "polished_granite",
+    "E": "polished_granite",
+    "S": "polished_granite",
+    "W": "prismarine_bricks"
+   },
+   "doors": {
+    "N": 0,
+    "E": 7,
+    "S": 0,
+    "W": 0
+   },
+   "interior": {},
+   "lights": {}
+  },
+  {
+   "i": -15,
+   "j": 9,
+   "k": 39,
+   "y": 78,
+   "x": -120,
+   "z": 312,
+   "floor_mat": "stone_bricks",
+   "ceil_mat": "stone_bricks",
+   "walls": {
+    "N": 49,
+    "E": 34,
+    "S": 49,
+    "W": 14
+   },
+   "wall_mats": {
+    "N": "polished_granite",
+    "E": "polished_granite",
+    "S": "polished_granite",
+    "W": "polished_granite"
+   },
+   "doors": {
+    "N": 0,
+    "E": 3,
+    "S": 0,
+    "W": 7
+   },
+   "interior": {},
+   "lights": {}
+  },
+  {
+   "i": -14,
+   "j": 9,
+   "k": 39,
+   "y": 78,
+   "x": -112,
+   "z": 312,
+   "floor_mat": "stone_bricks",
+   "ceil_mat": "smooth_stone",
+   "walls": {
+    "N": 16,
+    "E": 34,
+    "S": 14,
+    "W": 34
+   },
+   "wall_mats": {
+    "N": "smooth_stone",
+    "E": "polished_granite",
+    "S": "smooth_stone",
+    "W": "polished_granite"
+   },
+   "doors": {
+    "N": 3,
+    "E": 3,
+    "S": 5,
+    "W": 3
+   },
+   "interior": {},
+   "lights": {}
+  },
+  {
+   "i": -13,
+   "j": 9,
+   "k": 39,
+   "y": 78,
+   "x": -104,
+   "z": 312,
+   "floor_mat": "stone_bricks",
+   "ceil_mat": "stone_bricks",
+   "walls": {
+    "N": 49,
+    "E": 49,
+    "S": 49,
+    "W": 34
+   },
+   "wall_mats": {
+    "N": "polished_granite",
+    "E": "polished_granite",
+    "S": "polished_granite",
+    "W": "polished_granite"
+   },
+   "doors": {
+    "N": 0,
+    "E": 0,
+    "S": 0,
+    "W": 3
+   },
+   "interior": {},
+   "lights": {}
+  },
+  {
+   "i": -21,
+   "j": 9,
+   "k": 41,
+   "y": 78,
+   "x": -168,
+   "z": 328,
+   "floor_mat": "polished_deepslate",
+   "ceil_mat": "stone_bricks",
+   "walls": {
+    "N": 7,
+    "E": 9,
+    "S": 49,
+    "W": 49
+   },
+   "wall_mats": {
+    "N": "create:andesite_bars",
+    "E": "deepslate_brick_wall",
+    "S": "deepslate_bricks",
+    "W": "deepslate_brick_wall"
+   },
+   "doors": {
+    "N": 0,
+    "E": 5,
+    "S": 0,
+    "W": 0
+   },
+   "interior": {
+    "deepslate_brick_wall": 9
+   },
+   "lights": {}
+  },
+  {
+   "i": -18,
+   "j": 9,
+   "k": 41,
+   "y": 78,
+   "x": -144,
+   "z": 328,
+   "floor_mat": "prismarine",
+   "ceil_mat": "stone_bricks",
+   "walls": {
+    "N": 45,
+    "E": 45,
+    "S": 49,
+    "W": 49
+   },
+   "wall_mats": {
+    "N": "prismarine_bricks",
+    "E": "prismarine_bricks",
+    "S": "prismarine_bricks",
+    "W": "prismarine_bricks"
+   },
+   "doors": {
+    "N": 1,
+    "E": 1,
+    "S": 0,
+    "W": 0
+   },
+   "interior": {},
+   "lights": {}
+  },
+  {
+   "i": -14,
+   "j": 9,
+   "k": 41,
+   "y": 78,
+   "x": -112,
+   "z": 328,
+   "floor_mat": "stone_bricks",
+   "ceil_mat": "stone_bricks",
+   "walls": {
+    "N": 34,
+    "E": 34,
+    "S": 34,
+    "W": 34
+   },
+   "wall_mats": {
+    "N": "polished_granite",
+    "E": "polished_granite",
+    "S": "polished_granite",
+    "W": "polished_granite"
+   },
+   "doors": {
+    "N": 3,
+    "E": 3,
+    "S": 3,
+    "W": 3
+   },
+   "interior": {},
+   "lights": {}
+  },
+  {
+   "i": -15,
+   "j": 9,
+   "k": 42,
+   "y": 78,
+   "x": -120,
+   "z": 336,
+   "floor_mat": "stone_bricks",
+   "ceil_mat": "stone_bricks",
+   "walls": {
+    "N": 37,
+    "E": 14,
+    "S": 49,
+    "W": 49
+   },
+   "wall_mats": {
+    "N": "polished_diorite",
+    "E": "polished_diorite",
+    "S": "polished_diorite",
+    "W": "polished_diorite"
+   },
+   "doors": {
+    "N": 0,
+    "E": 7,
+    "S": 0,
+    "W": 0
+   },
+   "interior": {
+    "stone_brick_wall": 2
+   },
+   "lights": {}
+  },
+  {
+   "i": -13,
+   "j": 9,
+   "k": 42,
+   "y": 78,
+   "x": -104,
+   "z": 336,
+   "floor_mat": "stone_bricks",
+   "ceil_mat": "stone_bricks",
+   "walls": {
+    "N": 49,
+    "E": 49,
+    "S": 14,
+    "W": 14
+   },
+   "wall_mats": {
+    "N": "polished_diorite",
+    "E": "polished_diorite",
+    "S": "polished_diorite",
+    "W": "polished_diorite"
+   },
+   "doors": {
+    "N": 0,
+    "E": 0,
+    "S": 7,
+    "W": 7
+   },
+   "interior": {},
+   "lights": {}
+  },
+  {
+   "i": -24,
+   "j": 9,
+   "k": 43,
+   "y": 78,
+   "x": -192,
+   "z": 344,
+   "floor_mat": "deepslate_bricks",
+   "ceil_mat": "deepslate_bricks",
+   "walls": {
+    "N": 42,
+    "E": 49,
+    "S": 14,
+    "W": 2
+   },
+   "wall_mats": {
+    "N": "deepslate_bricks",
+    "E": "deepslate_bricks",
+    "S": "deepslate_bricks",
+    "W": "lantern"
+   },
+   "doors": {
+    "N": 1,
+    "E": 0,
+    "S": 7,
+    "W": 7
+   },
+   "interior": {},
+   "lights": {}
+  },
+  {
+   "i": -13,
+   "j": 9,
+   "k": 43,
+   "y": 78,
+   "x": -104,
+   "z": 344,
+   "floor_mat": "stone_bricks",
+   "ceil_mat": "stone_bricks",
+   "walls": {
+    "N": 14,
+    "E": 49,
+    "S": 49,
+    "W": 14
+   },
+   "wall_mats": {
+    "N": "polished_diorite",
+    "E": "polished_diorite",
+    "S": "polished_diorite",
+    "W": "polished_diorite"
+   },
+   "doors": {
+    "N": 7,
+    "E": 0,
+    "S": 0,
+    "W": 7
+   },
+   "interior": {},
+   "lights": {}
+  },
+  {
+   "i": -14,
+   "j": 9,
+   "k": 44,
+   "y": 78,
+   "x": -112,
+   "z": 352,
+   "floor_mat": "stone_bricks",
+   "ceil_mat": "stone_bricks",
+   "walls": {
+    "N": 14,
+    "E": 49,
+    "S": 34,
+    "W": 49
+   },
+   "wall_mats": {
+    "N": "polished_diorite",
+    "E": "polished_diorite",
+    "S": "polished_diorite",
+    "W": "polished_diorite"
+   },
+   "doors": {
+    "N": 7,
+    "E": 0,
+    "S": 3,
+    "W": 0
+   },
+   "interior": {},
+   "lights": {}
+  },
+  {
+   "i": -13,
+   "j": 9,
+   "k": 44,
+   "y": 78,
+   "x": -104,
+   "z": 352,
+   "floor_mat": "smooth_stone",
+   "ceil_mat": "smooth_stone",
+   "walls": {
+    "N": 49,
+    "E": 21,
+    "S": 14,
+    "W": 49
+   },
+   "wall_mats": {
+    "N": "polished_diorite",
+    "E": "stone_brick_wall",
+    "S": "smooth_stone",
+    "W": "polished_diorite"
+   },
+   "doors": {
+    "N": 0,
+    "E": 3,
+    "S": 5,
+    "W": 0
+   },
+   "interior": {},
+   "lights": {}
+  },
+  {
+   "i": -18,
+   "j": 10,
+   "k": 39,
+   "y": 86,
+   "x": -144,
+   "z": 312,
+   "floor_mat": "prismarine",
+   "ceil_mat": "prismarine",
+   "walls": {
+    "N": 49,
+    "E": 14,
+    "S": 14,
+    "W": 49
+   },
+   "wall_mats": {
+    "N": "prismarine_bricks",
+    "E": "prismarine_bricks",
+    "S": "prismarine_bricks",
+    "W": "prismarine_bricks"
+   },
+   "doors": {
+    "N": 0,
+    "E": 7,
+    "S": 7,
+    "W": 0
+   },
+   "interior": {},
+   "lights": {}
+  },
+  {
+   "i": -17,
+   "j": 10,
+   "k": 39,
+   "y": 86,
+   "x": -136,
+   "z": 312,
+   "floor_mat": "prismarine",
+   "ceil_mat": "prismarine",
+   "walls": {
+    "N": 49,
+    "E": 34,
+    "S": 49,
+    "W": 14
+   },
+   "wall_mats": {
+    "N": "prismarine_bricks",
+    "E": "dark_prismarine",
+    "S": "prismarine_bricks",
+    "W": "prismarine_bricks"
+   },
+   "doors": {
+    "N": 0,
+    "E": 3,
+    "S": 0,
+    "W": 7
+   },
+   "interior": {},
+   "lights": {}
+  },
+  {
+   "i": -18,
+   "j": 10,
+   "k": 40,
+   "y": 86,
+   "x": -144,
+   "z": 320,
+   "floor_mat": "prismarine",
+   "ceil_mat": "prismarine",
+   "walls": {
+    "N": 14,
+    "E": 49,
+    "S": 37,
+    "W": 49
+   },
+   "wall_mats": {
+    "N": "prismarine_bricks",
+    "E": "prismarine_bricks",
+    "S": "prismarine_bricks",
+    "W": "prismarine_bricks"
+   },
+   "doors": {
+    "N": 7,
+    "E": 0,
+    "S": 3,
+    "W": 0
+   },
+   "interior": {
+    "sandstone_wall": 1
+   },
+   "lights": {}
+  },
+  {
+   "i": -17,
+   "j": 10,
+   "k": 40,
+   "y": 86,
+   "x": -136,
+   "z": 320,
+   "floor_mat": "prismarine_brick_stairs",
+   "ceil_mat": "prismarine",
+   "walls": {
+    "N": 49,
+    "E": 19,
+    "S": 24,
+    "W": 49
+   },
+   "wall_mats": {
+    "N": "prismarine_bricks",
+    "E": "dark_prismarine",
+    "S": "dark_prismarine",
+    "W": "prismarine_bricks"
+   },
+   "doors": {
+    "N": 0,
+    "E": 5,
+    "S": 0,
+    "W": 0
+   },
+   "interior": {
+    "sandstone_wall": 19
+   },
+   "lights": {}
+  },
+  {
+   "i": -18,
+   "j": 10,
+   "k": 41,
+   "y": 86,
+   "x": -144,
+   "z": 328,
+   "floor_mat": "stone_bricks",
+   "ceil_mat": "prismarine",
+   "walls": {
+    "N": 37,
+    "E": 19,
+    "S": 37,
+    "W": 37
+   },
+   "wall_mats": {
+    "N": "prismarine_bricks",
+    "E": "dark_prismarine",
+    "S": "smooth_stone",
+    "W": "stone_bricks"
+   },
+   "doors": {
+    "N": 3,
+    "E": 6,
+    "S": 3,
+    "W": 3
+   },
+   "interior": {},
+   "lights": {}
+  },
+  {
+   "i": -17,
+   "j": 10,
+   "k": 41,
+   "y": 86,
+   "x": -136,
+   "z": 328,
+   "floor_mat": "stone_bricks",
+   "ceil_mat": "prismarine",
+   "walls": {
+    "N": 24,
+    "E": 19,
+    "S": 28,
+    "W": 19
+   },
+   "wall_mats": {
+    "N": "dark_prismarine",
+    "E": "dark_prismarine",
+    "S": null,
+    "W": "dark_prismarine"
+   },
+   "doors": {
+    "N": 0,
+    "E": 6,
+    "S": 3,
+    "W": 6
+   },
+   "interior": {},
+   "lights": {}
+  },
+  {
+   "i": -15,
+   "j": 10,
+   "k": 42,
+   "y": 86,
+   "x": -120,
+   "z": 336,
+   "floor_mat": "stone_bricks",
+   "ceil_mat": "smooth_stone",
+   "walls": {
+    "N": 49,
+    "E": 14,
+    "S": 49,
+    "W": 49
+   },
+   "wall_mats": {
+    "N": "polished_diorite",
+    "E": "polished_diorite",
+    "S": "polished_diorite",
+    "W": "polished_diorite"
+   },
+   "doors": {
+    "N": 0,
+    "E": 7,
+    "S": 0,
+    "W": 0
+   },
+   "interior": {},
+   "lights": {}
+  },
+  {
+   "i": -13,
+   "j": 10,
+   "k": 42,
+   "y": 86,
+   "x": -104,
+   "z": 336,
+   "floor_mat": "stone_bricks",
+   "ceil_mat": "smooth_stone",
+   "walls": {
+    "N": 49,
+    "E": 49,
+    "S": 14,
+    "W": 14
+   },
+   "wall_mats": {
+    "N": "polished_diorite",
+    "E": "polished_diorite",
+    "S": "polished_diorite",
+    "W": "polished_diorite"
+   },
+   "doors": {
+    "N": 0,
+    "E": 0,
+    "S": 7,
+    "W": 7
+   },
+   "interior": {},
+   "lights": {}
+  },
+  {
+   "i": -24,
+   "j": 10,
+   "k": 43,
+   "y": 86,
+   "x": -192,
+   "z": 344,
+   "floor_mat": "deepslate_bricks",
+   "ceil_mat": "deepslate_bricks",
+   "walls": {
+    "N": 42,
+    "E": 49,
+    "S": 14,
+    "W": 2
+   },
+   "wall_mats": {
+    "N": "deepslate_bricks",
+    "E": "deepslate_bricks",
+    "S": "deepslate_bricks",
+    "W": "lantern"
+   },
+   "doors": {
+    "N": 1,
+    "E": 0,
+    "S": 7,
+    "W": 7
+   },
+   "interior": {},
+   "lights": {}
+  },
+  {
+   "i": -14,
+   "j": 10,
+   "k": 43,
+   "y": 86,
+   "x": -112,
+   "z": 344,
+   "floor_mat": "stone_bricks",
+   "ceil_mat": "smooth_stone",
+   "walls": {
+    "N": 14,
+    "E": 14,
+    "S": 34,
+    "W": 49
+   },
+   "wall_mats": {
+    "N": "polished_diorite",
+    "E": "polished_diorite",
+    "S": "polished_diorite",
+    "W": "polished_diorite"
+   },
+   "doors": {
+    "N": 7,
+    "E": 7,
+    "S": 3,
+    "W": 0
+   },
+   "interior": {},
+   "lights": {}
+  },
+  {
+   "i": -13,
+   "j": 10,
+   "k": 43,
+   "y": 86,
+   "x": -104,
+   "z": 344,
+   "floor_mat": "stone_bricks",
+   "ceil_mat": "smooth_stone",
+   "walls": {
+    "N": 14,
+    "E": 49,
+    "S": 49,
+    "W": 14
+   },
+   "wall_mats": {
+    "N": "polished_diorite",
+    "E": "polished_diorite",
+    "S": "polished_diorite",
+    "W": "polished_diorite"
+   },
+   "doors": {
+    "N": 7,
+    "E": 0,
+    "S": 0,
+    "W": 7
+   },
+   "interior": {},
+   "lights": {}
+  },
+  {
+   "i": -23,
+   "j": 11,
+   "k": 35,
+   "y": 94,
+   "x": -184,
+   "z": 280,
+   "floor_mat": "smooth_stone",
+   "ceil_mat": "smooth_stone",
+   "walls": {
+    "N": 49,
+    "E": 8,
+    "S": 31,
+    "W": 7
+   },
+   "wall_mats": {
+    "N": null,
+    "E": "smooth_stone",
+    "S": "create:limestone_pillar",
+    "W": "create:andesite_bars"
+   },
+   "doors": {
+    "N": 0,
+    "E": 1,
+    "S": 3,
+    "W": 1
+   },
+   "interior": {
+    "create:andesite_bars": 15,
+    "create:track": 7,
+    "create:fake_track": 1
+   },
+   "lights": {}
+  },
+  {
+   "i": -22,
+   "j": 11,
+   "k": 35,
+   "y": 94,
+   "x": -176,
+   "z": 280,
+   "floor_mat": "smooth_stone",
+   "ceil_mat": "smooth_stone",
+   "walls": {
+    "N": 49,
+    "E": 8,
+    "S": 49,
+    "W": 8
+   },
+   "wall_mats": {
+    "N": "polished_blackstone",
+    "E": "smooth_stone",
+    "S": "create:limestone_pillar",
+    "W": "smooth_stone"
+   },
+   "doors": {
+    "N": 0,
+    "E": 1,
+    "S": 0,
+    "W": 1
+   },
+   "interior": {
+    "create:andesite_bars": 14,
+    "create:track": 7
+   },
+   "lights": {}
+  },
+  {
+   "i": -20,
+   "j": 11,
+   "k": 38,
+   "y": 94,
+   "x": -160,
+   "z": 304,
+   "floor_mat": "smooth_stone",
+   "ceil_mat": "smooth_stone",
+   "walls": {
+    "N": 49,
+    "E": 7,
+    "S": 49,
+    "W": 13
+   },
+   "wall_mats": {
+    "N": "create:polished_cut_limestone",
+    "E": "smooth_stone",
+    "S": "quark:tuff_pillar",
+    "W": "quark:tuff_pillar"
+   },
+   "doors": {
+    "N": 0,
+    "E": 1,
+    "S": 0,
+    "W": 1
+   },
+   "interior": {
+    "create:andesite_bars": 14,
+    "create:track": 7,
+    "mossy_cobblestone_wall": 7
+   },
+   "lights": {}
+  },
+  {
+   "i": -19,
+   "j": 11,
+   "k": 38,
+   "y": 94,
+   "x": -152,
+   "z": 304,
+   "floor_mat": "smooth_stone",
+   "ceil_mat": "smooth_stone",
+   "walls": {
+    "N": 49,
+    "E": 12,
+    "S": 49,
+    "W": 7
+   },
+   "wall_mats": {
+    "N": null,
+    "E": "sandstone_wall",
+    "S": "sandstone_wall",
+    "W": "smooth_stone"
+   },
+   "doors": {
+    "N": 0,
+    "E": 1,
+    "S": 0,
+    "W": 1
+   },
+   "interior": {
+    "create:andesite_bars": 14,
+    "create:track": 7
+   },
+   "lights": {}
+  },
+  {
+   "i": -18,
+   "j": 11,
+   "k": 39,
+   "y": 94,
+   "x": -144,
+   "z": 312,
+   "floor_mat": "prismarine",
+   "ceil_mat": "prismarine",
+   "walls": {
+    "N": 29,
+    "E": 17,
+    "S": 14,
+    "W": 49
+   },
+   "wall_mats": {
+    "N": "prismarine_bricks",
+    "E": "dark_prismarine",
+    "S": "dark_prismarine",
+    "W": "prismarine_bricks"
+   },
+   "doors": {
+    "N": 0,
+    "E": 4,
+    "S": 7,
+    "W": 0
+   },
+   "interior": {},
+   "lights": {}
+  },
+  {
+   "i": -17,
+   "j": 11,
+   "k": 39,
+   "y": 94,
+   "x": -136,
+   "z": 312,
+   "floor_mat": "prismarine",
+   "ceil_mat": "prismarine",
+   "walls": {
+    "N": 29,
+    "E": 49,
+    "S": 14,
+    "W": 17
+   },
+   "wall_mats": {
+    "N": "prismarine_bricks",
+    "E": "prismarine_bricks",
+    "S": "dark_prismarine",
+    "W": "dark_prismarine"
+   },
+   "doors": {
+    "N": 0,
+    "E": 0,
+    "S": 7,
+    "W": 4
+   },
+   "interior": {},
+   "lights": {}
+  },
+  {
+   "i": -17,
+   "j": 11,
+   "k": 41,
+   "y": 94,
+   "x": -136,
+   "z": 328,
+   "floor_mat": "prismarine",
+   "ceil_mat": "prismarine",
+   "walls": {
+    "N": 14,
+    "E": 49,
+    "S": 34,
+    "W": 14
+   },
+   "wall_mats": {
+    "N": "dark_prismarine",
+    "E": "prismarine_bricks",
+    "S": "prismarine_bricks",
+    "W": "dark_prismarine"
+   },
+   "doors": {
+    "N": 7,
+    "E": 0,
+    "S": 3,
+    "W": 7
+   },
+   "interior": {},
+   "lights": {}
+  },
+  {
+   "i": -24,
+   "j": 11,
+   "k": 43,
+   "y": 94,
+   "x": -192,
+   "z": 344,
+   "floor_mat": "deepslate_bricks",
+   "ceil_mat": "deepslate_bricks",
+   "walls": {
+    "N": 42,
+    "E": 49,
+    "S": 14,
+    "W": 2
+   },
+   "wall_mats": {
+    "N": "deepslate_bricks",
+    "E": "deepslate_bricks",
+    "S": "deepslate_bricks",
+    "W": "lantern"
+   },
+   "doors": {
+    "N": 1,
+    "E": 0,
+    "S": 7,
+    "W": 7
+   },
+   "interior": {},
+   "lights": {}
+  },
+  {
+   "i": -17,
+   "j": 12,
+   "k": 39,
+   "y": 102,
+   "x": -136,
+   "z": 312,
+   "floor_mat": "prismarine",
+   "ceil_mat": "prismarine",
+   "walls": {
+    "N": 49,
+    "E": 49,
+    "S": 14,
+    "W": 14
+   },
+   "wall_mats": {
+    "N": "prismarine_bricks",
+    "E": "prismarine_bricks",
+    "S": "dark_prismarine",
+    "W": "dark_prismarine"
+   },
+   "doors": {
+    "N": 0,
+    "E": 0,
+    "S": 7,
+    "W": 7
+   },
+   "interior": {},
+   "lights": {}
+  },
+  {
+   "i": -18,
+   "j": 12,
+   "k": 41,
+   "y": 102,
+   "x": -144,
+   "z": 328,
+   "floor_mat": "prismarine",
+   "ceil_mat": "prismarine",
+   "walls": {
+    "N": 14,
+    "E": 14,
+    "S": 24,
+    "W": 49
+   },
+   "wall_mats": {
+    "N": "dark_prismarine",
+    "E": "dark_prismarine",
+    "S": "prismarine_bricks",
+    "W": "prismarine_bricks"
+   },
+   "doors": {
+    "N": 7,
+    "E": 7,
+    "S": 5,
+    "W": 0
+   },
+   "interior": {},
+   "lights": {}
+  },
+  {
+   "i": -17,
+   "j": 12,
+   "k": 41,
+   "y": 102,
+   "x": -136,
+   "z": 328,
+   "floor_mat": "prismarine",
+   "ceil_mat": "prismarine",
+   "walls": {
+    "N": 14,
+    "E": 49,
+    "S": 34,
+    "W": 14
+   },
+   "wall_mats": {
+    "N": "dark_prismarine",
+    "E": "prismarine_bricks",
+    "S": "prismarine_bricks",
+    "W": "dark_prismarine"
+   },
+   "doors": {
+    "N": 7,
+    "E": 0,
+    "S": 3,
+    "W": 7
+   },
+   "interior": {},
+   "lights": {}
+  },
+  {
+   "i": -18,
+   "j": 12,
+   "k": 42,
+   "y": 102,
+   "x": -144,
+   "z": 336,
+   "floor_mat": "dark_prismarine",
+   "ceil_mat": "rechiseled:stone_path_connecting",
+   "walls": {
+    "N": 24,
+    "E": 14,
+    "S": 17,
+    "W": 22
+   },
+   "wall_mats": {
+    "N": "prismarine_bricks",
+    "E": "sandstone_wall",
+    "S": "oak_fence",
+    "W": "sandstone_wall"
+   },
+   "doors": {
+    "N": 5,
+    "E": 5,
+    "S": 3,
+    "W": 4
+   },
+   "interior": {
+    "sandstone_wall": 48,
+    "sandstone_slab": 19,
+    "lantern": 4,
+    "prismarine_brick_slab": 18
+   },
+   "lights": {
+    "lantern": 1
+   }
+  },
+  {
+   "i": -24,
+   "j": 12,
+   "k": 43,
+   "y": 102,
+   "x": -192,
+   "z": 344,
+   "floor_mat": "deepslate_bricks",
+   "ceil_mat": "deepslate_bricks",
+   "walls": {
+    "N": 42,
+    "E": 49,
+    "S": 14,
+    "W": 2
+   },
+   "wall_mats": {
+    "N": "deepslate_bricks",
+    "E": "deepslate_bricks",
+    "S": "deepslate_bricks",
+    "W": "lantern"
+   },
+   "doors": {
+    "N": 1,
+    "E": 0,
+    "S": 7,
+    "W": 7
+   },
+   "interior": {},
+   "lights": {}
+  },
+  {
+   "i": -14,
+   "j": 13,
+   "k": 39,
+   "y": 110,
+   "x": -112,
+   "z": 312,
+   "floor_mat": "sandstone",
+   "ceil_mat": "sandstone",
+   "walls": {
+    "N": 34,
+    "E": 20,
+    "S": 20,
+    "W": 20
+   },
+   "wall_mats": {
+    "N": "sandstone",
+    "E": "sandstone_wall",
+    "S": "sandstone_wall",
+    "W": "sandstone_wall"
+   },
+   "doors": {
+    "N": 3,
+    "E": 5,
+    "S": 5,
+    "W": 5
+   },
+   "interior": {
+    "sandstone_stairs": 13
+   },
+   "lights": {}
+  },
+  {
+   "i": -14,
+   "j": 13,
+   "k": 40,
+   "y": 110,
+   "x": -112,
+   "z": 320,
+   "floor_mat": "sandstone",
+   "ceil_mat": "sandstone",
+   "walls": {
+    "N": 20,
+    "E": 40,
+    "S": 20,
+    "W": 40
+   },
+   "wall_mats": {
+    "N": "sandstone_wall",
+    "E": "sandstone",
+    "S": "sandstone_wall",
+    "W": "sandstone"
+   },
+   "doors": {
+    "N": 5,
+    "E": 3,
+    "S": 5,
+    "W": 3
+   },
+   "interior": {
+    "sandstone_stairs": 24,
+    "sandstone_wall": 2
+   },
+   "lights": {}
+  },
+  {
+   "i": -14,
+   "j": 13,
+   "k": 41,
+   "y": 110,
+   "x": -112,
+   "z": 328,
+   "floor_mat": "sandstone",
+   "ceil_mat": "sandstone",
+   "walls": {
+    "N": 20,
+    "E": 40,
+    "S": 20,
+    "W": 14
+   },
+   "wall_mats": {
+    "N": "sandstone_wall",
+    "E": "sandstone",
+    "S": "sandstone_wall",
+    "W": "sandstone_wall"
+   },
+   "doors": {
+    "N": 5,
+    "E": 3,
+    "S": 5,
+    "W": 5
+   },
+   "interior": {
+    "sandstone_stairs": 16,
+    "sandstone_wall": 1
+   },
+   "lights": {}
+  },
+  {
+   "i": -14,
+   "j": 13,
+   "k": 42,
+   "y": 110,
+   "x": -112,
+   "z": 336,
+   "floor_mat": "sandstone",
+   "ceil_mat": "sandstone",
+   "walls": {
+    "N": 20,
+    "E": 40,
+    "S": 29,
+    "W": 40
+   },
+   "wall_mats": {
+    "N": "sandstone_wall",
+    "E": "sandstone",
+    "S": "sandstone",
+    "W": "sandstone"
+   },
+   "doors": {
+    "N": 5,
+    "E": 3,
+    "S": 0,
+    "W": 3
+   },
+   "interior": {
+    "sandstone_stairs": 27,
+    "sandstone_wall": 2
+   },
+   "lights": {}
+  },
+  {
+   "i": -23,
+   "j": 13,
+   "k": 43,
+   "y": 110,
+   "x": -184,
+   "z": 344,
+   "floor_mat": "deepslate_bricks",
+   "ceil_mat": "deepslate_bricks",
+   "walls": {
+    "N": 49,
+    "E": 49,
+    "S": 14,
+    "W": 14
+   },
+   "wall_mats": {
+    "N": "deepslate_bricks",
+    "E": "deepslate_bricks",
+    "S": "deepslate_bricks",
+    "W": "deepslate_bricks"
+   },
+   "doors": {
+    "N": 0,
+    "E": 0,
+    "S": 7,
+    "W": 7
+   },
+   "interior": {},
+   "lights": {}
+  },
+  {
+   "i": -20,
+   "j": 13,
+   "k": 43,
+   "y": 110,
+   "x": -160,
+   "z": 344,
+   "floor_mat": "stripped_oak_log",
+   "ceil_mat": "stripped_oak_log",
+   "walls": {
+    "N": 49,
+    "E": 0,
+    "S": 49,
+    "W": 49
+   },
+   "wall_mats": {
+    "N": "oak_planks",
+    "E": null,
+    "S": "oak_planks",
+    "W": "oak_planks"
+   },
+   "doors": {
+    "N": 0,
+    "E": 7,
+    "S": 0,
+    "W": 0
+   },
+   "interior": {
+    "supplementaries:sconce_wall": 3
+   },
+   "lights": {}
+  },
+  {
+   "i": -19,
+   "j": 13,
+   "k": 43,
+   "y": 110,
+   "x": -152,
+   "z": 344,
+   "floor_mat": "stripped_oak_log",
+   "ceil_mat": "stripped_oak_log",
+   "walls": {
+    "N": 49,
+    "E": 49,
+    "S": 0,
+    "W": 0
+   },
+   "wall_mats": {
+    "N": "oak_planks",
+    "E": "oak_planks",
+    "S": null,
+    "W": null
+   },
+   "doors": {
+    "N": 0,
+    "E": 0,
+    "S": 7,
+    "W": 7
+   },
+   "interior": {
+    "supplementaries:sconce_wall": 2
+   },
+   "lights": {}
+  },
+  {
+   "i": -16,
+   "j": 13,
+   "k": 43,
+   "y": 110,
+   "x": -128,
+   "z": 344,
+   "floor_mat": "sandstone",
+   "ceil_mat": "sandstone",
+   "walls": {
+    "N": 33,
+    "E": 33,
+    "S": 14,
+    "W": 34
+   },
+   "wall_mats": {
+    "N": "sandstone",
+    "E": "sandstone",
+    "S": "sandstone_wall",
+    "W": "sandstone"
+   },
+   "doors": {
+    "N": 0,
+    "E": 0,
+    "S": 5,
+    "W": 3
+   },
+   "interior": {},
+   "lights": {}
+  },
+  {
+   "i": -16,
+   "j": 13,
+   "k": 44,
+   "y": 110,
+   "x": -128,
+   "z": 352,
+   "floor_mat": "sandstone",
+   "ceil_mat": "sandstone",
+   "walls": {
+    "N": 14,
+    "E": 33,
+    "S": 14,
+    "W": 33
+   },
+   "wall_mats": {
+    "N": "sandstone_wall",
+    "E": "sandstone",
+    "S": "sandstone_wall",
+    "W": "sandstone"
+   },
+   "doors": {
+    "N": 5,
+    "E": 0,
+    "S": 5,
+    "W": 0
+   },
+   "interior": {},
+   "lights": {}
+  },
+  {
+   "i": -23,
+   "j": 13,
+   "k": 45,
+   "y": 110,
+   "x": -184,
+   "z": 360,
+   "floor_mat": "deepslate_bricks",
+   "ceil_mat": "deepslate_bricks",
+   "walls": {
+    "N": 14,
+    "E": 37,
+    "S": 35,
+    "W": 14
+   },
+   "wall_mats": {
+    "N": "deepslate_bricks",
+    "E": "deepslate_bricks",
+    "S": "rechiseled:cobblestone_brick_paving",
+    "W": "deepslate_bricks"
+   },
+   "doors": {
+    "N": 7,
+    "E": 2,
+    "S": 2,
+    "W": 7
+   },
+   "interior": {
+    "lantern": 1,
+    "oak_fence": 1
+   },
+   "lights": {
+    "lantern": 1
+   }
+  },
+  {
+   "i": -16,
+   "j": 13,
+   "k": 45,
+   "y": 110,
+   "x": -128,
+   "z": 360,
+   "floor_mat": "sandstone",
+   "ceil_mat": "sandstone",
+   "walls": {
+    "N": 14,
+    "E": 7,
+    "S": 42,
+    "W": 29
+   },
+   "wall_mats": {
+    "N": "sandstone_wall",
+    "E": "sandstone_wall",
+    "S": "rechiseled:cobblestone_brick_paving",
+    "W": "sandstone"
+   },
+   "doors": {
+    "N": 5,
+    "E": 6,
+    "S": 1,
+    "W": 2
+   },
+   "interior": {},
+   "lights": {}
+  },
+  {
+   "i": -15,
+   "j": 13,
+   "k": 45,
+   "y": 110,
+   "x": -120,
+   "z": 360,
+   "floor_mat": "sandstone",
+   "ceil_mat": "sandstone",
+   "walls": {
+    "N": 33,
+    "E": 9,
+    "S": 35,
+    "W": 7
+   },
+   "wall_mats": {
+    "N": "sandstone",
+    "E": "sandstone_wall",
+    "S": "rechiseled:cobblestone_brick_paving",
+    "W": "sandstone_wall"
+   },
+   "doors": {
+    "N": 0,
+    "E": 6,
+    "S": 2,
+    "W": 6
+   },
+   "interior": {
+    "lantern": 1,
+    "oak_fence": 1
+   },
+   "lights": {
+    "lantern": 1
+   }
+  },
+  {
+   "i": -14,
+   "j": 13,
+   "k": 45,
+   "y": 110,
+   "x": -112,
+   "z": 360,
+   "floor_mat": "sandstone",
+   "ceil_mat": "sandstone",
+   "walls": {
+    "N": 33,
+    "E": 7,
+    "S": 42,
+    "W": 9
+   },
+   "wall_mats": {
+    "N": "sandstone",
+    "E": "sandstone_wall",
+    "S": "rechiseled:cobblestone_brick_paving",
+    "W": "sandstone_wall"
+   },
+   "doors": {
+    "N": 0,
+    "E": 6,
+    "S": 1,
+    "W": 6
+   },
+   "interior": {},
+   "lights": {}
+  },
+  {
+   "i": -13,
+   "j": 13,
+   "k": 45,
+   "y": 110,
+   "x": -104,
+   "z": 360,
+   "floor_mat": "sandstone",
+   "ceil_mat": "sandstone",
+   "walls": {
+    "N": 33,
+    "E": 9,
+    "S": 35,
+    "W": 7
+   },
+   "wall_mats": {
+    "N": "sandstone",
+    "E": "sandstone_wall",
+    "S": "rechiseled:cobblestone_brick_paving",
+    "W": "sandstone_wall"
+   },
+   "doors": {
+    "N": 0,
+    "E": 6,
+    "S": 2,
+    "W": 6
+   },
+   "interior": {
+    "lantern": 1,
+    "oak_fence": 1
+   },
+   "lights": {
+    "lantern": 1
+   }
+  },
+  {
+   "i": -12,
+   "j": 13,
+   "k": 45,
+   "y": 110,
+   "x": -96,
+   "z": 360,
+   "floor_mat": "architects_palette:sheet_metal_block",
+   "ceil_mat": "sandstone",
+   "walls": {
+    "N": 14,
+    "E": 27,
+    "S": 42,
+    "W": 9
+   },
+   "wall_mats": {
+    "N": "sandstone_wall",
+    "E": "sandstone",
+    "S": "rechiseled:cobblestone_brick_paving",
+    "W": "sandstone_wall"
+   },
+   "doors": {
+    "N": 5,
+    "E": 2,
+    "S": 1,
+    "W": 6
+   },
+   "interior": {},
+   "lights": {}
+  },
+  {
+   "i": -23,
+   "j": 14,
+   "k": 43,
+   "y": 118,
+   "x": -184,
+   "z": 344,
+   "floor_mat": "deepslate_bricks",
+   "ceil_mat": "deepslate_bricks",
+   "walls": {
+    "N": 49,
+    "E": 49,
+    "S": 14,
+    "W": 14
+   },
+   "wall_mats": {
+    "N": "deepslate_bricks",
+    "E": "deepslate_bricks",
+    "S": "deepslate_bricks",
+    "W": "deepslate_bricks"
+   },
+   "doors": {
+    "N": 0,
+    "E": 0,
+    "S": 7,
+    "W": 7
+   },
+   "interior": {},
+   "lights": {}
+  },
+  {
+   "i": -23,
+   "j": 14,
+   "k": 45,
+   "y": 118,
+   "x": -184,
+   "z": 360,
+   "floor_mat": "deepslate_bricks",
+   "ceil_mat": "deepslate_bricks",
+   "walls": {
+    "N": 14,
+    "E": 37,
+    "S": 35,
+    "W": 14
+   },
+   "wall_mats": {
+    "N": "deepslate_bricks",
+    "E": "deepslate_bricks",
+    "S": "rechiseled:cobblestone_brick_paving",
+    "W": "deepslate_bricks"
+   },
+   "doors": {
+    "N": 7,
+    "E": 2,
+    "S": 2,
+    "W": 7
+   },
+   "interior": {
+    "lantern": 1,
+    "oak_fence": 1
+   },
+   "lights": {
+    "lantern": 1
+   }
+  }
+ ],
+ "paved": [
+  {
+   "i": -15,
+   "j": 9,
+   "k": 36,
+   "y": 78,
+   "x": -120,
+   "z": 288,
+   "floor_mat": "rechiseled:stone_crushed_connecting",
+   "ceil_mat": "rechiseled:stone_crushed_connecting",
+   "walls": {
+    "N": 49,
+    "E": 7,
+    "S": 7,
+    "W": 49
+   },
+   "wall_mats": {
+    "N": "rechiseled:stone_small_bricks",
+    "E": "smooth_stone",
+    "S": "smooth_stone",
+    "W": "rechiseled:stone_small_bricks"
+   },
+   "doors": {
+    "N": 0,
+    "E": 7,
+    "S": 7,
+    "W": 0
+   },
+   "interior": {},
+   "lights": {}
+  },
+  {
+   "i": -13,
+   "j": 9,
+   "k": 36,
+   "y": 78,
+   "x": -104,
+   "z": 288,
+   "floor_mat": "rechiseled:stone_crushed_connecting",
+   "ceil_mat": "rechiseled:stone_crushed_connecting",
+   "walls": {
+    "N": 49,
+    "E": 49,
+    "S": 7,
+    "W": 7
+   },
+   "wall_mats": {
+    "N": "rechiseled:stone_small_bricks",
+    "E": "rechiseled:stone_small_bricks",
+    "S": "smooth_stone",
+    "W": "smooth_stone"
+   },
+   "doors": {
+    "N": 0,
+    "E": 0,
+    "S": 7,
+    "W": 7
+   },
+   "interior": {},
+   "lights": {}
+  },
+  {
+   "i": -15,
+   "j": 9,
+   "k": 37,
+   "y": 78,
+   "x": -120,
+   "z": 296,
+   "floor_mat": "rechiseled:stone_crushed_connecting",
+   "ceil_mat": "rechiseled:stone_crushed_connecting",
+   "walls": {
+    "N": 7,
+    "E": 7,
+    "S": 49,
+    "W": 49
+   },
+   "wall_mats": {
+    "N": "smooth_stone",
+    "E": "smooth_stone",
+    "S": "rechiseled:stone_small_bricks",
+    "W": "rechiseled:stone_small_bricks"
+   },
+   "doors": {
+    "N": 7,
+    "E": 7,
+    "S": 0,
+    "W": 0
+   },
+   "interior": {},
+   "lights": {}
+  },
+  {
+   "i": -24,
+   "j": 9,
+   "k": 45,
+   "y": 78,
+   "x": -192,
+   "z": 360,
+   "floor_mat": "rechiseled:stone_path_connecting",
+   "ceil_mat": "rechiseled:stone_path_connecting",
+   "walls": {
+    "N": 14,
+    "E": 35,
+    "S": 42,
+    "W": 2
+   },
+   "wall_mats": {
+    "N": "deepslate_bricks",
+    "E": "deepslate_bricks",
+    "S": "rechiseled:cobblestone_brick_paving",
+    "W": "lantern"
+   },
+   "doors": {
+    "N": 7,
+    "E": 2,
+    "S": 1,
+    "W": 7
+   },
+   "interior": {},
+   "lights": {}
+  },
+  {
+   "i": -18,
+   "j": 9,
+   "k": 45,
+   "y": 78,
+   "x": -144,
+   "z": 360,
+   "floor_mat": "rechiseled:stone_path_connecting",
+   "ceil_mat": "rechiseled:stone_path_connecting",
+   "walls": {
+    "N": 7,
+    "E": 1,
+    "S": 42,
+    "W": 37
+   },
+   "wall_mats": {
+    "N": "deepslate_brick_wall",
+    "E": "create:andesite_bars",
+    "S": "rechiseled:cobblestone_brick_paving",
+    "W": "deepslate_bricks"
+   },
+   "doors": {
+    "N": 6,
+    "E": 4,
+    "S": 1,
+    "W": 2
+   },
+   "interior": {
+    "deepslate_brick_wall": 7,
+    "create:andesite_bars": 7
+   },
+   "lights": {}
+  },
+  {
+   "i": -14,
+   "j": 9,
+   "k": 45,
+   "y": 78,
+   "x": -112,
+   "z": 360,
+   "floor_mat": "rechiseled:stone_path_connecting",
+   "ceil_mat": "stone_bricks",
+   "walls": {
+    "N": 34,
+    "E": 8,
+    "S": 42,
+    "W": 10
+   },
+   "wall_mats": {
+    "N": "polished_diorite",
+    "E": "smooth_stone",
+    "S": "rechiseled:cobblestone_brick_paving",
+    "W": "smooth_stone"
+   },
+   "doors": {
+    "N": 3,
+    "E": 3,
+    "S": 1,
+    "W": 3
+   },
+   "interior": {
+    "create:andesite_bars": 12
+   },
+   "lights": {}
+  },
+  {
+   "i": -15,
+   "j": 10,
+   "k": 36,
+   "y": 86,
+   "x": -120,
+   "z": 288,
+   "floor_mat": "rechiseled:stone_crushed_connecting",
+   "ceil_mat": "rechiseled:stone_crushed_connecting",
+   "walls": {
+    "N": 49,
+    "E": 7,
+    "S": 7,
+    "W": 49
+   },
+   "wall_mats": {
+    "N": "rechiseled:stone_small_bricks",
+    "E": "smooth_stone",
+    "S": "smooth_stone",
+    "W": "rechiseled:stone_small_bricks"
+   },
+   "doors": {
+    "N": 0,
+    "E": 7,
+    "S": 7,
+    "W": 0
+   },
+   "interior": {},
+   "lights": {}
+  },
+  {
+   "i": -13,
+   "j": 10,
+   "k": 36,
+   "y": 86,
+   "x": -104,
+   "z": 288,
+   "floor_mat": "rechiseled:stone_crushed_connecting",
+   "ceil_mat": "rechiseled:stone_crushed_connecting",
+   "walls": {
+    "N": 49,
+    "E": 49,
+    "S": 7,
+    "W": 7
+   },
+   "wall_mats": {
+    "N": "rechiseled:stone_small_bricks",
+    "E": "rechiseled:stone_small_bricks",
+    "S": "smooth_stone",
+    "W": "smooth_stone"
+   },
+   "doors": {
+    "N": 0,
+    "E": 0,
+    "S": 7,
+    "W": 7
+   },
+   "interior": {},
+   "lights": {}
+  },
+  {
+   "i": -15,
+   "j": 10,
+   "k": 37,
+   "y": 86,
+   "x": -120,
+   "z": 296,
+   "floor_mat": "rechiseled:stone_crushed_connecting",
+   "ceil_mat": "rechiseled:stone_crushed_connecting",
+   "walls": {
+    "N": 7,
+    "E": 7,
+    "S": 49,
+    "W": 49
+   },
+   "wall_mats": {
+    "N": "smooth_stone",
+    "E": "smooth_stone",
+    "S": "rechiseled:stone_small_bricks",
+    "W": "rechiseled:stone_small_bricks"
+   },
+   "doors": {
+    "N": 7,
+    "E": 7,
+    "S": 0,
+    "W": 0
+   },
+   "interior": {},
+   "lights": {}
+  },
+  {
+   "i": -24,
+   "j": 10,
+   "k": 45,
+   "y": 86,
+   "x": -192,
+   "z": 360,
+   "floor_mat": "rechiseled:stone_path_connecting",
+   "ceil_mat": "rechiseled:stone_path_connecting",
+   "walls": {
+    "N": 14,
+    "E": 35,
+    "S": 42,
+    "W": 2
+   },
+   "wall_mats": {
+    "N": "deepslate_bricks",
+    "E": "deepslate_bricks",
+    "S": "rechiseled:cobblestone_brick_paving",
+    "W": "lantern"
+   },
+   "doors": {
+    "N": 7,
+    "E": 2,
+    "S": 1,
+    "W": 7
+   },
+   "interior": {},
+   "lights": {}
+  },
+  {
+   "i": -15,
+   "j": 11,
+   "k": 36,
+   "y": 94,
+   "x": -120,
+   "z": 288,
+   "floor_mat": "rechiseled:stone_crushed_connecting",
+   "ceil_mat": "rechiseled:stone_crushed_connecting",
+   "walls": {
+    "N": 49,
+    "E": 7,
+    "S": 7,
+    "W": 49
+   },
+   "wall_mats": {
+    "N": "rechiseled:stone_small_bricks",
+    "E": "smooth_stone",
+    "S": "smooth_stone",
+    "W": "rechiseled:stone_small_bricks"
+   },
+   "doors": {
+    "N": 0,
+    "E": 7,
+    "S": 7,
+    "W": 0
+   },
+   "interior": {},
+   "lights": {}
+  },
+  {
+   "i": -13,
+   "j": 11,
+   "k": 36,
+   "y": 94,
+   "x": -104,
+   "z": 288,
+   "floor_mat": "rechiseled:stone_crushed_connecting",
+   "ceil_mat": "rechiseled:stone_crushed_connecting",
+   "walls": {
+    "N": 49,
+    "E": 49,
+    "S": 7,
+    "W": 7
+   },
+   "wall_mats": {
+    "N": "rechiseled:stone_small_bricks",
+    "E": "rechiseled:stone_small_bricks",
+    "S": "smooth_stone",
+    "W": "smooth_stone"
+   },
+   "doors": {
+    "N": 0,
+    "E": 0,
+    "S": 7,
+    "W": 7
+   },
+   "interior": {},
+   "lights": {}
+  },
+  {
+   "i": -15,
+   "j": 11,
+   "k": 37,
+   "y": 94,
+   "x": -120,
+   "z": 296,
+   "floor_mat": "rechiseled:stone_crushed_connecting",
+   "ceil_mat": "rechiseled:stone_crushed_connecting",
+   "walls": {
+    "N": 7,
+    "E": 7,
+    "S": 49,
+    "W": 49
+   },
+   "wall_mats": {
+    "N": "smooth_stone",
+    "E": "smooth_stone",
+    "S": "rechiseled:stone_small_bricks",
+    "W": "rechiseled:stone_small_bricks"
+   },
+   "doors": {
+    "N": 7,
+    "E": 7,
+    "S": 0,
+    "W": 0
+   },
+   "interior": {},
+   "lights": {}
+  },
+  {
+   "i": -24,
+   "j": 11,
+   "k": 45,
+   "y": 94,
+   "x": -192,
+   "z": 360,
+   "floor_mat": "rechiseled:stone_path_connecting",
+   "ceil_mat": "rechiseled:stone_path_connecting",
+   "walls": {
+    "N": 14,
+    "E": 35,
+    "S": 42,
+    "W": 2
+   },
+   "wall_mats": {
+    "N": "deepslate_bricks",
+    "E": "deepslate_bricks",
+    "S": "rechiseled:cobblestone_brick_paving",
+    "W": "lantern"
+   },
+   "doors": {
+    "N": 7,
+    "E": 2,
+    "S": 1,
+    "W": 7
+   },
+   "interior": {},
+   "lights": {}
+  },
+  {
+   "i": -22,
+   "j": 11,
+   "k": 45,
+   "y": 94,
+   "x": -176,
+   "z": 360,
+   "floor_mat": "rechiseled:stone_path_connecting",
+   "ceil_mat": "oak_slab",
+   "walls": {
+    "N": 15,
+    "E": 19,
+    "S": 42,
+    "W": 21
+   },
+   "wall_mats": {
+    "N": "create:metal_girder",
+    "E": "create:metal_girder",
+    "S": "rechiseled:cobblestone_brick_paving",
+    "W": "create:metal_girder"
+   },
+   "doors": {
+    "N": 0,
+    "E": 2,
+    "S": 1,
+    "W": 2
+   },
+   "interior": {
+    "create:andesite_bars": 7,
+    "create:metal_girder": 34
+   },
+   "lights": {}
+  },
+  {
+   "i": -21,
+   "j": 11,
+   "k": 45,
+   "y": 94,
+   "x": -168,
+   "z": 360,
+   "floor_mat": "rechiseled:stone_path_connecting",
+   "ceil_mat": "oak_slab",
+   "walls": {
+    "N": 19,
+    "E": 20,
+    "S": 35,
+    "W": 19
+   },
+   "wall_mats": {
+    "N": "oak_fence",
+    "E": "create:metal_girder",
+    "S": "rechiseled:cobblestone_brick_paving",
+    "W": "create:metal_girder"
+   },
+   "doors": {
+    "N": 0,
+    "E": 2,
+    "S": 2,
+    "W": 2
+   },
+   "interior": {
+    "create:andesite_bars": 7,
+    "create:metal_girder": 34,
+    "lantern": 1,
+    "oak_fence": 1
+   },
+   "lights": {
+    "lantern": 1
+   }
+  },
+  {
+   "i": -20,
+   "j": 11,
+   "k": 45,
+   "y": 94,
+   "x": -160,
+   "z": 360,
+   "floor_mat": "rechiseled:stone_path_connecting",
+   "ceil_mat": "oak_slab",
+   "walls": {
+    "N": 14,
+    "E": 13,
+    "S": 42,
+    "W": 20
+   },
+   "wall_mats": {
+    "N": "oak_log",
+    "E": "oak_fence",
+    "S": "rechiseled:cobblestone_brick_paving",
+    "W": "create:metal_girder"
+   },
+   "doors": {
+    "N": 0,
+    "E": 2,
+    "S": 1,
+    "W": 2
+   },
+   "interior": {
+    "create:andesite_bars": 7,
+    "oak_slab": 8,
+    "create:metal_girder": 10,
+    "oak_fence": 15,
+    "oak_stairs": 6
+   },
+   "lights": {}
+  },
+  {
+   "i": -15,
+   "j": 12,
+   "k": 36,
+   "y": 102,
+   "x": -120,
+   "z": 288,
+   "floor_mat": "rechiseled:stone_crushed_connecting",
+   "ceil_mat": "rechiseled:stone_crushed_connecting",
+   "walls": {
+    "N": 49,
+    "E": 7,
+    "S": 7,
+    "W": 49
+   },
+   "wall_mats": {
+    "N": "rechiseled:stone_small_bricks",
+    "E": "smooth_stone",
+    "S": "smooth_stone",
+    "W": "rechiseled:stone_small_bricks"
+   },
+   "doors": {
+    "N": 0,
+    "E": 7,
+    "S": 7,
+    "W": 0
+   },
+   "interior": {},
+   "lights": {}
+  },
+  {
+   "i": -13,
+   "j": 12,
+   "k": 36,
+   "y": 102,
+   "x": -104,
+   "z": 288,
+   "floor_mat": "rechiseled:stone_crushed_connecting",
+   "ceil_mat": "rechiseled:stone_crushed_connecting",
+   "walls": {
+    "N": 49,
+    "E": 49,
+    "S": 7,
+    "W": 7
+   },
+   "wall_mats": {
+    "N": "rechiseled:stone_small_bricks",
+    "E": "rechiseled:stone_small_bricks",
+    "S": "smooth_stone",
+    "W": "smooth_stone"
+   },
+   "doors": {
+    "N": 0,
+    "E": 0,
+    "S": 7,
+    "W": 7
+   },
+   "interior": {},
+   "lights": {}
+  },
+  {
+   "i": -15,
+   "j": 12,
+   "k": 37,
+   "y": 102,
+   "x": -120,
+   "z": 296,
+   "floor_mat": "rechiseled:stone_crushed_connecting",
+   "ceil_mat": "rechiseled:stone_crushed_connecting",
+   "walls": {
+    "N": 7,
+    "E": 7,
+    "S": 49,
+    "W": 49
+   },
+   "wall_mats": {
+    "N": "smooth_stone",
+    "E": "smooth_stone",
+    "S": "rechiseled:stone_small_bricks",
+    "W": "rechiseled:stone_small_bricks"
+   },
+   "doors": {
+    "N": 7,
+    "E": 7,
+    "S": 0,
+    "W": 0
+   },
+   "interior": {},
+   "lights": {}
+  },
+  {
+   "i": -17,
+   "j": 12,
+   "k": 38,
+   "y": 102,
+   "x": -136,
+   "z": 304,
+   "floor_mat": "rechiseled:stone_path_connecting",
+   "ceil_mat": "rechiseled:stone_path_connecting",
+   "walls": {
+    "N": 16,
+    "E": 15,
+    "S": 49,
+    "W": 23
+   },
+   "wall_mats": {
+    "N": "createdeco:industrial_iron_window",
+    "E": "sandstone_wall",
+    "S": "prismarine_bricks",
+    "W": "sandstone_wall"
+   },
+   "doors": {
+    "N": 3,
+    "E": 4,
+    "S": 0,
+    "W": 2
+   },
+   "interior": {
+    "create:framed_glass_pane": 21,
+    "car:guard_rail": 7,
+    "sandstone_slab": 7,
+    "stone_brick_stairs": 1
+   },
+   "lights": {}
+  },
+  {
+   "i": -16,
+   "j": 12,
+   "k": 39,
+   "y": 102,
+   "x": -128,
+   "z": 312,
+   "floor_mat": "rechiseled:stone_path_connecting",
+   "ceil_mat": "sandstone_slab",
+   "walls": {
+    "N": 16,
+    "E": 5,
+    "S": 20,
+    "W": 49
+   },
+   "wall_mats": {
+    "N": "sandstone_wall",
+    "E": "sandstone_stairs",
+    "S": "sandstone_wall",
+    "W": "prismarine_bricks"
+   },
+   "doors": {
+    "N": 4,
+    "E": 7,
+    "S": 4,
+    "W": 0
+   },
+   "interior": {
+    "sandstone_slab": 7,
+    "car:guard_rail": 7
+   },
+   "lights": {}
+  },
+  {
+   "i": -16,
+   "j": 12,
+   "k": 40,
+   "y": 102,
+   "x": -128,
+   "z": 320,
+   "floor_mat": "rechiseled:stone_path_connecting",
+   "ceil_mat": "dark_prismarine",
+   "walls": {
+    "N": 20,
+    "E": 5,
+    "S": 20,
+    "W": 49
+   },
+   "wall_mats": {
+    "N": "sandstone_wall",
+    "E": "sandstone_stairs",
+    "S": "sandstone_wall",
+    "W": "prismarine_bricks"
+   },
+   "doors": {
+    "N": 4,
+    "E": 7,
+    "S": 4,
+    "W": 0
+   },
+   "interior": {
+    "sandstone_slab": 55,
+    "car:guard_rail": 7
+   },
+   "lights": {}
+  },
+  {
+   "i": -16,
+   "j": 12,
+   "k": 41,
+   "y": 102,
+   "x": -128,
+   "z": 328,
+   "floor_mat": "rechiseled:stone_path_connecting",
+   "ceil_mat": "dark_prismarine",
+   "walls": {
+    "N": 20,
+    "E": 5,
+    "S": 20,
+    "W": 49
+   },
+   "wall_mats": {
+    "N": "sandstone_wall",
+    "E": "sandstone_stairs",
+    "S": "sandstone_wall",
+    "W": "prismarine_bricks"
+   },
+   "doors": {
+    "N": 4,
+    "E": 7,
+    "S": 4,
+    "W": 0
+   },
+   "interior": {
+    "sandstone_slab": 55,
+    "car:guard_rail": 7
+   },
+   "lights": {}
+  },
+  {
+   "i": -24,
+   "j": 12,
+   "k": 45,
+   "y": 102,
+   "x": -192,
+   "z": 360,
+   "floor_mat": "rechiseled:stone_path_connecting",
+   "ceil_mat": "rechiseled:stone_path_connecting",
+   "walls": {
+    "N": 14,
+    "E": 35,
+    "S": 42,
+    "W": 2
+   },
+   "wall_mats": {
+    "N": "deepslate_bricks",
+    "E": "deepslate_bricks",
+    "S": "rechiseled:cobblestone_brick_paving",
+    "W": "lantern"
+   },
+   "doors": {
+    "N": 7,
+    "E": 2,
+    "S": 1,
+    "W": 7
+   },
+   "interior": {},
+   "lights": {}
+  },
+  {
+   "i": -11,
+   "j": 12,
+   "k": 45,
+   "y": 102,
+   "x": -88,
+   "z": 360,
+   "floor_mat": "rechiseled:stone_path_connecting",
+   "ceil_mat": "rechiseled:stone_path_connecting",
+   "walls": {
+    "N": 0,
+    "E": 35,
+    "S": 35,
+    "W": 0
+   },
+   "wall_mats": {
+    "N": null,
+    "E": "rechiseled:cobblestone_brick_paving",
+    "S": "rechiseled:cobblestone_brick_paving",
+    "W": null
+   },
+   "doors": {
+    "N": 7,
+    "E": 2,
+    "S": 2,
+    "W": 7
+   },
+   "interior": {
+    "lantern": 1,
+    "oak_fence": 1
+   },
+   "lights": {
+    "lantern": 1
+   }
+  },
+  {
+   "i": -15,
+   "j": 13,
+   "k": 36,
+   "y": 110,
+   "x": -120,
+   "z": 288,
+   "floor_mat": "rechiseled:stone_crushed_connecting",
+   "ceil_mat": "rechiseled:stone_crushed_connecting",
+   "walls": {
+    "N": 49,
+    "E": 7,
+    "S": 7,
+    "W": 37
+   },
+   "wall_mats": {
+    "N": "rechiseled:stone_small_bricks",
+    "E": "smooth_stone",
+    "S": "smooth_stone",
+    "W": "rechiseled:stone_small_bricks"
+   },
+   "doors": {
+    "N": 0,
+    "E": 7,
+    "S": 7,
+    "W": 3
+   },
+   "interior": {},
+   "lights": {}
+  },
+  {
+   "i": -13,
+   "j": 13,
+   "k": 36,
+   "y": 110,
+   "x": -104,
+   "z": 288,
+   "floor_mat": "rechiseled:stone_crushed_connecting",
+   "ceil_mat": "rechiseled:stone_crushed_connecting",
+   "walls": {
+    "N": 49,
+    "E": 49,
+    "S": 7,
+    "W": 7
+   },
+   "wall_mats": {
+    "N": "rechiseled:stone_small_bricks",
+    "E": "rechiseled:stone_small_bricks",
+    "S": "smooth_stone",
+    "W": "smooth_stone"
+   },
+   "doors": {
+    "N": 0,
+    "E": 0,
+    "S": 7,
+    "W": 7
+   },
+   "interior": {},
+   "lights": {}
+  },
+  {
+   "i": -15,
+   "j": 13,
+   "k": 37,
+   "y": 110,
+   "x": -120,
+   "z": 296,
+   "floor_mat": "rechiseled:stone_crushed_connecting",
+   "ceil_mat": "rechiseled:stone_crushed_connecting",
+   "walls": {
+    "N": 7,
+    "E": 7,
+    "S": 37,
+    "W": 49
+   },
+   "wall_mats": {
+    "N": "smooth_stone",
+    "E": "smooth_stone",
+    "S": "rechiseled:stone_small_bricks",
+    "W": "rechiseled:stone_small_bricks"
+   },
+   "doors": {
+    "N": 7,
+    "E": 7,
+    "S": 3,
+    "W": 0
+   },
+   "interior": {},
+   "lights": {}
+  },
+  {
+   "i": -15,
+   "j": 14,
+   "k": 36,
+   "y": 118,
+   "x": -120,
+   "z": 288,
+   "floor_mat": "rechiseled:stone_crushed_connecting",
+   "ceil_mat": "rechiseled:stone_crushed_connecting",
+   "walls": {
+    "N": 49,
+    "E": 7,
+    "S": 7,
+    "W": 40
+   },
+   "wall_mats": {
+    "N": "rechiseled:stone_small_bricks",
+    "E": "smooth_stone",
+    "S": "smooth_stone",
+    "W": "rechiseled:stone_small_bricks"
+   },
+   "doors": {
+    "N": 0,
+    "E": 7,
+    "S": 7,
+    "W": 3
+   },
+   "interior": {},
+   "lights": {}
+  },
+  {
+   "i": -13,
+   "j": 14,
+   "k": 36,
+   "y": 118,
+   "x": -104,
+   "z": 288,
+   "floor_mat": "rechiseled:stone_crushed_connecting",
+   "ceil_mat": "rechiseled:stone_crushed_connecting",
+   "walls": {
+    "N": 49,
+    "E": 49,
+    "S": 7,
+    "W": 7
+   },
+   "wall_mats": {
+    "N": "rechiseled:stone_small_bricks",
+    "E": "rechiseled:stone_small_bricks",
+    "S": "smooth_stone",
+    "W": "smooth_stone"
+   },
+   "doors": {
+    "N": 0,
+    "E": 0,
+    "S": 7,
+    "W": 7
+   },
+   "interior": {},
+   "lights": {}
+  },
+  {
+   "i": -15,
+   "j": 14,
+   "k": 37,
+   "y": 118,
+   "x": -120,
+   "z": 296,
+   "floor_mat": "rechiseled:stone_crushed_connecting",
+   "ceil_mat": "rechiseled:stone_crushed_connecting",
+   "walls": {
+    "N": 7,
+    "E": 7,
+    "S": 49,
+    "W": 49
+   },
+   "wall_mats": {
+    "N": "smooth_stone",
+    "E": "smooth_stone",
+    "S": "rechiseled:stone_small_bricks",
+    "W": "rechiseled:stone_small_bricks"
+   },
+   "doors": {
+    "N": 7,
+    "E": 7,
+    "S": 0,
+    "W": 0
+   },
+   "interior": {},
+   "lights": {}
+  }
+ ],
+ "stairs": [
+  {
+   "i": -14,
+   "j": 7,
+   "k": 40,
+   "y": 62,
+   "x": -112,
+   "z": 320,
+   "floor_mat": "stone_bricks",
+   "ceil_mat": "stone_bricks",
+   "walls": {
+    "N": 21,
+    "E": 14,
+    "S": 14,
+    "W": 49
+   },
+   "wall_mats": {
+    "N": "polished_granite",
+    "E": "polished_granite",
+    "S": "polished_granite",
+    "W": "polished_granite"
+   },
+   "doors": {
+    "N": 1,
+    "E": 7,
+    "S": 7,
+    "W": 0
+   },
+   "interior": {
+    "stone_brick_wall": 22,
+    "stone_brick_stairs": 39
+   },
+   "lights": {}
+  },
+  {
+   "i": -14,
+   "j": 8,
+   "k": 40,
+   "y": 70,
+   "x": -112,
+   "z": 320,
+   "floor_mat": "stone_bricks",
+   "ceil_mat": "stone_bricks",
+   "walls": {
+    "N": 21,
+    "E": 14,
+    "S": 14,
+    "W": 49
+   },
+   "wall_mats": {
+    "N": "polished_granite",
+    "E": "polished_granite",
+    "S": "polished_granite",
+    "W": "polished_granite"
+   },
+   "doors": {
+    "N": 1,
+    "E": 7,
+    "S": 7,
+    "W": 0
+   },
+   "interior": {
+    "stone_brick_wall": 36,
+    "stone_brick_stairs": 39
+   },
+   "lights": {}
+  },
+  {
+   "i": -15,
+   "j": 9,
+   "k": 41,
+   "y": 78,
+   "x": -120,
+   "z": 328,
+   "floor_mat": "create:framed_glass",
+   "ceil_mat": "stone_bricks",
+   "walls": {
+    "N": 7,
+    "E": 34,
+    "S": 37,
+    "W": 10
+   },
+   "wall_mats": {
+    "N": "smooth_stone",
+    "E": "polished_granite",
+    "S": "polished_diorite",
+    "W": "smooth_stone"
+   },
+   "doors": {
+    "N": 6,
+    "E": 3,
+    "S": 0,
+    "W": 3
+   },
+   "interior": {
+    "stone_brick_wall": 22,
+    "stone_brick_stairs": 39
+   },
+   "lights": {}
+  },
+  {
+   "i": -15,
+   "j": 13,
+   "k": 39,
+   "y": 110,
+   "x": -120,
+   "z": 312,
+   "floor_mat": "sandstone",
+   "ceil_mat": "sandstone",
+   "walls": {
+    "N": 33,
+    "E": 20,
+    "S": 49,
+    "W": 34
+   },
+   "wall_mats": {
+    "N": "sandstone",
+    "E": "sandstone_wall",
+    "S": "sandstone",
+    "W": "sandstone"
+   },
+   "doors": {
+    "N": 0,
+    "E": 5,
+    "S": 0,
+    "W": 3
+   },
+   "interior": {
+    "sandstone_stairs": 29
+   },
+   "lights": {}
+  },
+  {
+   "i": -20,
+   "j": 13,
+   "k": 42,
+   "y": 110,
+   "x": -160,
+   "z": 336,
+   "floor_mat": "rechiseled:stone_path_connecting",
+   "ceil_mat": "rechiseled:stone_path_connecting",
+   "walls": {
+    "N": 10,
+    "E": 12,
+    "S": 49,
+    "W": 12
+   },
+   "wall_mats": {
+    "N": null,
+    "E": "oak_stairs",
+    "S": "oak_planks",
+    "W": "oak_stairs"
+   },
+   "doors": {
+    "N": 7,
+    "E": 3,
+    "S": 0,
+    "W": 3
+   },
+   "interior": {
+    "create:andesite_bars": 12,
+    "dark_oak_slab": 8,
+    "dark_oak_fence": 16,
+    "oak_slab": 4,
+    "cobblestone_wall": 7,
+    "stone_brick_wall": 14,
+    "dark_oak_stairs": 6,
+    "oak_stairs": 3
+   },
+   "lights": {}
+  },
+  {
+   "i": -19,
+   "j": 13,
+   "k": 42,
+   "y": 110,
+   "x": -152,
+   "z": 336,
+   "floor_mat": "rechiseled:stone_path_connecting",
+   "ceil_mat": "rechiseled:stone_path_connecting",
+   "walls": {
+    "N": 15,
+    "E": 13,
+    "S": 49,
+    "W": 12
+   },
+   "wall_mats": {
+    "N": "dark_prismarine",
+    "E": "oak_stairs",
+    "S": "oak_planks",
+    "W": "oak_stairs"
+   },
+   "doors": {
+    "N": 6,
+    "E": 3,
+    "S": 0,
+    "W": 3
+   },
+   "interior": {
+    "create:andesite_bars": 12,
+    "dark_oak_slab": 8,
+    "dark_oak_fence": 16,
+    "oak_slab": 4,
+    "cobblestone_wall": 7,
+    "stone_brick_wall": 14,
+    "dark_oak_stairs": 6,
+    "oak_stairs": 3
+   },
+   "lights": {}
+  },
+  {
+   "i": -18,
+   "j": 13,
+   "k": 43,
+   "y": 110,
+   "x": -144,
+   "z": 344,
+   "floor_mat": "rechiseled:stone_path_connecting",
+   "ceil_mat": "rechiseled:stone_path_connecting",
+   "walls": {
+    "N": 11,
+    "E": 1,
+    "S": 13,
+    "W": 49
+   },
+   "wall_mats": {
+    "N": "oak_stairs",
+    "E": "sandstone_wall",
+    "S": "oak_stairs",
+    "W": "oak_planks"
+   },
+   "doors": {
+    "N": 3,
+    "E": 5,
+    "S": 3,
+    "W": 0
+   },
+   "interior": {
+    "dark_oak_slab": 8,
+    "dark_oak_stairs": 6,
+    "dark_oak_fence": 16,
+    "oak_slab": 4,
+    "oak_stairs": 3,
+    "create:andesite_bars": 8,
+    "sandstone_wall": 4
+   },
+   "lights": {}
+  },
+  {
+   "i": -18,
+   "j": 13,
+   "k": 44,
+   "y": 110,
+   "x": -144,
+   "z": 352,
+   "floor_mat": "rechiseled:stone_path_connecting",
+   "ceil_mat": "rechiseled:stone_path_connecting",
+   "walls": {
+    "N": 13,
+    "E": 13,
+    "S": 11,
+    "W": 49
+   },
+   "wall_mats": {
+    "N": "oak_stairs",
+    "E": "sandstone_stairs",
+    "S": "oak_stairs",
+    "W": "oak_planks"
+   },
+   "doors": {
+    "N": 3,
+    "E": 4,
+    "S": 3,
+    "W": 0
+   },
+   "interior": {
+    "dark_oak_slab": 8,
+    "dark_oak_stairs": 6,
+    "dark_oak_fence": 16,
+    "oak_slab": 4,
+    "oak_stairs": 3,
+    "create:andesite_bars": 14,
+    "sandstone_wall": 11,
+    "sandstone_stairs": 13
+   },
+   "lights": {}
+  },
+  {
+   "i": -23,
+   "j": 14,
+   "k": 35,
+   "y": 118,
+   "x": -184,
+   "z": 280,
+   "floor_mat": "createdeco:industrial_iron_catwalk",
+   "ceil_mat": "rechiseled:stone_squares_connecting",
+   "walls": {
+    "N": 2,
+    "E": 18,
+    "S": 49,
+    "W": 15
+   },
+   "wall_mats": {
+    "N": "smooth_stone",
+    "E": "create:limestone_pillar",
+    "S": "create:cut_limestone_bricks",
+    "W": "create:limestone_pillar"
+   },
+   "doors": {
+    "N": 5,
+    "E": 1,
+    "S": 0,
+    "W": 4
+   },
+   "interior": {
+    "createdeco:industrial_iron_catwalk_railing": 17,
+    "create:cut_limestone_brick_wall": 24,
+    "createdeco:industrial_iron_catwalk_stairs": 18
+   },
+   "lights": {}
+  },
+  {
+   "i": -23,
+   "j": 14,
+   "k": 38,
+   "y": 118,
+   "x": -184,
+   "z": 304,
+   "floor_mat": "createdeco:industrial_iron_catwalk",
+   "ceil_mat": "createdeco:industrial_iron_catwalk",
+   "walls": {
+    "N": 49,
+    "E": 15,
+    "S": 0,
+    "W": 18
+   },
+   "wall_mats": {
+    "N": "create:cut_limestone_bricks",
+    "E": "create:limestone_pillar",
+    "S": null,
+    "W": "create:limestone_pillar"
+   },
+   "doors": {
+    "N": 0,
+    "E": 3,
+    "S": 7,
+    "W": 1
+   },
+   "interior": {
+    "create:cut_limestone_brick_wall": 24,
+    "create:andesite_bars": 14,
+    "createdeco:industrial_iron_catwalk_stairs": 18
+   },
+   "lights": {}
+  },
+  {
+   "i": -19,
+   "j": 14,
+   "k": 42,
+   "y": 118,
+   "x": -152,
+   "z": 336,
+   "floor_mat": "rechiseled:stone_path_connecting",
+   "ceil_mat": "rechiseled:stone_squares_connecting",
+   "walls": {
+    "N": 28,
+    "E": 12,
+    "S": 49,
+    "W": 12
+   },
+   "wall_mats": {
+    "N": null,
+    "E": "oak_stairs",
+    "S": "oak_planks",
+    "W": "oak_stairs"
+   },
+   "doors": {
+    "N": 0,
+    "E": 3,
+    "S": 0,
+    "W": 3
+   },
+   "interior": {
+    "create:andesite_bars": 12,
+    "dark_oak_slab": 8,
+    "dark_oak_fence": 16,
+    "oak_slab": 4,
+    "stone_brick_wall": 14,
+    "dark_oak_stairs": 6,
+    "oak_stairs": 3
+   },
+   "lights": {}
+  }
+ ],
+ "open_top": [
+  {
+   "i": -15,
+   "j": 7,
+   "k": 36,
+   "y": 62,
+   "x": -120,
+   "z": 288,
+   "floor_mat": "rechiseled:stone_crushed_connecting",
+   "ceil_mat": "rechiseled:stone_small_bricks",
+   "walls": {
+    "N": 49,
+    "E": 0,
+    "S": 0,
+    "W": 49
+   },
+   "wall_mats": {
+    "N": "rechiseled:stone_small_bricks",
+    "E": null,
+    "S": null,
+    "W": "rechiseled:stone_small_bricks"
+   },
+   "doors": {
+    "N": 0,
+    "E": 7,
+    "S": 7,
+    "W": 0
+   },
+   "interior": {},
+   "lights": {}
+  },
+  {
+   "i": -13,
+   "j": 7,
+   "k": 36,
+   "y": 62,
+   "x": -104,
+   "z": 288,
+   "floor_mat": "rechiseled:stone_crushed_connecting",
+   "ceil_mat": "rechiseled:stone_small_bricks",
+   "walls": {
+    "N": 49,
+    "E": 49,
+    "S": 0,
+    "W": 0
+   },
+   "wall_mats": {
+    "N": "rechiseled:stone_small_bricks",
+    "E": "rechiseled:stone_small_bricks",
+    "S": null,
+    "W": null
+   },
+   "doors": {
+    "N": 0,
+    "E": 0,
+    "S": 7,
+    "W": 7
+   },
+   "interior": {},
+   "lights": {}
+  },
+  {
+   "i": -15,
+   "j": 7,
+   "k": 37,
+   "y": 62,
+   "x": -120,
+   "z": 296,
+   "floor_mat": "rechiseled:stone_crushed_connecting",
+   "ceil_mat": "rechiseled:stone_small_bricks",
+   "walls": {
+    "N": 0,
+    "E": 0,
+    "S": 49,
+    "W": 49
+   },
+   "wall_mats": {
+    "N": null,
+    "E": null,
+    "S": "rechiseled:stone_small_bricks",
+    "W": "rechiseled:stone_small_bricks"
+   },
+   "doors": {
+    "N": 7,
+    "E": 7,
+    "S": 0,
+    "W": 0
+   },
+   "interior": {},
+   "lights": {}
+  },
+  {
+   "i": -13,
+   "j": 9,
+   "k": 41,
+   "y": 78,
+   "x": -104,
+   "z": 328,
+   "floor_mat": "stone_bricks",
+   "ceil_mat": "smooth_stone",
+   "walls": {
+    "N": 16,
+    "E": 13,
+    "S": 49,
+    "W": 34
+   },
+   "wall_mats": {
+    "N": "smooth_stone",
+    "E": "smooth_stone",
+    "S": "polished_diorite",
+    "W": "polished_granite"
+   },
+   "doors": {
+    "N": 1,
+    "E": 0,
+    "S": 0,
+    "W": 3
+   },
+   "interior": {
+    "stone_brick_wall": 2
+   },
+   "lights": {}
+  },
+  {
+   "i": -16,
+   "j": 9,
+   "k": 42,
+   "y": 78,
+   "x": -128,
+   "z": 336,
+   "floor_mat": "smooth_stone",
+   "ceil_mat": "smooth_stone",
+   "walls": {
+    "N": 28,
+    "E": 49,
+    "S": 19,
+    "W": 49
+   },
+   "wall_mats": {
+    "N": "smooth_stone",
+    "E": "polished_diorite",
+    "S": "smooth_stone",
+    "W": "create:dark_oak_window"
+   },
+   "doors": {
+    "N": 3,
+    "E": 0,
+    "S": 0,
+    "W": 0
+   },
+   "interior": {
+    "dark_oak_fence": 14
+   },
+   "lights": {}
+  },
+  {
+   "i": -13,
+   "j": 10,
+   "k": 44,
+   "y": 86,
+   "x": -104,
+   "z": 352,
+   "floor_mat": "smooth_stone",
+   "ceil_mat": "smooth_stone",
+   "walls": {
+    "N": 49,
+    "E": 21,
+    "S": 1,
+    "W": 13
+   },
+   "wall_mats": {
+    "N": "polished_diorite",
+    "E": "stone_brick_wall",
+    "S": "smooth_stone",
+    "W": "smooth_stone"
+   },
+   "doors": {
+    "N": 0,
+    "E": 3,
+    "S": 6,
+    "W": 0
+   },
+   "interior": {},
+   "lights": {}
+  },
+  {
+   "i": -12,
+   "j": 14,
+   "k": 43,
+   "y": 118,
+   "x": -96,
+   "z": 344,
+   "floor_mat": "sandstone",
+   "ceil_mat": "cut_sandstone",
+   "walls": {
+    "N": 34,
+    "E": 33,
+    "S": 7,
+    "W": 16
+   },
+   "wall_mats": {
+    "N": "sandstone",
+    "E": "sandstone",
+    "S": "sandstone",
+    "W": "sandstone"
+   },
+   "doors": {
+    "N": 3,
+    "E": 0,
+    "S": 6,
+    "W": 0
+   },
+   "interior": {
+    "oak_wall_sign": 1
+   },
+   "lights": {}
+  },
+  {
+   "i": -16,
+   "j": 14,
+   "k": 45,
+   "y": 118,
+   "x": -128,
+   "z": 360,
+   "floor_mat": "sandstone",
+   "ceil_mat": "rechiseled:stone_path_connecting",
+   "walls": {
+    "N": 7,
+    "E": 0,
+    "S": 42,
+    "W": 29
+   },
+   "wall_mats": {
+    "N": "sandstone",
+    "E": null,
+    "S": "rechiseled:cobblestone_brick_paving",
+    "W": "sandstone"
+   },
+   "doors": {
+    "N": 6,
+    "E": 7,
+    "S": 1,
+    "W": 2
+   },
+   "interior": {},
+   "lights": {}
+  },
+  {
+   "i": -12,
+   "j": 14,
+   "k": 45,
+   "y": 118,
+   "x": -96,
+   "z": 360,
+   "floor_mat": "sandstone",
+   "ceil_mat": "rechiseled:stone_path_connecting",
+   "walls": {
+    "N": 7,
+    "E": 27,
+    "S": 42,
+    "W": 2
+   },
+   "wall_mats": {
+    "N": "sandstone",
+    "E": "sandstone",
+    "S": "rechiseled:cobblestone_brick_paving",
+    "W": "lantern"
+   },
+   "doors": {
+    "N": 6,
+    "E": 2,
+    "S": 1,
+    "W": 7
+   },
+   "interior": {},
+   "lights": {}
+  }
+ ]
+}

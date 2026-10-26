@@ -1,0 +1,301 @@
+# empty spaces: 60  (of 846 spaces; empty cells 200)
+
+j7 floor y62 walk y63 x-104..-96 z312..320  1 cells | indoor 1/1 ceilinged, no-ceiling 0 | floor built 81/81 | roofed-above yes
+   i-13k39
+   floor [('stone_bricks', 49), ('smooth_stone', 32)]
+   wall  [('polished_granite', 86), ('create:framed_glass_pane', 24), ('polished_granite_slab', 8), ('glowstone', 4)]
+
+j7 floor y62 walk y63 x-104..-96 z320..328  1 cells | indoor 1/1 ceilinged, no-ceiling 0 | floor built 81/81 | roofed-above yes
+   i-13k40
+   floor [('stone_bricks', 49), ('smooth_stone', 32)]
+   wall  [('polished_granite', 57), ('polished_granite_slab', 12), ('create:framed_glass_pane', 12), ('polished_granite_stairs', 6)]
+
+j7 floor y62 walk y63 x-112..-104 z328..336  1 cells | indoor 1/1 ceilinged, no-ceiling 0 | floor built 81/81 | roofed-above yes
+   i-14k41
+   floor [('stone_bricks', 49), ('smooth_stone', 32)]
+   wall  [('polished_granite', 86), ('create:framed_glass_pane', 24), ('polished_granite_slab', 8), ('polished_granite_stairs', 4)]
+
+j7 floor y62 walk y63 x-104..-96 z328..336  1 cells | indoor 1/1 ceilinged, no-ceiling 0 | floor built 81/81 | roofed-above yes
+   i-13k41
+   floor [('stone_bricks', 49), ('smooth_stone', 32)]
+   wall  [('polished_granite', 86), ('create:framed_glass_pane', 24), ('polished_granite_slab', 8), ('polished_granite_stairs', 4)]
+
+j7 floor y62 walk y63 x-184..-176 z344..352  1 cells | indoor 1/1 ceilinged, no-ceiling 0 | floor built 81/81 | roofed-above yes
+   i-23k43
+   floor [('deepslate_bricks', 49), ('polished_deepslate', 32)]
+   wall  [('deepslate_bricks', 110), ('deepslate_brick_wall', 7), ('createdeco:industrial_iron_bars', 5), ('ochre_froglight', 4)]
+
+j7 floor y62 walk y63 x-184..-176 z352..360  1 cells | indoor 1/1 ceilinged, no-ceiling 0 | floor built 81/81 | roofed-above yes
+   i-23k44
+   floor [('deepslate_bricks', 49), ('polished_deepslate', 32)]
+   wall  [('deepslate_bricks', 87), ('ochre_froglight', 4)]
+
+j8 floor y70 walk y71 x-192..-184 z288..296  1 cells | indoor 1/1 ceilinged, no-ceiling 0 | floor built 81/81 | roofed-above yes
+   i-24k36
+   floor [('spruce_planks', 49), ('polished_deepslate', 32)]
+   wall  [('deepslate_bricks', 148)]
+
+j8 floor y70 walk y71 x-176..-168 z288..296  1 cells | indoor 1/1 ceilinged, no-ceiling 0 | floor built 81/81 | roofed-above yes
+   i-22k36
+   floor [('spruce_planks', 49), ('polished_deepslate', 32)]
+   wall  [('deepslate_bricks', 148)]
+
+j8 floor y70 walk y71 x-176..-168 z304..312  1 cells | indoor 1/1 ceilinged, no-ceiling 0 | floor built 81/81 | roofed-above yes
+   i-22k38
+   floor [('spruce_planks', 49), ('polished_deepslate', 32)]
+   wall  [('deepslate_bricks', 148)]
+
+j8 floor y70 walk y71 x-104..-96 z312..320  1 cells | indoor 1/1 ceilinged, no-ceiling 0 | floor built 81/81 | roofed-above yes
+   i-13k39
+   floor [('stone_bricks', 49), ('smooth_stone', 32)]
+   wall  [('polished_granite', 86), ('create:framed_glass_pane', 24), ('polished_granite_slab', 8), ('glowstone', 4)]
+
+j8 floor y70 walk y71 x-104..-96 z320..328  1 cells | indoor 1/1 ceilinged, no-ceiling 0 | floor built 81/81 | roofed-above yes
+   i-13k40
+   floor [('stone_bricks', 49), ('smooth_stone', 32)]
+   wall  [('polished_granite', 57), ('polished_granite_slab', 12), ('create:framed_glass_pane', 12), ('polished_granite_stairs', 6)]
+
+j8 floor y70 walk y71 x-112..-104 z328..336  1 cells | indoor 1/1 ceilinged, no-ceiling 0 | floor built 81/81 | roofed-above yes
+   i-14k41
+   floor [('stone_bricks', 49), ('smooth_stone', 32)]
+   wall  [('polished_granite', 86), ('create:framed_glass_pane', 24), ('polished_granite_slab', 8), ('polished_granite_stairs', 4)]
+
+j8 floor y70 walk y71 x-104..-96 z328..336  1 cells | indoor 1/1 ceilinged, no-ceiling 0 | floor built 81/81 | roofed-above yes
+   i-13k41
+   floor [('stone_bricks', 49), ('smooth_stone', 32)]
+   wall  [('polished_granite', 80), ('polished_granite_slab', 8), ('polished_granite_stairs', 4), ('glowstone', 4)]
+
+j8 floor y70 walk y71 x-184..-176 z344..352  1 cells | indoor 1/1 ceilinged, no-ceiling 0 | floor built 81/81 | roofed-above yes
+   i-23k43
+   floor [('deepslate_bricks', 49), ('polished_deepslate', 32)]
+   wall  [('deepslate_bricks', 115), ('polished_deepslate', 7), ('ochre_froglight', 4)]
+
+j8 floor y70 walk y71 x-184..-176 z352..360  1 cells | indoor 1/1 ceilinged, no-ceiling 0 | floor built 81/81 | roofed-above yes
+   i-23k44
+   floor [('deepslate_bricks', 49), ('polished_deepslate', 32)]
+   wall  [('deepslate_bricks', 80), ('polished_deepslate', 7), ('ochre_froglight', 4)]
+
+j9 floor y78 walk y79 x-144..-136 z312..320  1 cells | indoor 1/1 ceilinged, no-ceiling 0 | floor built 81/81 | roofed-above yes
+   i-18k39
+   floor [('prismarine', 49), ('dark_prismarine', 32)]
+   wall  [('prismarine_bricks', 110), ('dark_prismarine', 56), ('create:framed_glass', 18), ('sea_lantern', 4)]
+
+j9 floor y78 walk y79 x-128..-120 z312..320  1 cells | indoor 1/1 ceilinged, no-ceiling 0 | floor built 81/81 | roofed-above yes
+   i-16k39
+   floor [('stone_bricks', 49), ('smooth_stone', 23), ('dark_prismarine', 9)]
+   wall  [('polished_granite', 86), ('create:framed_glass_pane', 24), ('prismarine_bricks', 23), ('dark_prismarine', 16)]
+
+j9 floor y78 walk y79 x-120..-112 z312..320  1 cells | indoor 1/1 ceilinged, no-ceiling 0 | floor built 81/81 | roofed-above yes
+   i-15k39
+   floor [('stone_bricks', 49), ('smooth_stone', 32)]
+   wall  [('polished_granite', 112), ('create:framed_glass_pane', 24), ('glowstone', 4), ('polished_granite_slab', 4)]
+
+j9 floor y78 walk y79 x-112..-104 z312..320  1 cells | indoor 1/1 ceilinged, no-ceiling 0 | floor built 81/81 | roofed-above yes
+   i-14k39
+   floor [('stone_bricks', 49), ('smooth_stone', 32)]
+   wall  [('polished_granite', 66), ('smooth_stone', 28), ('create:andesite_bars', 2), ('glowstone', 2)]
+
+j9 floor y78 walk y79 x-104..-96 z312..320  1 cells | indoor 1/1 ceilinged, no-ceiling 0 | floor built 81/81 | roofed-above yes
+   i-13k39
+   floor [('stone_bricks', 49), ('smooth_stone', 32)]
+   wall  [('polished_granite', 141), ('create:framed_glass_pane', 36), ('glowstone', 4)]
+
+j9 floor y78 walk y79 x-144..-136 z328..336  1 cells | indoor 1/1 ceilinged, no-ceiling 0 | floor built 81/81 | roofed-above yes
+   i-18k41
+   floor [('prismarine', 49), ('dark_prismarine', 32)]
+   wall  [('prismarine_bricks', 110), ('dark_prismarine', 56), ('create:framed_glass', 18), ('sea_lantern', 4)]
+
+j9 floor y78 walk y79 x-112..-104 z328..336  1 cells | indoor 1/1 ceilinged, no-ceiling 0 | floor built 81/81 | roofed-above yes
+   i-14k41
+   floor [('stone_bricks', 49), ('smooth_stone', 32)]
+   wall  [('polished_granite', 132), ('glowstone', 4)]
+
+j9 floor y78 walk y79 x-112..-104 z336..344  1 cells | indoor 1/1 ceilinged, no-ceiling 0 | floor built 81/81 | roofed-above yes
+   i-14k42
+   floor [('stone_bricks', 49), ('smooth_stone', 32)]
+   wall  [('polished_granite', 33), ('polished_diorite', 21), ('polished_diorite_slab', 12), ('polished_diorite_stairs', 6)]
+
+j9 floor y78 walk y79 x-104..-96 z336..344  1 cells | indoor 1/1 ceilinged, no-ceiling 0 | floor built 81/81 | roofed-above yes
+   i-13k42
+   floor [('stone_bricks', 49), ('smooth_stone', 32)]
+   wall  [('polished_diorite', 86), ('create:framed_glass_pane', 24), ('polished_diorite_slab', 8), ('glowstone', 4)]
+
+j9 floor y78 walk y79 x-112..-104 z344..352  1 cells | indoor 1/1 ceilinged, no-ceiling 0 | floor built 81/81 | roofed-above yes
+   i-14k43
+   floor [('stone_bricks', 49), ('smooth_stone', 32)]
+   wall  [('polished_diorite', 57), ('polished_diorite_slab', 12), ('create:framed_glass_pane', 12), ('polished_diorite_stairs', 6)]
+
+j9 floor y78 walk y79 x-104..-96 z344..352  1 cells | indoor 1/1 ceilinged, no-ceiling 0 | floor built 81/81 | roofed-above yes
+   i-13k43
+   floor [('stone_bricks', 49), ('smooth_stone', 32)]
+   wall  [('polished_diorite', 86), ('create:framed_glass_pane', 24), ('polished_diorite_slab', 8), ('polished_diorite_stairs', 4)]
+
+j9 floor y78 walk y79 x-112..-104 z352..360  1 cells | indoor 1/1 ceilinged, no-ceiling 0 | floor built 81/81 | roofed-above yes
+   i-14k44
+   floor [('stone_bricks', 49), ('smooth_stone', 32)]
+   wall  [('polished_diorite', 112), ('create:framed_glass_pane', 24), ('polished_diorite_slab', 4), ('glowstone', 4)]
+
+j9 floor y78 walk y79 x-104..-96 z352..360  1 cells | indoor 1/1 ceilinged, no-ceiling 0 | floor built 40/40 | roofed-above yes
+   i-13k44
+   floor [('smooth_stone', 32), ('stone_brick_wall', 5), ('stone_bricks', 2), ('stone_brick_stairs', 1)]
+   wall  [('polished_diorite', 72), ('create:framed_glass_pane', 24), ('smooth_stone', 21), ('stone_brick_wall', 14)]
+
+j10 floor y86 walk y87 x-144..-136 z312..320  1 cells | indoor 1/1 ceilinged, no-ceiling 0 | floor built 81/81 | roofed-above yes
+   i-18k39
+   floor [('prismarine', 49), ('dark_prismarine', 32)]
+   wall  [('create:framed_glass', 56), ('prismarine_bricks', 42), ('dark_prismarine', 24), ('sea_lantern', 4)]
+
+j10 floor y86 walk y87 x-136..-128 z312..320  1 cells | indoor 1/1 ceilinged, no-ceiling 0 | floor built 81/81 | roofed-above yes
+   i-17k39
+   floor [('prismarine', 49), ('dark_prismarine', 24), ('smooth_stone', 8)]
+   wall  [('create:framed_glass', 56), ('prismarine_bricks', 50), ('dark_prismarine', 36), ('sea_lantern', 4)]
+
+j10 floor y86 walk y87 x-144..-136 z328..336  1 cells | indoor 1/1 ceilinged, no-ceiling 0 | floor built 81/81 | roofed-above yes
+   i-18k41
+   floor [('stone_bricks', 49), ('smooth_stone', 31), ('dark_prismarine', 1)]
+   wall  [('create:framed_glass_pane', 30), ('dark_prismarine', 25), ('prismarine_bricks', 18), ('smooth_stone', 17)]
+
+j10 floor y86 walk y87 x-136..-128 z328..336  1 cells | indoor 1/1 ceilinged, no-ceiling 0 | floor built 81/81 | roofed-above yes
+   i-17k41
+   floor [('stone_bricks', 49), ('smooth_stone', 31), ('dark_prismarine', 1)]
+   wall  [('dark_prismarine', 33), ('create:framed_glass_pane', 28), ('smooth_stone', 12), ('stone_brick_slab', 8)]
+
+j10 floor y86 walk y87 x-128..-120 z328..336  1 cells | indoor 1/1 ceilinged, no-ceiling 0 | floor built 81/81 | roofed-above yes
+   i-16k41
+   floor [('stone_bricks', 49), ('smooth_stone', 28), ('create:framed_glass', 3), ('dark_prismarine', 1)]
+   wall  [('smooth_stone', 26), ('create:framed_glass_pane', 24), ('dark_prismarine', 14), ('stone_brick_wall', 12)]
+
+j10 floor y86 walk y87 x-120..-112 z336..344  1 cells | indoor 1/1 ceilinged, no-ceiling 0 | floor built 81/81 | roofed-above yes
+   i-15k42
+   floor [('stone_bricks', 49), ('smooth_stone', 32)]
+   wall  [('polished_diorite', 115), ('create:framed_glass_pane', 36), ('glowstone', 4), ('polished_diorite_slab', 4)]
+
+j10 floor y86 walk y87 x-112..-104 z336..344  1 cells | indoor 1/1 ceilinged, no-ceiling 0 | floor built 81/81 | roofed-above yes
+   i-14k42
+   floor [('stone_bricks', 49), ('smooth_stone', 32)]
+   wall  [('polished_diorite', 54), ('polished_diorite_slab', 12), ('polished_diorite_stairs', 6), ('glowstone', 4)]
+
+j10 floor y86 walk y87 x-104..-96 z336..344  1 cells | indoor 1/1 ceilinged, no-ceiling 0 | floor built 81/81 | roofed-above yes
+   i-13k42
+   floor [('stone_bricks', 49), ('smooth_stone', 32)]
+   wall  [('polished_diorite', 86), ('create:framed_glass_pane', 24), ('polished_diorite_slab', 8), ('glowstone', 4)]
+
+j10 floor y86 walk y87 x-120..-112 z344..352  1 cells | indoor 1/1 ceilinged, no-ceiling 0 | floor built 34/34 | roofed-above yes
+   i-15k43
+   floor [('smooth_stone', 34)]
+   wall  [('polished_diorite', 72), ('smooth_stone', 28), ('create:framed_glass_pane', 24), ('glowstone', 2)]
+
+j10 floor y86 walk y87 x-112..-104 z344..352  1 cells | indoor 1/1 ceilinged, no-ceiling 0 | floor built 81/81 | roofed-above yes
+   i-14k43
+   floor [('stone_bricks', 49), ('smooth_stone', 32)]
+   wall  [('polished_diorite', 83), ('create:framed_glass_pane', 12), ('polished_diorite_slab', 8), ('polished_diorite_stairs', 4)]
+
+j10 floor y86 walk y87 x-104..-96 z344..352  1 cells | indoor 1/1 ceilinged, no-ceiling 0 | floor built 81/81 | roofed-above yes
+   i-13k43
+   floor [('stone_bricks', 49), ('smooth_stone', 32)]
+   wall  [('polished_diorite', 86), ('create:framed_glass_pane', 24), ('polished_diorite_slab', 8), ('polished_diorite_stairs', 4)]
+
+j11 floor y94 walk y95 x-144..-136 z312..320  1 cells | indoor 1/1 ceilinged, no-ceiling 0 | floor built 81/81 | roofed-above yes
+   i-18k39
+   floor [('prismarine', 49), ('dark_prismarine', 32)]
+   wall  [('prismarine_bricks', 58), ('dark_prismarine', 35), ('create:ornate_iron_window', 6), ('sandstone_slab', 5)]
+
+j11 floor y94 walk y95 x-136..-128 z312..320  1 cells | indoor 1/1 ceilinged, no-ceiling 0 | floor built 81/81 | roofed-above yes
+   i-17k39
+   floor [('prismarine', 49), ('dark_prismarine', 32)]
+   wall  [('prismarine_bricks', 58), ('dark_prismarine', 35), ('create:ornate_iron_window', 6), ('sandstone_slab', 5)]
+
+j11 floor y94 walk y95 x-144..-136 z320..328  1 cells | indoor 1/1 ceilinged, no-ceiling 0 | floor built 81/81 | roofed-above yes
+   i-18k40
+   floor [('prismarine', 49), ('dark_prismarine', 32)]
+   wall  [('prismarine_bricks', 48), ('dark_prismarine', 33), ('create:ornate_iron_window', 6), ('sea_lantern', 4)]
+
+j11 floor y94 walk y95 x-136..-128 z320..328  1 cells | indoor 1/1 ceilinged, no-ceiling 0 | floor built 81/81 | roofed-above yes
+   i-17k40
+   floor [('prismarine', 49), ('dark_prismarine', 32)]
+   wall  [('prismarine_bricks', 48), ('dark_prismarine', 33), ('create:ornate_iron_window', 6), ('sea_lantern', 4)]
+
+j11 floor y94 walk y95 x-144..-136 z328..336  1 cells | indoor 1/1 ceilinged, no-ceiling 0 | floor built 81/81 | roofed-above yes
+   i-18k41
+   floor [('prismarine', 49), ('dark_prismarine', 32)]
+   wall  [('prismarine_bricks', 48), ('dark_prismarine', 33), ('create:ornate_iron_window', 6), ('sea_lantern', 4)]
+
+j11 floor y94 walk y95 x-136..-128 z328..336  1 cells | indoor 1/1 ceilinged, no-ceiling 0 | floor built 81/81 | roofed-above yes
+   i-17k41
+   floor [('prismarine', 49), ('dark_prismarine', 32)]
+   wall  [('prismarine_bricks', 63), ('dark_prismarine', 38), ('create:ornate_iron_window', 6), ('sea_lantern', 4)]
+
+j12 floor y102 walk y103 x-144..-136 z312..320  1 cells | indoor 1/1 ceilinged, no-ceiling 0 | floor built 81/81 | roofed-above yes
+   i-18k39
+   floor [('prismarine', 49), ('dark_prismarine', 32)]
+   wall  [('prismarine_bricks', 48), ('dark_prismarine', 33), ('create:ornate_iron_window', 6), ('sea_lantern', 4)]
+
+j12 floor y102 walk y103 x-136..-128 z312..320  1 cells | indoor 1/1 ceilinged, no-ceiling 0 | floor built 81/81 | roofed-above yes
+   i-17k39
+   floor [('prismarine', 49), ('dark_prismarine', 32)]
+   wall  [('prismarine_bricks', 72), ('dark_prismarine', 38), ('create:ornate_iron_window', 12), ('sea_lantern', 4)]
+
+j12 floor y102 walk y103 x-144..-136 z320..328  1 cells | indoor 1/1 ceilinged, no-ceiling 0 | floor built 81/81 | roofed-above yes
+   i-18k40
+   floor [('prismarine', 49), ('dark_prismarine', 32)]
+   wall  [('prismarine_bricks', 48), ('dark_prismarine', 33), ('create:ornate_iron_window', 6), ('sea_lantern', 4)]
+
+j12 floor y102 walk y103 x-136..-128 z320..328  1 cells | indoor 1/1 ceilinged, no-ceiling 0 | floor built 81/81 | roofed-above yes
+   i-17k40
+   floor [('prismarine', 49), ('dark_prismarine', 32)]
+   wall  [('prismarine_bricks', 48), ('dark_prismarine', 33), ('create:ornate_iron_window', 6), ('sea_lantern', 4)]
+
+j12 floor y102 walk y103 x-144..-136 z328..336  1 cells | indoor 1/1 ceilinged, no-ceiling 0 | floor built 81/81 | roofed-above yes
+   i-18k41
+   floor [('prismarine', 49), ('dark_prismarine', 32)]
+   wall  [('prismarine_bricks', 58), ('dark_prismarine', 33), ('create:ornate_iron_window', 6), ('sea_lantern', 4)]
+
+j12 floor y102 walk y103 x-136..-128 z328..336  1 cells | indoor 1/1 ceilinged, no-ceiling 0 | floor built 81/81 | roofed-above yes
+   i-17k41
+   floor [('prismarine', 49), ('dark_prismarine', 32)]
+   wall  [('prismarine_bricks', 63), ('dark_prismarine', 38), ('create:ornate_iron_window', 6), ('sea_lantern', 4)]
+
+j13 floor y110 walk y111 x-184..-176 z344..352  1 cells | indoor 1/1 ceilinged, no-ceiling 0 | floor built 81/81 | roofed-above yes
+   i-23k43
+   floor [('deepslate_bricks', 49), ('polished_deepslate', 32)]
+   wall  [('deepslate_bricks', 122), ('ochre_froglight', 4)]
+
+j13 floor y110 walk y111 x-128..-120 z344..352  1 cells | indoor 1/1 ceilinged, no-ceiling 0 | floor built 81/81 | roofed-above yes
+   i-16k43
+   floor [('sandstone', 49), ('cut_sandstone', 32)]
+   wall  [('sandstone', 77), ('sandstone_wall', 18), ('sandstone_stairs', 16), ('rechiseled:glowstone_crushed', 3)]
+
+j13 floor y110 walk y111 x-184..-176 z352..360  1 cells | indoor 1/1 ceilinged, no-ceiling 0 | floor built 81/81 | roofed-above yes
+   i-23k44
+   floor [('deepslate_bricks', 49), ('polished_deepslate', 32)]
+   wall  [('deepslate_bricks', 87), ('ochre_froglight', 4)]
+
+j13 floor y110 walk y111 x-128..-120 z352..360  1 cells | indoor 1/1 ceilinged, no-ceiling 0 | floor built 81/81 | roofed-above yes
+   i-16k44
+   floor [('sandstone', 49), ('cut_sandstone', 32)]
+   wall  [('sandstone', 56), ('sandstone_wall', 20), ('sandstone_stairs', 16), ('rechiseled:glowstone_crushed', 2)]
+
+j13 floor y110 walk y111 x-96..-88 z360..368  1 cells | indoor 1/1 ceilinged, no-ceiling 0 | floor built 81/81 | roofed-above yes
+   i-12k45
+   floor [('architects_palette:sheet_metal_block', 35), ('rechiseled:stone_path_connecting', 27), ('cut_sandstone', 7), ('create:industrial_iron_block', 6)]
+   wall  [('rechiseled:cobblestone_brick_paving', 35), ('sandstone_wall', 19), ('sandstone', 18), ('sandstone_stairs', 8)]
+
+j14 floor y118 walk y119 x-184..-176 z344..352  1 cells | indoor 1/1 ceilinged, no-ceiling 0 | floor built 81/81 | roofed-above yes
+   i-23k43
+   floor [('deepslate_bricks', 49), ('polished_deepslate', 32)]
+   wall  [('deepslate_bricks', 122), ('ochre_froglight', 4)]
+
+j14 floor y118 walk y119 x-184..-176 z352..360  1 cells | indoor 1/1 ceilinged, no-ceiling 0 | floor built 81/81 | roofed-above yes
+   i-23k44
+   floor [('deepslate_bricks', 49), ('polished_deepslate', 32)]
+   wall  [('deepslate_bricks', 87), ('ochre_froglight', 4)]
+
+j15 floor y126 walk y127 x-192..-80 z256..368  141 cells | indoor 0/141 ceilinged, no-ceiling 141 | floor built 8613/9958 | roofed-above no
+   i-24k33 i-24k34 i-24k35 i-24k36 i-24k37 i-24k38 i-24k42 i-24k43 i-24k44 i-24k45 i-23k33 i-23k35 i-23k36 i-23k37 i-23k38 i-23k42 i-23k43 i-23k44 i-23k45 i-22k33 i-22k34 i-22k35 i-22k36 i-22k37 i-22k38 i-22k42 i-22k45 i-21k32 i-21k33 i-21k34 i-21k35 i-21k36 i-21k37 i-21k38 i-21k39 i-21k40 i-21k41 i-21k42 i-21k43 i-21k44 i-21k45 i-20k32 i-20k33 i-20k34 i-20k35 i-20k38 i-20k39 i-20k40 i-20k41 i-20k42 i-20k43 i-20k44 i-20k45 i-19k32 i-19k33 i-19k34 i-19k35 i-19k38 i-19k39 i-19k40 i-19k41 i-19k42 i-19k43 i-19k44 i-19k45 i-18k32 i-18k33 i-18k34 i-18k35 i-18k38 i-18k39 i-18k40 i-18k41 i-18k42 i-18k43 i-18k45 i-17k32 i-17k33 i-17k34 i-17k35 i-17k36 i-17k37 i-17k38 i-17k39 i-17k40 i-17k41 i-17k42 i-17k43 i-17k44 i-17k45 i-16k32 i-16k33 i-16k34 i-16k35 i-16k36 i-16k37 i-16k38 i-16k39 i-16k40 i-16k41 i-16k42 i-15k32 i-15k33 i-15k34 i-15k35 i-15k36 i-15k37 i-15k38 i-15k41 i-15k42 i-14k32 i-14k33 i-14k34 i-14k35 i-14k36 i-14k37 i-14k38 i-14k39 i-14k40 i-14k41 i-14k42 i-13k32 i-13k34 i-13k35 i-13k36 i-13k37 i-13k38 i-13k41 i-13k42 i-12k35 i-12k36 i-12k42 i-11k32 i-11k33 i-11k34 i-11k35 i-11k36 i-11k42 i-11k43 i-11k44 i-11k45
+   floor [('rechiseled:stone_squares_connecting', 1872), ('grass_block', 1221), ('rechiseled:stone_path_connecting', 833), ('smooth_stone', 609)]
+   wall  []
+
+j15 floor y126 walk y127 x-184..-176 z320..328  1 cells | indoor 0/1 ceilinged, no-ceiling 1 | floor built 81/81 | roofed-above no
+   i-23k40
+   floor [('blue_stained_glass', 49), ('red_stained_glass', 32)]
+   wall  []

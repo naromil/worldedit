@@ -1,0 +1,716 @@
+# EMPTY CELLS: 143
+
+E y62 walk63 i-15k33 x-120..-112 z264..272 key=white_concrete|white_concrete|gray_concrete
+   floor white_concrete  ceiling white_concrete  No(0/21 run7) Eo(0/21 run7) SW(21/21 run0,gray_concrete) WW(12/21 run3,gray_concrete)
+   N[96f rechiseled:cobblestone_brick_paving:28,gray_concrete:24 |shell create:framed_glass_pane:24,stone_brick_wall:23] E[0f] S[14f grass_block:7,snow:6] W[21f gray_concrete:14,oak_leaves:7]
+   above[0f] below[nothing]
+
+E y62 walk63 i-14k33 x-112..-104 z264..272 key=white_concrete|white_concrete|gray_concrete
+   floor white_concrete  ceiling white_concrete  No(0/21 run7) Eo(0/21 run7) SW(21/21 run0,gray_concrete) Wo(0/21 run7)
+   N[93f rechiseled:cobblestone_brick_paving:35,gray_concrete:24 |shell create:framed_glass_pane:24,stone_brick_wall:23] E[48f gray_concrete:24,smooth_stone:24 |shell create:metal_girder:7,createdeco:andesite_catwalk_stairs:4] S[11f grass_block:7,snow:2] W[0f]
+   above[0f] below[nothing]
+
+E y62 walk63 i-23k36 x-184..-176 z288..296 key=spruce_planks|spruce_planks|deepslate_bricks
+   floor spruce_planks  ceiling spruce_planks  NW(12/21 run3,deepslate_bricks) Eo(0/21 run7) SW(12/21 run3,deepslate_bricks) Wo(0/21 run7)
+   N[13f deepslate_bricks:13 |shell spruce_fence:16,spruce_slab:11] E[0f] S[52f deepslate_bricks:52] W[62f rechiseled:cobblestone_brick_paving:35,rechiseled:stone_small_bricks:14 |shell stone_brick_wall:23,stone_brick_stairs:10]
+   above[26f deepslate_bricks:26] below[nothing]
+
+E y62 walk63 i-22k36 x-176..-168 z288..296 key=spruce_planks|spruce_planks|deepslate_bricks
+   floor spruce_planks  ceiling spruce_planks  NW(12/21 run3,deepslate_bricks) EW(12/21 run3,deepslate_bricks) So(0/21 run7) Wo(0/21 run7)
+   N[13f deepslate_bricks:13] E[15f deepslate_bricks:13,chiseled_deepslate:2 |shell deepslate_brick_wall:5] S[0f] W[0f]
+   above[0f] below[nothing]
+
+E y62 walk63 i-22k37 x-176..-168 z296..304 key=spruce_planks|spruce_planks|deepslate_bricks
+   floor spruce_planks  ceiling spruce_planks  No(0/21 run7) EW(12/21 run3,deepslate_bricks) So(0/21 run7) WW(12/21 run3,deepslate_bricks)
+   N[0f] E[27f deepslate_bricks:13,create:nixie_tube:8 |shell deepslate_brick_wall:12,architects_palette:flint_tile_wall:4] S[0f] W[52f deepslate_bricks:52]
+   above[26f deepslate_bricks:26] below[nothing]
+
+E y62 walk63 i-23k38 x-184..-176 z304..312 key=spruce_planks|spruce_planks|deepslate_bricks
+   floor spruce_planks  ceiling spruce_planks  NW(12/21 run3,deepslate_bricks) Eo(0/21 run7) SW(12/21 run3,deepslate_bricks) Wo(0/21 run7)
+   N[52f deepslate_bricks:52] E[0f] S[13f deepslate_bricks:13 |shell stone_brick_wall:16,stone_brick_stairs:9] W[69f rechiseled:cobblestone_brick_paving:35,rechiseled:stone_small_bricks:14 |shell stone_brick_wall:23,stone_brick_stairs:10]
+   above[26f deepslate_bricks:26] below[nothing]
+
+E y62 walk63 i-22k38 x-176..-168 z304..312 key=spruce_planks|spruce_planks|deepslate_bricks
+   floor spruce_planks  ceiling spruce_planks  No(0/21 run7) EW(12/21 run3,deepslate_bricks) SW(12/21 run3,deepslate_bricks) Wo(0/21 run7)
+   N[0f] E[15f deepslate_bricks:13,chiseled_deepslate:2 |shell deepslate_brick_wall:5] S[13f deepslate_bricks:13] W[0f]
+   above[0f] below[nothing]
+
+E y62 walk63 i-13k39 x-104..-96 z312..320 key=stone_bricks|stone_bricks|polished_granite
+   floor stone_bricks  ceiling stone_bricks  NW(21/21 run0,polished_granite) EW(21/21 run0,polished_granite) So(0/21 run7) Wo(0/21 run7)
+   N[25f oak_leaves:14,smooth_stone:7 |shell stone_brick_wall:17,stone_brick_stairs:7] E[14f smooth_stone:7,oak_leaves:7 |shell stone_brick_wall:2] S[0f] W[0f |shell stone_brick_wall:2]
+   above[0f] below[nothing]
+
+E y62 walk63 i-13k40 x-104..-96 z320..328 key=stone_bricks|stone_bricks|polished_granite
+   floor stone_bricks  ceiling stone_bricks  No(0/21 run7) EW(21/21 run0,polished_granite) So(0/21 run7) Wo(0/21 run7)
+   N[0f] E[14f smooth_stone:7,oak_leaves:7 |shell stone_brick_wall:2] S[0f] W[0f |shell stone_brick_stairs:39,stone_brick_wall:22]
+   above[0f] below[nothing]
+
+E y62 walk63 i-14k41 x-112..-104 z328..336 key=stone_bricks|stone_bricks|polished_granite
+   floor stone_bricks  ceiling stone_bricks  No(0/21 run7) Eo(0/21 run7) SW(21/21 run0,polished_granite) WW(21/21 run0,polished_granite)
+   N[0f |shell stone_brick_stairs:39,stone_brick_wall:22] E[0f] S[88f grass_block:33,grass:12 |shell oak_slab:2] W[33f oak_leaves:14,grass_block:7 |shell stone_brick_wall:4]
+   above[0f] below[nothing]
+
+E y62 walk63 i-13k41 x-104..-96 z328..336 key=stone_bricks|stone_bricks|polished_granite
+   floor stone_bricks  ceiling stone_bricks  No(0/21 run7) EW(21/21 run0,polished_granite) SW(21/21 run0,polished_granite) Wo(0/21 run7)
+   N[0f] E[14f smooth_stone:7,oak_leaves:7 |shell stone_brick_wall:2] S[146f oak_leaves:50,dirt:36] W[0f]
+   above[0f] below[nothing]
+
+E y62 walk63 i-23k43 x-184..-176 z344..352 key=deepslate_bricks|deepslate_bricks|deepslate_bricks
+   floor deepslate_bricks  ceiling deepslate_bricks  NW(21/21 run0,deepslate_bricks) EW(21/21 run0,deepslate_bricks) So(0/21 run7) Wo(0/21 run7)
+   N[30f rechiseled:cobbled_deepslate_pillar_connecting:28,stone_pressure_plate:2 |shell create:andesite_bars:10,deepslate_brick_wall:7] E[14f rechiseled:cobbled_deepslate_pillar_connecting:14 |shell stone_brick_stairs:39,stone_brick_wall:11] S[0f] W[62f rechiseled:cobblestone_brick_paving:28,rechiseled:stone_small_bricks:21 |shell stone_brick_wall:23,stone_brick_stairs:9]
+   above[0f] below[nothing]
+
+E y62 walk63 i-23k44 x-184..-176 z352..360 key=deepslate_bricks|deepslate_bricks|deepslate_bricks
+   floor deepslate_bricks  ceiling deepslate_bricks  No(0/21 run7) EW(21/21 run0,deepslate_bricks) So(0/21 run7) Wo(0/21 run7)
+   N[0f] E[77f dark_oak_leaves:36,rechiseled:cobbled_deepslate_pillar_connecting:14 |shell deepslate_brick_stairs:5,stone_brick_wall:1] S[104f rechiseled:cobblestone_brick_paving:56,rechiseled:stone_small_bricks:28 |shell stone_brick_wall:23,stone_brick_stairs:9] W[62f rechiseled:cobblestone_brick_paving:35,rechiseled:stone_small_bricks:14 |shell stone_brick_wall:23,stone_brick_stairs:10]
+   above[0f] below[nothing]
+
+E y70 walk71 i-15k33 x-120..-112 z264..272 key=white_concrete|white_concrete|white_concrete
+   floor white_concrete  ceiling white_concrete  No(0/21 run7) Eo(0/21 run7) SW(21/21 run0,white_concrete) Wo(0/21 run7)
+   N[27f white_concrete:20,gray_concrete:7 |shell create:framed_glass_pane:28,oak_trapdoor:1] E[0f] S[7f birch_leaves:7 |shell create:andesite_bars:14] W[29f gray_concrete:19,white_concrete:10 |shell create:framed_glass_pane:10]
+   above[0f] below[0f]
+
+E y70 walk71 i-14k33 x-112..-104 z264..272 key=white_concrete|white_concrete|white_concrete
+   floor white_concrete  ceiling white_concrete  No(0/21 run7) Eo(0/21 run7) SW(21/21 run0,white_concrete) Wo(0/21 run7)
+   N[27f white_concrete:20,gray_concrete:7 |shell create:framed_glass_pane:28] E[48f smooth_stone:24,white_concrete:12 |shell create:metal_girder:7,createdeco:andesite_catwalk_stairs:4] S[7f birch_leaves:7 |shell create:andesite_bars:14] W[0f]
+   above[0f] below[0f]
+
+E y70 walk71 i-24k36 x-192..-184 z288..296 key=spruce_planks|spruce_planks|deepslate_bricks
+   floor spruce_planks  ceiling spruce_planks  NW(12/21 run3,deepslate_bricks) EW(12/21 run3,deepslate_bricks) SW(12/21 run3,deepslate_bricks) WW(12/21 run3,deepslate_bricks)
+   N[20f deepslate_bricks:13,architects_palette:sheet_metal_block:7 |shell create:andesite_bars:8,oak_trapdoor:1] E[26f deepslate_bricks:26] S[26f deepslate_bricks:26] W[62f rechiseled:cobblestone_brick_paving:27,deepslate_bricks:13 |shell stone_brick_wall:27,stone_brick_stairs:10]
+   above[0f] below[62f rechiseled:cobblestone_brick_paving:35,rechiseled:stone_small_bricks:14 |shell stone_brick_wall:23,stone_brick_stairs:10]
+
+E y70 walk71 i-22k36 x-176..-168 z288..296 key=spruce_planks|spruce_planks|deepslate_bricks
+   floor spruce_planks  ceiling spruce_planks  NW(12/21 run3,deepslate_bricks) EW(12/21 run3,deepslate_bricks) SW(12/21 run3,deepslate_bricks) WW(12/21 run3,deepslate_bricks)
+   N[24f deepslate_bricks:13,birch_leaves:11 |shell create:andesite_bars:14] E[13f deepslate_bricks:13] S[26f deepslate_bricks:26] W[26f deepslate_bricks:26]
+   above[0f] below[0f]
+
+E y70 walk71 i-22k38 x-176..-168 z304..312 key=spruce_planks|spruce_planks|deepslate_bricks
+   floor spruce_planks  ceiling spruce_planks  NW(12/21 run3,deepslate_bricks) EW(12/21 run3,deepslate_bricks) SW(12/21 run3,deepslate_bricks) WW(12/21 run3,deepslate_bricks)
+   N[26f deepslate_bricks:26] E[13f deepslate_bricks:13] S[35f spruce_leaves:22,deepslate_bricks:13 |shell create:andesite_bars:12] W[26f deepslate_bricks:26]
+   above[0f] below[0f]
+
+E y70 walk71 i-13k39 x-104..-96 z312..320 key=stone_bricks|stone_bricks|polished_granite
+   floor stone_bricks  ceiling stone_bricks  NW(21/21 run0,polished_granite) EW(21/21 run0,polished_granite) So(0/21 run7) Wo(0/21 run7)
+   N[2f chiseled_stone_bricks:2 |shell stone_brick_wall:14,stone_brick_stairs:12] E[0f] S[0f] W[0f |shell stone_brick_wall:2]
+   above[0f] below[0f]
+
+E y70 walk71 i-13k40 x-104..-96 z320..328 key=stone_bricks|stone_bricks|polished_granite
+   floor stone_bricks  ceiling stone_bricks  No(0/21 run7) EW(21/21 run0,polished_granite) So(0/21 run7) Wo(0/21 run7)
+   N[0f] E[0f] S[0f] W[0f |shell stone_brick_stairs:39,stone_brick_wall:36]
+   above[0f |shell stone_brick_stairs:39,stone_brick_wall:22] below[0f]
+
+E y70 walk71 i-14k41 x-112..-104 z328..336 key=stone_bricks|stone_bricks|polished_granite
+   floor stone_bricks  ceiling stone_bricks  No(0/21 run7) Eo(0/21 run7) SW(21/21 run0,polished_granite) WW(21/21 run0,polished_granite)
+   N[0f |shell stone_brick_stairs:39,stone_brick_wall:36] E[0f] S[56f oak_leaves:29,oak_planks:12 |shell oak_fence:6,create:framed_glass_pane:3] W[0f]
+   above[0f] below[0f]
+
+E y70 walk71 i-13k41 x-104..-96 z328..336 key=stone_bricks|stone_bricks|polished_granite
+   floor stone_bricks  ceiling stone_bricks  No(0/21 run7) EW(12/21 run3,polished_granite) SW(12/21 run3,polished_granite) Wo(0/21 run7)
+   N[0f] E[14f oak_leaves:14 |shell create:andesite_bars:14] S[7f oak_leaves:7 |shell create:andesite_bars:14] W[0f]
+   above[0f |shell stone_brick_wall:2] below[0f]
+
+E y70 walk71 i-23k43 x-184..-176 z344..352 key=deepslate_bricks|deepslate_bricks|deepslate_bricks
+   floor deepslate_bricks  ceiling deepslate_bricks  NW(21/21 run0,deepslate_bricks) EW(21/21 run0,deepslate_bricks) So(0/21 run7) Wo(0/21 run7)
+   N[86f quark:blue_blossom_leaves:49,rechiseled:cobbled_deepslate_pillar_connecting:35 |shell create:andesite_bars:10,deepslate_brick_stairs:3] E[77f obsidian:27,deepslate_bricks:25 |shell deepslate_brick_slab:7,deepslate_brick_stairs:4] S[0f] W[13f rechiseled:stone_waves_connecting:11,snow:2 |shell stone_brick_slab:7,stone_brick_wall:6]
+   above[14f rechiseled:cobbled_deepslate_pillar_connecting:14 |shell deepslate_brick_wall:7,deepslate_brick_stairs:5] below[0f]
+
+E y70 walk71 i-23k44 x-184..-176 z352..360 key=deepslate_bricks|deepslate_bricks|deepslate_bricks
+   floor deepslate_bricks  ceiling deepslate_bricks  No(0/21 run7) EW(21/21 run0,deepslate_bricks) So(0/21 run7) Wo(0/21 run7)
+   N[0f] E[77f obsidian:27,deepslate_bricks:25 |shell deepslate_brick_slab:7,deepslate_brick_stairs:4] S[13f rechiseled:stone_waves_connecting:11,snow:2 |shell stone_brick_wall:8,stone_brick_slab:8] W[13f rechiseled:stone_waves_connecting:11,snow:2 |shell stone_brick_slab:7,stone_brick_wall:6]
+   above[14f rechiseled:cobbled_deepslate_pillar_connecting:14 |shell deepslate_brick_wall:7,deepslate_brick_stairs:5] below[0f]
+
+E y78 walk79 i-15k33 x-120..-112 z264..272 key=white_concrete|white_concrete|white_concrete
+   floor white_concrete  ceiling white_concrete  No(0/21 run7) Eo(0/21 run7) SW(21/21 run0,white_concrete) Wo(0/21 run7)
+   N[20f white_concrete:20 |shell create:framed_glass_pane:28] E[0f] S[0f] W[29f gray_concrete:19,white_concrete:10 |shell create:framed_glass_pane:10]
+   above[0f] below[0f]
+
+E y78 walk79 i-14k33 x-112..-104 z264..272 key=white_concrete|white_concrete|white_concrete
+   floor white_concrete  ceiling white_concrete  No(0/21 run7) Eo(0/21 run7) SW(21/21 run0,white_concrete) Wo(0/21 run7)
+   N[20f white_concrete:20 |shell create:framed_glass_pane:28] E[48f smooth_stone:24,white_concrete:12 |shell create:metal_girder:7,createdeco:andesite_catwalk_stairs:4] S[14f gray_concrete:14] W[0f]
+   above[0f] below[0f]
+
+E y78 walk79 i-24k36 x-192..-184 z288..296 key=spruce_planks|spruce_planks|deepslate_bricks
+   floor spruce_planks  ceiling spruce_planks  NW(12/21 run3,deepslate_bricks) Eo(0/21 run7) So(0/21 run7) WW(12/21 run3,deepslate_bricks)
+   N[20f deepslate_bricks:13,architects_palette:sheet_metal_block:7 |shell create:andesite_bars:8] E[0f] S[0f] W[62f rechiseled:cobblestone_brick_paving:27,deepslate_bricks:13 |shell stone_brick_wall:23,stone_brick_stairs:10]
+   above[7f architects_palette:sheet_metal_block:7] below[0f]
+
+E y78 walk79 i-23k36 x-184..-176 z288..296 key=spruce_planks|spruce_planks|deepslate_bricks
+   floor spruce_planks  ceiling spruce_planks  NW(12/21 run3,deepslate_bricks) Eo(0/21 run7) SW(12/21 run3,deepslate_bricks) Wo(0/21 run7)
+   N[13f deepslate_bricks:13] E[0f] S[52f deepslate_bricks:52] W[0f]
+   above[0f] below[26f deepslate_bricks:26]
+
+E y78 walk79 i-22k36 x-176..-168 z288..296 key=spruce_planks|spruce_planks|deepslate_bricks
+   floor spruce_planks  ceiling spruce_planks  NW(12/21 run3,deepslate_bricks) EW(12/21 run3,deepslate_bricks) So(0/21 run7) Wo(0/21 run7)
+   N[13f deepslate_bricks:13] E[13f deepslate_bricks:13] S[0f] W[0f]
+   above[0f] below[0f]
+
+E y78 walk79 i-15k36 x-120..-112 z288..296 key=rechiseled:stone_crushed_connecting|rechiseled:stone_crushed_connecting|rechiseled:stone_small_bricks
+   floor stone_crushed_connecting  ceiling stone_crushed_connecting  NW(21/21 run0,stone_small_bricks) Eo(0/21 run7) So(0/21 run7) WW(21/21 run0,stone_small_bricks)
+   N[124f fruitsdelight:mango_leaves:52,grass_block:22 |shell stone_brick_stairs:20,stone_brick_wall:12] E[0f] S[0f] W[208f architects_palette:sheet_metal_block:43,tconstruct:seared_bricks:42 |shell architects_palette:flint_tile_wall:14,create:andesite_encased_shaft:11]
+   above[0f] below[41f rechiseled:stone_diagonal_bricks_connecting:40,stone_bricks:1 |shell oak_trapdoor:21,oak_fence:12]
+
+E y78 walk79 i-14k36 x-112..-104 z288..296 key=rechiseled:stone_crushed_connecting|rechiseled:stone_crushed_connecting|rechiseled:stone_small_bricks
+   floor stone_crushed_connecting  ceiling stone_crushed_connecting  NW(12/21 run3,stone_small_bricks) Eo(0/21 run7) So(0/21 run7) Wo(0/21 run7)
+   N[57f grass_block:21,water:14 |shell stone_brick_stairs:18,oak_trapdoor:9] E[0f] S[0f] W[0f]
+   above[0f] below[41f rechiseled:stone_diagonal_bricks_connecting:40,stone_bricks:1 |shell oak_trapdoor:21,oak_fence:12]
+
+E y78 walk79 i-13k36 x-104..-96 z288..296 key=rechiseled:stone_crushed_connecting|rechiseled:stone_crushed_connecting|rechiseled:stone_small_bricks
+   floor stone_crushed_connecting  ceiling stone_crushed_connecting  NW(21/21 run0,stone_small_bricks) EW(21/21 run0,stone_small_bricks) So(0/21 run7) Wo(0/21 run7)
+   N[124f fruitsdelight:mango_leaves:52,grass_block:22 |shell stone_brick_stairs:20,stone_brick_wall:12] E[8f chiseled_stone_bricks:8 |shell stone_brick_stairs:20,oak_trapdoor:17] S[1f heavy_weighted_pressure_plate:1] W[0f]
+   above[0f] below[49f rechiseled:stone_diagonal_bricks_connecting:49]
+
+E y78 walk79 i-24k37 x-192..-184 z296..304 key=spruce_planks|spruce_planks|deepslate_bricks
+   floor spruce_planks  ceiling spruce_planks  No(0/21 run7) EW(12/21 run3,deepslate_bricks) So(0/21 run7) WW(12/21 run3,deepslate_bricks)
+   N[0f] E[52f deepslate_bricks:52] S[7f architects_palette:sheet_metal_block:7] W[67f rechiseled:cobblestone_brick_paving:21,rechiseled:stone_small_bricks:20 |shell stone_brick_wall:23,stone_brick_stairs:9]
+   above[7f architects_palette:sheet_metal_block:7] below[26f deepslate_bricks:26]
+
+E y78 walk79 i-22k37 x-176..-168 z296..304 key=spruce_planks|spruce_planks|deepslate_bricks
+   floor spruce_planks  ceiling spruce_planks  No(0/21 run7) EW(12/21 run3,deepslate_bricks) So(0/21 run7) WW(12/21 run3,deepslate_bricks)
+   N[0f] E[13f deepslate_bricks:13] S[0f] W[52f deepslate_bricks:52]
+   above[0f] below[26f deepslate_bricks:26]
+
+E y78 walk79 i-15k37 x-120..-112 z296..304 key=rechiseled:stone_crushed_connecting|rechiseled:stone_crushed_connecting|rechiseled:stone_small_bricks
+   floor stone_crushed_connecting  ceiling stone_crushed_connecting  No(0/21 run7) Eo(0/21 run7) SW(21/21 run0,stone_small_bricks) WW(21/21 run0,stone_small_bricks)
+   N[0f] E[0f] S[8f chiseled_stone_bricks:8 |shell stone_brick_stairs:20,oak_trapdoor:17] W[50f quark:yellow_blossom_leaves:37,chiseled_stone_bricks:8 |shell stone_brick_stairs:20,oak_trapdoor:17]
+   above[0f] below[41f rechiseled:stone_diagonal_bricks_connecting:40,stone_bricks:1 |shell oak_trapdoor:21,oak_fence:12]
+
+E y78 walk79 i-14k37 x-112..-104 z296..304 key=rechiseled:stone_crushed_connecting|rechiseled:stone_crushed_connecting|rechiseled:stone_small_bricks
+   floor stone_crushed_connecting  ceiling stone_crushed_connecting  No(0/21 run7) Eo(0/21 run7) SW(12/21 run3,stone_small_bricks) Wo(0/21 run7)
+   N[0f] E[1f heavy_weighted_pressure_plate:1] S[18f oak_leaves:12,chiseled_stone_bricks:6 |shell stone_brick_stairs:16,oak_trapdoor:13] W[0f]
+   above[0f] below[41f rechiseled:stone_diagonal_bricks_connecting:40,stone_bricks:1 |shell oak_trapdoor:21,oak_fence:12]
+
+E y78 walk79 i-23k38 x-184..-176 z304..312 key=spruce_planks|spruce_planks|deepslate_bricks
+   floor spruce_planks  ceiling spruce_planks  NW(12/21 run3,deepslate_bricks) Eo(0/21 run7) SW(12/21 run3,deepslate_bricks) Wo(0/21 run7)
+   N[52f deepslate_bricks:52] E[0f] S[13f deepslate_bricks:13] W[7f architects_palette:sheet_metal_block:7]
+   above[7f architects_palette:sheet_metal_block:7] below[26f deepslate_bricks:26]
+
+E y78 walk79 i-22k38 x-176..-168 z304..312 key=spruce_planks|spruce_planks|deepslate_bricks
+   floor spruce_planks  ceiling spruce_planks  No(0/21 run7) EW(12/21 run3,deepslate_bricks) SW(12/21 run3,deepslate_bricks) Wo(0/21 run7)
+   N[0f] E[13f deepslate_bricks:13] S[13f deepslate_bricks:13] W[0f]
+   above[7f architects_palette:sheet_metal_block:7] below[0f]
+
+E y78 walk79 i-18k39 x-144..-136 z312..320 key=prismarine|prismarine|prismarine_bricks
+   floor prismarine  ceiling prismarine  NW(21/21 run0,prismarine_bricks) EW(18/21 run1,prismarine_bricks) SW(18/21 run1,prismarine_bricks) WW(21/21 run0,prismarine_bricks)
+   N[16f prismarine_bricks:14,chiseled_sandstone:2 |shell sandstone_wall:12,prismarine_wall:3] E[7f prismarine_bricks:7] S[14f prismarine_bricks:14] W[16f prismarine_bricks:14,chiseled_sandstone:2 |shell sandstone_wall:12,deepslate_brick_stairs:11]
+   above[0f] below[0f]
+
+E y78 walk79 i-16k39 x-128..-120 z312..320 key=stone_bricks|stone_bricks|polished_granite|prismarine_bricks
+   floor stone_bricks  ceiling stone_bricks  NW(21/21 run0,polished_granite) Eo(0/21 run7) SW(21/21 run0,polished_granite) WW(21/21 run0,prismarine_bricks)
+   N[87f quark:yellow_blossom_leaves:75,smooth_stone:7 |shell create:framed_glass:31] E[0f] S[7f oak_leaves:7 |shell create:andesite_bars:14] W[7f prismarine_bricks:7]
+   above[0f |shell sandstone_wall:7] below[11f oak_leaves:6,oak_planks:5 |shell oak_stairs:20,create:andesite_bars:8]
+
+E y78 walk79 i-15k39 x-120..-112 z312..320 key=stone_bricks|stone_bricks|polished_granite
+   floor stone_bricks  ceiling stone_bricks  NW(21/21 run0,polished_granite) EW(12/21 run3,polished_granite) SW(21/21 run0,polished_granite) Wo(0/21 run7)
+   N[8f chiseled_stone_bricks:8 |shell stone_brick_stairs:20,oak_trapdoor:17] E[0f] S[0f |shell create:andesite_bars:7] W[0f]
+   above[0f] below[14f oak_leaves:14 |shell create:andesite_bars:14]
+
+E y78 walk79 i-14k39 x-112..-104 z312..320 key=stone_bricks|smooth_stone|polished_granite|smooth_stone
+   floor stone_bricks  ceiling smooth_stone  NW(8/21 run3,smooth_stone) EW(12/21 run3,polished_granite) So(6/21 run5) WW(12/21 run3,polished_granite)
+   N[18f oak_leaves:12,chiseled_stone_bricks:6 |shell stone_brick_stairs:16,oak_trapdoor:13] E[0f] S[0f |shell stone_brick_wall:2] W[0f]
+   above[7f oak_leaves:7 |shell create:andesite_bars:13] below[0f |shell stone_brick_wall:2]
+
+E y78 walk79 i-13k39 x-104..-96 z312..320 key=stone_bricks|stone_bricks|polished_granite
+   floor stone_bricks  ceiling stone_bricks  NW(21/21 run0,polished_granite) EW(21/21 run0,polished_granite) SW(21/21 run0,polished_granite) WW(12/21 run3,polished_granite)
+   N[8f chiseled_stone_bricks:8 |shell stone_brick_stairs:20,oak_trapdoor:17] E[0f] S[0f |shell stone_brick_stairs:39,stone_brick_wall:22] W[0f]
+   above[0f] below[0f]
+
+E y78 walk79 i-18k41 x-144..-136 z328..336 key=prismarine|stone_bricks|prismarine_bricks
+   floor prismarine  ceiling stone_bricks  NW(18/21 run1,prismarine_bricks) EW(18/21 run1,prismarine_bricks) SW(21/21 run0,prismarine_bricks) WW(21/21 run0,prismarine_bricks)
+   N[14f prismarine_bricks:14] E[7f prismarine_bricks:7] S[16f prismarine_bricks:14,chiseled_sandstone:2 |shell sandstone_wall:12,deepslate_brick_wall:7] W[16f prismarine_bricks:14,chiseled_sandstone:2 |shell sandstone_wall:12,deepslate_brick_wall:7]
+   above[0f] below[0f]
+
+E y78 walk79 i-14k41 x-112..-104 z328..336 key=stone_bricks|stone_bricks|polished_granite
+   floor stone_bricks  ceiling stone_bricks  NW(12/21 run3,polished_granite) EW(12/21 run3,polished_granite) SW(12/21 run3,polished_granite) WW(12/21 run3,polished_granite)
+   N[0f |shell stone_brick_wall:2] E[0f |shell stone_brick_wall:2] S[0f] W[0f |shell stone_brick_stairs:39,stone_brick_wall:22]
+   above[0f] below[0f]
+
+E y78 walk79 i-14k42 x-112..-104 z336..344 key=stone_bricks|stone_bricks|polished_granite
+   floor stone_bricks  ceiling stone_bricks  NW(12/21 run3,polished_granite) Eo(0/21 run7) So(0/21 run7) Wo(0/21 run7)
+   N[0f] E[0f] S[0f] W[0f |shell stone_brick_wall:2]
+   above[0f] below[56f oak_leaves:29,oak_planks:12 |shell oak_fence:6,create:framed_glass_pane:3]
+
+E y78 walk79 i-13k42 x-104..-96 z336..344 key=stone_bricks|stone_bricks|polished_diorite
+   floor stone_bricks  ceiling stone_bricks  NW(21/21 run0,polished_diorite) EW(21/21 run0,polished_diorite) So(0/21 run7) Wo(0/21 run7)
+   N[0f |shell stone_brick_wall:2] E[0f] S[0f] W[0f]
+   above[0f] below[7f oak_leaves:7 |shell create:andesite_bars:14]
+
+E y78 walk79 i-24k43 x-192..-184 z344..352 key=deepslate_bricks|deepslate_bricks|deepslate_bricks
+   floor deepslate_bricks  ceiling deepslate_bricks  NW(18/21 run1,deepslate_bricks) EW(21/21 run0,deepslate_bricks) So(0/21 run7) Wo(0/21 run7)
+   N[16f rechiseled:cobbled_deepslate_pillar_connecting:14,quark:blue_blossom_leaves:2 |shell create:andesite_bars:14,deepslate_brick_stairs:4] E[14f rechiseled:cobbled_deepslate_pillar_connecting:14 |shell deepslate_brick_wall:7,deepslate_brick_stairs:5] S[0f] W[62f rechiseled:cobblestone_brick_paving:28,rechiseled:stone_small_bricks:21 |shell stone_brick_wall:23,stone_brick_stairs:9]
+   above[0f] below[13f rechiseled:stone_waves_connecting:11,snow:2 |shell stone_brick_slab:7,stone_brick_wall:6]
+
+E y78 walk79 i-14k43 x-112..-104 z344..352 key=stone_bricks|stone_bricks|polished_diorite
+   floor stone_bricks  ceiling stone_bricks  No(0/21 run7) Eo(0/21 run7) So(0/21 run7) WW(21/21 run0,polished_diorite)
+   N[0f] E[0f] S[0f] W[61f sweet_berry_bush:35,vine:19]
+   above[0f] below[182f oak_leaves:81,oak_planks:57 |shell oak_fence:13,spruce_fence:13]
+
+E y78 walk79 i-13k43 x-104..-96 z344..352 key=stone_bricks|stone_bricks|polished_diorite
+   floor stone_bricks  ceiling stone_bricks  No(0/21 run7) EW(21/21 run0,polished_diorite) SW(21/21 run0,polished_diorite) Wo(0/21 run7)
+   N[0f] E[0f] S[0f] W[0f]
+   above[0f] below[11f oak_leaves:7,vine:3 |shell create:andesite_bars:14]
+
+E y78 walk79 i-24k44 x-192..-184 z352..360 key=deepslate_bricks|deepslate_bricks|deepslate_bricks
+   floor deepslate_bricks  ceiling deepslate_bricks  No(0/21 run7) EW(21/21 run0,deepslate_bricks) So(0/21 run7) Wo(0/21 run7)
+   N[0f] E[14f rechiseled:cobbled_deepslate_pillar_connecting:14 |shell deepslate_brick_wall:7,deepslate_brick_stairs:5] S[0f] W[62f rechiseled:cobblestone_brick_paving:35,rechiseled:stone_small_bricks:14 |shell stone_brick_wall:23,stone_brick_stairs:10]
+   above[0f] below[13f rechiseled:stone_waves_connecting:11,snow:2 |shell stone_brick_slab:7,stone_brick_wall:6]
+
+E y78 walk79 i-14k44 x-112..-104 z352..360 key=stone_bricks|stone_bricks|polished_diorite
+   floor stone_bricks  ceiling stone_bricks  No(0/21 run7) EW(21/21 run0,polished_diorite) SW(12/21 run3,polished_diorite) WW(21/21 run0,polished_diorite)
+   N[0f] E[0f] S[0f |shell create:andesite_bars:12] W[66f sweet_berry_bush:41,vine:19]
+   above[0f] below[7f oak_leaves:7 |shell create:andesite_bars:13,oak_fence_gate:1]
+
+E y78 walk79 i-13k44 x-104..-96 z352..360 key=smooth_stone|smooth_stone|polished_diorite|stone_brick_wall
+   floor smooth_stone  ceiling smooth_stone  NW(21/21 run0,polished_diorite) EW(9/21 run3,stone_brick_wall) So(6/21 run5) WW(21/21 run0,polished_diorite)
+   N[0f] E[315f lava:252,polished_andesite:63 |shell create:industrial_iron_window:14] S[0f |shell create:andesite_bars:7,oak_fence:1] W[0f]
+   above[0f] below[9f oak_leaves:7,oak_log:2 |shell create:andesite_bars:13]
+
+E y78 walk79 i-24k45 x-192..-184 z360..368 key=rechiseled:stone_path_connecting|rechiseled:stone_path_connecting|deepslate_bricks|rechiseled:cobblestone_brick_paving
+   floor stone_path_connecting  ceiling stone_path_connecting  No(0/21 run7) EW(15/21 run2,deepslate_bricks) SW(18/21 run1,cobblestone_brick_paving) Wo(0/21 run7)
+   N[0f] E[7f rechiseled:cobbled_deepslate_pillar_connecting:7 |shell deepslate_brick_wall:7,deepslate_brick_stairs:6] S[20f rechiseled:stone_small_bricks:7,rechiseled:stone_tiles:7 |shell stone_brick_wall:23,stone_brick_stairs:9] W[62f rechiseled:cobblestone_brick_paving:28,rechiseled:stone_small_bricks:21 |shell stone_brick_wall:23,stone_brick_stairs:9]
+   above[0f] below[14f rechiseled:stone_waves_connecting:13,snow:1 |shell stone_brick_slab:9,stone_brick_wall:6]
+
+E y86 walk87 i-15k33 x-120..-112 z264..272 key=white_concrete|white_concrete|white_concrete
+   floor white_concrete  ceiling white_concrete  No(0/21 run7) Eo(0/21 run7) SW(21/21 run0,white_concrete) Wo(0/21 run7)
+   N[20f white_concrete:20 |shell create:framed_glass_pane:28] E[0f] S[0f] W[29f gray_concrete:19,white_concrete:10 |shell create:framed_glass_pane:10]
+   above[0f] below[0f]
+
+E y86 walk87 i-14k33 x-112..-104 z264..272 key=white_concrete|white_concrete|white_concrete
+   floor white_concrete  ceiling white_concrete  No(0/21 run7) Eo(0/21 run7) SW(12/21 run3,white_concrete) Wo(0/21 run7)
+   N[20f white_concrete:20 |shell create:framed_glass_pane:28] E[48f smooth_stone:24,white_concrete:12 |shell create:metal_girder:7,createdeco:andesite_catwalk_stairs:4] S[0f |shell create:framed_glass_pane:14] W[0f]
+   above[0f] below[0f]
+
+E y86 walk87 i-15k36 x-120..-112 z288..296 key=rechiseled:stone_crushed_connecting|rechiseled:stone_crushed_connecting|rechiseled:stone_small_bricks
+   floor stone_crushed_connecting  ceiling stone_crushed_connecting  NW(21/21 run0,stone_small_bricks) Eo(0/21 run7) So(0/21 run7) WW(21/21 run0,stone_small_bricks)
+   N[25f fruitsdelight:mango_leaves:10,chiseled_stone_bricks:8 |shell stone_brick_stairs:20,oak_trapdoor:17] E[0f] S[0f] W[153f architects_palette:sheet_metal_block:35,create:industrial_iron_block:26 |shell create:encased_chain_drive:14,architects_palette:flint_tile_wall:14]
+   above[0f] below[0f]
+
+E y86 walk87 i-14k36 x-112..-104 z288..296 key=rechiseled:stone_crushed_connecting|rechiseled:stone_crushed_connecting|rechiseled:stone_small_bricks
+   floor stone_crushed_connecting  ceiling stone_crushed_connecting  NW(12/21 run3,stone_small_bricks) Eo(0/21 run7) So(0/21 run7) Wo(0/21 run7)
+   N[13f architects_palette:sheet_metal_block:7,chiseled_stone_bricks:6 |shell stone_brick_stairs:15,oak_trapdoor:13] E[0f] S[0f] W[0f]
+   above[0f] below[0f]
+
+E y86 walk87 i-13k36 x-104..-96 z288..296 key=rechiseled:stone_crushed_connecting|rechiseled:stone_crushed_connecting|rechiseled:stone_small_bricks
+   floor stone_crushed_connecting  ceiling stone_crushed_connecting  NW(21/21 run0,stone_small_bricks) EW(21/21 run0,stone_small_bricks) So(0/21 run7) Wo(0/21 run7)
+   N[25f fruitsdelight:mango_leaves:10,chiseled_stone_bricks:8 |shell stone_brick_stairs:20,oak_trapdoor:17] E[8f chiseled_stone_bricks:8 |shell stone_brick_stairs:20,oak_trapdoor:17] S[1f heavy_weighted_pressure_plate:1] W[0f]
+   above[0f] below[0f]
+
+E y86 walk87 i-15k37 x-120..-112 z296..304 key=rechiseled:stone_crushed_connecting|rechiseled:stone_crushed_connecting|rechiseled:stone_small_bricks
+   floor stone_crushed_connecting  ceiling stone_crushed_connecting  No(0/21 run7) Eo(0/21 run7) SW(21/21 run0,stone_small_bricks) WW(21/21 run0,stone_small_bricks)
+   N[0f] E[0f] S[22f chiseled_stone_bricks:8,oak_leaves:7 |shell stone_brick_stairs:20,oak_trapdoor:17] W[16f chiseled_stone_bricks:8,createdeco:andesite_support:7 |shell stone_brick_stairs:20,oak_trapdoor:17]
+   above[0f] below[0f]
+
+E y86 walk87 i-14k37 x-112..-104 z296..304 key=rechiseled:stone_crushed_connecting|rechiseled:stone_crushed_connecting|rechiseled:stone_small_bricks
+   floor stone_crushed_connecting  ceiling stone_crushed_connecting  No(0/21 run7) Eo(0/21 run7) SW(21/21 run0,stone_small_bricks) Wo(0/21 run7)
+   N[0f] E[1f heavy_weighted_pressure_plate:1] S[17f chiseled_stone_bricks:8,architects_palette:sheet_metal_block:7 |shell stone_brick_stairs:20,oak_trapdoor:17] W[0f]
+   above[0f] below[0f]
+
+E y86 walk87 i-18k39 x-144..-136 z312..320 key=prismarine|prismarine|prismarine_bricks
+   floor prismarine  ceiling prismarine  NW(21/21 run0,prismarine_bricks) Eo(0/21 run7) So(0/21 run7) WW(21/21 run0,prismarine_bricks)
+   N[7f architects_palette:sheet_metal_block:7 |shell sandstone_wall:7] E[0f] S[0f |shell sandstone_wall:1] W[0f |shell sandstone_wall:7]
+   above[0f] below[0f]
+
+E y86 walk87 i-17k39 x-136..-128 z312..320 key=prismarine|prismarine|prismarine_bricks|dark_prismarine
+   floor prismarine  ceiling prismarine  NW(21/21 run0,prismarine_bricks) EW(12/21 run3,dark_prismarine) SW(21/21 run0,prismarine_bricks) Wo(0/21 run7)
+   N[7f architects_palette:sheet_metal_block:7 |shell sandstone_wall:7] E[0f |shell sandstone_wall:7] S[0f |shell sandstone_wall:19] W[0f]
+   above[0f] below[7f prismarine_bricks:7]
+
+E y86 walk87 i-15k39 x-120..-112 z312..320 key=stone_bricks|smooth_stone
+   floor stone_bricks  ceiling smooth_stone  No(7/21 run0) Eo(4/21 run3) So(7/21 run0) Wo(0/21 run7)
+   N[22f chiseled_stone_bricks:8,oak_leaves:7 |shell stone_brick_stairs:20,oak_trapdoor:17] E[7f oak_leaves:7 |shell create:andesite_bars:13] S[0f |shell stone_brick_stairs:39,stone_brick_wall:22] W[0f |shell sandstone_wall:7]
+   above[3f smooth_stone:3 |shell stone_brick_stairs:44,stone_brick_wall:32] below[0f]
+
+E y86 walk87 i-13k39 x-104..-96 z312..320 key=stone_bricks|smooth_stone
+   floor stone_bricks  ceiling smooth_stone  No(7/21 run0) Eo(4/21 run3) So(4/21 run3) Wo(4/21 run3)
+   N[22f chiseled_stone_bricks:8,oak_leaves:7 |shell stone_brick_stairs:20,oak_trapdoor:17] E[14f oak_leaves:14 |shell create:andesite_bars:14] S[1f oak_leaves:1 |shell stone_brick_wall:2] W[7f oak_leaves:7 |shell create:andesite_bars:13]
+   above[6f smooth_stone:6 |shell createdeco:andesite_catwalk_stairs:12,stone_brick_stairs:10] below[0f]
+
+E y86 walk87 i-18k41 x-144..-136 z328..336 key=stone_bricks|prismarine|prismarine_bricks|smooth_stone
+   floor stone_bricks  ceiling prismarine  NW(12/21 run3,prismarine_bricks) Eo(3/21 run6) SW(12/21 run3,smooth_stone) WW(12/21 run3,stone_bricks)
+   N[0f |shell sandstone_wall:1] E[0f] S[28f smooth_stone:28 |shell create:framed_glass_pane:56,stone_brick_slab:21] W[28f smooth_stone:28 |shell create:framed_glass_pane:56,stone_brick_slab:21]
+   above[0f] below[0f]
+
+E y86 walk87 i-17k41 x-136..-128 z328..336 key=stone_bricks|prismarine|dark_prismarine
+   floor stone_bricks  ceiling prismarine  NW(11/21 run0,dark_prismarine) Eo(3/21 run6) SW(12/21 run3) Wo(3/21 run6)
+   N[0f |shell sandstone_wall:19] E[0f] S[16f sandstone:14,heavy_weighted_pressure_plate:1 |shell create:dark_oak_window:32,dark_oak_fence:31] W[0f]
+   above[0f] below[7f prismarine_bricks:7]
+
+E y86 walk87 i-16k41 x-128..-120 z328..336 key=stone_bricks|smooth_stone|smooth_stone
+   floor stone_bricks  ceiling smooth_stone  No(6/21 run3) Eo(3/21 run6) SW(21/21 run0,smooth_stone) Wo(3/21 run6)
+   N[0f |shell create:andesite_bars:14,sandstone_wall:7] E[0f |shell stone_brick_wall:2] S[0f |shell dark_oak_fence:14] W[0f]
+   above[0f |shell sandstone_slab:7,create:track:7] below[16f prismarine_bricks:14,chiseled_sandstone:2 |shell sandstone_wall:12,prismarine_wall:3]
+
+E y86 walk87 i-14k41 x-112..-104 z328..336 key=stone_bricks|smooth_stone|smooth_stone|polished_diorite
+   floor stone_bricks  ceiling smooth_stone  No(4/21 run3) EW(9/21 run0,smooth_stone) SW(12/21 run3,polished_diorite) Wo(3/21 run6)
+   N[7f oak_leaves:7 |shell create:andesite_bars:14] E[7f oak_leaves:7] S[0f] W[0f |shell stone_brick_wall:2]
+   above[14f smooth_stone:14 |shell stone_brick_stairs:14,create:track:7] below[0f]
+
+E y86 walk87 i-15k42 x-120..-112 z336..344 key=stone_bricks|smooth_stone|polished_diorite
+   floor stone_bricks  ceiling smooth_stone  NW(21/21 run0,polished_diorite) Eo(0/21 run7) SW(21/21 run0,polished_diorite) WW(21/21 run0,polished_diorite)
+   N[0f |shell stone_brick_wall:2] E[0f] S[0f] W[0f |shell dark_oak_fence:14]
+   above[3f smooth_stone:3 |shell stone_brick_wall:11,stone_brick_stairs:5] below[0f |shell stone_brick_wall:2]
+
+E y86 walk87 i-14k42 x-112..-104 z336..344 key=stone_bricks|smooth_stone|polished_diorite
+   floor stone_bricks  ceiling smooth_stone  NW(12/21 run3,polished_diorite) Eo(0/21 run7) So(0/21 run7) Wo(0/21 run7)
+   N[0f] E[0f] S[0f] W[0f]
+   above[6f smooth_stone:6 |shell stone_brick_stairs:10,create:track:4] below[0f]
+
+E y86 walk87 i-13k42 x-104..-96 z336..344 key=stone_bricks|smooth_stone|polished_diorite
+   floor stone_bricks  ceiling smooth_stone  NW(21/21 run0,polished_diorite) EW(21/21 run0,polished_diorite) So(0/21 run7) Wo(0/21 run7)
+   N[7f oak_leaves:7] E[0f] S[0f] W[0f]
+   above[6f smooth_stone:6 |shell stone_brick_stairs:10,create:track:4] below[0f]
+
+E y86 walk87 i-24k43 x-192..-184 z344..352 key=deepslate_bricks|deepslate_bricks|deepslate_bricks
+   floor deepslate_bricks  ceiling deepslate_bricks  NW(18/21 run1,deepslate_bricks) EW(21/21 run0,deepslate_bricks) So(0/21 run7) Wo(0/21 run7)
+   N[14f rechiseled:cobbled_deepslate_pillar_connecting:14 |shell create:andesite_bars:14,deepslate_brick_stairs:4] E[14f rechiseled:cobbled_deepslate_pillar_connecting:14 |shell deepslate_brick_stairs:6] S[0f] W[62f rechiseled:cobblestone_brick_paving:28,rechiseled:stone_small_bricks:21 |shell stone_brick_wall:23,stone_brick_stairs:9]
+   above[0f] below[0f]
+
+E y86 walk87 i-14k43 x-112..-104 z344..352 key=stone_bricks|smooth_stone|polished_diorite
+   floor stone_bricks  ceiling smooth_stone  No(0/21 run7) Eo(0/21 run7) SW(12/21 run3,polished_diorite) WW(21/21 run0,polished_diorite)
+   N[0f] E[0f] S[0f] W[0f]
+   above[14f grass_block:7,sweet_berry_bush:7 |shell create:track:7,stone_brick_wall:7] below[0f]
+
+E y86 walk87 i-13k43 x-104..-96 z344..352 key=stone_bricks|smooth_stone|polished_diorite
+   floor stone_bricks  ceiling smooth_stone  No(0/21 run7) EW(21/21 run0,polished_diorite) SW(21/21 run0,polished_diorite) Wo(0/21 run7)
+   N[0f] E[0f] S[0f] W[0f]
+   above[10f grass_block:7,sweet_berry_bush:3 |shell create:track:7,stone_brick_wall:7] below[0f]
+
+E y86 walk87 i-24k44 x-192..-184 z352..360 key=deepslate_bricks|deepslate_bricks|deepslate_bricks
+   floor deepslate_bricks  ceiling deepslate_bricks  No(0/21 run7) EW(21/21 run0,deepslate_bricks) So(0/21 run7) Wo(0/21 run7)
+   N[0f] E[14f rechiseled:cobbled_deepslate_pillar_connecting:14 |shell deepslate_brick_stairs:6] S[0f] W[62f rechiseled:cobblestone_brick_paving:35,rechiseled:stone_small_bricks:14 |shell stone_brick_wall:23,stone_brick_stairs:10]
+   above[0f] below[0f]
+
+E y86 walk87 i-24k45 x-192..-184 z360..368 key=rechiseled:stone_path_connecting|rechiseled:stone_path_connecting|deepslate_bricks|rechiseled:cobblestone_brick_paving
+   floor stone_path_connecting  ceiling stone_path_connecting  No(0/21 run7) EW(15/21 run2,deepslate_bricks) SW(18/21 run1,cobblestone_brick_paving) Wo(0/21 run7)
+   N[0f] E[7f rechiseled:cobbled_deepslate_pillar_connecting:7 |shell create:andesite_bars:7,deepslate_brick_stairs:7] S[20f rechiseled:stone_small_bricks:7,rechiseled:stone_tiles:7 |shell stone_brick_wall:23,stone_brick_stairs:9] W[62f rechiseled:cobblestone_brick_paving:28,rechiseled:stone_small_bricks:21 |shell stone_brick_wall:23,stone_brick_stairs:9]
+   above[0f] below[0f]
+
+E y94 walk95 i-15k33 x-120..-112 z264..272 key=white_concrete|rechiseled:stone_path_connecting|white_concrete
+   floor white_concrete  ceiling stone_path_connecting  No(0/21 run7) Eo(0/21 run7) SW(21/21 run0,white_concrete) Wo(0/21 run7)
+   N[20f white_concrete:20 |shell create:framed_glass_pane:28] E[0f] S[0f] W[29f gray_concrete:19,white_concrete:10 |shell create:framed_glass_pane:10]
+   above[0f] below[0f]
+
+E y94 walk95 i-14k33 x-112..-104 z264..272 key=white_concrete|rechiseled:stone_path_connecting|white_concrete
+   floor white_concrete  ceiling stone_path_connecting  No(0/21 run7) Eo(0/21 run7) SW(21/21 run0,white_concrete) Wo(0/21 run7)
+   N[20f white_concrete:20 |shell create:framed_glass_pane:28] E[48f smooth_stone:24,white_concrete:12 |shell create:metal_girder:7,createdeco:andesite_catwalk_stairs:4] S[0f] W[0f]
+   above[0f] below[0f]
+
+E y94 walk95 i-15k36 x-120..-112 z288..296 key=rechiseled:stone_crushed_connecting|rechiseled:stone_crushed_connecting|rechiseled:stone_small_bricks
+   floor stone_crushed_connecting  ceiling stone_crushed_connecting  NW(21/21 run0,stone_small_bricks) Eo(0/21 run7) So(0/21 run7) WW(21/21 run0,stone_small_bricks)
+   N[8f chiseled_stone_bricks:8 |shell stone_brick_stairs:20,oak_trapdoor:17] E[0f] S[0f] W[9f chiseled_stone_bricks:8,snow:1 |shell stone_brick_stairs:20,oak_trapdoor:17]
+   above[0f] below[0f]
+
+E y94 walk95 i-14k36 x-112..-104 z288..296 key=rechiseled:stone_crushed_connecting|rechiseled:stone_crushed_connecting|rechiseled:stone_small_bricks
+   floor stone_crushed_connecting  ceiling stone_crushed_connecting  NW(21/21 run0,stone_small_bricks) Eo(0/21 run7) So(0/21 run7) Wo(0/21 run7)
+   N[8f chiseled_stone_bricks:8 |shell stone_brick_stairs:20,oak_trapdoor:17] E[0f] S[0f] W[0f]
+   above[0f] below[0f]
+
+E y94 walk95 i-13k36 x-104..-96 z288..296 key=rechiseled:stone_crushed_connecting|rechiseled:stone_crushed_connecting|rechiseled:stone_small_bricks
+   floor stone_crushed_connecting  ceiling stone_crushed_connecting  NW(21/21 run0,stone_small_bricks) EW(21/21 run0,stone_small_bricks) So(0/21 run7) Wo(0/21 run7)
+   N[8f chiseled_stone_bricks:8 |shell stone_brick_stairs:20,oak_trapdoor:17] E[8f chiseled_stone_bricks:8 |shell stone_brick_stairs:20,oak_trapdoor:17] S[1f heavy_weighted_pressure_plate:1] W[0f]
+   above[0f] below[0f]
+
+E y94 walk95 i-15k37 x-120..-112 z296..304 key=rechiseled:stone_crushed_connecting|rechiseled:stone_crushed_connecting|rechiseled:stone_small_bricks
+   floor stone_crushed_connecting  ceiling stone_crushed_connecting  No(0/21 run7) Eo(0/21 run7) SW(21/21 run0,stone_small_bricks) WW(21/21 run0,stone_small_bricks)
+   N[0f] E[0f] S[8f chiseled_stone_bricks:8 |shell stone_brick_stairs:20,oak_trapdoor:17] W[9f chiseled_stone_bricks:8,snow:1 |shell stone_brick_stairs:20,oak_trapdoor:17]
+   above[0f] below[0f]
+
+E y94 walk95 i-14k37 x-112..-104 z296..304 key=rechiseled:stone_crushed_connecting|rechiseled:stone_crushed_connecting|rechiseled:stone_small_bricks
+   floor stone_crushed_connecting  ceiling stone_crushed_connecting  No(0/21 run7) Eo(0/21 run7) SW(21/21 run0,stone_small_bricks) Wo(0/21 run7)
+   N[0f] E[1f heavy_weighted_pressure_plate:1] S[8f chiseled_stone_bricks:8 |shell stone_brick_stairs:20,oak_trapdoor:17] W[0f]
+   above[0f] below[0f]
+
+E y94 walk95 i-18k39 x-144..-136 z312..320 key=prismarine|prismarine|prismarine_bricks
+   floor prismarine  ceiling prismarine  NW(11/21 run0,prismarine_bricks) Eo(3/21 run4) So(0/21 run7) WW(21/21 run0,prismarine_bricks)
+   N[7f end_stone:5,chiseled_sandstone:2 |shell create:andesite_bars:7,create:track:7] E[0f] S[0f] W[0f |shell sandstone_slab:7]
+   above[0f] below[0f]
+
+E y94 walk95 i-17k39 x-136..-128 z312..320 key=prismarine|prismarine|prismarine_bricks
+   floor prismarine  ceiling prismarine  NW(11/21 run0,prismarine_bricks) EW(21/21 run0,prismarine_bricks) So(0/21 run7) Wo(3/21 run4)
+   N[7f end_stone:5,chiseled_sandstone:2 |shell create:andesite_bars:8,create:track:7] E[0f |shell sandstone_slab:7,stone_brick_wall:6] S[0f] W[0f]
+   above[0f] below[0f]
+
+E y94 walk95 i-18k40 x-144..-136 z320..328 key=prismarine|prismarine|prismarine_bricks
+   floor prismarine  ceiling prismarine  No(0/21 run7) Eo(0/21 run7) So(0/21 run7) WW(21/21 run0,prismarine_bricks)
+   N[0f] E[0f] S[0f] W[0f |shell sandstone_slab:7]
+   above[0f] below[0f |shell sandstone_wall:1]
+
+E y94 walk95 i-17k40 x-136..-128 z320..328 key=prismarine|prismarine|prismarine_bricks
+   floor prismarine  ceiling prismarine  No(0/21 run7) EW(21/21 run0,prismarine_bricks) So(0/21 run7) Wo(0/21 run7)
+   N[0f] E[0f |shell sandstone_slab:7,create:track:7] S[0f] W[0f]
+   above[0f] below[0f |shell sandstone_wall:19]
+
+E y94 walk95 i-18k41 x-144..-136 z328..336 key=prismarine|prismarine|prismarine_bricks
+   floor prismarine  ceiling prismarine  No(0/21 run7) Eo(0/21 run7) So(0/21 run7) WW(21/21 run0,prismarine_bricks)
+   N[0f] E[0f] S[0f |shell create:ornate_iron_window_pane:70,create:andesite_bars:16] W[0f |shell sandstone_slab:7]
+   above[0f] below[0f]
+
+E y94 walk95 i-17k41 x-136..-128 z328..336 key=prismarine|prismarine|prismarine_bricks
+   floor prismarine  ceiling prismarine  No(0/21 run7) EW(21/21 run0,prismarine_bricks) SW(12/21 run3,prismarine_bricks) Wo(0/21 run7)
+   N[0f] E[0f |shell sandstone_slab:7,create:track:7] S[16f sandstone:14,heavy_weighted_pressure_plate:1 |shell create:dark_oak_window:32,dark_oak_fence:31] W[0f]
+   above[0f] below[0f]
+
+E y94 walk95 i-24k43 x-192..-184 z344..352 key=deepslate_bricks|deepslate_bricks|deepslate_bricks
+   floor deepslate_bricks  ceiling deepslate_bricks  NW(18/21 run1,deepslate_bricks) EW(21/21 run0,deepslate_bricks) So(0/21 run7) Wo(0/21 run7)
+   N[48f vine:34,rechiseled:cobbled_deepslate_pillar_connecting:14 |shell create:andesite_bars:14,mossy_cobblestone_wall:7] E[14f rechiseled:cobbled_deepslate_pillar_connecting:14 |shell deepslate_brick_stairs:5] S[0f] W[62f rechiseled:cobblestone_brick_paving:28,rechiseled:stone_small_bricks:21 |shell stone_brick_wall:23,stone_brick_stairs:9]
+   above[0f] below[0f]
+
+E y94 walk95 i-24k44 x-192..-184 z352..360 key=deepslate_bricks|deepslate_bricks|deepslate_bricks
+   floor deepslate_bricks  ceiling deepslate_bricks  No(0/21 run7) EW(21/21 run0,deepslate_bricks) So(0/21 run7) Wo(0/21 run7)
+   N[0f] E[14f rechiseled:cobbled_deepslate_pillar_connecting:14 |shell deepslate_brick_stairs:5,createdeco:andesite_catwalk:1] S[0f] W[62f rechiseled:cobblestone_brick_paving:35,rechiseled:stone_small_bricks:14 |shell stone_brick_wall:23,stone_brick_stairs:10]
+   above[0f] below[0f]
+
+E y94 walk95 i-24k45 x-192..-184 z360..368 key=rechiseled:stone_path_connecting|rechiseled:stone_path_connecting|deepslate_bricks|rechiseled:cobblestone_brick_paving
+   floor stone_path_connecting  ceiling stone_path_connecting  No(0/21 run7) EW(15/21 run2,deepslate_bricks) SW(18/21 run1,cobblestone_brick_paving) Wo(0/21 run7)
+   N[0f] E[7f rechiseled:cobbled_deepslate_pillar_connecting:7 |shell create:andesite_bars:7,deepslate_brick_stairs:6] S[20f rechiseled:stone_small_bricks:7,rechiseled:stone_tiles:7 |shell stone_brick_wall:23,stone_brick_stairs:9] W[62f rechiseled:cobblestone_brick_paving:28,rechiseled:stone_small_bricks:21 |shell stone_brick_wall:23,stone_brick_stairs:9]
+   above[0f] below[0f]
+
+E y102 walk103 i-15k33 x-120..-112 z264..272 key=rechiseled:stone_path_connecting|white_concrete|gray_concrete
+   floor stone_path_connecting  ceiling white_concrete  No(0/21 run7) Eo(0/21 run7) SW(21/21 run0,gray_concrete) Wo(0/21 run7)
+   N[13f gray_concrete:13 |shell create:framed_glass_pane:14] E[0f] S[21f car:asphalt_slope_flat_lower:9,car:asphalt:6 |shell car:guard_rail:24,car:asphalt_slab:3] W[29f gray_concrete:29 |shell create:framed_glass_pane:10]
+   above[0f] below[0f]
+
+E y102 walk103 i-14k33 x-112..-104 z264..272 key=rechiseled:stone_path_connecting|white_concrete|gray_concrete
+   floor stone_path_connecting  ceiling white_concrete  No(0/21 run7) Eo(0/21 run7) SW(21/21 run0,gray_concrete) Wo(0/21 run7)
+   N[13f gray_concrete:13 |shell create:framed_glass_pane:14] E[48f gray_concrete:24,smooth_stone:24 |shell create:metal_girder:7,createdeco:andesite_catwalk_stairs:4] S[0f |shell car:guard_rail:2] W[0f]
+   above[0f |shell createdeco:andesite_catwalk_railing:1] below[0f]
+
+E y102 walk103 i-15k36 x-120..-112 z288..296 key=rechiseled:stone_crushed_connecting|rechiseled:stone_crushed_connecting|rechiseled:stone_small_bricks
+   floor stone_crushed_connecting  ceiling stone_crushed_connecting  NW(21/21 run0,stone_small_bricks) Eo(0/21 run7) So(0/21 run7) WW(21/21 run0,stone_small_bricks)
+   N[15f chiseled_stone_bricks:8,rechiseled:cobblestone_pillar_connecting:7 |shell stone_brick_stairs:26,oak_trapdoor:17] E[0f] S[0f] W[8f chiseled_stone_bricks:8 |shell stone_brick_stairs:20,oak_trapdoor:17]
+   above[0f] below[0f]
+
+E y102 walk103 i-14k36 x-112..-104 z288..296 key=rechiseled:stone_crushed_connecting|rechiseled:stone_crushed_connecting|rechiseled:stone_small_bricks
+   floor stone_crushed_connecting  ceiling stone_crushed_connecting  NW(21/21 run0,stone_small_bricks) Eo(0/21 run7) So(0/21 run7) Wo(0/21 run7)
+   N[15f chiseled_stone_bricks:8,rechiseled:cobblestone_pillar_connecting:7 |shell stone_brick_stairs:25,oak_trapdoor:17] E[0f] S[0f] W[0f]
+   above[0f] below[0f]
+
+E y102 walk103 i-13k36 x-104..-96 z288..296 key=rechiseled:stone_crushed_connecting|rechiseled:stone_crushed_connecting|rechiseled:stone_small_bricks
+   floor stone_crushed_connecting  ceiling stone_crushed_connecting  NW(21/21 run0,stone_small_bricks) EW(21/21 run0,stone_small_bricks) So(0/21 run7) Wo(0/21 run7)
+   N[10f chiseled_stone_bricks:8,car:sign_post:1 |shell stone_brick_stairs:20,oak_trapdoor:17] E[8f chiseled_stone_bricks:8 |shell stone_brick_stairs:20,oak_trapdoor:17] S[1f heavy_weighted_pressure_plate:1] W[0f]
+   above[0f] below[0f]
+
+E y102 walk103 i-15k37 x-120..-112 z296..304 key=rechiseled:stone_crushed_connecting|rechiseled:stone_crushed_connecting|rechiseled:stone_small_bricks
+   floor stone_crushed_connecting  ceiling stone_crushed_connecting  No(0/21 run7) Eo(0/21 run7) SW(21/21 run0,stone_small_bricks) WW(21/21 run0,stone_small_bricks)
+   N[0f] E[0f] S[8f chiseled_stone_bricks:8 |shell stone_brick_stairs:56,stone_brick_wall:34] W[15f chiseled_stone_bricks:8,rechiseled:cobblestone_pillar_connecting:7 |shell stone_brick_stairs:25,oak_trapdoor:17]
+   above[0f] below[0f]
+
+E y102 walk103 i-14k37 x-112..-104 z296..304 key=rechiseled:stone_crushed_connecting|rechiseled:stone_crushed_connecting|rechiseled:stone_small_bricks
+   floor stone_crushed_connecting  ceiling stone_crushed_connecting  No(0/21 run7) Eo(0/21 run7) SW(21/21 run0,stone_small_bricks) Wo(0/21 run7)
+   N[0f] E[1f heavy_weighted_pressure_plate:1] S[8f chiseled_stone_bricks:8 |shell stone_brick_stairs:20,oak_trapdoor:17] W[0f]
+   above[0f] below[0f]
+
+E y102 walk103 i-18k39 x-144..-136 z312..320 key=prismarine|prismarine|prismarine_bricks
+   floor prismarine  ceiling prismarine  No(2/21 run5) Eo(0/21 run7) So(0/21 run7) WW(21/21 run0,prismarine_bricks)
+   N[7f biomesoplenty:orange_maple_leaves:7 |shell create:framed_glass_pane:69,createdeco:industrial_iron_window:13] E[0f] S[0f] W[0f |shell sandstone_slab:7]
+   above[98f cobblestone:42,obsidian:30 |shell create:framed_glass:14,cobblestone_wall:7] below[0f]
+
+E y102 walk103 i-17k39 x-136..-128 z312..320 key=prismarine|prismarine|prismarine_bricks
+   floor prismarine  ceiling prismarine  NW(21/21 run0,prismarine_bricks) EW(21/21 run0,prismarine_bricks) So(0/21 run7) Wo(0/21 run7)
+   N[0f |shell create:framed_glass_pane:21,car:guard_rail:7] E[0f |shell sandstone_slab:7,car:guard_rail:7] S[0f] W[0f]
+   above[12f cobblestone:12 |shell create:framed_glass:14,cobblestone_wall:9] below[0f]
+
+E y102 walk103 i-18k40 x-144..-136 z320..328 key=prismarine|prismarine|prismarine_bricks
+   floor prismarine  ceiling prismarine  No(0/21 run7) Eo(0/21 run7) So(0/21 run7) WW(21/21 run0,prismarine_bricks)
+   N[0f] E[0f] S[0f] W[0f |shell sandstone_slab:7]
+   above[147f obsidian:56,cobblestone:49] below[0f]
+
+E y102 walk103 i-17k40 x-136..-128 z320..328 key=prismarine|prismarine|prismarine_bricks
+   floor prismarine  ceiling prismarine  No(0/21 run7) EW(21/21 run0,prismarine_bricks) So(0/21 run7) Wo(0/21 run7)
+   N[0f] E[0f |shell sandstone_slab:55,car:guard_rail:7] S[0f] W[0f]
+   above[14f cobblestone:14 |shell create:framed_glass:14,cobblestone_wall:7] below[0f]
+
+E y102 walk103 i-15k40 x-120..-112 z320..328 key=rechiseled:stone_path_connecting|sandstone
+   floor stone_path_connecting  ceiling sandstone  No(1/21 run6) Eo(0/21 run7) So(0/21 run7) Wo(0/21 run7)
+   N[0f |shell createdeco:andesite_catwalk_railing:5,stone_brick_wall:2] E[0f] S[0f] W[0f |shell sandstone_slab:55,car:guard_rail:7]
+   above[2f chiseled_sandstone:1,lectern:1 |shell sandstone_stairs:34,sandstone_wall:1] below[7f smooth_stone:7 |shell stone_brick_wall:8,stone_brick_stairs:7]
+
+E y102 walk103 i-14k40 x-112..-104 z320..328 key=rechiseled:stone_path_connecting|sandstone
+   floor stone_path_connecting  ceiling sandstone  No(2/21 run5) Eo(0/21 run7) So(0/21 run7) Wo(0/21 run7)
+   N[0f |shell createdeco:andesite_catwalk_railing:13] E[0f |shell car:guard_rail:7] S[0f] W[0f]
+   above[0f |shell sandstone_stairs:24,sandstone_wall:2] below[14f smooth_stone:14 |shell stone_brick_stairs:14,create:track:7]
+
+E y102 walk103 i-18k41 x-144..-136 z328..336 key=prismarine|prismarine|prismarine_bricks
+   floor prismarine  ceiling prismarine  No(0/21 run7) Eo(0/21 run7) So(6/21 run5) WW(21/21 run0,prismarine_bricks)
+   N[0f] E[0f] S[0f |shell sandstone_wall:48,sandstone_slab:19] W[0f |shell sandstone_slab:7]
+   above[109f cobblestone:49,obsidian:30] below[0f]
+
+E y102 walk103 i-17k41 x-136..-128 z328..336 key=prismarine|prismarine|prismarine_bricks
+   floor prismarine  ceiling prismarine  No(0/21 run7) EW(21/21 run0,prismarine_bricks) SW(12/21 run3,prismarine_bricks) Wo(0/21 run7)
+   N[0f] E[0f |shell sandstone_slab:55,car:guard_rail:7] S[16f sandstone:14,heavy_weighted_pressure_plate:1 |shell create:dark_oak_window:32,dark_oak_fence:31] W[0f]
+   above[14f cobblestone:14 |shell create:framed_glass:14,cobblestone_wall:7] below[0f]
+
+E y102 walk103 i-15k41 x-120..-112 z328..336 key=rechiseled:stone_path_connecting|sandstone
+   floor stone_path_connecting  ceiling sandstone  No(0/21 run7) Eo(0/21 run7) So(0/21 run7) Wo(0/21 run7)
+   N[0f] E[0f] S[0f] W[0f |shell sandstone_slab:55,car:guard_rail:7]
+   above[28f dark_oak_planks:18,sandstone:10 |shell sandstone_stairs:30,dark_oak_fence:20] below[7f smooth_stone:7 |shell stone_brick_stairs:7,stone_brick_wall:7]
+
+E y102 walk103 i-14k41 x-112..-104 z328..336 key=rechiseled:stone_path_connecting|sandstone
+   floor stone_path_connecting  ceiling sandstone  No(0/21 run7) Eo(0/21 run7) So(0/21 run7) Wo(0/21 run7)
+   N[0f] E[0f |shell car:guard_rail:7] S[0f] W[0f]
+   above[0f |shell sandstone_stairs:16,sandstone_wall:1] below[14f smooth_stone:14 |shell stone_brick_stairs:14,create:track:7]
+
+E y102 walk103 i-15k42 x-120..-112 z336..344 key=rechiseled:stone_path_connecting|sandstone
+   floor stone_path_connecting  ceiling sandstone  No(0/21 run7) Eo(0/21 run7) So(7/21 run0) Wo(0/21 run7)
+   N[0f] E[0f] S[53f sandstone:49,snow:4] W[14f rechiseled:cobblestone_pillar_connecting:14 |shell dark_oak_fence:14,stone_brick_stairs:6]
+   above[2f chiseled_sandstone:1,lectern:1 |shell sandstone_stairs:34,sandstone_wall:1] below[3f smooth_stone:3 |shell stone_brick_wall:11,stone_brick_stairs:5]
+
+E y102 walk103 i-14k42 x-112..-104 z336..344 key=rechiseled:stone_path_connecting|sandstone
+   floor stone_path_connecting  ceiling sandstone  No(0/21 run7) Eo(0/21 run7) So(7/21 run0) Wo(0/21 run7)
+   N[0f] E[0f |shell car:guard_rail:7] S[53f sandstone:49,snow:4] W[0f]
+   above[0f |shell sandstone_stairs:27,sandstone_wall:2] below[6f smooth_stone:6 |shell stone_brick_stairs:10,create:track:4]
+
+E y102 walk103 i-24k43 x-192..-184 z344..352 key=deepslate_bricks|deepslate_bricks|deepslate_bricks
+   floor deepslate_bricks  ceiling deepslate_bricks  NW(18/21 run1,deepslate_bricks) EW(21/21 run0,deepslate_bricks) So(0/21 run7) Wo(0/21 run7)
+   N[15f rechiseled:cobbled_deepslate_pillar_connecting:14,trials:chiseled_tuff_bricks:1 |shell create:andesite_bars:13,deepslate_brick_stairs:4] E[14f rechiseled:cobbled_deepslate_pillar_connecting:14 |shell deepslate_brick_stairs:5] S[0f] W[62f rechiseled:cobblestone_brick_paving:28,rechiseled:stone_small_bricks:21 |shell stone_brick_wall:23,stone_brick_stairs:9]
+   above[0f] below[0f]
+
+E y102 walk103 i-24k44 x-192..-184 z352..360 key=deepslate_bricks|deepslate_bricks|deepslate_bricks
+   floor deepslate_bricks  ceiling deepslate_bricks  No(0/21 run7) EW(21/21 run0,deepslate_bricks) So(0/21 run7) Wo(0/21 run7)
+   N[0f] E[14f rechiseled:cobbled_deepslate_pillar_connecting:14 |shell deepslate_brick_stairs:5] S[0f] W[62f rechiseled:cobblestone_brick_paving:35,rechiseled:stone_small_bricks:14 |shell stone_brick_wall:23,stone_brick_stairs:10]
+   above[0f] below[0f]
+
+E y102 walk103 i-11k44 x-88..-80 z352..360 key=architects_palette:plating_block|architects_palette:sheet_metal_block|rechiseled:cobblestone_brick_paving
+   floor plating_block  ceiling sheet_metal_block  No(0/21 run7) EW(18/21 run1,cobblestone_brick_paving) So(0/21 run7) Wo(0/21 run7)
+   N[0f |shell oak_fence:1] E[20f rechiseled:stone_tiles:7,rechiseled:stone_small_bricks:7 |shell stone_brick_wall:23,stone_brick_stairs:10] S[0f |shell oak_fence:1] W[20f chiseled_stone_bricks:7,create:industrial_iron_block:7]
+   above[22f architects_palette:sheet_metal_block:12,oak_leaves:6 |shell sandstone_stairs:14,sandstone_wall:10] below[183f lava:120,polished_andesite:63 |shell create:industrial_iron_window:7]
+
+E y102 walk103 i-24k45 x-192..-184 z360..368 key=rechiseled:stone_path_connecting|rechiseled:stone_path_connecting|deepslate_bricks|rechiseled:cobblestone_brick_paving
+   floor stone_path_connecting  ceiling stone_path_connecting  No(0/21 run7) EW(15/21 run2,deepslate_bricks) SW(18/21 run1,cobblestone_brick_paving) Wo(0/21 run7)
+   N[0f] E[7f rechiseled:cobbled_deepslate_pillar_connecting:7 |shell createdeco:andesite_catwalk_railing:8,deepslate_brick_stairs:6] S[20f rechiseled:stone_small_bricks:7,rechiseled:stone_tiles:7 |shell stone_brick_wall:23,stone_brick_stairs:9] W[62f rechiseled:cobblestone_brick_paving:28,rechiseled:stone_small_bricks:21 |shell stone_brick_wall:23,stone_brick_stairs:9]
+   above[0f] below[0f]
+
+E y110 walk111 i-15k33 x-120..-112 z264..272 key=white_concrete|white_concrete|white_concrete
+   floor white_concrete  ceiling white_concrete  No(0/21 run7) Eo(0/21 run7) SW(21/21 run0,white_concrete) Wo(0/21 run7)
+   N[20f white_concrete:20 |shell create:framed_glass_pane:28] E[0f |shell createdeco:andesite_catwalk_railing:1] S[0f |shell create:andesite_bars:7] W[29f gray_concrete:19,white_concrete:10 |shell create:framed_glass_pane:10]
+   above[0f] below[0f]
+
+E y110 walk111 i-15k36 x-120..-112 z288..296 key=rechiseled:stone_crushed_connecting|rechiseled:stone_crushed_connecting|rechiseled:stone_small_bricks
+   floor stone_crushed_connecting  ceiling stone_crushed_connecting  NW(21/21 run0,stone_small_bricks) Eo(0/21 run7) So(0/21 run7) WW(12/21 run3,stone_small_bricks)
+   N[12f chiseled_stone_bricks:8,everycomp:af/quark/blossom_bench:4 |shell stone_brick_stairs:20,oak_trapdoor:17] E[0f] S[0f] W[6f chiseled_stone_bricks:6 |shell stone_brick_stairs:16,oak_trapdoor:13]
+   above[0f] below[0f]
+
+E y110 walk111 i-14k36 x-112..-104 z288..296 key=rechiseled:stone_crushed_connecting|rechiseled:stone_crushed_connecting|rechiseled:stone_small_bricks
+   floor stone_crushed_connecting  ceiling stone_crushed_connecting  NW(21/21 run0,stone_small_bricks) Eo(0/21 run7) So(0/21 run7) Wo(0/21 run7)
+   N[15f chiseled_stone_bricks:8,supplementaries:rope_buntings:3 |shell stone_brick_stairs:20,oak_trapdoor:17] E[0f] S[0f] W[0f]
+   above[0f] below[0f]
+
+E y110 walk111 i-13k36 x-104..-96 z288..296 key=rechiseled:stone_crushed_connecting|rechiseled:stone_crushed_connecting|rechiseled:stone_small_bricks
+   floor stone_crushed_connecting  ceiling stone_crushed_connecting  NW(21/21 run0,stone_small_bricks) EW(21/21 run0,stone_small_bricks) So(0/21 run7) Wo(0/21 run7)
+   N[88f biomesoplenty:maple_log:35,biomesoplenty:maple_planks:34 |shell stone_brick_stairs:25,oak_trapdoor:17] E[36f architects_palette:sheet_metal_block:28,chiseled_stone_bricks:8 |shell create:framed_glass:21,stone_brick_stairs:20] S[1f heavy_weighted_pressure_plate:1] W[0f]
+   above[0f] below[0f]
+
+E y110 walk111 i-15k37 x-120..-112 z296..304 key=rechiseled:stone_crushed_connecting|rechiseled:stone_crushed_connecting|rechiseled:stone_small_bricks
+   floor stone_crushed_connecting  ceiling stone_crushed_connecting  No(0/21 run7) Eo(0/21 run7) SW(12/21 run3,stone_small_bricks) WW(21/21 run0,stone_small_bricks)
+   N[0f] E[0f] S[17f oak_leaves:7,chiseled_stone_bricks:6 |shell stone_brick_stairs:16,sandstone_stairs:14] W[8f chiseled_stone_bricks:8 |shell stone_brick_stairs:26,oak_trapdoor:17]
+   above[0f] below[0f]
+
+E y110 walk111 i-14k37 x-112..-104 z296..304 key=rechiseled:stone_crushed_connecting|rechiseled:stone_crushed_connecting|rechiseled:stone_small_bricks
+   floor stone_crushed_connecting  ceiling stone_crushed_connecting  No(0/21 run7) Eo(0/21 run7) SW(12/21 run3,stone_small_bricks) Wo(0/21 run7)
+   N[0f] E[1f heavy_weighted_pressure_plate:1] S[11f chiseled_stone_bricks:6,chiseled_sandstone:3 |shell sandstone_wall:18,stone_brick_stairs:16] W[0f]
+   above[0f] below[0f]
+
+E y110 walk111 i-24k43 x-192..-184 z344..352 key=deepslate_bricks|deepslate_bricks|deepslate_bricks
+   floor deepslate_bricks  ceiling deepslate_bricks  NW(18/21 run1,deepslate_bricks) Eo(0/21 run7) So(0/21 run7) Wo(0/21 run7)
+   N[14f rechiseled:cobbled_deepslate_pillar_connecting:14 |shell create:andesite_bars:14,deepslate_brick_stairs:4] E[0f] S[0f] W[62f rechiseled:cobblestone_brick_paving:28,rechiseled:stone_small_bricks:21 |shell stone_brick_wall:23,stone_brick_stairs:9]
+   above[0f] below[0f]
+
+E y110 walk111 i-23k43 x-184..-176 z344..352 key=deepslate_bricks|deepslate_bricks|deepslate_bricks
+   floor deepslate_bricks  ceiling deepslate_bricks  NW(21/21 run0,deepslate_bricks) EW(21/21 run0,deepslate_bricks) So(0/21 run7) Wo(0/21 run7)
+   N[37f rechiseled:cobbled_deepslate_pillar_connecting:35,stone_pressure_plate:2 |shell create:andesite_bars:10,deepslate_brick_stairs:3] E[14f rechiseled:cobbled_deepslate_pillar_connecting:14 |shell deepslate_brick_stairs:5] S[0f] W[0f]
+   above[0f] below[14f rechiseled:cobbled_deepslate_pillar_connecting:14 |shell deepslate_brick_stairs:5]
+
+E y110 walk111 i-16k43 x-128..-120 z344..352 key=sandstone|sandstone|sandstone
+   floor sandstone  ceiling sandstone  NW(13/21 run0,sandstone) EW(13/21 run0,sandstone) So(6/21 run5) WW(12/21 run3,sandstone)
+   N[18f oak_leaves:10,chiseled_sandstone:8 |shell sandstone_stairs:26,sandstone_wall:20] E[44f water:33,chiseled_sandstone:8 |shell sandstone_stairs:26,sandstone_wall:20] S[0f] W[5f chiseled_sandstone:3,oak_leaves:2 |shell sandstone_wall:21,sandstone_stairs:12]
+   above[3f sandstone:1,chiseled_sandstone:1 |shell sandstone_stairs:2,oak_wall_sign:2] below[4f snow:4]
+
+E y110 walk111 i-24k44 x-192..-184 z352..360 key=deepslate_bricks|deepslate_bricks
+   floor deepslate_bricks  ceiling deepslate_bricks  No(0/21 run7) Eo(0/21 run7) So(0/21 run7) Wo(0/21 run7)
+   N[0f] E[0f] S[0f] W[62f rechiseled:cobblestone_brick_paving:35,rechiseled:stone_small_bricks:14 |shell stone_brick_wall:23,stone_brick_stairs:10]
+   above[0f] below[0f]
+
+E y110 walk111 i-23k44 x-184..-176 z352..360 key=deepslate_bricks|deepslate_bricks|deepslate_bricks
+   floor deepslate_bricks  ceiling deepslate_bricks  No(0/21 run7) EW(21/21 run0,deepslate_bricks) So(0/21 run7) Wo(0/21 run7)
+   N[0f] E[14f rechiseled:cobbled_deepslate_pillar_connecting:14 |shell deepslate_brick_stairs:5] S[0f |shell oak_fence:1] W[0f]
+   above[0f] below[14f rechiseled:cobbled_deepslate_pillar_connecting:14 |shell deepslate_brick_stairs:5]
+
+E y110 walk111 i-16k44 x-128..-120 z352..360 key=sandstone|sandstone|sandstone
+   floor sandstone  ceiling sandstone  No(6/21 run5) EW(13/21 run0,sandstone) So(6/21 run5) WW(13/21 run0,sandstone)
+   N[0f] E[44f water:32,chiseled_sandstone:8 |shell sandstone_stairs:26,sandstone_wall:20] S[0f] W[11f oak_leaves:7,chiseled_sandstone:4 |shell stone_brick_stairs:26,sandstone_wall:23]
+   above[0f |shell oak_wall_sign:1] below[8f snow:8]
+
+E y110 walk111 i-24k45 x-192..-184 z360..368 key=rechiseled:stone_path_connecting|rechiseled:stone_path_connecting|rechiseled:cobblestone_brick_paving
+   floor stone_path_connecting  ceiling stone_path_connecting  No(0/21 run7) Eo(0/21 run7) SW(18/21 run1,cobblestone_brick_paving) Wo(0/21 run7)
+   N[0f] E[0f |shell oak_fence:1] S[20f rechiseled:stone_small_bricks:7,rechiseled:stone_tiles:7 |shell stone_brick_wall:23,stone_brick_stairs:9] W[62f rechiseled:cobblestone_brick_paving:28,rechiseled:stone_small_bricks:21 |shell stone_brick_wall:23,stone_brick_stairs:9]
+   above[0f] below[0f]
+
+E y110 walk111 i-16k45 x-128..-120 z360..368 key=sandstone|sandstone|rechiseled:cobblestone_brick_paving|sandstone
+   floor sandstone  ceiling sandstone  No(6/21 run5) Eo(3/21 run6) SW(18/21 run1,cobblestone_brick_paving) WW(11/21 run2,sandstone)
+   N[0f] E[0f |shell oak_fence:1] S[20f rechiseled:stone_small_bricks:7,rechiseled:stone_tiles:7 |shell stone_brick_wall:23,stone_brick_stairs:10] W[6f oak_leaves:3,chiseled_sandstone:3 |shell stone_brick_wall:10,sandstone_wall:8]
+   above[0f] below[2f snow:2 |shell sandstone_wall:28,prismarine_brick_slab:21]
+
+E y110 walk111 i-14k45 x-112..-104 z360..368 key=sandstone|sandstone|sandstone|rechiseled:cobblestone_brick_paving
+   floor sandstone  ceiling sandstone  NW(13/21 run0,sandstone) Eo(3/21 run6) SW(18/21 run1,cobblestone_brick_paving) Wo(3/21 run6)
+   N[46f water:38,createdeco:brass_facade:4 |shell sandstone_stairs:14,sandstone_wall:12] E[0f |shell oak_fence:1] S[20f rechiseled:stone_small_bricks:7,rechiseled:stone_tiles:7 |shell stone_brick_wall:23,stone_brick_stairs:10] W[0f |shell oak_fence:1]
+   above[0f |shell oak_wall_sign:1] below[16f snow:16 |shell sandstone_wall:28,prismarine_brick_slab:21]
+
+E y110 walk111 i-12k45 x-96..-88 z360..368 key=architects_palette:sheet_metal_block|sandstone|sandstone|rechiseled:cobblestone_brick_paving
+   floor sheet_metal_block  ceiling sandstone  No(6/21 run5) EW(11/21 run2,sandstone) SW(18/21 run1,cobblestone_brick_paving) Wo(3/21 run6)
+   N[12f architects_palette:sheet_metal_block:12] E[6f chiseled_sandstone:3,oak_leaves:3 |shell sandstone_wall:8,sandstone_stairs:7] S[20f rechiseled:stone_small_bricks:7,rechiseled:stone_tiles:7 |shell stone_brick_wall:23,stone_brick_stairs:10] W[0f |shell oak_fence:1]
+   above[0f] below[12f create:industrial_iron_block:7,chiseled_stone_bricks:5 |shell stone_brick_wall:6,stone_brick_slab:3]
+
+E y118 walk119 i-15k33 x-120..-112 z264..272 key=white_concrete|white_concrete|white_concrete
+   floor white_concrete  ceiling white_concrete  No(0/21 run7) Eo(0/21 run7) SW(21/21 run0,white_concrete) Wo(0/21 run7)
+   N[20f white_concrete:20 |shell create:framed_glass_pane:28] E[0f |shell createdeco:andesite_catwalk_railing:1] S[0f] W[29f gray_concrete:19,white_concrete:10 |shell create:framed_glass_pane:10]
+   above[0f] below[0f]
+
+E y118 walk119 i-15k36 x-120..-112 z288..296 key=rechiseled:stone_crushed_connecting|rechiseled:stone_crushed_connecting|rechiseled:stone_small_bricks
+   floor stone_crushed_connecting  ceiling stone_crushed_connecting  NW(21/21 run0,stone_small_bricks) Eo(0/21 run7) So(0/21 run7) WW(12/21 run3,stone_small_bricks)
+   N[15f chiseled_stone_bricks:8,ae2:cable_bus:7 |shell stone_brick_stairs:20,oak_trapdoor:17] E[0f] S[0f] W[6f chiseled_stone_bricks:6 |shell stone_brick_stairs:16,oak_trapdoor:13]
+   above[0f] below[0f]
+
+E y118 walk119 i-14k36 x-112..-104 z288..296 key=rechiseled:stone_crushed_connecting|rechiseled:stone_crushed_connecting|rechiseled:stone_small_bricks
+   floor stone_crushed_connecting  ceiling stone_crushed_connecting  NW(21/21 run0,stone_small_bricks) Eo(0/21 run7) So(0/21 run7) Wo(0/21 run7)
+   N[15f chiseled_stone_bricks:8,ae2:cable_bus:7 |shell stone_brick_stairs:20,oak_trapdoor:17] E[0f] S[0f] W[0f]
+   above[0f] below[0f]
+
+E y118 walk119 i-13k36 x-104..-96 z288..296 key=rechiseled:stone_crushed_connecting|rechiseled:stone_crushed_connecting|rechiseled:stone_small_bricks
+   floor stone_crushed_connecting  ceiling stone_crushed_connecting  NW(21/21 run0,stone_small_bricks) EW(21/21 run0,stone_small_bricks) So(0/21 run7) Wo(0/21 run7)
+   N[60f biomesoplenty:maple_log:37,biomesoplenty:maple_planks:8 |shell stone_brick_stairs:44,oak_trapdoor:17] E[8f chiseled_stone_bricks:8 |shell stone_brick_stairs:20,oak_trapdoor:17] S[1f heavy_weighted_pressure_plate:1] W[0f]
+   above[0f] below[0f]
+
+E y118 walk119 i-15k37 x-120..-112 z296..304 key=rechiseled:stone_crushed_connecting|rechiseled:stone_crushed_connecting|rechiseled:stone_small_bricks
+   floor stone_crushed_connecting  ceiling stone_crushed_connecting  No(0/21 run7) Eo(0/21 run7) SW(21/21 run0,stone_small_bricks) WW(21/21 run0,stone_small_bricks)
+   N[0f] E[0f] S[12f chiseled_stone_bricks:8,chiseled_red_sandstone:4 |shell stone_brick_stairs:20,oak_trapdoor:17] W[10f chiseled_stone_bricks:8,supplementaries:statue:2 |shell stone_brick_stairs:26,oak_trapdoor:17]
+   above[0f] below[0f]
+
+E y118 walk119 i-14k37 x-112..-104 z296..304 key=rechiseled:stone_crushed_connecting|rechiseled:stone_crushed_connecting|rechiseled:stone_small_bricks
+   floor stone_crushed_connecting  ceiling stone_crushed_connecting  No(0/21 run7) Eo(0/21 run7) SW(21/21 run0,stone_small_bricks) Wo(0/21 run7)
+   N[0f] E[1f heavy_weighted_pressure_plate:1] S[12f chiseled_stone_bricks:8,chiseled_red_sandstone:4 |shell stone_brick_stairs:20,oak_trapdoor:17] W[0f]
+   above[0f] below[0f]
+
+E y118 walk119 i-24k43 x-192..-184 z344..352 key=deepslate_bricks|deepslate_bricks|deepslate_bricks
+   floor deepslate_bricks  ceiling deepslate_bricks  NW(18/21 run1,deepslate_bricks) Eo(0/21 run7) So(0/21 run7) Wo(0/21 run7)
+   N[14f rechiseled:cobbled_deepslate_pillar_connecting:14 |shell create:andesite_bars:14,deepslate_brick_stairs:4] E[0f] S[0f] W[62f rechiseled:cobblestone_brick_paving:28,rechiseled:stone_small_bricks:21 |shell stone_brick_wall:23,stone_brick_stairs:9]
+   above[0f] below[0f]
+
+E y118 walk119 i-23k43 x-184..-176 z344..352 key=deepslate_bricks|deepslate_bricks|deepslate_bricks
+   floor deepslate_bricks  ceiling deepslate_bricks  NW(21/21 run0,deepslate_bricks) EW(21/21 run0,deepslate_bricks) So(0/21 run7) Wo(0/21 run7)
+   N[37f rechiseled:cobbled_deepslate_pillar_connecting:35,stone_pressure_plate:2 |shell create:andesite_bars:10,deepslate_brick_stairs:3] E[14f rechiseled:cobbled_deepslate_pillar_connecting:14 |shell deepslate_brick_stairs:5] S[0f] W[0f]
+   above[0f] below[0f]
+
+E y118 walk119 i-24k44 x-192..-184 z352..360 key=deepslate_bricks|deepslate_bricks
+   floor deepslate_bricks  ceiling deepslate_bricks  No(0/21 run7) Eo(0/21 run7) So(0/21 run7) Wo(0/21 run7)
+   N[0f] E[0f] S[0f] W[62f rechiseled:cobblestone_brick_paving:35,rechiseled:stone_small_bricks:14 |shell stone_brick_wall:23,stone_brick_stairs:10]
+   above[0f] below[0f]
+
+E y118 walk119 i-23k44 x-184..-176 z352..360 key=deepslate_bricks|deepslate_bricks|deepslate_bricks
+   floor deepslate_bricks  ceiling deepslate_bricks  No(0/21 run7) EW(21/21 run0,deepslate_bricks) So(0/21 run7) Wo(0/21 run7)
+   N[0f] E[14f rechiseled:cobbled_deepslate_pillar_connecting:14 |shell deepslate_brick_stairs:5] S[0f |shell oak_fence:1] W[0f]
+   above[0f] below[0f]
+
+E y118 walk119 i-24k45 x-192..-184 z360..368 key=rechiseled:stone_path_connecting|rechiseled:stone_path_connecting|rechiseled:cobblestone_brick_paving
+   floor stone_path_connecting  ceiling stone_path_connecting  No(0/21 run7) Eo(0/21 run7) SW(18/21 run1,cobblestone_brick_paving) Wo(0/21 run7)
+   N[0f] E[0f |shell oak_fence:1] S[20f rechiseled:stone_small_bricks:7,rechiseled:stone_tiles:7 |shell stone_brick_wall:23,stone_brick_stairs:9] W[62f rechiseled:cobblestone_brick_paving:28,rechiseled:stone_small_bricks:21 |shell stone_brick_wall:23,stone_brick_stairs:9]
+   above[0f] below[0f]

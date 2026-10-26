@@ -1,0 +1,46 @@
+CAPE HAVEN — the completed plan, on the QC lattice (x%8==0, z%8==0)
+
+  ·  plot      S  street      □  market square      Q  quay
+  capital letter = upper town (floor y71, walk 72)
+  lower case     = lower town (floor y63, walk 64)
+
+          624  632  640  648  656  664  672  680  688  696  704  712  720  728  736  744  752  760
+cz 4024     .    .    .    .    .    .    s    □    □    s    □    □    s    .    .    .    .    .
+cz 4032     .    .    .    .    .    .    s    s    s    s    s    s    s    .    .    .    .    .
+cz 4040     ·    ·    ·    S    ·    ·    s    □    □    s    □    □    s    .    .    .    .    .
+cz 4048     S    S    S    S    S    S    s    s    s    s    s    s    s    S    S    S    .    .
+cz 4056     ·    ·    ·    S    ·    ·    s    □    □    s    □    □    s    □    ·    S    .    .
+cz 4064     S    S    S    S    S    S    s    s    s    s    S    S    S    S    S    S    S    S
+cz 4072     ·    ·    ·    S    ·    ·    s    ·    ·    s    ·    ·    S    ·    ·    S    ·    ·
+cz 4080     .    .    .    .    .    .    s    s    s    s    S    S    S    S    S    S    S    S
+cz 4088     .    .    .    .    .    .    q    q    q    q    ·    ·    S    ·    ·    S    ·    ·
+cz 4096     .    .    .    .    .    .    q    q    q    q    .    .    .    ·    ·    S    ·    ·
+cz 4104     .    .    .    .    .    .    .    .    .    .    .    .    .    ·    ·    S    ·    ·
+cz 4112     .    .    .    .    .    .    .    .    .    .    .    .    .    ·    ·    S    .    .
+
+districts (cell origins, inclusive, step 8; z is Minecraft z):
+  Market Flat     lower y63  cx 672..720  cz 4024..4056    35 cells
+  Quayside        lower y63  cx 672..696  cz 4064..4096    20 cells
+  South Ridge     upper y71  cx 704..744  cz 4064..4088    12 cells
+  Eastgate        upper y71  cx 728..744  cz 4048..4112    27 cells
+  Eastgate Quay   upper y71  cx 752..760  cz 4064..4104    12 cells
+  Westgate        upper y71  cx 624..664  cz 4040..4072    30 cells
+
+stairs — a 5-wide flight cut into the upper terrace at each street crossing:
+  at cell (664, 4048), cut into its E edge, descending y71 -> y63
+  at cell (664, 4064), cut into its E edge, descending y71 -> y63
+  at cell (704, 4064), cut into its W edge, descending y71 -> y63
+  at cell (704, 4080), cut into its W edge, descending y71 -> y63
+  at cell (720, 4064), cut into its N edge, descending y71 -> y63
+  at cell (728, 4048), cut into its W edge, descending y71 -> y63
+
+terrain shaping, per district [blocks cut, blocks filled]:
+  Market Flat     cut   1493   fill     43
+  Quayside        cut   2564   fill   2180
+  South Ridge     cut      0   fill    448
+  Eastgate        cut      0   fill   1677
+  Eastgate Quay   cut      0   fill   1750
+  Westgate        cut    278   fill   2135
+  TOTAL           cut   4335   fill   8233
+
+schematic: 29582 blocks, bounds (624, 51, 4024) .. (767, 75, 4135)

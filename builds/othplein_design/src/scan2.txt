@@ -1,0 +1,180 @@
+j= 15 world y  126   (cols i -26..-10 = x -208..-80, rows k 30..46 = z 240..368)
+           65432109876543210
+  k=  30 z   240  .................
+  k=  31 z   248  .????????????????
+  k=  32 z   256  .????fffffffff?f?
+  k=  33 z   264  .?fffffffffff??f?
+  k=  34 z   272  .?f?ffffffffff?f?
+  k=  35 z   280  .?ffffffffffffff?
+  k=  36 z   288  .?ffff...fffffff?
+  k=  37 z   296  .?ffff...fffff???
+  k=  38 z   304  .?ffffffffffff???
+  k=  39 z   312  .????ffffff?f????
+  k=  40 z   320  .??f?ffffff?f????
+  k=  41 z   328  .????fffffffff???
+  k=  42 z   336  .?ffffffffffffff?
+  k=  43 z   344  .?ff?fffff?????f?
+  k=  44 z   352  .?ff?fff?f?...?f?
+  k=  45 z   360  .?ffffffff?????f?
+  k=  46 z   368  .????????????????
+
+j= 14 world y  118   (cols i -26..-10 = x -208..-80, rows k 30..46 = z 240..368)
+           65432109876543210
+  k=  30 z   240  .................
+  k=  31 z   248  .????????????????
+  k=  32 z   256  .????cRRRROOOO?Rw
+  k=  33 z   264  .?ccccRRRRRRRw?Rw
+  k=  34 z   272  .?c?ccRRRccccR?cw
+  k=  35 z   280  .?RRcccccccccRcRw
+  k=  36 z   288  .?RRRc???cRRRRccw
+  k=  37 z   296  .?RRRc...ccRRRwww
+  k=  38 z   304  .?RRROcccOcRRRwfw
+  k=  39 z   312  .????RRRRRcfRfwww
+  k=  40 z   320  .??c?RRRRRcfRfwww
+  k=  41 z   328  .????RRRRRcRRRffw
+  k=  42 z   336  .?RROORRRRRRRRRcw
+  k=  43 z   344  .?RRwcRRRRfwwwfRw
+  k=  44 z   352  .?ORwcRRfcf???fRw
+  k=  45 z   360  .?RRRcRRRRfffffRw
+  k=  46 z   368  .?wwwwwwwwwwwwww?
+
+j= 13 world y  110   (cols i -26..-10 = x -208..-80, rows k 30..46 = z 240..368)
+           65432109876543210
+  k=  30 z   240  .................
+  k=  31 z   248  .????????????????
+  k=  32 z   256  .????fRRRROOOO?cw
+  k=  33 z   264  .???ffRRRRRRRwwcw
+  k=  34 z   272  .????fRRRffffRwww
+  k=  35 z   280  .?RRfffffffffRwcw
+  k=  36 z   288  .?RRRf???fRRRRwww
+  k=  37 z   296  .?RRRf???ffRRRwww
+  k=  38 z   304  .?RRROfffOfRRRwcw
+  k=  39 z   312  .????OccROfRRRwww
+  k=  40 z   320  .?f??OccRRfRRRwww
+  k=  41 z   328  .????OccROfRRRccw
+  k=  42 z   336  .?RROORRRRRRRRcww
+  k=  43 z   344  .?RRwfRRRRRfffRRw
+  k=  44 z   352  .?ORwfRRRfRfffRRw
+  k=  45 z   360  .?RRRfRRRRRRRRRRw
+  k=  46 z   368  .?wwwwwwwwwwwwww?
+
+j= 12 world y  102   (cols i -26..-10 = x -208..-80, rows k 30..46 = z 240..368)
+           65432109876543210
+  k=  30 z   240  .................
+  k=  31 z   248  .????????????????
+  k=  32 z   256  .???fRRRRROOOO?fw
+  k=  33 z   264  .???RROORRRRRw?fw
+  k=  34 z   272  .???wRRRRRRRRRffw
+  k=  35 z   280  .?RRRRRRRRRRRRffw
+  k=  36 z   288  .?RRRRw?wRRRRRffw
+  k=  37 z   296  .?RRRRw??ORRRRffw
+  k=  38 z   304  .?RRRROORRRRRRffw
+  k=  39 z   312  .?fffO?wRRROOOffw
+  k=  40 z   320  .?Rw?O?wRRROOOffw
+  k=  41 z   328  .?fffO?wRRROOOffw
+  k=  42 z   336  .?ROccccRRROOOffw
+  k=  43 z   344  .?RcwRRRROOOOOORw
+  k=  44 z   352  .?RcfRRRROOOOOORw
+  k=  45 z   360  .?RRRRRRRRRRRRRRw
+  k=  46 z   368  .?wwwwwwwwwwwwww?
+
+j= 11 world y   94   (cols i -26..-10 = x -208..-80, rows k 30..46 = z 240..368)
+           65432109876543210
+  k=  30 z   240  .................
+  k=  31 z   248  .????????????????
+  k=  32 z   256  .???cOccccOOOO?Rw
+  k=  33 z   264  .???cOcRccRRRwwRw
+  k=  34 z   272  .?wwwRccccccccccw
+  k=  35 z   280  ?fRRRRRRRRRRRRRR?
+  k=  36 z   288  .wOccRfffRRRRRcRw
+  k=  37 z   296  .wOccRfffRRRRRcRw
+  k=  38 z   304  ?fRRRRRRRRORRROO?
+  k=  39 z   312  .?RRRRwwRRROOOORw
+  k=  40 z   320  .?RffRwwRRROOOORw
+  k=  41 z   328  .?RRRRwwRRROOOORw
+  k=  42 z   336  .?RRffwwRRROOOORw
+  k=  43 z   344  .?RwfRRRROOOOOORw
+  k=  44 z   352  .?RwRRRRRcccccRRw
+  k=  45 z   360  .?RRRRRRRcccccRRw
+  k=  46 z   368  .?wwwwwwwwwwwwww?
+
+j= 10 world y   86   (cols i -26..-10 = x -208..-80, rows k 30..46 = z 240..368)
+           65432109876543210
+  k=  30 z   240  .................
+  k=  31 z   248  .????????????????
+  k=  32 z   256  .????Rwff?OOOO?Rw
+  k=  33 z   264  .????RfR?wRRRwwRw
+  k=  34 z   272  .????Ow???wwfwwww
+  k=  35 z   280  ?cOccOccccccRcccw
+  k=  36 z   288  .?OffRccccRRRRwcw
+  k=  37 z   296  .?OffRcccccRRRwcw
+  k=  38 z   304  ?cOOORccccOcccccw
+  k=  39 z   312  .?OccR?wRRROOOORw
+  k=  40 z   320  .?cccR?wRROcOcccw
+  k=  41 z   328  .?RRRRffRRRRRcccw
+  k=  42 z   336  .?RRRc?fRRcRRRccw
+  k=  43 z   344  .?RfccccRcccRRccw
+  k=  44 z   352  .?RfccccR???ffRRw
+  k=  45 z   360  .?RRRccRRwwwffRRw
+  k=  46 z   368  .?wwwwwwwwwwwwww?
+
+j=  9 world y   78   (cols i -26..-10 = x -208..-80, rows k 30..46 = z 240..368)
+           65432109876543210
+  k=  30 z   240  .................
+  k=  31 z   248  .????????????????
+  k=  32 z   256  .????cwRc?OOOO?Rw
+  k=  33 z   264  .????cccwwRRRwwRw
+  k=  34 z   272  .??.?c????wwcwwww
+  k=  35 z   280  .wRwwc?..?wfRfwww
+  k=  36 z   288  .wRRRc?..wRRRRwww
+  k=  37 z   296  .wRRRc?.?fwRRRwww
+  k=  38 z   304  .wRRRcwwwfRfffwww
+  k=  39 z   312  .?RwwcwfRRRRRRccw
+  k=  40 z   320  .???wc?fRRRfRfffw
+  k=  41 z   328  .?RRcRRRRRcRRf?ww
+  k=  42 z   336  .?RRRffRRRfRRRwww
+  k=  43 z   344  .?RRffffcwffRRwww
+  k=  44 z   352  .?RRffffcwwfRRRRw
+  k=  45 z   360  .?RRRffRRwwfRcRRw
+  k=  46 z   368  .?wwwwwwwwwwwwww?
+
+j=  8 world y   70   (cols i -26..-10 = x -208..-80, rows k 30..46 = z 240..368)
+           65432109876543210
+  k=  30 z   240  ??.........??....
+  k=  31 z   248  .????????????????
+  k=  32 z   256  .?f??ffRffOOOO?Rw
+  k=  33 z   264  .?????ffffRRRwwRw
+  k=  34 z   272  .???ffffffffffwfw
+  k=  35 z   280  .wRwf?????wccc?fw
+  k=  36 z   288  .wRRRw...wRcccwfw
+  k=  37 z   296  .wRRRw.??Rfcccwfw
+  k=  38 z   304  .wRRRw??wRRcccwfw
+  k=  39 z   312  .?Rwf??cccRRRRwfw
+  k=  40 z   320  .?fwfffRcRccRRcRw
+  k=  41 z   328  .?RcfccRcR?cRRffw
+  k=  42 z   336  .?RRROORRRccRRwfw
+  k=  43 z   344  .?RRccccffccRRwfw
+  k=  44 z   352  ??ORccccfffORRRRw
+  k=  45 z   360  ??RRRRRRRffRRfRRw
+  k=  46 z   368  .?wwwwwwwwwwwwww?
+
+j=  7 world y   62   (cols i -26..-10 = x -208..-80, rows k 30..46 = z 240..368)
+           65432109876543210
+  k=  30 z   240  ?fffffffffffffff?
+  k=  31 z   248  fffffffffffffffff
+  k=  32 z   256  ffRffRRRRRRRRRwRf
+  k=  33 z   264  ffffffOORRRRRfwRf
+  k=  34 z   272  ffffOOOORRORRRfRf
+  k=  35 z   280  ffRfRffffffffffRf
+  k=  36 z   288  ffRRRfffffRffffRf
+  k=  37 z   296  ffRRRffffORffffRf
+  k=  38 z   304  ffRRRffffORffffRf
+  k=  39 z   312  ffRfRffffwRRRRfRf
+  k=  40 z   320  ffRfOOORfRffRRfRf
+  k=  41 z   328  ffRfOffRfRffRRRRf
+  k=  42 z   336  ffRROOORRRffRRfRf
+  k=  43 z   344  ffRRffffOOffRRfRf
+  k=  44 z   352  ffRRffffOOOORRRRf
+  k=  45 z   360  ffRRRRRRRRRRRRRRf
+  k=  46 z   368  ?fffffffffffffff?
+

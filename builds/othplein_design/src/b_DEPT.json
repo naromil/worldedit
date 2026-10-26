@@ -1,0 +1,840 @@
+[
+ {
+  "i": -23,
+  "j": 7,
+  "k": 36,
+  "y": 62,
+  "walk": 63,
+  "x": -184,
+  "z": 288,
+  "fmat": "spruce_planks",
+  "cmat": "spruce_planks",
+  "walls": 2,
+  "doors": {
+   "N": 3,
+   "S": 3
+  },
+  "inside": {},
+  "cls": "bare"
+ },
+ {
+  "i": -22,
+  "j": 7,
+  "k": 36,
+  "y": 62,
+  "walk": 63,
+  "x": -176,
+  "z": 288,
+  "fmat": "spruce_planks",
+  "cmat": "spruce_planks",
+  "walls": 2,
+  "doors": {
+   "N": 3,
+   "E": 3
+  },
+  "inside": {},
+  "cls": "bare"
+ },
+ {
+  "i": -22,
+  "j": 7,
+  "k": 37,
+  "y": 62,
+  "walk": 63,
+  "x": -176,
+  "z": 296,
+  "fmat": "spruce_planks",
+  "cmat": "spruce_planks",
+  "walls": 2,
+  "doors": {
+   "E": 3,
+   "W": 3
+  },
+  "inside": {},
+  "cls": "bare"
+ },
+ {
+  "i": -23,
+  "j": 7,
+  "k": 38,
+  "y": 62,
+  "walk": 63,
+  "x": -184,
+  "z": 304,
+  "fmat": "spruce_planks",
+  "cmat": "spruce_planks",
+  "walls": 2,
+  "doors": {
+   "N": 3,
+   "S": 3
+  },
+  "inside": {},
+  "cls": "bare"
+ },
+ {
+  "i": -22,
+  "j": 7,
+  "k": 38,
+  "y": 62,
+  "walk": 63,
+  "x": -176,
+  "z": 304,
+  "fmat": "spruce_planks",
+  "cmat": "spruce_planks",
+  "walls": 2,
+  "doors": {
+   "E": 3,
+   "S": 3
+  },
+  "inside": {},
+  "cls": "bare"
+ },
+ {
+  "i": -24,
+  "j": 8,
+  "k": 36,
+  "y": 70,
+  "walk": 71,
+  "x": -192,
+  "z": 288,
+  "fmat": "spruce_planks",
+  "cmat": "spruce_planks",
+  "walls": 4,
+  "doors": {
+   "N": 3,
+   "E": 3,
+   "S": 3,
+   "W": 3
+  },
+  "inside": {},
+  "cls": "bare"
+ },
+ {
+  "i": -22,
+  "j": 8,
+  "k": 36,
+  "y": 70,
+  "walk": 71,
+  "x": -176,
+  "z": 288,
+  "fmat": "spruce_planks",
+  "cmat": "spruce_planks",
+  "walls": 4,
+  "doors": {
+   "N": 3,
+   "E": 3,
+   "S": 3,
+   "W": 3
+  },
+  "inside": {},
+  "cls": "bare"
+ },
+ {
+  "i": -23,
+  "j": 8,
+  "k": 37,
+  "y": 70,
+  "walk": 71,
+  "x": -184,
+  "z": 296,
+  "fmat": "polished_deepslate",
+  "cmat": "polished_deepslate",
+  "walls": 4,
+  "doors": {},
+  "inside": {
+   "spruce_log": 28
+  },
+  "cls": "shell"
+ },
+ {
+  "i": -24,
+  "j": 8,
+  "k": 38,
+  "y": 70,
+  "walk": 71,
+  "x": -192,
+  "z": 304,
+  "fmat": "spruce_planks",
+  "cmat": "spruce_planks",
+  "walls": 4,
+  "doors": {
+   "N": 3,
+   "E": 3,
+   "S": 3,
+   "W": 3
+  },
+  "inside": {
+   "architects_palette:sheet_metal_block": 7
+  },
+  "cls": "shell"
+ },
+ {
+  "i": -22,
+  "j": 8,
+  "k": 38,
+  "y": 70,
+  "walk": 71,
+  "x": -176,
+  "z": 304,
+  "fmat": "spruce_planks",
+  "cmat": "spruce_planks",
+  "walls": 4,
+  "doors": {
+   "N": 3,
+   "E": 3,
+   "S": 3,
+   "W": 3
+  },
+  "inside": {},
+  "cls": "bare"
+ },
+ {
+  "i": -24,
+  "j": 9,
+  "k": 36,
+  "y": 78,
+  "walk": 79,
+  "x": -192,
+  "z": 288,
+  "fmat": "spruce_planks",
+  "cmat": "spruce_planks",
+  "walls": 2,
+  "doors": {
+   "N": 3,
+   "W": 3
+  },
+  "inside": {},
+  "cls": "bare"
+ },
+ {
+  "i": -23,
+  "j": 9,
+  "k": 36,
+  "y": 78,
+  "walk": 79,
+  "x": -184,
+  "z": 288,
+  "fmat": "spruce_planks",
+  "cmat": "spruce_planks",
+  "walls": 2,
+  "doors": {
+   "N": 3,
+   "S": 3
+  },
+  "inside": {},
+  "cls": "bare"
+ },
+ {
+  "i": -22,
+  "j": 9,
+  "k": 36,
+  "y": 78,
+  "walk": 79,
+  "x": -176,
+  "z": 288,
+  "fmat": "spruce_planks",
+  "cmat": "spruce_planks",
+  "walls": 2,
+  "doors": {
+   "N": 3,
+   "E": 3
+  },
+  "inside": {},
+  "cls": "bare"
+ },
+ {
+  "i": -24,
+  "j": 9,
+  "k": 37,
+  "y": 78,
+  "walk": 79,
+  "x": -192,
+  "z": 296,
+  "fmat": "spruce_planks",
+  "cmat": "spruce_planks",
+  "walls": 2,
+  "doors": {
+   "E": 3,
+   "W": 3
+  },
+  "inside": {},
+  "cls": "bare"
+ },
+ {
+  "i": -22,
+  "j": 9,
+  "k": 37,
+  "y": 78,
+  "walk": 79,
+  "x": -176,
+  "z": 296,
+  "fmat": "spruce_planks",
+  "cmat": "spruce_planks",
+  "walls": 2,
+  "doors": {
+   "E": 3,
+   "W": 3
+  },
+  "inside": {},
+  "cls": "bare"
+ },
+ {
+  "i": -24,
+  "j": 9,
+  "k": 38,
+  "y": 78,
+  "walk": 79,
+  "x": -192,
+  "z": 304,
+  "fmat": "spruce_planks",
+  "cmat": "spruce_planks",
+  "walls": 2,
+  "doors": {
+   "S": 3,
+   "W": 3
+  },
+  "inside": {
+   "architects_palette:sheet_metal_block": 7
+  },
+  "cls": "shell"
+ },
+ {
+  "i": -23,
+  "j": 9,
+  "k": 38,
+  "y": 78,
+  "walk": 79,
+  "x": -184,
+  "z": 304,
+  "fmat": "spruce_planks",
+  "cmat": "spruce_planks",
+  "walls": 2,
+  "doors": {
+   "N": 3,
+   "S": 3
+  },
+  "inside": {},
+  "cls": "bare"
+ },
+ {
+  "i": -22,
+  "j": 9,
+  "k": 38,
+  "y": 78,
+  "walk": 79,
+  "x": -176,
+  "z": 304,
+  "fmat": "spruce_planks",
+  "cmat": "spruce_planks",
+  "walls": 2,
+  "doors": {
+   "E": 3,
+   "S": 3
+  },
+  "inside": {},
+  "cls": "bare"
+ },
+ {
+  "i": -24,
+  "j": 10,
+  "k": 36,
+  "y": 86,
+  "walk": 87,
+  "x": -192,
+  "z": 288,
+  "fmat": "spruce_planks",
+  "cmat": "smooth_stone",
+  "walls": 0,
+  "doors": {},
+  "inside": {
+   "architects_palette:sheet_metal_block": 7
+  },
+  "cls": "shell"
+ },
+ {
+  "i": -24,
+  "j": 10,
+  "k": 37,
+  "y": 86,
+  "walk": 87,
+  "x": -192,
+  "z": 296,
+  "fmat": "spruce_planks",
+  "cmat": "smooth_stone",
+  "walls": 0,
+  "doors": {},
+  "inside": {
+   "architects_palette:sheet_metal_block": 7
+  },
+  "cls": "shell"
+ },
+ {
+  "i": -24,
+  "j": 10,
+  "k": 38,
+  "y": 86,
+  "walk": 87,
+  "x": -192,
+  "z": 304,
+  "fmat": "spruce_planks",
+  "cmat": "smooth_stone",
+  "walls": 0,
+  "doors": {},
+  "inside": {
+   "architects_palette:sheet_metal_block": 15,
+   "snow": 1
+  },
+  "cls": "shell"
+ },
+ {
+  "i": -23,
+  "j": 10,
+  "k": 38,
+  "y": 86,
+  "walk": 87,
+  "x": -184,
+  "z": 304,
+  "fmat": "spruce_planks",
+  "cmat": "smooth_stone",
+  "walls": 0,
+  "doors": {},
+  "inside": {
+   "architects_palette:sheet_metal_block": 7
+  },
+  "cls": "shell"
+ },
+ {
+  "i": -22,
+  "j": 10,
+  "k": 38,
+  "y": 86,
+  "walk": 87,
+  "x": -176,
+  "z": 304,
+  "fmat": "spruce_planks",
+  "cmat": "smooth_stone",
+  "walls": 0,
+  "doors": {},
+  "inside": {
+   "architects_palette:sheet_metal_block": 7
+  },
+  "cls": "shell"
+ },
+ {
+  "i": -24,
+  "j": 11,
+  "k": 36,
+  "y": 94,
+  "walk": 95,
+  "x": -192,
+  "z": 288,
+  "fmat": "smooth_stone",
+  "cmat": "polished_cut_limestone",
+  "walls": 0,
+  "doors": {
+   "N": 4,
+   "S": 2
+  },
+  "inside": {
+   "create:andesite_bars": 8,
+   "create:limestone_pillar": 7,
+   "create:track": 4,
+   "create:fake_track": 3
+  },
+  "cls": "shell"
+ },
+ {
+  "i": -21,
+  "j": 11,
+  "k": 36,
+  "y": 94,
+  "walk": 95,
+  "x": -168,
+  "z": 288,
+  "fmat": "industrial_iron_catwalk",
+  "cmat": "cut_limestone",
+  "walls": 1,
+  "doors": {
+   "N": 3,
+   "S": 3
+  },
+  "inside": {
+   "create:andesite_bars": 14
+  },
+  "cls": "shell"
+ },
+ {
+  "i": -24,
+  "j": 11,
+  "k": 37,
+  "y": 94,
+  "walk": 95,
+  "x": -192,
+  "z": 296,
+  "fmat": "smooth_stone",
+  "cmat": "polished_cut_limestone",
+  "walls": 0,
+  "doors": {
+   "N": 2,
+   "S": 4
+  },
+  "inside": {
+   "create:andesite_bars": 8,
+   "create:limestone_pillar": 7,
+   "create:track": 4,
+   "create:fake_track": 3
+  },
+  "cls": "shell"
+ },
+ {
+  "i": -21,
+  "j": 11,
+  "k": 37,
+  "y": 94,
+  "walk": 95,
+  "x": -168,
+  "z": 296,
+  "fmat": "industrial_iron_catwalk",
+  "cmat": "cut_limestone",
+  "walls": 1,
+  "doors": {
+   "N": 3,
+   "S": 3
+  },
+  "inside": {
+   "create:andesite_bars": 14
+  },
+  "cls": "shell"
+ },
+ {
+  "i": -23,
+  "j": 12,
+  "k": 36,
+  "y": 102,
+  "walk": 103,
+  "x": -184,
+  "z": 288,
+  "fmat": "cut_limestone",
+  "cmat": "cut_limestone",
+  "walls": 2,
+  "doors": {
+   "E": 3,
+   "W": 5
+  },
+  "inside": {
+   "iron_bars": 15,
+   "create:limestone_pillar": 6,
+   "create:cut_limestone_bricks": 4
+  },
+  "cls": "shell"
+ },
+ {
+  "i": -22,
+  "j": 12,
+  "k": 36,
+  "y": 102,
+  "walk": 103,
+  "x": -176,
+  "z": 288,
+  "fmat": "cut_limestone",
+  "cmat": "cut_limestone",
+  "walls": 2,
+  "doors": {
+   "E": 5,
+   "W": 3
+  },
+  "inside": {
+   "iron_bars": 15,
+   "create:limestone_pillar": 6,
+   "create:cut_limestone_bricks": 4
+  },
+  "cls": "shell"
+ },
+ {
+  "i": -23,
+  "j": 12,
+  "k": 37,
+  "y": 102,
+  "walk": 103,
+  "x": -184,
+  "z": 296,
+  "fmat": "cut_limestone",
+  "cmat": "cut_limestone",
+  "walls": 2,
+  "doors": {
+   "E": 3,
+   "W": 5
+  },
+  "inside": {
+   "iron_bars": 15,
+   "create:limestone_pillar": 6,
+   "create:cut_limestone_bricks": 4
+  },
+  "cls": "shell"
+ },
+ {
+  "i": -22,
+  "j": 12,
+  "k": 37,
+  "y": 102,
+  "walk": 103,
+  "x": -176,
+  "z": 296,
+  "fmat": "cut_limestone",
+  "cmat": "cut_limestone",
+  "walls": 2,
+  "doors": {
+   "E": 5,
+   "W": 3
+  },
+  "inside": {
+   "iron_bars": 15,
+   "create:limestone_pillar": 6,
+   "create:cut_limestone_bricks": 4
+  },
+  "cls": "shell"
+ },
+ {
+  "i": -24,
+  "j": 12,
+  "k": 38,
+  "y": 102,
+  "walk": 103,
+  "x": -192,
+  "z": 304,
+  "fmat": "stone_path_connecting",
+  "cmat": "stone_path_connecting",
+  "walls": 3,
+  "doors": {
+   "N": 1,
+   "E": 3,
+   "S": 1
+  },
+  "inside": {
+   "create:limestone_pillar": 21,
+   "create:cut_limestone_brick_wall": 16,
+   "create:andesite_bars": 9,
+   "trials:chiseled_tuff_bricks": 1
+  },
+  "cls": "paved"
+ },
+ {
+  "i": -23,
+  "j": 12,
+  "k": 38,
+  "y": 102,
+  "walk": 103,
+  "x": -184,
+  "z": 304,
+  "fmat": "framed_glass",
+  "cmat": "stone_path_connecting",
+  "walls": 4,
+  "doors": {
+   "E": 3,
+   "W": 3
+  },
+  "inside": {
+   "create:cut_limestone_brick_wall": 24,
+   "create:andesite_bars": 7
+  },
+  "cls": "shell"
+ },
+ {
+  "i": -22,
+  "j": 12,
+  "k": 38,
+  "y": 102,
+  "walk": 103,
+  "x": -176,
+  "z": 304,
+  "fmat": "framed_glass",
+  "cmat": "stone_path_connecting",
+  "walls": 4,
+  "doors": {
+   "E": 3,
+   "W": 3
+  },
+  "inside": {
+   "create:cut_limestone_brick_wall": 24,
+   "create:andesite_bars": 7
+  },
+  "cls": "shell"
+ },
+ {
+  "i": -21,
+  "j": 12,
+  "k": 38,
+  "y": 102,
+  "walk": 103,
+  "x": -168,
+  "z": 304,
+  "fmat": "framed_glass",
+  "cmat": "stone_path_connecting",
+  "walls": 4,
+  "doors": {
+   "E": 3,
+   "W": 3
+  },
+  "inside": {
+   "create:cut_limestone_brick_wall": 24,
+   "create:andesite_bars": 7
+  },
+  "cls": "shell"
+ },
+ {
+  "i": -24,
+  "j": 13,
+  "k": 38,
+  "y": 110,
+  "walk": 111,
+  "x": -192,
+  "z": 304,
+  "fmat": "stone_path_connecting",
+  "cmat": "industrial_iron_catwalk",
+  "walls": 1,
+  "doors": {
+   "N": 1,
+   "E": 3,
+   "S": 5
+  },
+  "inside": {
+   "create:limestone_pillar": 21,
+   "create:cut_limestone_brick_wall": 16,
+   "create:andesite_bars": 10
+  },
+  "cls": "paved"
+ },
+ {
+  "i": -23,
+  "j": 13,
+  "k": 38,
+  "y": 110,
+  "walk": 111,
+  "x": -184,
+  "z": 304,
+  "fmat": "stone_path_connecting",
+  "cmat": "industrial_iron_catwalk",
+  "walls": 1,
+  "doors": {
+   "E": 3,
+   "W": 3
+  },
+  "inside": {
+   "create:cut_limestone_brick_wall": 24,
+   "create:andesite_bars": 7
+  },
+  "cls": "paved"
+ },
+ {
+  "i": -22,
+  "j": 13,
+  "k": 38,
+  "y": 110,
+  "walk": 111,
+  "x": -176,
+  "z": 304,
+  "fmat": "stone_path_connecting",
+  "cmat": "industrial_iron_catwalk",
+  "walls": 1,
+  "doors": {
+   "E": 3,
+   "W": 3
+  },
+  "inside": {
+   "create:cut_limestone_brick_wall": 24,
+   "create:andesite_bars": 7
+  },
+  "cls": "paved"
+ },
+ {
+  "i": -21,
+  "j": 13,
+  "k": 38,
+  "y": 110,
+  "walk": 111,
+  "x": -168,
+  "z": 304,
+  "fmat": "stone_path_connecting",
+  "cmat": "stone_path_connecting",
+  "walls": 1,
+  "doors": {
+   "N": 3,
+   "E": 3,
+   "S": 3,
+   "W": 3
+  },
+  "inside": {
+   "stone_brick_wall": 28,
+   "create:andesite_bars": 8,
+   "create:limestone_pillar": 7
+  },
+  "cls": "paved"
+ },
+ {
+  "i": -24,
+  "j": 14,
+  "k": 38,
+  "y": 118,
+  "walk": 119,
+  "x": -192,
+  "z": 304,
+  "fmat": "industrial_iron_catwalk",
+  "cmat": "industrial_iron_catwalk",
+  "walls": 2,
+  "doors": {
+   "N": 1,
+   "E": 1,
+   "S": 5
+  },
+  "inside": {
+   "create:limestone_pillar": 21,
+   "create:andesite_bars": 16,
+   "create:cut_limestone_brick_wall": 16,
+   "createdeco:industrial_iron_catwalk_railing": 2
+  },
+  "cls": "shell"
+ },
+ {
+  "i": -23,
+  "j": 14,
+  "k": 38,
+  "y": 118,
+  "walk": 119,
+  "x": -184,
+  "z": 304,
+  "fmat": "industrial_iron_catwalk",
+  "cmat": "industrial_iron_catwalk",
+  "walls": 2,
+  "doors": {
+   "E": 3,
+   "W": 1
+  },
+  "inside": {
+   "create:cut_limestone_brick_wall": 24,
+   "createdeco:industrial_iron_catwalk_stairs": 18,
+   "create:andesite_bars": 14
+  },
+  "cls": "stairbay"
+ },
+ {
+  "i": -22,
+  "j": 14,
+  "k": 38,
+  "y": 118,
+  "walk": 119,
+  "x": -176,
+  "z": 304,
+  "fmat": "industrial_iron_catwalk",
+  "cmat": "industrial_iron_catwalk",
+  "walls": 1,
+  "doors": {
+   "E": 3,
+   "W": 3
+  },
+  "inside": {
+   "create:cut_limestone_brick_wall": 24,
+   "create:andesite_bars": 14
+  },
+  "cls": "shell"
+ }
+]

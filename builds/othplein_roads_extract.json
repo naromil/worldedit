@@ -1,0 +1,48 @@
+{
+  "y110": {
+    "storey": 7,
+    "cells": 43,
+    "blocks": 5702,
+    "states": 239,
+    "file": "/ntfs/_naromil/Minecraft/PrismLauncher/instances/CABIN- Create Above & Beyond In Newer/minecraft/config/worldedit/schematics/othplein_roads_fl7_y110.schem",
+    "decode": 5702,
+    "roundtrip": true
+  },
+  "y118": {
+    "storey": 8,
+    "cells": 25,
+    "blocks": 2826,
+    "states": 136,
+    "file": "/ntfs/_naromil/Minecraft/PrismLauncher/instances/CABIN- Create Above & Beyond In Newer/minecraft/config/worldedit/schematics/othplein_roads_fl8_y118.schem",
+    "decode": 2826,
+    "roundtrip": true
+  },
+  "y126": {
+    "storey": 9,
+    "cells": 56,
+    "blocks": 6005,
+    "states": 201,
+    "file": "/ntfs/_naromil/Minecraft/PrismLauncher/instances/CABIN- Create Above & Beyond In Newer/minecraft/config/worldedit/schematics/othplein_roads_fl9_y126.schem",
+    "decode": 6005,
+    "roundtrip": true
+  },
+  "stack": {
+    "y0": 110,
+    "y1": 133,
+    "blocks": 14533,
+    "states": 386,
+    "file": "/ntfs/_naromil/Minecraft/PrismLauncher/instances/CABIN- Create Above & Beyond In Newer/minecraft/config/worldedit/schematics/othplein_roads_fl7-9.schem",
+    "decode": 14533,
+    "roundtrip": true,
+    "size": [
+      137,
+      24,
+      129
+    ],
+    "offset": [
+      0,
+      0,
+      0
+    ]
+  }
+}

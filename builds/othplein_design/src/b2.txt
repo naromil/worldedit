@@ -1,0 +1,426 @@
+
+=== STATE — state building (Sovereignty): 30 cells needing a fit-out
+  y79:
+    i-15k36 x -120 z  288 w2 bare-paved  f=stone_crushed_connecting   in=
+    i-14k36 x -112 z  288 w1 bare-paved  f=stone_crushed_connecting   in=
+    i-13k36 x -104 z  288 w2 bare-paved  f=stone_crushed_connecting   in=
+    i-15k37 x -120 z  296 w2 bare-paved  f=stone_crushed_connecting   in=
+    i-14k37 x -112 z  296 w1 bare-paved  f=stone_crushed_connecting   in=
+  y87:
+    i-15k36 x -120 z  288 w2 bare-paved  f=stone_crushed_connecting   in=
+    i-14k36 x -112 z  288 w1 bare-paved  f=stone_crushed_connecting   in=
+    i-13k36 x -104 z  288 w2 bare-paved  f=stone_crushed_connecting   in=
+    i-15k37 x -120 z  296 w2 bare-paved  f=stone_crushed_connecting   in=
+    i-14k37 x -112 z  296 w1 bare-paved  f=stone_crushed_connecting   in=
+  y95:
+    i-15k36 x -120 z  288 w2 bare-paved  f=stone_crushed_connecting   in=
+    i-14k36 x -112 z  288 w1 bare-paved  f=stone_crushed_connecting   in=
+    i-13k36 x -104 z  288 w2 bare-paved  f=stone_crushed_connecting   in=
+    i-15k37 x -120 z  296 w2 bare-paved  f=stone_crushed_connecting   in=
+    i-14k37 x -112 z  296 w1 bare-paved  f=stone_crushed_connecting   in=
+  y103:
+    i-15k36 x -120 z  288 w2 bare-paved  f=stone_crushed_connecting   in=
+    i-14k36 x -112 z  288 w1 bare-paved  f=stone_crushed_connecting   in=
+    i-13k36 x -104 z  288 w2 bare-paved  f=stone_crushed_connecting   in=
+    i-15k37 x -120 z  296 w2 bare-paved  f=stone_crushed_connecting   in=
+    i-14k37 x -112 z  296 w1 bare-paved  f=stone_crushed_connecting   in=
+  y111:
+    i-15k36 x -120 z  288 w2 bare-paved  f=stone_crushed_connecting   in=
+    i-14k36 x -112 z  288 w1 bare-paved  f=stone_crushed_connecting   in=
+    i-13k36 x -104 z  288 w2 bare-paved  f=stone_crushed_connecting   in=
+    i-15k37 x -120 z  296 w2 bare-paved  f=stone_crushed_connecting   in=
+    i-14k37 x -112 z  296 w1 bare-paved  f=stone_crushed_connecting   in=
+  y119:
+    i-15k36 x -120 z  288 w2 bare-paved  f=stone_crushed_connecting   in=
+    i-14k36 x -112 z  288 w1 bare-paved  f=stone_crushed_connecting   in=
+    i-13k36 x -104 z  288 w2 bare-paved  f=stone_crushed_connecting   in=
+    i-15k37 x -120 z  296 w2 bare-paved  f=stone_crushed_connecting   in=
+    i-14k37 x -112 z  296 w1 bare-paved  f=stone_crushed_connecting   in=
+
+=== TECH — tech building: 19 cells needing a fit-out
+  y63:
+    i-15k33 x -120 z  264 w2 bare        f=white_concrete             in=
+    i-14k33 x -112 z  264 w1 bare        f=white_concrete             in=
+  y71:
+    i-15k33 x -120 z  264 w1 bare        f=white_concrete             in=
+    i-14k33 x -112 z  264 w1 bare        f=white_concrete             in=
+  y79:
+    i-15k33 x -120 z  264 w1 bare        f=white_concrete             in=
+    i-14k33 x -112 z  264 w1 bare        f=white_concrete             in=
+  y87:
+    i-15k33 x -120 z  264 w1 bare        f=white_concrete             in=
+    i-14k33 x -112 z  264 w1 bare        f=white_concrete             in=
+  y95:
+    i-15k33 x -120 z  264 w1 bare        f=white_concrete             in=
+    i-14k33 x -112 z  264 w1 bare        f=white_concrete             in=
+  y103:
+    i-15k33 x -120 z  264 w1 bare-paved  f=stone_path_connecting      in=
+    i-14k33 x -112 z  264 w1 bare-paved  f=stone_path_connecting      in=
+    i-16k34 x -128 z  272 w1 paved       f=stone_path_connecting      in=guard_railx26,asphaltx12,asphalt_slope_flat_lowerx12,asphalt_slabx9
+    i-15k34 x -120 z  272 w2 paved       f=stone_path_connecting      in=guard_railx24,asphalt_slope_flat_lowerx9,asphaltx6,asphalt_slope_flat_upperx6
+    i-14k34 x -112 z  272 w1 paved       f=stone_path_connecting      in=guard_railx2
+  y111:
+    i-15k33 x -120 z  264 w1 bare        f=white_concrete             in=
+    i-14k33 x -112 z  264 w1 shell       f=white_concrete             in=andesite_catwalk_railingx1
+  y119:
+    i-15k33 x -120 z  264 w1 bare        f=white_concrete             in=
+    i-14k33 x -112 z  264 w1 shell       f=white_concrete             in=andesite_catwalk_railingx1
+
+=== ARMY — military / army building (deepslate): 56 cells needing a fit-out
+  y63:
+    i-23k43 x -184 z  344 w2 bare        f=deepslate_bricks           in=
+    i-23k44 x -184 z  352 w1 bare        f=deepslate_bricks           in=
+  y71:
+    i-24k43 x -192 z  344 w1 shell       f=deepslate_bricks           in=stone_waves_connectingx11,stone_brick_slabx7,stone_brick_wallx6,snowx2
+    i-23k43 x -184 z  344 w2 bare        f=deepslate_bricks           in=
+    i-24k44 x -192 z  352 w0 shell       f=deepslate_bricks           in=stone_waves_connectingx11,stone_brick_slabx7,stone_brick_wallx6,snowx2
+    i-23k44 x -184 z  352 w1 bare        f=deepslate_bricks           in=
+    i-24k45 x -192 z  360 w1 paved       f=stone_path_connecting      in=stone_waves_connectingx13,stone_brick_slabx9,stone_brick_wallx6,oak_trapdoorx1
+    i-23k45 x -184 z  360 w2 paved       f=stone_path_connecting      in=stone_waves_connectingx11,stone_brick_wallx8,stone_brick_slabx8,snowx2
+  y79:
+    i-21k41 x -168 z  328 w2 shell       f=polished_deepslate         in=deepslate_brick_wallx9
+    i-20k41 x -160 z  328 w1 shell       f=deepslate_bricks           in=deepslate_brick_wallx7
+    i-19k41 x -152 z  328 w2 shell       f=deepslate_bricks           in=prismarine_bricksx14,sandstone_wallx12,deepslate_brick_wallx7,prismarine_wallx3
+    i-22k42 x -176 z  336 w3 shell       f=deepslate_bricks           in=polished_deepslatex22,cobbled_deepslate_pillar_connectingx21,deepslate_bricksx10,chiseled_deepslatex9
+    i-19k42 x -152 z  336 w3 shell       f=deepslate_bricks           in=polished_deepslatex22,chiseled_deepslatex9,deepslate_brick_wallx9,industrial_iron_barsx9
+    i-24k43 x -192 z  344 w2 bare        f=deepslate_bricks           in=
+    i-23k43 x -184 z  344 w2 shell       f=deepslate_bricks           in=cobbled_deepslate_pillar_connectingx14,deepslate_brick_wallx7,deepslate_brick_stairsx5
+    i-24k44 x -192 z  352 w1 bare        f=deepslate_bricks           in=
+    i-23k44 x -184 z  352 w2 shell       f=deepslate_bricks           in=cobbled_deepslate_pillar_connectingx14,deepslate_brick_wallx7,deepslate_brick_stairsx5
+    i-24k45 x -192 z  360 w2 bare-paved  f=stone_path_connecting      in=
+    i-22k45 x -176 z  360 w3 shell       f=deepslate_bricks           in=polished_deepslatex22,chiseled_deepslatex9,deepslate_brick_wallx9,industrial_iron_barsx9
+  y87:
+    i-21k41 x -168 z  328 w4 shell       f=stone_bricks               in=stone_brick_slabx37,smooth_stonex12
+    i-24k42 x -192 z  336 w1 paved       f=deepslate_tiles            in=andesite_barsx14,cobbled_deepslate_pillar_connectingx14,deepslate_brick_stairsx4
+    i-24k43 x -192 z  344 w2 bare        f=deepslate_bricks           in=
+    i-24k44 x -192 z  352 w1 bare        f=deepslate_bricks           in=
+    i-24k45 x -192 z  360 w2 bare-paved  f=stone_path_connecting      in=
+    i-22k45 x -176 z  360 w2 paved       f=stone_path_connecting      in=metal_girderx14,industrial_iron_barsx9,deepslate_brick_stairsx3,chiseled_deepslatex1
+  y95:
+    i-24k43 x -192 z  344 w2 bare        f=deepslate_bricks           in=
+    i-24k44 x -192 z  352 w1 bare        f=deepslate_bricks           in=
+    i-24k45 x -192 z  360 w2 bare-paved  f=stone_path_connecting      in=
+    i-22k45 x -176 z  360 w3 paved       f=stone_path_connecting      in=metal_girderx34,andesite_barsx7
+    i-20k45 x -160 z  360 w4 paved       f=stone_path_connecting      in=oak_fencex15,metal_girderx10,oak_slabx8,andesite_barsx7
+  y103:
+    i-24k42 x -192 z  336 w3 paved       f=deepslate_tiles            in=cobbled_deepslate_pillar_connectingx14,andesite_barsx13,deepslate_brick_stairsx4,chiseled_tuff_bricksx1
+    i-24k43 x -192 z  344 w2 bare        f=deepslate_bricks           in=
+    i-24k44 x -192 z  352 w1 bare        f=deepslate_bricks           in=
+    i-24k45 x -192 z  360 w2 bare-paved  f=stone_path_connecting      in=
+  y111:
+    i-24k42 x -192 z  336 w1 paved       f=deepslate_tiles            in=andesite_barsx14,cobbled_deepslate_pillar_connectingx14,deepslate_brick_stairsx4
+    i-21k42 x -168 z  336 w0 paved       f=stone_path_connecting      in=stone_brick_wallx28,andesite_barsx8,oak_logx7,cobblestone_wallx2
+    i-20k42 x -160 z  336 w1 paved       f=stone_path_connecting      in=dark_oak_fencex16,stone_brick_wallx14,andesite_barsx12,dark_oak_slabx8
+    i-19k42 x -152 z  336 w1 paved       f=stone_path_connecting      in=dark_oak_fencex16,stone_brick_wallx14,andesite_barsx12,dark_oak_slabx8
+    i-24k43 x -192 z  344 w1 bare        f=deepslate_bricks           in=
+    i-23k43 x -184 z  344 w2 bare        f=deepslate_bricks           in=
+    i-20k43 x -160 z  344 w3 shell       f=stripped_oak_log           in=sconce_wallx3
+    i-19k43 x -152 z  344 w2 shell       f=stripped_oak_log           in=sconce_wallx2
+    i-24k44 x -192 z  352 w0 bare        f=deepslate_bricks           in=
+    i-23k44 x -184 z  352 w1 bare        f=deepslate_bricks           in=
+    i-24k45 x -192 z  360 w1 bare-paved  f=stone_path_connecting      in=
+    i-22k45 x -176 z  360 w2 paved       f=stone_path_connecting      in=cobbled_deepslate_pillar_connectingx7,andesite_barsx7,deepslate_brick_stairsx6
+    i-20k45 x -160 z  360 w2 paved       f=stone_path_connecting      in=tall_lavenderx42,dark_oak_fencex16,dark_oak_slabx8,andesite_barsx7
+  y119:
+    i-24k42 x -192 z  336 w1 paved       f=deepslate_tiles            in=andesite_barsx14,cobbled_deepslate_pillar_connectingx14,deepslate_brick_stairsx4
+    i-19k42 x -152 z  336 w2 paved       f=stone_path_connecting      in=dark_oak_fencex16,stone_brick_wallx14,andesite_barsx12,dark_oak_slabx8
+    i-24k43 x -192 z  344 w1 bare        f=deepslate_bricks           in=
+    i-23k43 x -184 z  344 w2 bare        f=deepslate_bricks           in=
+    i-24k44 x -192 z  352 w0 bare        f=deepslate_bricks           in=
+    i-23k44 x -184 z  352 w1 bare        f=deepslate_bricks           in=
+    i-24k45 x -192 z  360 w1 bare-paved  f=stone_path_connecting      in=
+    i-22k45 x -176 z  360 w2 paved       f=stone_path_connecting      in=cobbled_deepslate_pillar_connectingx7,andesite_barsx7,deepslate_brick_stairsx6
+    i-20k45 x -160 z  360 w2 paved       f=stone_path_connecting      in=tall_lavenderx42,dark_oak_fencex16,dark_oak_slabx8,andesite_barsx7
+
+=== STATION — Prismarine Station: 64 cells needing a fit-out
+  y71:
+    i-17k40 x -136 z  320 w2 shell       f=prismarine_bricks          in=andesite_barsx7
+    i-17k41 x -136 z  328 w2 shell       f=prismarine_bricks          in=andesite_barsx7
+    i-18k45 x -144 z  360 w2 paved       f=stone_path_connecting      in=grassx11,lemon_treex4,oak_trapdoorx1,deepslate_brick_stairsx1
+  y79:
+    i-18k39 x -144 z  312 w4 bare        f=prismarine                 in=
+    i-17k39 x -136 z  312 w4 shell       f=prismarine                 in=prismarine_bricksx7
+    i-16k39 x -128 z  312 w3 bare        f=stone_bricks               in=
+    i-18k40 x -144 z  320 w4 shell       f=prismarine                 in=prismarine_bricksx14
+    i-19k41 x -152 z  328 w2 shell       f=deepslate_bricks           in=prismarine_bricksx14,sandstone_wallx12,deepslate_brick_wallx7,prismarine_wallx3
+    i-18k41 x -144 z  328 w4 bare        f=prismarine                 in=
+    i-17k41 x -136 z  328 w4 shell       f=prismarine                 in=prismarine_bricksx7
+    i-19k42 x -152 z  336 w3 shell       f=deepslate_bricks           in=polished_deepslatex22,chiseled_deepslatex9,deepslate_brick_wallx9,industrial_iron_barsx9
+    i-18k42 x -144 z  336 w3 shell       f=dark_prismarine            in=prismarine_bricksx14,sandstone_wallx12,deepslate_brick_wallx7,prismarine_wallx3
+    i-18k45 x -144 z  360 w2 paved       f=stone_path_connecting      in=deepslate_brick_wallx7,andesite_barsx7
+  y87:
+    i-18k39 x -144 z  312 w2 bare        f=prismarine                 in=
+    i-17k39 x -136 z  312 w3 bare        f=prismarine                 in=
+    i-16k39 x -128 z  312 w2 shell       f=stone_bricks               in=sandstone_wallx7
+    i-18k40 x -144 z  320 w3 shell       f=prismarine                 in=sandstone_wallx1
+    i-17k40 x -136 z  320 w3 shell       f=prismarine_brick_stairs    in=sandstone_wallx19
+    i-16k40 x -128 z  320 w0 shell       f=smooth_stone               in=andesite_barsx14,sandstone_wallx7
+    i-18k41 x -144 z  328 w3 bare        f=stone_bricks               in=
+    i-17k41 x -136 z  328 w2 bare        f=stone_bricks               in=
+    i-16k41 x -128 z  328 w1 bare        f=stone_bricks               in=
+  y95:
+    i-18k39 x -144 z  312 w2 bare        f=prismarine                 in=
+    i-17k39 x -136 z  312 w2 bare        f=prismarine                 in=
+    i-16k39 x -128 z  312 w1 shell       f=smooth_stone               in=sandstone_slabx7,stone_brick_wallx6,trackx4,fake_trackx3
+    i-18k40 x -144 z  320 w1 bare        f=prismarine                 in=
+    i-17k40 x -136 z  320 w1 bare        f=prismarine                 in=
+    i-16k40 x -128 z  320 w1 shell       f=smooth_stone               in=sandstone_slabx7,trackx7,stone_brick_wallx7
+    i-18k41 x -144 z  328 w1 bare        f=prismarine                 in=
+    i-17k41 x -136 z  328 w2 bare        f=prismarine                 in=
+    i-16k41 x -128 z  328 w1 shell       f=smooth_stone               in=sandstone_slabx7,trackx7,stone_brick_wallx7
+    i-18k42 x -144 z  336 w1 paved       f=stone_path_connecting      in=ornate_iron_window_panex70,andesite_barsx16,stone_brick_wallx14,sandstone_slabx7
+    i-16k42 x -128 z  336 w1 shell       f=smooth_stone               in=dark_oak_fencex14,stone_brick_wallx8,trackx4,fake_trackx3
+    i-18k43 x -144 z  344 w1 paved       f=stone_path_connecting      in=oak_fencex15,andesite_barsx13,oak_slabx8,oak_stairsx6
+    i-17k43 x -136 z  344 w0 paved       f=stone_path_connecting      in=andesite_barsx14
+    i-16k43 x -128 z  344 w0 shell       f=smooth_stone               in=andesite_barsx10,stone_brick_wallx5,fake_trackx2
+    i-18k44 x -144 z  352 w1 paved       f=stone_path_connecting      in=oak_fencex15,andesite_barsx14,oak_slabx8,oak_stairsx6
+    i-18k45 x -144 z  360 w2 paved       f=stone_path_connecting      in=andesite_barsx31,stone_brick_wallx15
+  y103:
+    i-18k39 x -144 z  312 w1 bare        f=prismarine                 in=
+    i-17k39 x -136 z  312 w2 bare        f=prismarine                 in=
+    i-16k39 x -128 z  312 w1 paved       f=stone_path_connecting      in=sandstone_slabx7,guard_railx7
+    i-18k40 x -144 z  320 w1 bare        f=prismarine                 in=
+    i-17k40 x -136 z  320 w1 bare        f=prismarine                 in=
+    i-16k40 x -128 z  320 w1 paved       f=stone_path_connecting      in=sandstone_slabx55,guard_railx7
+    i-18k41 x -144 z  328 w1 bare        f=prismarine                 in=
+    i-17k41 x -136 z  328 w2 bare        f=prismarine                 in=
+    i-16k41 x -128 z  328 w1 paved       f=stone_path_connecting      in=sandstone_slabx55,guard_railx7
+    i-16k42 x -128 z  336 w1 paved       f=stone_path_connecting      in=dark_oak_fencex14,cobblestone_pillar_connectingx14,stone_brick_stairsx6,guard_railx6
+    i-17k43 x -136 z  344 w0 paved       f=stone_path_connecting      in=snowx2
+    i-16k43 x -128 z  344 w0 paved       f=stone_path_connecting      in=snowx4
+    i-17k44 x -136 z  352 w0 paved       f=stone_path_connecting      in=snowx4
+    i-16k44 x -128 z  352 w0 paved       f=stone_path_connecting      in=snowx8
+  y111:
+    i-19k42 x -152 z  336 w1 paved       f=stone_path_connecting      in=dark_oak_fencex16,stone_brick_wallx14,andesite_barsx12,dark_oak_slabx8
+    i-18k42 x -144 z  336 w0 paved       f=stone_path_connecting      in=stone_brick_wallx21,andesite_barsx10,oak_logx7,cobblestone_wallx7
+    i-19k43 x -152 z  344 w2 shell       f=stripped_oak_log           in=sconce_wallx2
+    i-18k43 x -144 z  344 w1 paved       f=stone_path_connecting      in=dark_oak_fencex16,dark_oak_slabx8,andesite_barsx8,dark_oak_stairsx6
+    i-16k43 x -128 z  344 w3 bare        f=sandstone                  in=
+    i-18k44 x -144 z  352 w1 paved       f=stone_path_connecting      in=dark_oak_fencex16,andesite_barsx14,sandstone_stairsx13,sandstone_wallx11
+    i-16k44 x -128 z  352 w2 bare        f=sandstone                  in=
+    i-18k45 x -144 z  360 w1 paved       f=stone_path_connecting      in=andesite_barsx12,oak_logx7
+    i-16k45 x -128 z  360 w2 bare        f=sandstone                  in=
+  y119:
+    i-19k42 x -152 z  336 w2 paved       f=stone_path_connecting      in=dark_oak_fencex16,stone_brick_wallx14,andesite_barsx12,dark_oak_slabx8
+    i-18k42 x -144 z  336 w1 paved       f=stone_path_connecting      in=stone_brick_wallx14,andesite_barsx9,oak_logx7
+    i-18k45 x -144 z  360 w1 paved       f=stone_path_connecting      in=oak_logx7,andesite_barsx6,sandstone_wallx5
+
+=== GARDEN — garden block (granite/diorite, stone brick): 111 cells needing a fit-out
+  y63:
+    i-14k39 x -112 z  312 w2 shell       f=stone_bricks               in=stone_brick_wallx2
+    i-13k39 x -104 z  312 w2 bare        f=stone_bricks               in=
+    i-14k40 x -112 z  320 w1 stairbay    f=stone_bricks               in=stone_brick_stairsx39,stone_brick_wallx22
+    i-13k40 x -104 z  320 w1 bare        f=stone_bricks               in=
+    i-14k41 x -112 z  328 w2 bare        f=stone_bricks               in=
+    i-13k41 x -104 z  328 w2 bare        f=stone_bricks               in=
+    i-12k44 x  -96 z  352 w4 shell       f=lava                       in=lavax253,polished_andesitex73,industrial_iron_windowx10,glowstonex7
+  y71:
+    i-14k39 x -112 z  312 w2 shell       f=stone_bricks               in=stone_brick_wallx2
+    i-13k39 x -104 z  312 w2 bare        f=stone_bricks               in=
+    i-14k40 x -112 z  320 w1 stairbay    f=stone_bricks               in=stone_brick_stairsx39,stone_brick_wallx36
+    i-13k40 x -104 z  320 w1 bare        f=stone_bricks               in=
+    i-14k41 x -112 z  328 w2 bare        f=stone_bricks               in=
+    i-13k41 x -104 z  328 w2 bare        f=stone_bricks               in=
+    i-12k44 x  -96 z  352 w3 shell       f=lava                       in=lavax252,polished_andesitex63,glowstonex14,industrial_iron_windowx14
+    i-14k45 x -112 z  360 w1 paved       f=stone_path_connecting      in=stone_waves_connectingx11,stone_brick_slabx7,stone_brick_wallx6,oak_fencex2
+    i-12k45 x  -96 z  360 w4 shell       f=lava                       in=lavax210,polished_andesitex63,glowstonex14,industrial_iron_windowx7
+  y79:
+    i-16k39 x -128 z  312 w3 bare        f=stone_bricks               in=
+    i-15k39 x -120 z  312 w3 bare        f=stone_bricks               in=
+    i-14k39 x -112 z  312 w3 bare        f=stone_bricks               in=
+    i-13k39 x -104 z  312 w4 bare        f=stone_bricks               in=
+    i-14k40 x -112 z  320 w1 shell       f=stone_bricks               in=stone_brick_wallx2
+    i-15k41 x -120 z  328 w2 stairbay    f=framed_glass               in=stone_brick_stairsx39,stone_brick_wallx22
+    i-14k41 x -112 z  328 w4 bare        f=stone_bricks               in=
+    i-15k42 x -120 z  336 w3 shell       f=stone_bricks               in=stone_brick_wallx2
+    i-14k42 x -112 z  336 w1 bare        f=stone_bricks               in=
+    i-13k42 x -104 z  336 w2 bare        f=stone_bricks               in=
+    i-14k43 x -112 z  344 w1 bare        f=stone_bricks               in=
+    i-13k43 x -104 z  344 w2 bare        f=stone_bricks               in=
+    i-14k44 x -112 z  352 w3 bare        f=stone_bricks               in=
+    i-13k44 x -104 z  352 w3 bare        f=smooth_stone               in=
+    i-12k44 x  -96 z  352 w4 shell       f=lava                       in=lavax252,polished_andesitex63,glowstonex14,industrial_iron_windowx14
+    i-14k45 x -112 z  360 w2 paved       f=stone_path_connecting      in=andesite_barsx12
+    i-12k45 x  -96 z  360 w3 shell       f=lava                       in=lavax210,polished_andesitex63,glowstonex14,industrial_iron_windowx7
+  y87:
+    i-16k39 x -128 z  312 w2 shell       f=stone_bricks               in=sandstone_wallx7
+    i-15k39 x -120 z  312 w0 bare        f=stone_bricks               in=
+    i-13k39 x -104 z  312 w0 bare        f=stone_bricks               in=
+    i-16k40 x -128 z  320 w0 shell       f=smooth_stone               in=andesite_barsx14,sandstone_wallx7
+    i-16k41 x -128 z  328 w1 bare        f=stone_bricks               in=
+    i-15k41 x -120 z  328 w2 shell       f=stone_bricks               in=stone_brick_wallx2
+    i-14k41 x -112 z  328 w2 bare        f=stone_bricks               in=
+    i-15k42 x -120 z  336 w3 bare        f=stone_bricks               in=
+    i-14k42 x -112 z  336 w1 bare        f=stone_bricks               in=
+    i-13k42 x -104 z  336 w2 bare        f=stone_bricks               in=
+    i-14k43 x -112 z  344 w2 bare        f=stone_bricks               in=
+    i-13k43 x -104 z  344 w2 bare        f=stone_bricks               in=
+    i-12k44 x  -96 z  352 w4 shell       f=lava                       in=lavax252,polished_andesitex63,glowstonex14,industrial_iron_windowx14
+    i-12k45 x  -96 z  360 w3 shell       f=lava                       in=lavax210,polished_andesitex63,glowstonex14,industrial_iron_windowx7
+  y95:
+    i-16k39 x -128 z  312 w1 shell       f=smooth_stone               in=sandstone_slabx7,stone_brick_wallx6,trackx4,fake_trackx3
+    i-15k39 x -120 z  312 w1 stairbay    f=smooth_stone               in=stone_brick_stairsx44,stone_brick_wallx32,andesite_catwalk_stairsx6,smooth_stonex3
+    i-14k39 x -112 z  312 w0 stairbay    f=smooth_stone               in=andesite_catwalk_stairsx12,stone_brick_stairsx10,smooth_stonex6,trackx4
+    i-13k39 x -104 z  312 w0 stairbay    f=smooth_stone               in=andesite_catwalk_stairsx12,stone_brick_stairsx10,smooth_stonex6,trackx4
+    i-12k39 x  -96 z  312 w0 shell       f=smooth_stone               in=stone_brick_stairsx10,smooth_stonex6,trackx4,fake_trackx3
+    i-16k40 x -128 z  320 w1 shell       f=smooth_stone               in=sandstone_slabx7,trackx7,stone_brick_wallx7
+    i-15k40 x -120 z  320 w1 shell       f=smooth_stone               in=stone_brick_wallx8,stone_brick_stairsx7,smooth_stonex7
+    i-14k40 x -112 z  320 w0 shell       f=smooth_stone               in=smooth_stonex14,stone_brick_stairsx14,trackx7
+    i-13k40 x -104 z  320 w0 shell       f=smooth_stone               in=smooth_stonex14,stone_brick_stairsx14,trackx7
+    i-12k40 x  -96 z  320 w0 shell       f=smooth_stone               in=smooth_stonex14,stone_brick_stairsx14,trackx7
+    i-16k41 x -128 z  328 w1 shell       f=smooth_stone               in=sandstone_slabx7,trackx7,stone_brick_wallx7
+    i-15k41 x -120 z  328 w0 shell       f=smooth_stone               in=stone_brick_stairsx7,stone_brick_wallx7,smooth_stonex7
+    i-14k41 x -112 z  328 w0 shell       f=smooth_stone               in=smooth_stonex14,stone_brick_stairsx14,trackx7
+    i-13k41 x -104 z  328 w0 shell       f=smooth_stone               in=smooth_stonex14,stone_brick_stairsx14,trackx7
+    i-12k41 x  -96 z  328 w0 shell       f=smooth_stone               in=smooth_stonex14,stone_brick_stairsx14,trackx7
+    i-16k42 x -128 z  336 w1 shell       f=smooth_stone               in=dark_oak_fencex14,stone_brick_wallx8,trackx4,fake_trackx3
+    i-15k42 x -120 z  336 w0 shell       f=smooth_stone               in=stone_brick_wallx11,stone_brick_stairsx5,smooth_stonex3
+    i-14k42 x -112 z  336 w0 shell       f=smooth_stone               in=stone_brick_stairsx10,smooth_stonex6,trackx4,fake_trackx3
+    i-13k42 x -104 z  336 w0 shell       f=smooth_stone               in=stone_brick_stairsx10,smooth_stonex6,trackx4,fake_trackx3
+    i-12k42 x  -96 z  336 w0 shell       f=smooth_stone               in=stone_brick_stairsx10,smooth_stonex6,trackx4,fake_trackx3
+    i-16k43 x -128 z  344 w0 shell       f=smooth_stone               in=andesite_barsx10,stone_brick_wallx5,fake_trackx2
+    i-15k43 x -120 z  344 w0 shell       f=smooth_stone               in=stone_brick_wallx7,fake_trackx4,trackx4
+    i-12k43 x  -96 z  344 w0 shell       f=smooth_stone               in=stone_brick_wallx7,fake_trackx5,trackx4
+    i-12k44 x  -96 z  352 w2 shell       f=lava                       in=lavax144,polished_andesitex63,glowstonex14,industrial_iron_windowx14
+    i-12k45 x  -96 z  360 w3 shell       f=lava                       in=lavax120,polished_andesitex63,glowstonex14,industrial_iron_windowx7
+  y103:
+    i-16k39 x -128 z  312 w1 paved       f=stone_path_connecting      in=sandstone_slabx7,guard_railx7
+    i-15k39 x -120 z  312 w0 paved       f=stone_path_connecting      in=andesite_catwalk_railingx5,stone_brick_wallx2
+    i-14k39 x -112 z  312 w0 paved       f=stone_path_connecting      in=andesite_catwalk_railingx13
+    i-13k39 x -104 z  312 w0 paved       f=stone_path_connecting      in=andesite_catwalk_railingx7,guard_railx7
+    i-16k40 x -128 z  320 w1 paved       f=stone_path_connecting      in=sandstone_slabx55,guard_railx7
+    i-15k40 x -120 z  320 w0 bare-paved  f=stone_path_connecting      in=
+    i-14k40 x -112 z  320 w0 bare-paved  f=stone_path_connecting      in=
+    i-13k40 x -104 z  320 w0 paved       f=stone_path_connecting      in=guard_railx7
+    i-16k41 x -128 z  328 w1 paved       f=stone_path_connecting      in=sandstone_slabx55,guard_railx7
+    i-15k41 x -120 z  328 w0 bare-paved  f=stone_path_connecting      in=
+    i-14k41 x -112 z  328 w0 bare-paved  f=stone_path_connecting      in=
+    i-13k41 x -104 z  328 w0 paved       f=stone_path_connecting      in=guard_railx7
+    i-16k42 x -128 z  336 w1 paved       f=stone_path_connecting      in=dark_oak_fencex14,cobblestone_pillar_connectingx14,stone_brick_stairsx6,guard_railx6
+    i-15k42 x -120 z  336 w0 bare-paved  f=stone_path_connecting      in=
+    i-14k42 x -112 z  336 w0 bare-paved  f=stone_path_connecting      in=
+    i-13k42 x -104 z  336 w0 paved       f=stone_path_connecting      in=guard_railx7
+    i-16k43 x -128 z  344 w0 paved       f=stone_path_connecting      in=snowx4
+    i-15k43 x -120 z  344 w0 paved       f=stone_path_connecting      in=sandstonex49,snowx4
+    i-14k43 x -112 z  344 w0 paved       f=stone_path_connecting      in=sandstonex49,snowx4
+    i-13k43 x -104 z  344 w0 paved       f=stone_path_connecting      in=sandstonex49,snowx4
+    i-12k43 x  -96 z  344 w0 shell       f=polished_basalt            in=iron_platex34,ornate_iron_windowx15,snowx6
+    i-16k44 x -128 z  352 w0 paved       f=stone_path_connecting      in=snowx8
+    i-15k44 x -120 z  352 w0 paved       f=stone_path_connecting      in=sandstonex49,snowx8
+    i-14k44 x -112 z  352 w0 paved       f=stone_path_connecting      in=sandstonex49,snowx8
+    i-13k44 x -104 z  352 w0 paved       f=stone_path_connecting      in=sandstonex49,snowx6
+    i-12k44 x  -96 z  352 w0 shell       f=plating_block              in=chiseled_stone_bricksx7,industrial_iron_blockx7,stone_bricksx6,redstone_illuminatorx1
+    i-12k45 x  -96 z  360 w1 shell       f=obsidian_glass             in=industrial_iron_blockx7,stone_brick_wallx6,chiseled_stone_bricksx5,stone_brick_slabx3
+  y111:
+    i-15k39 x -120 z  312 w3 stairbay    f=sandstone                  in=sandstone_stairsx29
+    i-14k39 x -112 z  312 w1 shell       f=sandstone                  in=sandstone_stairsx13
+    i-13k39 x -104 z  312 w3 stairbay    f=sandstone                  in=sandstone_stairsx30,cut_sandstonex6
+    i-14k40 x -112 z  320 w2 stairbay    f=sandstone                  in=sandstone_stairsx24,sandstone_wallx2
+    i-14k41 x -112 z  328 w1 stairbay    f=sandstone                  in=sandstone_stairsx16,sandstone_wallx1
+    i-14k42 x -112 z  336 w3 stairbay    f=sandstone                  in=sandstone_stairsx27,sandstone_wallx2
+    i-16k43 x -128 z  344 w3 bare        f=sandstone                  in=
+    i-16k44 x -128 z  352 w2 bare        f=sandstone                  in=
+    i-12k44 x  -96 z  352 w3 shell       f=sheet_metal_block          in=sheet_metal_blockx12
+    i-16k45 x -128 z  360 w2 bare        f=sandstone                  in=
+    i-14k45 x -112 z  360 w2 bare        f=sandstone                  in=
+    i-12k45 x  -96 z  360 w2 bare        f=sheet_metal_block          in=
+
+=== DEPT — deepslate / spruce warehouse: 42 cells needing a fit-out
+  y63:
+    i-23k36 x -184 z  288 w2 bare        f=spruce_planks              in=
+    i-22k36 x -176 z  288 w2 bare        f=spruce_planks              in=
+    i-22k37 x -176 z  296 w2 bare        f=spruce_planks              in=
+    i-23k38 x -184 z  304 w2 bare        f=spruce_planks              in=
+    i-22k38 x -176 z  304 w2 bare        f=spruce_planks              in=
+  y71:
+    i-24k36 x -192 z  288 w4 bare        f=spruce_planks              in=
+    i-22k36 x -176 z  288 w4 bare        f=spruce_planks              in=
+    i-23k37 x -184 z  296 w4 shell       f=polished_deepslate         in=spruce_logx28
+    i-24k38 x -192 z  304 w4 shell       f=spruce_planks              in=sheet_metal_blockx7
+    i-22k38 x -176 z  304 w4 bare        f=spruce_planks              in=
+  y79:
+    i-24k36 x -192 z  288 w2 bare        f=spruce_planks              in=
+    i-23k36 x -184 z  288 w2 bare        f=spruce_planks              in=
+    i-22k36 x -176 z  288 w2 bare        f=spruce_planks              in=
+    i-24k37 x -192 z  296 w2 bare        f=spruce_planks              in=
+    i-22k37 x -176 z  296 w2 bare        f=spruce_planks              in=
+    i-24k38 x -192 z  304 w2 shell       f=spruce_planks              in=sheet_metal_blockx7
+    i-23k38 x -184 z  304 w2 bare        f=spruce_planks              in=
+    i-22k38 x -176 z  304 w2 bare        f=spruce_planks              in=
+  y87:
+    i-24k36 x -192 z  288 w0 shell       f=spruce_planks              in=sheet_metal_blockx7
+    i-24k37 x -192 z  296 w0 shell       f=spruce_planks              in=sheet_metal_blockx7
+    i-24k38 x -192 z  304 w0 shell       f=spruce_planks              in=sheet_metal_blockx15,snowx1
+    i-23k38 x -184 z  304 w0 shell       f=spruce_planks              in=sheet_metal_blockx7
+    i-22k38 x -176 z  304 w0 shell       f=spruce_planks              in=sheet_metal_blockx7
+  y95:
+    i-24k36 x -192 z  288 w0 shell       f=smooth_stone               in=andesite_barsx8,limestone_pillarx7,trackx4,fake_trackx3
+    i-21k36 x -168 z  288 w1 shell       f=industrial_iron_catwalk    in=andesite_barsx14
+    i-24k37 x -192 z  296 w0 shell       f=smooth_stone               in=andesite_barsx8,limestone_pillarx7,trackx4,fake_trackx3
+    i-21k37 x -168 z  296 w1 shell       f=industrial_iron_catwalk    in=andesite_barsx14
+  y103:
+    i-23k36 x -184 z  288 w2 shell       f=cut_limestone              in=iron_barsx15,limestone_pillarx6,cut_limestone_bricksx4
+    i-22k36 x -176 z  288 w2 shell       f=cut_limestone              in=iron_barsx15,limestone_pillarx6,cut_limestone_bricksx4
+    i-23k37 x -184 z  296 w2 shell       f=cut_limestone              in=iron_barsx15,limestone_pillarx6,cut_limestone_bricksx4
+    i-22k37 x -176 z  296 w2 shell       f=cut_limestone              in=iron_barsx15,limestone_pillarx6,cut_limestone_bricksx4
+    i-24k38 x -192 z  304 w3 paved       f=stone_path_connecting      in=limestone_pillarx21,cut_limestone_brick_wallx16,andesite_barsx9,chiseled_tuff_bricksx1
+    i-23k38 x -184 z  304 w4 shell       f=framed_glass               in=cut_limestone_brick_wallx24,andesite_barsx7
+    i-22k38 x -176 z  304 w4 shell       f=framed_glass               in=cut_limestone_brick_wallx24,andesite_barsx7
+    i-21k38 x -168 z  304 w4 shell       f=framed_glass               in=cut_limestone_brick_wallx24,andesite_barsx7
+  y111:
+    i-24k38 x -192 z  304 w1 paved       f=stone_path_connecting      in=limestone_pillarx21,cut_limestone_brick_wallx16,andesite_barsx10
+    i-23k38 x -184 z  304 w1 paved       f=stone_path_connecting      in=cut_limestone_brick_wallx24,andesite_barsx7
+    i-22k38 x -176 z  304 w1 paved       f=stone_path_connecting      in=cut_limestone_brick_wallx24,andesite_barsx7
+    i-21k38 x -168 z  304 w1 paved       f=stone_path_connecting      in=stone_brick_wallx28,andesite_barsx8,limestone_pillarx7
+  y119:
+    i-24k38 x -192 z  304 w2 shell       f=industrial_iron_catwalk    in=limestone_pillarx21,andesite_barsx16,cut_limestone_brick_wallx16,industrial_iron_catwalk_railingx2
+    i-23k38 x -184 z  304 w2 stairbay    f=industrial_iron_catwalk    in=cut_limestone_brick_wallx24,industrial_iron_catwalk_stairsx18,andesite_barsx14
+    i-22k38 x -176 z  304 w1 shell       f=industrial_iron_catwalk    in=cut_limestone_brick_wallx24,andesite_barsx14
+
+=== ACADEMY — academy (sandstone): 25 cells needing a fit-out
+  y103:
+    i-16k42 x -128 z  336 w1 paved       f=stone_path_connecting      in=dark_oak_fencex14,cobblestone_pillar_connectingx14,stone_brick_stairsx6,guard_railx6
+    i-15k42 x -120 z  336 w0 bare-paved  f=stone_path_connecting      in=
+    i-14k42 x -112 z  336 w0 bare-paved  f=stone_path_connecting      in=
+    i-13k42 x -104 z  336 w0 paved       f=stone_path_connecting      in=guard_railx7
+    i-17k43 x -136 z  344 w0 paved       f=stone_path_connecting      in=snowx2
+    i-16k43 x -128 z  344 w0 paved       f=stone_path_connecting      in=snowx4
+    i-15k43 x -120 z  344 w0 paved       f=stone_path_connecting      in=sandstonex49,snowx4
+    i-14k43 x -112 z  344 w0 paved       f=stone_path_connecting      in=sandstonex49,snowx4
+    i-13k43 x -104 z  344 w0 paved       f=stone_path_connecting      in=sandstonex49,snowx4
+    i-12k43 x  -96 z  344 w0 shell       f=polished_basalt            in=iron_platex34,ornate_iron_windowx15,snowx6
+    i-17k44 x -136 z  352 w0 paved       f=stone_path_connecting      in=snowx4
+    i-16k44 x -128 z  352 w0 paved       f=stone_path_connecting      in=snowx8
+    i-15k44 x -120 z  352 w0 paved       f=stone_path_connecting      in=sandstonex49,snowx8
+    i-14k44 x -112 z  352 w0 paved       f=stone_path_connecting      in=sandstonex49,snowx8
+    i-13k44 x -104 z  352 w0 paved       f=stone_path_connecting      in=sandstonex49,snowx6
+    i-12k44 x  -96 z  352 w0 shell       f=plating_block              in=chiseled_stone_bricksx7,industrial_iron_blockx7,stone_bricksx6,redstone_illuminatorx1
+    i-11k44 x  -88 z  352 w1 bare        f=plating_block              in=
+    i-12k45 x  -96 z  360 w1 shell       f=obsidian_glass             in=industrial_iron_blockx7,stone_brick_wallx6,chiseled_stone_bricksx5,stone_brick_slabx3
+  y111:
+    i-14k42 x -112 z  336 w3 stairbay    f=sandstone                  in=sandstone_stairsx27,sandstone_wallx2
+    i-16k43 x -128 z  344 w3 bare        f=sandstone                  in=
+    i-16k44 x -128 z  352 w2 bare        f=sandstone                  in=
+    i-12k44 x  -96 z  352 w3 shell       f=sheet_metal_block          in=sheet_metal_blockx12
+    i-16k45 x -128 z  360 w2 bare        f=sandstone                  in=
+    i-14k45 x -112 z  360 w2 bare        f=sandstone                  in=
+    i-12k45 x  -96 z  360 w2 bare        f=sheet_metal_block          in=
+
+=== ACADEMY_UNDER — under the academy (paving): 15 cells needing a fit-out
+  y103:
+    i-15k40 x -120 z  320 w0 bare-paved  f=stone_path_connecting      in=
+    i-14k40 x -112 z  320 w0 bare-paved  f=stone_path_connecting      in=
+    i-13k40 x -104 z  320 w0 paved       f=stone_path_connecting      in=guard_railx7
+    i-15k41 x -120 z  328 w0 bare-paved  f=stone_path_connecting      in=
+    i-14k41 x -112 z  328 w0 bare-paved  f=stone_path_connecting      in=
+    i-13k41 x -104 z  328 w0 paved       f=stone_path_connecting      in=guard_railx7
+    i-15k42 x -120 z  336 w0 bare-paved  f=stone_path_connecting      in=
+    i-14k42 x -112 z  336 w0 bare-paved  f=stone_path_connecting      in=
+    i-13k42 x -104 z  336 w0 paved       f=stone_path_connecting      in=guard_railx7
+    i-15k43 x -120 z  344 w0 paved       f=stone_path_connecting      in=sandstonex49,snowx4
+    i-14k43 x -112 z  344 w0 paved       f=stone_path_connecting      in=sandstonex49,snowx4
+    i-13k43 x -104 z  344 w0 paved       f=stone_path_connecting      in=sandstonex49,snowx4
+  y111:
+    i-14k40 x -112 z  320 w2 stairbay    f=sandstone                  in=sandstone_stairsx24,sandstone_wallx2
+    i-14k41 x -112 z  328 w1 stairbay    f=sandstone                  in=sandstone_stairsx16,sandstone_wallx1
+    i-14k42 x -112 z  336 w3 stairbay    f=sandstone                  in=sandstone_stairsx27,sandstone_wallx2

@@ -1,0 +1,1287 @@
+[
+ {
+  "i": -17,
+  "j": 8,
+  "k": 40,
+  "y": 70,
+  "walk": 71,
+  "x": -136,
+  "z": 320,
+  "fmat": "prismarine_bricks",
+  "cmat": "prismarine",
+  "walls": 2,
+  "doors": {
+   "N": 1,
+   "S": 3
+  },
+  "inside": {
+   "create:andesite_bars": 7
+  },
+  "cls": "shell"
+ },
+ {
+  "i": -17,
+  "j": 8,
+  "k": 41,
+  "y": 70,
+  "walk": 71,
+  "x": -136,
+  "z": 328,
+  "fmat": "prismarine_bricks",
+  "cmat": "prismarine",
+  "walls": 2,
+  "doors": {
+   "N": 3,
+   "S": 3
+  },
+  "inside": {
+   "create:andesite_bars": 7
+  },
+  "cls": "shell"
+ },
+ {
+  "i": -18,
+  "j": 8,
+  "k": 45,
+  "y": 70,
+  "walk": 71,
+  "x": -144,
+  "z": 360,
+  "fmat": "stone_path_connecting",
+  "cmat": "stone_path_connecting",
+  "walls": 2,
+  "doors": {
+   "N": 1,
+   "E": 3,
+   "S": 1,
+   "W": 2
+  },
+  "inside": {
+   "grass": 11,
+   "fruitsdelight:lemon_tree": 4,
+   "oak_trapdoor": 1,
+   "deepslate_brick_stairs": 1
+  },
+  "cls": "paved"
+ },
+ {
+  "i": -18,
+  "j": 9,
+  "k": 39,
+  "y": 78,
+  "walk": 79,
+  "x": -144,
+  "z": 312,
+  "fmat": "prismarine",
+  "cmat": "prismarine",
+  "walls": 4,
+  "doors": {
+   "E": 1,
+   "S": 1
+  },
+  "inside": {},
+  "cls": "bare"
+ },
+ {
+  "i": -17,
+  "j": 9,
+  "k": 39,
+  "y": 78,
+  "walk": 79,
+  "x": -136,
+  "z": 312,
+  "fmat": "prismarine",
+  "cmat": "prismarine",
+  "walls": 4,
+  "doors": {
+   "W": 1
+  },
+  "inside": {
+   "prismarine_bricks": 7
+  },
+  "cls": "shell"
+ },
+ {
+  "i": -16,
+  "j": 9,
+  "k": 39,
+  "y": 78,
+  "walk": 79,
+  "x": -128,
+  "z": 312,
+  "fmat": "stone_bricks",
+  "cmat": "stone_bricks",
+  "walls": 3,
+  "doors": {},
+  "inside": {},
+  "cls": "bare"
+ },
+ {
+  "i": -18,
+  "j": 9,
+  "k": 40,
+  "y": 78,
+  "walk": 79,
+  "x": -144,
+  "z": 320,
+  "fmat": "prismarine",
+  "cmat": "prismarine",
+  "walls": 4,
+  "doors": {
+   "N": 1,
+   "S": 1
+  },
+  "inside": {
+   "prismarine_bricks": 14
+  },
+  "cls": "shell"
+ },
+ {
+  "i": -19,
+  "j": 9,
+  "k": 41,
+  "y": 78,
+  "walk": 79,
+  "x": -152,
+  "z": 328,
+  "fmat": "deepslate_bricks",
+  "cmat": "smooth_stone",
+  "walls": 2,
+  "doors": {
+   "N": 5,
+   "W": 6
+  },
+  "inside": {
+   "prismarine_bricks": 14,
+   "sandstone_wall": 12,
+   "deepslate_brick_wall": 7,
+   "prismarine_wall": 3
+  },
+  "cls": "shell"
+ },
+ {
+  "i": -18,
+  "j": 9,
+  "k": 41,
+  "y": 78,
+  "walk": 79,
+  "x": -144,
+  "z": 328,
+  "fmat": "prismarine",
+  "cmat": "stone_bricks",
+  "walls": 4,
+  "doors": {
+   "N": 1,
+   "E": 1
+  },
+  "inside": {},
+  "cls": "bare"
+ },
+ {
+  "i": -17,
+  "j": 9,
+  "k": 41,
+  "y": 78,
+  "walk": 79,
+  "x": -136,
+  "z": 328,
+  "fmat": "prismarine",
+  "cmat": "stone_bricks",
+  "walls": 4,
+  "doors": {
+   "W": 1
+  },
+  "inside": {
+   "prismarine_bricks": 7
+  },
+  "cls": "shell"
+ },
+ {
+  "i": -19,
+  "j": 9,
+  "k": 42,
+  "y": 78,
+  "walk": 79,
+  "x": -152,
+  "z": 336,
+  "fmat": "deepslate_bricks",
+  "cmat": "polished_deepslate",
+  "walls": 3,
+  "doors": {
+   "S": 4,
+   "W": 4
+  },
+  "inside": {
+   "polished_deepslate": 22,
+   "chiseled_deepslate": 9,
+   "deepslate_brick_wall": 9,
+   "createdeco:industrial_iron_bars": 9
+  },
+  "cls": "shell"
+ },
+ {
+  "i": -18,
+  "j": 9,
+  "k": 42,
+  "y": 78,
+  "walk": 79,
+  "x": -144,
+  "z": 336,
+  "fmat": "dark_prismarine",
+  "cmat": "smooth_stone",
+  "walls": 3,
+  "doors": {
+   "E": 3
+  },
+  "inside": {
+   "prismarine_bricks": 14,
+   "sandstone_wall": 12,
+   "deepslate_brick_wall": 7,
+   "prismarine_wall": 3
+  },
+  "cls": "shell"
+ },
+ {
+  "i": -18,
+  "j": 9,
+  "k": 45,
+  "y": 78,
+  "walk": 79,
+  "x": -144,
+  "z": 360,
+  "fmat": "stone_path_connecting",
+  "cmat": "stone_path_connecting",
+  "walls": 2,
+  "doors": {
+   "N": 6,
+   "E": 4,
+   "S": 1,
+   "W": 2
+  },
+  "inside": {
+   "deepslate_brick_wall": 7,
+   "create:andesite_bars": 7
+  },
+  "cls": "paved"
+ },
+ {
+  "i": -18,
+  "j": 10,
+  "k": 39,
+  "y": 86,
+  "walk": 87,
+  "x": -144,
+  "z": 312,
+  "fmat": "prismarine",
+  "cmat": "prismarine",
+  "walls": 2,
+  "doors": {},
+  "inside": {},
+  "cls": "bare"
+ },
+ {
+  "i": -17,
+  "j": 10,
+  "k": 39,
+  "y": 86,
+  "walk": 87,
+  "x": -136,
+  "z": 312,
+  "fmat": "prismarine",
+  "cmat": "prismarine",
+  "walls": 3,
+  "doors": {
+   "E": 3
+  },
+  "inside": {},
+  "cls": "bare"
+ },
+ {
+  "i": -16,
+  "j": 10,
+  "k": 39,
+  "y": 86,
+  "walk": 87,
+  "x": -128,
+  "z": 312,
+  "fmat": "stone_bricks",
+  "cmat": "smooth_stone",
+  "walls": 2,
+  "doors": {
+   "S": 3,
+   "W": 3
+  },
+  "inside": {
+   "sandstone_wall": 7
+  },
+  "cls": "shell"
+ },
+ {
+  "i": -18,
+  "j": 10,
+  "k": 40,
+  "y": 86,
+  "walk": 87,
+  "x": -144,
+  "z": 320,
+  "fmat": "prismarine",
+  "cmat": "prismarine",
+  "walls": 3,
+  "doors": {
+   "S": 3
+  },
+  "inside": {
+   "sandstone_wall": 1
+  },
+  "cls": "shell"
+ },
+ {
+  "i": -17,
+  "j": 10,
+  "k": 40,
+  "y": 86,
+  "walk": 87,
+  "x": -136,
+  "z": 320,
+  "fmat": "prismarine_brick_stairs",
+  "cmat": "prismarine",
+  "walls": 3,
+  "doors": {
+   "E": 5
+  },
+  "inside": {
+   "sandstone_wall": 19
+  },
+  "cls": "shell"
+ },
+ {
+  "i": -16,
+  "j": 10,
+  "k": 40,
+  "y": 86,
+  "walk": 87,
+  "x": -128,
+  "z": 320,
+  "fmat": "smooth_stone",
+  "cmat": "smooth_stone",
+  "walls": 0,
+  "doors": {
+   "N": 3,
+   "S": 3,
+   "W": 5
+  },
+  "inside": {
+   "create:andesite_bars": 14,
+   "sandstone_wall": 7
+  },
+  "cls": "shell"
+ },
+ {
+  "i": -18,
+  "j": 10,
+  "k": 41,
+  "y": 86,
+  "walk": 87,
+  "x": -144,
+  "z": 328,
+  "fmat": "stone_bricks",
+  "cmat": "prismarine",
+  "walls": 3,
+  "doors": {
+   "N": 3,
+   "E": 6,
+   "S": 3,
+   "W": 3
+  },
+  "inside": {},
+  "cls": "bare"
+ },
+ {
+  "i": -17,
+  "j": 10,
+  "k": 41,
+  "y": 86,
+  "walk": 87,
+  "x": -136,
+  "z": 328,
+  "fmat": "stone_bricks",
+  "cmat": "prismarine",
+  "walls": 2,
+  "doors": {
+   "E": 6,
+   "S": 3,
+   "W": 6
+  },
+  "inside": {},
+  "cls": "bare"
+ },
+ {
+  "i": -16,
+  "j": 10,
+  "k": 41,
+  "y": 86,
+  "walk": 87,
+  "x": -128,
+  "z": 328,
+  "fmat": "stone_bricks",
+  "cmat": "smooth_stone",
+  "walls": 1,
+  "doors": {
+   "N": 3,
+   "E": 6,
+   "W": 6
+  },
+  "inside": {},
+  "cls": "bare"
+ },
+ {
+  "i": -18,
+  "j": 11,
+  "k": 39,
+  "y": 94,
+  "walk": 95,
+  "x": -144,
+  "z": 312,
+  "fmat": "prismarine",
+  "cmat": "prismarine",
+  "walls": 2,
+  "doors": {
+   "E": 4
+  },
+  "inside": {},
+  "cls": "bare"
+ },
+ {
+  "i": -17,
+  "j": 11,
+  "k": 39,
+  "y": 94,
+  "walk": 95,
+  "x": -136,
+  "z": 312,
+  "fmat": "prismarine",
+  "cmat": "prismarine",
+  "walls": 2,
+  "doors": {
+   "W": 4
+  },
+  "inside": {},
+  "cls": "bare"
+ },
+ {
+  "i": -16,
+  "j": 11,
+  "k": 39,
+  "y": 94,
+  "walk": 95,
+  "x": -128,
+  "z": 312,
+  "fmat": "smooth_stone",
+  "cmat": "stone_path_connecting",
+  "walls": 1,
+  "doors": {
+   "N": 3,
+   "E": 4,
+   "S": 2
+  },
+  "inside": {
+   "sandstone_slab": 7,
+   "stone_brick_wall": 6,
+   "create:track": 4,
+   "create:fake_track": 3
+  },
+  "cls": "shell"
+ },
+ {
+  "i": -18,
+  "j": 11,
+  "k": 40,
+  "y": 94,
+  "walk": 95,
+  "x": -144,
+  "z": 320,
+  "fmat": "prismarine",
+  "cmat": "prismarine",
+  "walls": 1,
+  "doors": {},
+  "inside": {},
+  "cls": "bare"
+ },
+ {
+  "i": -17,
+  "j": 11,
+  "k": 40,
+  "y": 94,
+  "walk": 95,
+  "x": -136,
+  "z": 320,
+  "fmat": "prismarine",
+  "cmat": "prismarine",
+  "walls": 1,
+  "doors": {},
+  "inside": {},
+  "cls": "bare"
+ },
+ {
+  "i": -16,
+  "j": 11,
+  "k": 40,
+  "y": 94,
+  "walk": 95,
+  "x": -128,
+  "z": 320,
+  "fmat": "smooth_stone",
+  "cmat": "stone_path_connecting",
+  "walls": 1,
+  "doors": {
+   "N": 2,
+   "S": 2
+  },
+  "inside": {
+   "sandstone_slab": 7,
+   "create:track": 7,
+   "stone_brick_wall": 7
+  },
+  "cls": "shell"
+ },
+ {
+  "i": -18,
+  "j": 11,
+  "k": 41,
+  "y": 94,
+  "walk": 95,
+  "x": -144,
+  "z": 328,
+  "fmat": "prismarine",
+  "cmat": "prismarine",
+  "walls": 1,
+  "doors": {},
+  "inside": {},
+  "cls": "bare"
+ },
+ {
+  "i": -17,
+  "j": 11,
+  "k": 41,
+  "y": 94,
+  "walk": 95,
+  "x": -136,
+  "z": 328,
+  "fmat": "prismarine",
+  "cmat": "prismarine",
+  "walls": 2,
+  "doors": {
+   "S": 3
+  },
+  "inside": {},
+  "cls": "bare"
+ },
+ {
+  "i": -16,
+  "j": 11,
+  "k": 41,
+  "y": 94,
+  "walk": 95,
+  "x": -128,
+  "z": 328,
+  "fmat": "smooth_stone",
+  "cmat": "stone_path_connecting",
+  "walls": 1,
+  "doors": {
+   "N": 2,
+   "S": 2
+  },
+  "inside": {
+   "sandstone_slab": 7,
+   "create:track": 7,
+   "stone_brick_wall": 7
+  },
+  "cls": "shell"
+ },
+ {
+  "i": -18,
+  "j": 11,
+  "k": 42,
+  "y": 94,
+  "walk": 95,
+  "x": -144,
+  "z": 336,
+  "fmat": "stone_path_connecting",
+  "cmat": "dark_prismarine",
+  "walls": 1,
+  "doors": {
+   "E": 5,
+   "S": 3,
+   "W": 1
+  },
+  "inside": {
+   "create:ornate_iron_window_pane": 70,
+   "create:andesite_bars": 16,
+   "stone_brick_wall": 14,
+   "sandstone_slab": 7
+  },
+  "cls": "paved"
+ },
+ {
+  "i": -16,
+  "j": 11,
+  "k": 42,
+  "y": 94,
+  "walk": 95,
+  "x": -128,
+  "z": 336,
+  "fmat": "smooth_stone",
+  "cmat": "stone_path_connecting",
+  "walls": 1,
+  "doors": {
+   "N": 2,
+   "E": 4,
+   "S": 2
+  },
+  "inside": {
+   "dark_oak_fence": 14,
+   "stone_brick_wall": 8,
+   "create:track": 4,
+   "create:fake_track": 3
+  },
+  "cls": "shell"
+ },
+ {
+  "i": -18,
+  "j": 11,
+  "k": 43,
+  "y": 94,
+  "walk": 95,
+  "x": -144,
+  "z": 344,
+  "fmat": "stone_path_connecting",
+  "cmat": "prismarine_bricks",
+  "walls": 1,
+  "doors": {
+   "N": 3,
+   "E": 3,
+   "S": 3
+  },
+  "inside": {
+   "oak_fence": 15,
+   "create:andesite_bars": 13,
+   "oak_slab": 8,
+   "oak_stairs": 6
+  },
+  "cls": "paved"
+ },
+ {
+  "i": -17,
+  "j": 11,
+  "k": 43,
+  "y": 94,
+  "walk": 95,
+  "x": -136,
+  "z": 344,
+  "fmat": "stone_path_connecting",
+  "cmat": "stone_path_connecting",
+  "walls": 0,
+  "doors": {
+   "E": 3,
+   "W": 3
+  },
+  "inside": {
+   "create:andesite_bars": 14
+  },
+  "cls": "paved"
+ },
+ {
+  "i": -16,
+  "j": 11,
+  "k": 43,
+  "y": 94,
+  "walk": 95,
+  "x": -128,
+  "z": 344,
+  "fmat": "smooth_stone",
+  "cmat": "stone_path_connecting",
+  "walls": 0,
+  "doors": {
+   "N": 2,
+   "E": 2,
+   "W": 3
+  },
+  "inside": {
+   "create:andesite_bars": 10,
+   "stone_brick_wall": 5,
+   "create:fake_track": 2
+  },
+  "cls": "shell"
+ },
+ {
+  "i": -18,
+  "j": 11,
+  "k": 44,
+  "y": 94,
+  "walk": 95,
+  "x": -144,
+  "z": 352,
+  "fmat": "stone_path_connecting",
+  "cmat": "prismarine_bricks",
+  "walls": 1,
+  "doors": {
+   "N": 3,
+   "S": 3
+  },
+  "inside": {
+   "oak_fence": 15,
+   "create:andesite_bars": 14,
+   "oak_slab": 8,
+   "oak_stairs": 6
+  },
+  "cls": "paved"
+ },
+ {
+  "i": -18,
+  "j": 11,
+  "k": 45,
+  "y": 94,
+  "walk": 95,
+  "x": -144,
+  "z": 360,
+  "fmat": "stone_path_connecting",
+  "cmat": "stone_path_connecting",
+  "walls": 2,
+  "doors": {
+   "N": 3,
+   "E": 4,
+   "S": 1,
+   "W": 2
+  },
+  "inside": {
+   "create:andesite_bars": 31,
+   "stone_brick_wall": 15
+  },
+  "cls": "paved"
+ },
+ {
+  "i": -18,
+  "j": 12,
+  "k": 39,
+  "y": 102,
+  "walk": 103,
+  "x": -144,
+  "z": 312,
+  "fmat": "prismarine",
+  "cmat": "prismarine",
+  "walls": 1,
+  "doors": {
+   "N": 5
+  },
+  "inside": {},
+  "cls": "bare"
+ },
+ {
+  "i": -17,
+  "j": 12,
+  "k": 39,
+  "y": 102,
+  "walk": 103,
+  "x": -136,
+  "z": 312,
+  "fmat": "prismarine",
+  "cmat": "prismarine",
+  "walls": 2,
+  "doors": {},
+  "inside": {},
+  "cls": "bare"
+ },
+ {
+  "i": -16,
+  "j": 12,
+  "k": 39,
+  "y": 102,
+  "walk": 103,
+  "x": -128,
+  "z": 312,
+  "fmat": "stone_path_connecting",
+  "cmat": "sandstone_slab",
+  "walls": 1,
+  "doors": {
+   "N": 4,
+   "S": 4
+  },
+  "inside": {
+   "sandstone_slab": 7,
+   "car:guard_rail": 7
+  },
+  "cls": "paved"
+ },
+ {
+  "i": -18,
+  "j": 12,
+  "k": 40,
+  "y": 102,
+  "walk": 103,
+  "x": -144,
+  "z": 320,
+  "fmat": "prismarine",
+  "cmat": "prismarine",
+  "walls": 1,
+  "doors": {},
+  "inside": {},
+  "cls": "bare"
+ },
+ {
+  "i": -17,
+  "j": 12,
+  "k": 40,
+  "y": 102,
+  "walk": 103,
+  "x": -136,
+  "z": 320,
+  "fmat": "prismarine",
+  "cmat": "prismarine",
+  "walls": 1,
+  "doors": {},
+  "inside": {},
+  "cls": "bare"
+ },
+ {
+  "i": -16,
+  "j": 12,
+  "k": 40,
+  "y": 102,
+  "walk": 103,
+  "x": -128,
+  "z": 320,
+  "fmat": "stone_path_connecting",
+  "cmat": "dark_prismarine",
+  "walls": 1,
+  "doors": {
+   "N": 4,
+   "S": 4
+  },
+  "inside": {
+   "sandstone_slab": 55,
+   "car:guard_rail": 7
+  },
+  "cls": "paved"
+ },
+ {
+  "i": -18,
+  "j": 12,
+  "k": 41,
+  "y": 102,
+  "walk": 103,
+  "x": -144,
+  "z": 328,
+  "fmat": "prismarine",
+  "cmat": "prismarine",
+  "walls": 1,
+  "doors": {
+   "S": 5
+  },
+  "inside": {},
+  "cls": "bare"
+ },
+ {
+  "i": -17,
+  "j": 12,
+  "k": 41,
+  "y": 102,
+  "walk": 103,
+  "x": -136,
+  "z": 328,
+  "fmat": "prismarine",
+  "cmat": "prismarine",
+  "walls": 2,
+  "doors": {
+   "S": 3
+  },
+  "inside": {},
+  "cls": "bare"
+ },
+ {
+  "i": -16,
+  "j": 12,
+  "k": 41,
+  "y": 102,
+  "walk": 103,
+  "x": -128,
+  "z": 328,
+  "fmat": "stone_path_connecting",
+  "cmat": "dark_prismarine",
+  "walls": 1,
+  "doors": {
+   "N": 4,
+   "S": 4
+  },
+  "inside": {
+   "sandstone_slab": 55,
+   "car:guard_rail": 7
+  },
+  "cls": "paved"
+ },
+ {
+  "i": -16,
+  "j": 12,
+  "k": 42,
+  "y": 102,
+  "walk": 103,
+  "x": -128,
+  "z": 336,
+  "fmat": "stone_path_connecting",
+  "cmat": "cut_sandstone",
+  "walls": 1,
+  "doors": {
+   "N": 4
+  },
+  "inside": {
+   "dark_oak_fence": 14,
+   "rechiseled:cobblestone_pillar_connecting": 14,
+   "stone_brick_stairs": 6,
+   "car:guard_rail": 6
+  },
+  "cls": "paved"
+ },
+ {
+  "i": -17,
+  "j": 12,
+  "k": 43,
+  "y": 102,
+  "walk": 103,
+  "x": -136,
+  "z": 344,
+  "fmat": "stone_path_connecting",
+  "cmat": "sandstone_slab",
+  "walls": 0,
+  "doors": {
+   "S": 5
+  },
+  "inside": {
+   "snow": 2
+  },
+  "cls": "paved"
+ },
+ {
+  "i": -16,
+  "j": 12,
+  "k": 43,
+  "y": 102,
+  "walk": 103,
+  "x": -128,
+  "z": 344,
+  "fmat": "stone_path_connecting",
+  "cmat": "sandstone",
+  "walls": 0,
+  "doors": {
+   "S": 3
+  },
+  "inside": {
+   "snow": 4
+  },
+  "cls": "paved"
+ },
+ {
+  "i": -17,
+  "j": 12,
+  "k": 44,
+  "y": 102,
+  "walk": 103,
+  "x": -136,
+  "z": 352,
+  "fmat": "stone_path_connecting",
+  "cmat": "glass",
+  "walls": 0,
+  "doors": {
+   "N": 5,
+   "E": 5,
+   "S": 3
+  },
+  "inside": {
+   "snow": 4
+  },
+  "cls": "paved"
+ },
+ {
+  "i": -16,
+  "j": 12,
+  "k": 44,
+  "y": 102,
+  "walk": 103,
+  "x": -128,
+  "z": 352,
+  "fmat": "stone_path_connecting",
+  "cmat": "sandstone",
+  "walls": 0,
+  "doors": {
+   "N": 3,
+   "E": 5,
+   "S": 3,
+   "W": 5
+  },
+  "inside": {
+   "snow": 8
+  },
+  "cls": "paved"
+ },
+ {
+  "i": -19,
+  "j": 13,
+  "k": 42,
+  "y": 110,
+  "walk": 111,
+  "x": -152,
+  "z": 336,
+  "fmat": "stone_path_connecting",
+  "cmat": "stone_path_connecting",
+  "walls": 1,
+  "doors": {
+   "N": 6,
+   "E": 3,
+   "W": 3
+  },
+  "inside": {
+   "dark_oak_fence": 16,
+   "stone_brick_wall": 14,
+   "create:andesite_bars": 12,
+   "dark_oak_slab": 8
+  },
+  "cls": "paved"
+ },
+ {
+  "i": -18,
+  "j": 13,
+  "k": 42,
+  "y": 110,
+  "walk": 111,
+  "x": -144,
+  "z": 336,
+  "fmat": "stone_path_connecting",
+  "cmat": "stone_path_connecting",
+  "walls": 0,
+  "doors": {
+   "N": 3,
+   "E": 6,
+   "S": 3,
+   "W": 3
+  },
+  "inside": {
+   "stone_brick_wall": 21,
+   "create:andesite_bars": 10,
+   "oak_log": 7,
+   "cobblestone_wall": 7
+  },
+  "cls": "paved"
+ },
+ {
+  "i": -19,
+  "j": 13,
+  "k": 43,
+  "y": 110,
+  "walk": 111,
+  "x": -152,
+  "z": 344,
+  "fmat": "stripped_oak_log",
+  "cmat": "stripped_oak_log",
+  "walls": 2,
+  "doors": {},
+  "inside": {
+   "supplementaries:sconce_wall": 2
+  },
+  "cls": "shell"
+ },
+ {
+  "i": -18,
+  "j": 13,
+  "k": 43,
+  "y": 110,
+  "walk": 111,
+  "x": -144,
+  "z": 344,
+  "fmat": "stone_path_connecting",
+  "cmat": "stone_path_connecting",
+  "walls": 1,
+  "doors": {
+   "N": 3,
+   "E": 5,
+   "S": 3
+  },
+  "inside": {
+   "dark_oak_fence": 16,
+   "dark_oak_slab": 8,
+   "create:andesite_bars": 8,
+   "dark_oak_stairs": 6
+  },
+  "cls": "paved"
+ },
+ {
+  "i": -16,
+  "j": 13,
+  "k": 43,
+  "y": 110,
+  "walk": 111,
+  "x": -128,
+  "z": 344,
+  "fmat": "sandstone",
+  "cmat": "sandstone",
+  "walls": 3,
+  "doors": {
+   "S": 5,
+   "W": 3
+  },
+  "inside": {},
+  "cls": "bare"
+ },
+ {
+  "i": -18,
+  "j": 13,
+  "k": 44,
+  "y": 110,
+  "walk": 111,
+  "x": -144,
+  "z": 352,
+  "fmat": "stone_path_connecting",
+  "cmat": "stone_path_connecting",
+  "walls": 1,
+  "doors": {
+   "N": 3,
+   "E": 4,
+   "S": 3
+  },
+  "inside": {
+   "dark_oak_fence": 16,
+   "create:andesite_bars": 14,
+   "sandstone_stairs": 13,
+   "sandstone_wall": 11
+  },
+  "cls": "paved"
+ },
+ {
+  "i": -16,
+  "j": 13,
+  "k": 44,
+  "y": 110,
+  "walk": 111,
+  "x": -128,
+  "z": 352,
+  "fmat": "sandstone",
+  "cmat": "sandstone",
+  "walls": 2,
+  "doors": {
+   "N": 5,
+   "S": 5
+  },
+  "inside": {},
+  "cls": "bare"
+ },
+ {
+  "i": -18,
+  "j": 13,
+  "k": 45,
+  "y": 110,
+  "walk": 111,
+  "x": -144,
+  "z": 360,
+  "fmat": "stone_path_connecting",
+  "cmat": "stone_path_connecting",
+  "walls": 1,
+  "doors": {
+   "N": 3,
+   "E": 4,
+   "S": 1,
+   "W": 2
+  },
+  "inside": {
+   "create:andesite_bars": 12,
+   "oak_log": 7
+  },
+  "cls": "paved"
+ },
+ {
+  "i": -16,
+  "j": 13,
+  "k": 45,
+  "y": 110,
+  "walk": 111,
+  "x": -128,
+  "z": 360,
+  "fmat": "sandstone",
+  "cmat": "sandstone",
+  "walls": 2,
+  "doors": {
+   "N": 5,
+   "E": 6,
+   "S": 1,
+   "W": 2
+  },
+  "inside": {},
+  "cls": "bare"
+ },
+ {
+  "i": -19,
+  "j": 14,
+  "k": 42,
+  "y": 118,
+  "walk": 119,
+  "x": -152,
+  "z": 336,
+  "fmat": "stone_path_connecting",
+  "cmat": "stone_squares_connecting",
+  "walls": 2,
+  "doors": {
+   "E": 3,
+   "W": 3
+  },
+  "inside": {
+   "dark_oak_fence": 16,
+   "stone_brick_wall": 14,
+   "create:andesite_bars": 12,
+   "dark_oak_slab": 8
+  },
+  "cls": "paved"
+ },
+ {
+  "i": -18,
+  "j": 14,
+  "k": 42,
+  "y": 118,
+  "walk": 119,
+  "x": -144,
+  "z": 336,
+  "fmat": "stone_path_connecting",
+  "cmat": "stone_squares_connecting",
+  "walls": 1,
+  "doors": {
+   "N": 3,
+   "E": 3,
+   "S": 3,
+   "W": 3
+  },
+  "inside": {
+   "stone_brick_wall": 14,
+   "create:andesite_bars": 9,
+   "oak_log": 7
+  },
+  "cls": "paved"
+ },
+ {
+  "i": -18,
+  "j": 14,
+  "k": 45,
+  "y": 118,
+  "walk": 119,
+  "x": -144,
+  "z": 360,
+  "fmat": "stone_path_connecting",
+  "cmat": "stone_path_connecting",
+  "walls": 1,
+  "doors": {
+   "N": 3,
+   "S": 1,
+   "W": 2
+  },
+  "inside": {
+   "oak_log": 7,
+   "create:andesite_bars": 6,
+   "sandstone_wall": 5
+  },
+  "cls": "paved"
+ }
+]

@@ -1,0 +1,19 @@
+
+### G1 — 30 cells, footprint x -120..-96 z 288..304 (3 bays x 2 rows), floors y78, y86, y94, y102, y110, y118  ·  paving-floor cells 30
+
+floor material: {'stone_crushed_connecting': 30}
+
+| # | bay | row | walk | cell origin (x, z) | floor / ceiling | walls at walking height (N E S W) | interior | around |
+|---|---|---|---|---|---|---|---|---|
+| 1.1 | 1 | 1 | 79 | -120, 288 | stone_crushed_connecting / stone_crushed_connecting | wall stone_small_bricks · open · open · wall stone_small_bricks | empty | N:furnished:mango_leaves,grass_block W:furnished:sheet_metal_block,seared_bricks |
+| 2.1 | 2 | 1 | 79 | -112, 288 | stone_crushed_connecting / stone_crushed_connecting | wall stone_small_bricks, door 3 · open · open · open | empty | N:furnished:grass_block,water |
+| 3.1 | 3 | 1 | 79 | -104, 288 | stone_crushed_connecting / stone_crushed_connecting | wall stone_small_bricks · wall stone_small_bricks · open · open | empty | N:furnished:mango_leaves,grass_block E:furnished:chiseled_stone_bricks |
+| 1.2 | 1 | 2 | 79 | -120, 296 | stone_crushed_connecting / stone_crushed_connecting | open · open · wall stone_small_bricks · wall stone_small_bricks | empty | S:furnished:chiseled_stone_bricks W:furnished:yellow_blossom_leaves,chiseled_stone_bricks |
+| 2.2 | 2 | 2 | 79 | -112, 296 | stone_crushed_connecting / stone_crushed_connecting | open · open · wall stone_small_bricks, door 3 · open | empty | S:furnished:oak_leaves,chiseled_stone_bricks |
+| 1.1 | 1 | 1 | 87 | -120, 288 | stone_crushed_connecting / stone_crushed_connecting | wall stone_small_bricks · open · open · wall stone_small_bricks | empty | N:furnished:mango_leaves,chiseled_stone_bricks W:furnished:sheet_metal_block,industrial_iron_block |
+| 2.1 | 2 | 1 | 87 | -112, 288 | stone_crushed_connecting / stone_crushed_connecting | wall stone_small_bricks, door 3 · open · open · open | empty | N:furnished:sheet_metal_block,chiseled_stone_bricks |
+| 3.1 | 3 | 1 | 87 | -104, 288 | stone_crushed_connecting / stone_crushed_connecting | wall stone_small_bricks · wall stone_small_bricks · open · open | empty | N:furnished:mango_leaves,chiseled_stone_bricks E:furnished:chiseled_stone_bricks |
+| 1.2 | 1 | 2 | 87 | -120, 296 | stone_crushed_connecting / stone_crushed_connecting | open · open · wall stone_small_bricks · wall stone_small_bricks | empty | S:furnished:chiseled_stone_bricks,oak_leaves W:furnished:chiseled_stone_bricks,andesite_support |
+| 2.2 | 2 | 2 | 87 | -112, 296 | stone_crushed_connecting / stone_crushed_connecting | open · open · wall stone_small_bricks · open | empty | S:furnished:chiseled_stone_bricks,sheet_metal_block |
+| 1.1 | 1 | 1 | 95 | -120, 288 | stone_crushed_connecting / stone_crushed_connecting | wall stone_small_bricks · open · open · wall stone_small_bricks | empty | N:furnished:chiseled_stone_bricks W:furnished:chiseled_stone_bricks,snow |
+| 2.1 | 2 | 1 | 95 | -112, 288 | stone_crushed_connecting / stone_crushed_connecting | wall stone_small_bricks · open · open · open | empty | N

@@ -1,0 +1,181 @@
+# empty cells 143   buildings 12
+
+### building 1: 14 cells | x -120..-104 z 264..272 | floors y 62, 70, 78, 86, 94, 102, 110, 118 | bays x:2 rows z:1 | floor mats {'white_concrete': 12, 'stone_path_connecting': 2}
+    wall mats {'white_concrete': 10, 'gray_concrete': 5} | paved-floor cells 2
+    y  62 walk  63 bay1 row1 i-15k33 x -120 z  264 [o7 o7 W W3] white_concrete/white_concrete decor={} lights={}
+    y  62 walk  63 bay2 row1 i-14k33 x -112 z  264 [o7 o7 W o7] white_concrete/white_concrete decor={} lights={}
+    y  70 walk  71 bay1 row1 i-15k33 x -120 z  264 [o7 o7 W o7] white_concrete/white_concrete decor={} lights={}
+    y  70 walk  71 bay2 row1 i-14k33 x -112 z  264 [o7 o7 W o7] white_concrete/white_concrete decor={} lights={}
+    y  78 walk  79 bay1 row1 i-15k33 x -120 z  264 [o7 o7 W o7] white_concrete/white_concrete decor={} lights={}
+    y  78 walk  79 bay2 row1 i-14k33 x -112 z  264 [o7 o7 W o7] white_concrete/white_concrete decor={} lights={}
+    y  86 walk  87 bay1 row1 i-15k33 x -120 z  264 [o7 o7 W o7] white_concrete/white_concrete decor={} lights={}
+    y  86 walk  87 bay2 row1 i-14k33 x -112 z  264 [o7 o7 W3 o7] white_concrete/white_concrete decor={} lights={}
+    y  94 walk  95 bay1 row1 i-15k33 x -120 z  264 [o7 o7 W o7] white_concrete/stone_path_connecting decor={} lights={}
+    y  94 walk  95 bay2 row1 i-14k33 x -112 z  264 [o7 o7 W o7] white_concrete/stone_path_connecting decor={} lights={}
+    y 102 walk 103 bay1 row1 i-15k33 x -120 z  264 [o7 o7 W o7] stone_path_connecting/white_concrete decor={} lights={}
+    y 102 walk 103 bay2 row1 i-14k33 x -112 z  264 [o7 o7 W o7] stone_path_connecting/white_concrete decor={} lights={}
+    y 110 walk 111 bay1 row1 i-15k33 x -120 z  264 [o7 o7 W o7] white_concrete/white_concrete decor={} lights={}
+    y 118 walk 119 bay1 row1 i-15k33 x -120 z  264 [o7 o7 W o7] white_concrete/white_concrete decor={} lights={}
+
+### building 2: 15 cells | x -192..-168 z 288..312 | floors y 62, 70, 78 | bays x:3 rows z:3 | floor mats {'spruce_planks': 15}
+    wall mats {'deepslate_bricks': 36} | paved-floor cells 0
+    y  62 walk  63 bay2 row1 i-23k36 x -184 z  288 [W3 o7 W3 o7] spruce_planks/spruce_planks decor={} lights={}
+    y  62 walk  63 bay3 row1 i-22k36 x -176 z  288 [W3 W3 o7 o7] spruce_planks/spruce_planks decor={} lights={}
+    y  62 walk  63 bay3 row2 i-22k37 x -176 z  296 [o7 W3 o7 W3] spruce_planks/spruce_planks decor={} lights={}
+    y  62 walk  63 bay2 row3 i-23k38 x -184 z  304 [W3 o7 W3 o7] spruce_planks/spruce_planks decor={} lights={}
+    y  62 walk  63 bay3 row3 i-22k38 x -176 z  304 [o7 W3 W3 o7] spruce_planks/spruce_planks decor={} lights={}
+    y  70 walk  71 bay1 row1 i-24k36 x -192 z  288 [W3 W3 W3 W3] spruce_planks/spruce_planks decor={} lights={}
+    y  70 walk  71 bay3 row1 i-22k36 x -176 z  288 [W3 W3 W3 W3] spruce_planks/spruce_planks decor={} lights={}
+    y  70 walk  71 bay3 row3 i-22k38 x -176 z  304 [W3 W3 W3 W3] spruce_planks/spruce_planks decor={} lights={}
+    y  78 walk  79 bay1 row1 i-24k36 x -192 z  288 [W3 o7 o7 W3] spruce_planks/spruce_planks decor={} lights={}
+    y  78 walk  79 bay2 row1 i-23k36 x -184 z  288 [W3 o7 W3 o7] spruce_planks/spruce_planks decor={} lights={}
+    y  78 walk  79 bay3 row1 i-22k36 x -176 z  288 [W3 W3 o7 o7] spruce_planks/spruce_planks decor={} lights={}
+    y  78 walk  79 bay1 row2 i-24k37 x -192 z  296 [o7 W3 o7 W3] spruce_planks/spruce_planks decor={} lights={}
+    y  78 walk  79 bay3 row2 i-22k37 x -176 z  296 [o7 W3 o7 W3] spruce_planks/spruce_planks decor={} lights={}
+    y  78 walk  79 bay2 row3 i-23k38 x -184 z  304 [W3 o7 W3 o7] spruce_planks/spruce_planks decor={} lights={}
+    y  78 walk  79 bay3 row3 i-22k38 x -176 z  304 [o7 W3 W3 o7] spruce_planks/spruce_planks decor={} lights={}
+
+### building 3: 46 cells | x -144..-96 z 312..360 | floors y 62, 70, 78, 86, 94, 102 | bays x:6 rows z:6 | floor mats {'stone_bricks': 29, 'prismarine': 16, 'smooth_stone': 1}
+    wall mats {'prismarine_bricks': 31, 'polished_granite': 30, 'polished_diorite': 21, 'smooth_stone': 4} | paved-floor cells 0
+    y  62 walk  63 bay6 row1 i-13k39 x -104 z  312 [W W o7 o7] stone_bricks/stone_bricks decor={} lights={}
+    y  62 walk  63 bay6 row2 i-13k40 x -104 z  320 [o7 W o7 o7] stone_bricks/stone_bricks decor={} lights={}
+    y  62 walk  63 bay5 row3 i-14k41 x -112 z  328 [o7 o7 W W] stone_bricks/stone_bricks decor={} lights={}
+    y  62 walk  63 bay6 row3 i-13k41 x -104 z  328 [o7 W W o7] stone_bricks/stone_bricks decor={} lights={}
+    y  70 walk  71 bay6 row1 i-13k39 x -104 z  312 [W W o7 o7] stone_bricks/stone_bricks decor={} lights={}
+    y  70 walk  71 bay6 row2 i-13k40 x -104 z  320 [o7 W o7 o7] stone_bricks/stone_bricks decor={} lights={}
+    y  70 walk  71 bay5 row3 i-14k41 x -112 z  328 [o7 o7 W W] stone_bricks/stone_bricks decor={} lights={}
+    y  70 walk  71 bay6 row3 i-13k41 x -104 z  328 [o7 W3 W3 o7] stone_bricks/stone_bricks decor={} lights={}
+    y  78 walk  79 bay1 row1 i-18k39 x -144 z  312 [W W1 W1 W] prismarine/prismarine decor={} lights={}
+    y  78 walk  79 bay3 row1 i-16k39 x -128 z  312 [W o7 W W] stone_bricks/stone_bricks decor={} lights={}
+    y  78 walk  79 bay4 row1 i-15k39 x -120 z  312 [W W3 W o7] stone_bricks/stone_bricks decor={} lights={}
+    y  78 walk  79 bay5 row1 i-14k39 x -112 z  312 [W3 W3 o5 W3] stone_bricks/smooth_stone decor={} lights={}
+    y  78 walk  79 bay6 row1 i-13k39 x -104 z  312 [W W W W3] stone_bricks/stone_bricks decor={} lights={}
+    y  78 walk  79 bay1 row3 i-18k41 x -144 z  328 [W1 W1 W W] prismarine/stone_bricks decor={} lights={}
+    y  78 walk  79 bay5 row3 i-14k41 x -112 z  328 [W3 W3 W3 W3] stone_bricks/stone_bricks decor={} lights={}
+    y  78 walk  79 bay5 row4 i-14k42 x -112 z  336 [W3 o7 o7 o7] stone_bricks/stone_bricks decor={} lights={}
+    y  78 walk  79 bay6 row4 i-13k42 x -104 z  336 [W W o7 o7] stone_bricks/stone_bricks decor={} lights={}
+    y  78 walk  79 bay5 row5 i-14k43 x -112 z  344 [o7 o7 o7 W] stone_bricks/stone_bricks decor={} lights={}
+    y  78 walk  79 bay6 row5 i-13k43 x -104 z  344 [o7 W W o7] stone_bricks/stone_bricks decor={} lights={}
+    y  78 walk  79 bay5 row6 i-14k44 x -112 z  352 [o7 W W3 W] stone_bricks/stone_bricks decor={} lights={}
+    y  78 walk  79 bay6 row6 i-13k44 x -104 z  352 [W W3 o5 W] smooth_stone/smooth_stone decor={} lights={}
+    y  86 walk  87 bay1 row1 i-18k39 x -144 z  312 [W o7 o7 W] prismarine/prismarine decor={} lights={}
+    y  86 walk  87 bay2 row1 i-17k39 x -136 z  312 [W W3 W o7] prismarine/prismarine decor={} lights={}
+    y  86 walk  87 bay4 row1 i-15k39 x -120 z  312 [o o3 o o7] stone_bricks/smooth_stone decor={} lights={}
+    y  86 walk  87 bay6 row1 i-13k39 x -104 z  312 [o o3 o3 o3] stone_bricks/smooth_stone decor={} lights={}
+    y  86 walk  87 bay1 row3 i-18k41 x -144 z  328 [W3 o6 W3 W3] stone_bricks/prismarine decor={} lights={}
+    y  86 walk  87 bay2 row3 i-17k41 x -136 z  328 [W o6 W3 o6] stone_bricks/prismarine decor={} lights={}
+    y  86 walk  87 bay3 row3 i-16k41 x -128 z  328 [o3 o6 W o6] stone_bricks/smooth_stone decor={} lights={}
+    y  86 walk  87 bay5 row3 i-14k41 x -112 z  328 [o3 W W3 o6] stone_bricks/smooth_stone decor={} lights={}
+    y  86 walk  87 bay4 row4 i-15k42 x -120 z  336 [W o7 W W] stone_bricks/smooth_stone decor={} lights={}
+    y  86 walk  87 bay5 row4 i-14k42 x -112 z  336 [W3 o7 o7 o7] stone_bricks/smooth_stone decor={} lights={}
+    y  86 walk  87 bay6 row4 i-13k42 x -104 z  336 [W W o7 o7] stone_bricks/smooth_stone decor={} lights={}
+    y  86 walk  87 bay5 row5 i-14k43 x -112 z  344 [o7 o7 W3 W] stone_bricks/smooth_stone decor={} lights={}
+    y  86 walk  87 bay6 row5 i-13k43 x -104 z  344 [o7 W W o7] stone_bricks/smooth_stone decor={} lights={}
+    y  94 walk  95 bay1 row1 i-18k39 x -144 z  312 [W o4 o7 W] prismarine/prismarine decor={} lights={}
+    y  94 walk  95 bay2 row1 i-17k39 x -136 z  312 [W W o7 o4] prismarine/prismarine decor={} lights={}
+    y  94 walk  95 bay1 row2 i-18k40 x -144 z  320 [o7 o7 o7 W] prismarine/prismarine decor={} lights={}
+    y  94 walk  95 bay2 row2 i-17k40 x -136 z  320 [o7 W o7 o7] prismarine/prismarine decor={} lights={}
+    y  94 walk  95 bay1 row3 i-18k41 x -144 z  328 [o7 o7 o7 W] prismarine/prismarine decor={} lights={}
+    y  94 walk  95 bay2 row3 i-17k41 x -136 z  328 [o7 W W3 o7] prismarine/prismarine decor={} lights={}
+    y 102 walk 103 bay1 row1 i-18k39 x -144 z  312 [o5 o7 o7 W] prismarine/prismarine decor={} lights={}
+    y 102 walk 103 bay2 row1 i-17k39 x -136 z  312 [W W o7 o7] prismarine/prismarine decor={} lights={}
+    y 102 walk 103 bay1 row2 i-18k40 x -144 z  320 [o7 o7 o7 W] prismarine/prismarine decor={} lights={}
+    y 102 walk 103 bay2 row2 i-17k40 x -136 z  320 [o7 W o7 o7] prismarine/prismarine decor={} lights={}
+    y 102 walk 103 bay1 row3 i-18k41 x -144 z  328 [o7 o7 o5 W] prismarine/prismarine decor={} lights={}
+    y 102 walk 103 bay2 row3 i-17k41 x -136 z  328 [o7 W W3 o7] prismarine/prismarine decor={} lights={}
+
+### building 4: 24 cells | x -192..-176 z 344..368 | floors y 62, 70, 78, 86, 94, 102, 110, 118 | bays x:2 rows z:3 | floor mats {'deepslate_bricks': 20, 'stone_path_connecting': 4}
+    wall mats {'deepslate_bricks': 30, 'cobblestone_brick_paving': 4} | paved-floor cells 4
+    y  62 walk  63 bay2 row1 i-23k43 x -184 z  344 [W W o7 o7] deepslate_bricks/deepslate_bricks decor={} lights={}
+    y  62 walk  63 bay2 row2 i-23k44 x -184 z  352 [o7 W o7 o7] deepslate_bricks/deepslate_bricks decor={} lights={}
+    y  70 walk  71 bay2 row1 i-23k43 x -184 z  344 [W W o7 o7] deepslate_bricks/deepslate_bricks decor={} lights={}
+    y  70 walk  71 bay2 row2 i-23k44 x -184 z  352 [o7 W o7 o7] deepslate_bricks/deepslate_bricks decor={} lights={}
+    y  78 walk  79 bay1 row1 i-24k43 x -192 z  344 [W1 W o7 o7] deepslate_bricks/deepslate_bricks decor={} lights={}
+    y  78 walk  79 bay1 row2 i-24k44 x -192 z  352 [o7 W o7 o7] deepslate_bricks/deepslate_bricks decor={} lights={}
+    y  78 walk  79 bay1 row3 i-24k45 x -192 z  360 [o7 W2 W1 o7] stone_path_connecting/stone_path_connecting decor={} lights={}
+    y  86 walk  87 bay1 row1 i-24k43 x -192 z  344 [W1 W o7 o7] deepslate_bricks/deepslate_bricks decor={} lights={}
+    y  86 walk  87 bay1 row2 i-24k44 x -192 z  352 [o7 W o7 o7] deepslate_bricks/deepslate_bricks decor={} lights={}
+    y  86 walk  87 bay1 row3 i-24k45 x -192 z  360 [o7 W2 W1 o7] stone_path_connecting/stone_path_connecting decor={} lights={}
+    y  94 walk  95 bay1 row1 i-24k43 x -192 z  344 [W1 W o7 o7] deepslate_bricks/deepslate_bricks decor={} lights={}
+    y  94 walk  95 bay1 row2 i-24k44 x -192 z  352 [o7 W o7 o7] deepslate_bricks/deepslate_bricks decor={} lights={}
+    y  94 walk  95 bay1 row3 i-24k45 x -192 z  360 [o7 W2 W1 o7] stone_path_connecting/stone_path_connecting decor={} lights={}
+    y 102 walk 103 bay1 row1 i-24k43 x -192 z  344 [W1 W o7 o7] deepslate_bricks/deepslate_bricks decor={} lights={}
+    y 102 walk 103 bay1 row2 i-24k44 x -192 z  352 [o7 W o7 o7] deepslate_bricks/deepslate_bricks decor={} lights={}
+    y 102 walk 103 bay1 row3 i-24k45 x -192 z  360 [o7 W2 W1 o7] stone_path_connecting/stone_path_connecting decor={} lights={}
+    y 110 walk 111 bay1 row1 i-24k43 x -192 z  344 [W1 o7 o7 o7] deepslate_bricks/deepslate_bricks decor={} lights={}
+    y 110 walk 111 bay2 row1 i-23k43 x -184 z  344 [W W o7 o7] deepslate_bricks/deepslate_bricks decor={} lights={}
+    y 110 walk 111 bay1 row2 i-24k44 x -192 z  352 [o7 o7 o7 o7] deepslate_bricks/deepslate_bricks decor={} lights={}
+    y 110 walk 111 bay2 row2 i-23k44 x -184 z  352 [o7 W o7 o7] deepslate_bricks/deepslate_bricks decor={} lights={}
+    y 118 walk 119 bay1 row1 i-24k43 x -192 z  344 [W1 o7 o7 o7] deepslate_bricks/deepslate_bricks decor={} lights={}
+    y 118 walk 119 bay2 row1 i-23k43 x -184 z  344 [W W o7 o7] deepslate_bricks/deepslate_bricks decor={} lights={}
+    y 118 walk 119 bay1 row2 i-24k44 x -192 z  352 [o7 o7 o7 o7] deepslate_bricks/deepslate_bricks decor={} lights={}
+    y 118 walk 119 bay2 row2 i-23k44 x -184 z  352 [o7 W o7 o7] deepslate_bricks/deepslate_bricks decor={} lights={}
+
+### building 5: 30 cells | x -120..-96 z 288..304 | floors y 78, 86, 94, 102, 110, 118 | bays x:3 rows z:2 | floor mats {'stone_crushed_connecting': 30}
+    wall mats {'stone_small_bricks': 48} | paved-floor cells 30
+    y  78 walk  79 bay1 row1 i-15k36 x -120 z  288 [W o7 o7 W] stone_crushed_connecting/stone_crushed_connecting decor={} lights={}
+    y  78 walk  79 bay2 row1 i-14k36 x -112 z  288 [W3 o7 o7 o7] stone_crushed_connecting/stone_crushed_connecting decor={} lights={}
+    y  78 walk  79 bay3 row1 i-13k36 x -104 z  288 [W W o7 o7] stone_crushed_connecting/stone_crushed_connecting decor={} lights={}
+    y  78 walk  79 bay1 row2 i-15k37 x -120 z  296 [o7 o7 W W] stone_crushed_connecting/stone_crushed_connecting decor={} lights={}
+    y  78 walk  79 bay2 row2 i-14k37 x -112 z  296 [o7 o7 W3 o7] stone_crushed_connecting/stone_crushed_connecting decor={} lights={}
+    y  86 walk  87 bay1 row1 i-15k36 x -120 z  288 [W o7 o7 W] stone_crushed_connecting/stone_crushed_connecting decor={} lights={}
+    y  86 walk  87 bay2 row1 i-14k36 x -112 z  288 [W3 o7 o7 o7] stone_crushed_connecting/stone_crushed_connecting decor={} lights={}
+    y  86 walk  87 bay3 row1 i-13k36 x -104 z  288 [W W o7 o7] stone_crushed_connecting/stone_crushed_connecting decor={} lights={}
+    y  86 walk  87 bay1 row2 i-15k37 x -120 z  296 [o7 o7 W W] stone_crushed_connecting/stone_crushed_connecting decor={} lights={}
+    y  86 walk  87 bay2 row2 i-14k37 x -112 z  296 [o7 o7 W o7] stone_crushed_connecting/stone_crushed_connecting decor={} lights={}
+    y  94 walk  95 bay1 row1 i-15k36 x -120 z  288 [W o7 o7 W] stone_crushed_connecting/stone_crushed_connecting decor={} lights={}
+    y  94 walk  95 bay2 row1 i-14k36 x -112 z  288 [W o7 o7 o7] stone_crushed_connecting/stone_crushed_connecting decor={} lights={}
+    y  94 walk  95 bay3 row1 i-13k36 x -104 z  288 [W W o7 o7] stone_crushed_connecting/stone_crushed_connecting decor={} lights={}
+    y  94 walk  95 bay1 row2 i-15k37 x -120 z  296 [o7 o7 W W] stone_crushed_connecting/stone_crushed_connecting decor={} lights={}
+    y  94 walk  95 bay2 row2 i-14k37 x -112 z  296 [o7 o7 W o7] stone_crushed_connecting/stone_crushed_connecting decor={} lights={}
+    y 102 walk 103 bay1 row1 i-15k36 x -120 z  288 [W o7 o7 W] stone_crushed_connecting/stone_crushed_connecting decor={} lights={}
+    y 102 walk 103 bay2 row1 i-14k36 x -112 z  288 [W o7 o7 o7] stone_crushed_connecting/stone_crushed_connecting decor={} lights={}
+    y 102 walk 103 bay3 row1 i-13k36 x -104 z  288 [W W o7 o7] stone_crushed_connecting/stone_crushed_connecting decor={} lights={}
+    y 102 walk 103 bay1 row2 i-15k37 x -120 z  296 [o7 o7 W W] stone_crushed_connecting/stone_crushed_connecting decor={} lights={}
+    y 102 walk 103 bay2 row2 i-14k37 x -112 z  296 [o7 o7 W o7] stone_crushed_connecting/stone_crushed_connecting decor={} lights={}
+    y 110 walk 111 bay1 row1 i-15k36 x -120 z  288 [W o7 o7 W3] stone_crushed_connecting/stone_crushed_connecting decor={} lights={}
+    y 110 walk 111 bay2 row1 i-14k36 x -112 z  288 [W o7 o7 o7] stone_crushed_connecting/stone_crushed_connecting decor={} lights={}
+    y 110 walk 111 bay3 row1 i-13k36 x -104 z  288 [W W o7 o7] stone_crushed_connecting/stone_crushed_connecting decor={} lights={}
+    y 110 walk 111 bay1 row2 i-15k37 x -120 z  296 [o7 o7 W3 W] stone_crushed_connecting/stone_crushed_connecting decor={} lights={}
+    y 110 walk 111 bay2 row2 i-14k37 x -112 z  296 [o7 o7 W3 o7] stone_crushed_connecting/stone_crushed_connecting decor={} lights={}
+    y 118 walk 119 bay1 row1 i-15k36 x -120 z  288 [W o7 o7 W3] stone_crushed_connecting/stone_crushed_connecting decor={} lights={}
+    y 118 walk 119 bay2 row1 i-14k36 x -112 z  288 [W o7 o7 o7] stone_crushed_connecting/stone_crushed_connecting decor={} lights={}
+    y 118 walk 119 bay3 row1 i-13k36 x -104 z  288 [W W o7 o7] stone_crushed_connecting/stone_crushed_connecting decor={} lights={}
+    y 118 walk 119 bay1 row2 i-15k37 x -120 z  296 [o7 o7 W W] stone_crushed_connecting/stone_crushed_connecting decor={} lights={}
+    y 118 walk 119 bay2 row2 i-14k37 x -112 z  296 [o7 o7 W o7] stone_crushed_connecting/stone_crushed_connecting decor={} lights={}
+
+### building 6: 6 cells | x -120..-104 z 320..344 | floors y 102 | bays x:2 rows z:3 | floor mats {'stone_path_connecting': 6}
+    wall mats {} | paved-floor cells 6
+    y 102 walk 103 bay1 row1 i-15k40 x -120 z  320 [o6 o7 o7 o7] stone_path_connecting/sandstone decor={} lights={}
+    y 102 walk 103 bay2 row1 i-14k40 x -112 z  320 [o5 o7 o7 o7] stone_path_connecting/sandstone decor={} lights={}
+    y 102 walk 103 bay1 row2 i-15k41 x -120 z  328 [o7 o7 o7 o7] stone_path_connecting/sandstone decor={} lights={}
+    y 102 walk 103 bay2 row2 i-14k41 x -112 z  328 [o7 o7 o7 o7] stone_path_connecting/sandstone decor={} lights={}
+    y 102 walk 103 bay1 row3 i-15k42 x -120 z  336 [o7 o7 o o7] stone_path_connecting/sandstone decor={} lights={}
+    y 102 walk 103 bay2 row3 i-14k42 x -112 z  336 [o7 o7 o o7] stone_path_connecting/sandstone decor={} lights={}
+
+### building 7: 1 cells | x -88..-80 z 352..360 | floors y 102 | bays x:1 rows z:1 | floor mats {'plating_block': 1}
+    wall mats {'cobblestone_brick_paving': 1} | paved-floor cells 0
+    y 102 walk 103 bay1 row1 i-11k44 x  -88 z  352 [o7 W1 o7 o7] plating_block/sheet_metal_block decor={} lights={}
+
+### building 8: 3 cells | x -128..-120 z 344..368 | floors y 110 | bays x:1 rows z:3 | floor mats {'sandstone': 3}
+    wall mats {'sandstone': 6, 'cobblestone_brick_paving': 1} | paved-floor cells 0
+    y 110 walk 111 bay1 row1 i-16k43 x -128 z  344 [W W o5 W3] sandstone/sandstone decor={} lights={}
+    y 110 walk 111 bay1 row2 i-16k44 x -128 z  352 [o5 W o5 W] sandstone/sandstone decor={} lights={}
+    y 110 walk 111 bay1 row3 i-16k45 x -128 z  360 [o5 o6 W1 W2] sandstone/sandstone decor={} lights={}
+
+### building 9: 1 cells | x -192..-184 z 360..368 | floors y 110 | bays x:1 rows z:1 | floor mats {'stone_path_connecting': 1}
+    wall mats {'cobblestone_brick_paving': 1} | paved-floor cells 1
+    y 110 walk 111 bay1 row1 i-24k45 x -192 z  360 [o7 o7 W1 o7] stone_path_connecting/stone_path_connecting decor={} lights={}
+
+### building 10: 1 cells | x -112..-104 z 360..368 | floors y 110 | bays x:1 rows z:1 | floor mats {'sandstone': 1}
+    wall mats {'sandstone': 1, 'cobblestone_brick_paving': 1} | paved-floor cells 0
+    y 110 walk 111 bay1 row1 i-14k45 x -112 z  360 [W o6 W1 o6] sandstone/sandstone decor={} lights={}
+
+### building 11: 1 cells | x -96..-88 z 360..368 | floors y 110 | bays x:1 rows z:1 | floor mats {'sheet_metal_block': 1}
+    wall mats {'sandstone': 1, 'cobblestone_brick_paving': 1} | paved-floor cells 0
+    y 110 walk 111 bay1 row1 i-12k45 x  -96 z  360 [o5 W2 W1 o6] sheet_metal_block/sandstone decor={} lights={}
+
+### building 12: 1 cells | x -192..-184 z 360..368 | floors y 118 | bays x:1 rows z:1 | floor mats {'stone_path_connecting': 1}
+    wall mats {'cobblestone_brick_paving': 1} | paved-floor cells 1
+    y 118 walk 119 bay1 row1 i-24k45 x -192 z  360 [o7 o7 W1 o7] stone_path_connecting/stone_path_connecting decor={} lights={}
+

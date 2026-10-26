@@ -1,0 +1,102 @@
+{
+  "floor": 126,
+  "profile": {
+    "leaf": 1892,
+    "glow": 2019,
+    "body": 3122
+  },
+  "centreline": 982,
+  "blocks": 7134,
+  "file": "/ntfs/_naromil/Minecraft/PrismLauncher/instances/CABIN- Create Above & Beyond In Newer/minecraft/config/worldedit/schematics/othplein_roads_y126_kit.schem",
+  "roundtrip": true,
+  "surface": [
+    [
+      "rechiseled:glowstone_small_tiles_connecting",
+      2187
+    ],
+    [
+      "biomesoplenty:yellow_maple_leaves",
+      1892
+    ],
+    [
+      "rechiseled:stone_path_connecting",
+      1173
+    ],
+    [
+      "rechiseled:stone_squares_connecting",
+      1167
+    ],
+    [
+      "smooth_stone",
+      194
+    ],
+    [
+      "white_concrete",
+      96
+    ],
+    [
+      "pearlescent_froglight",
+      94
+    ],
+    [
+      "createdeco:industrial_iron_catwalk",
+      74
+    ],
+    [
+      "rechiseled:stone_crushed_connecting",
+      59
+    ],
+    [
+      "create:andesite_bars",
+      49
+    ],
+    [
+      "gray_concrete",
+      27
+    ],
+    [
+      "rechiseled:stone_small_bricks",
+      24
+    ],
+    [
+      "rechiseled:stone_waves_connecting",
+      20
+    ],
+    [
+      "amendments:wall_lantern",
+      17
+    ],
+    [
+      "lantern",
+      16
+    ],
+    [
+      "dark_oak_fence",
+      14
+    ],
+    [
+      "create:cut_limestone_bricks",
+      13
+    ],
+    [
+      "create:polished_cut_limestone",
+      7
+    ],
+    [
+      "soul_torch",
+      4
+    ],
+    [
+      "rechiseled:glowstone_small_tiles",
+      3
+    ],
+    [
+      "createdeco:industrial_iron_bars",
+      2
+    ],
+    [
+      "createdeco:industrial_iron_catwalk_railing",
+      2
+    ]
+  ]
+}

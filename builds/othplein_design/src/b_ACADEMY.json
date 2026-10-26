@@ -1,0 +1,506 @@
+[
+ {
+  "i": -16,
+  "j": 12,
+  "k": 42,
+  "y": 102,
+  "walk": 103,
+  "x": -128,
+  "z": 336,
+  "fmat": "stone_path_connecting",
+  "cmat": "cut_sandstone",
+  "walls": 1,
+  "doors": {
+   "N": 4
+  },
+  "inside": {
+   "dark_oak_fence": 14,
+   "rechiseled:cobblestone_pillar_connecting": 14,
+   "stone_brick_stairs": 6,
+   "car:guard_rail": 6
+  },
+  "cls": "paved"
+ },
+ {
+  "i": -15,
+  "j": 12,
+  "k": 42,
+  "y": 102,
+  "walk": 103,
+  "x": -120,
+  "z": 336,
+  "fmat": "stone_path_connecting",
+  "cmat": "sandstone",
+  "walls": 0,
+  "doors": {},
+  "inside": {},
+  "cls": "bare-paved"
+ },
+ {
+  "i": -14,
+  "j": 12,
+  "k": 42,
+  "y": 102,
+  "walk": 103,
+  "x": -112,
+  "z": 336,
+  "fmat": "stone_path_connecting",
+  "cmat": "sandstone",
+  "walls": 0,
+  "doors": {},
+  "inside": {},
+  "cls": "bare-paved"
+ },
+ {
+  "i": -13,
+  "j": 12,
+  "k": 42,
+  "y": 102,
+  "walk": 103,
+  "x": -104,
+  "z": 336,
+  "fmat": "stone_path_connecting",
+  "cmat": "sandstone",
+  "walls": 0,
+  "doors": {
+   "N": 4,
+   "S": 1
+  },
+  "inside": {
+   "car:guard_rail": 7
+  },
+  "cls": "paved"
+ },
+ {
+  "i": -17,
+  "j": 12,
+  "k": 43,
+  "y": 102,
+  "walk": 103,
+  "x": -136,
+  "z": 344,
+  "fmat": "stone_path_connecting",
+  "cmat": "sandstone_slab",
+  "walls": 0,
+  "doors": {
+   "S": 5
+  },
+  "inside": {
+   "snow": 2
+  },
+  "cls": "paved"
+ },
+ {
+  "i": -16,
+  "j": 12,
+  "k": 43,
+  "y": 102,
+  "walk": 103,
+  "x": -128,
+  "z": 344,
+  "fmat": "stone_path_connecting",
+  "cmat": "sandstone",
+  "walls": 0,
+  "doors": {
+   "S": 3
+  },
+  "inside": {
+   "snow": 4
+  },
+  "cls": "paved"
+ },
+ {
+  "i": -15,
+  "j": 12,
+  "k": 43,
+  "y": 102,
+  "walk": 103,
+  "x": -120,
+  "z": 344,
+  "fmat": "stone_path_connecting",
+  "cmat": "smooth_sandstone",
+  "walls": 0,
+  "doors": {
+   "S": 3
+  },
+  "inside": {
+   "sandstone": 49,
+   "snow": 4
+  },
+  "cls": "paved"
+ },
+ {
+  "i": -14,
+  "j": 12,
+  "k": 43,
+  "y": 102,
+  "walk": 103,
+  "x": -112,
+  "z": 344,
+  "fmat": "stone_path_connecting",
+  "cmat": "smooth_sandstone",
+  "walls": 0,
+  "doors": {
+   "S": 3
+  },
+  "inside": {
+   "sandstone": 49,
+   "snow": 4
+  },
+  "cls": "paved"
+ },
+ {
+  "i": -13,
+  "j": 12,
+  "k": 43,
+  "y": 102,
+  "walk": 103,
+  "x": -104,
+  "z": 344,
+  "fmat": "stone_path_connecting",
+  "cmat": "smooth_sandstone",
+  "walls": 0,
+  "doors": {
+   "N": 1,
+   "S": 3
+  },
+  "inside": {
+   "sandstone": 49,
+   "snow": 4
+  },
+  "cls": "paved"
+ },
+ {
+  "i": -12,
+  "j": 12,
+  "k": 43,
+  "y": 102,
+  "walk": 103,
+  "x": -96,
+  "z": 344,
+  "fmat": "polished_basalt",
+  "cmat": "sheet_metal_block",
+  "walls": 0,
+  "doors": {
+   "N": 5,
+   "S": 5
+  },
+  "inside": {
+   "quark:iron_plate": 34,
+   "create:ornate_iron_window": 15,
+   "snow": 6
+  },
+  "cls": "shell"
+ },
+ {
+  "i": -17,
+  "j": 12,
+  "k": 44,
+  "y": 102,
+  "walk": 103,
+  "x": -136,
+  "z": 352,
+  "fmat": "stone_path_connecting",
+  "cmat": "glass",
+  "walls": 0,
+  "doors": {
+   "N": 5,
+   "E": 5,
+   "S": 3
+  },
+  "inside": {
+   "snow": 4
+  },
+  "cls": "paved"
+ },
+ {
+  "i": -16,
+  "j": 12,
+  "k": 44,
+  "y": 102,
+  "walk": 103,
+  "x": -128,
+  "z": 352,
+  "fmat": "stone_path_connecting",
+  "cmat": "sandstone",
+  "walls": 0,
+  "doors": {
+   "N": 3,
+   "E": 5,
+   "S": 3,
+   "W": 5
+  },
+  "inside": {
+   "snow": 8
+  },
+  "cls": "paved"
+ },
+ {
+  "i": -15,
+  "j": 12,
+  "k": 44,
+  "y": 102,
+  "walk": 103,
+  "x": -120,
+  "z": 352,
+  "fmat": "stone_path_connecting",
+  "cmat": "smooth_sandstone",
+  "walls": 0,
+  "doors": {
+   "N": 3,
+   "E": 5,
+   "S": 3,
+   "W": 5
+  },
+  "inside": {
+   "sandstone": 49,
+   "snow": 8
+  },
+  "cls": "paved"
+ },
+ {
+  "i": -14,
+  "j": 12,
+  "k": 44,
+  "y": 102,
+  "walk": 103,
+  "x": -112,
+  "z": 352,
+  "fmat": "stone_path_connecting",
+  "cmat": "smooth_sandstone",
+  "walls": 0,
+  "doors": {
+   "N": 3,
+   "E": 5,
+   "S": 3,
+   "W": 5
+  },
+  "inside": {
+   "sandstone": 49,
+   "snow": 8
+  },
+  "cls": "paved"
+ },
+ {
+  "i": -13,
+  "j": 12,
+  "k": 44,
+  "y": 102,
+  "walk": 103,
+  "x": -104,
+  "z": 352,
+  "fmat": "stone_path_connecting",
+  "cmat": "smooth_sandstone",
+  "walls": 0,
+  "doors": {
+   "N": 3,
+   "S": 3,
+   "W": 5
+  },
+  "inside": {
+   "sandstone": 49,
+   "snow": 6
+  },
+  "cls": "paved"
+ },
+ {
+  "i": -12,
+  "j": 12,
+  "k": 44,
+  "y": 102,
+  "walk": 103,
+  "x": -96,
+  "z": 352,
+  "fmat": "plating_block",
+  "cmat": "sheet_metal_block",
+  "walls": 0,
+  "doors": {
+   "N": 5,
+   "S": 6
+  },
+  "inside": {
+   "chiseled_stone_bricks": 7,
+   "create:industrial_iron_block": 7,
+   "stone_bricks": 6,
+   "supplementaries:redstone_illuminator": 1
+  },
+  "cls": "shell"
+ },
+ {
+  "i": -11,
+  "j": 12,
+  "k": 44,
+  "y": 102,
+  "walk": 103,
+  "x": -88,
+  "z": 352,
+  "fmat": "plating_block",
+  "cmat": "sheet_metal_block",
+  "walls": 1,
+  "doors": {
+   "E": 1
+  },
+  "inside": {},
+  "cls": "bare"
+ },
+ {
+  "i": -12,
+  "j": 12,
+  "k": 45,
+  "y": 102,
+  "walk": 103,
+  "x": -96,
+  "z": 360,
+  "fmat": "obsidian_glass",
+  "cmat": "sheet_metal_block",
+  "walls": 1,
+  "doors": {
+   "N": 6,
+   "S": 1,
+   "W": 3
+  },
+  "inside": {
+   "create:industrial_iron_block": 7,
+   "stone_brick_wall": 6,
+   "chiseled_stone_bricks": 5,
+   "stone_brick_slab": 3
+  },
+  "cls": "shell"
+ },
+ {
+  "i": -14,
+  "j": 13,
+  "k": 42,
+  "y": 110,
+  "walk": 111,
+  "x": -112,
+  "z": 336,
+  "fmat": "sandstone",
+  "cmat": "sandstone",
+  "walls": 3,
+  "doors": {
+   "N": 5,
+   "E": 3,
+   "W": 3
+  },
+  "inside": {
+   "sandstone_stairs": 27,
+   "sandstone_wall": 2
+  },
+  "cls": "stairbay"
+ },
+ {
+  "i": -16,
+  "j": 13,
+  "k": 43,
+  "y": 110,
+  "walk": 111,
+  "x": -128,
+  "z": 344,
+  "fmat": "sandstone",
+  "cmat": "sandstone",
+  "walls": 3,
+  "doors": {
+   "S": 5,
+   "W": 3
+  },
+  "inside": {},
+  "cls": "bare"
+ },
+ {
+  "i": -16,
+  "j": 13,
+  "k": 44,
+  "y": 110,
+  "walk": 111,
+  "x": -128,
+  "z": 352,
+  "fmat": "sandstone",
+  "cmat": "sandstone",
+  "walls": 2,
+  "doors": {
+   "N": 5,
+   "S": 5
+  },
+  "inside": {},
+  "cls": "bare"
+ },
+ {
+  "i": -12,
+  "j": 13,
+  "k": 44,
+  "y": 110,
+  "walk": 111,
+  "x": -96,
+  "z": 352,
+  "fmat": "sheet_metal_block",
+  "cmat": "sandstone",
+  "walls": 3,
+  "doors": {
+   "S": 5
+  },
+  "inside": {
+   "architects_palette:sheet_metal_block": 12
+  },
+  "cls": "shell"
+ },
+ {
+  "i": -16,
+  "j": 13,
+  "k": 45,
+  "y": 110,
+  "walk": 111,
+  "x": -128,
+  "z": 360,
+  "fmat": "sandstone",
+  "cmat": "sandstone",
+  "walls": 2,
+  "doors": {
+   "N": 5,
+   "E": 6,
+   "S": 1,
+   "W": 2
+  },
+  "inside": {},
+  "cls": "bare"
+ },
+ {
+  "i": -14,
+  "j": 13,
+  "k": 45,
+  "y": 110,
+  "walk": 111,
+  "x": -112,
+  "z": 360,
+  "fmat": "sandstone",
+  "cmat": "sandstone",
+  "walls": 2,
+  "doors": {
+   "E": 6,
+   "S": 1,
+   "W": 6
+  },
+  "inside": {},
+  "cls": "bare"
+ },
+ {
+  "i": -12,
+  "j": 13,
+  "k": 45,
+  "y": 110,
+  "walk": 111,
+  "x": -96,
+  "z": 360,
+  "fmat": "sheet_metal_block",
+  "cmat": "sandstone",
+  "walls": 2,
+  "doors": {
+   "N": 5,
+   "E": 2,
+   "S": 1,
+   "W": 6
+  },
+  "inside": {},
+  "cls": "bare"
+ }
+]

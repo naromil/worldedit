@@ -1,0 +1,177 @@
+# unfurnished cells 258 in 47 stacks
+
+### S1: 44 cells | x -144..-88 z 312..360 | families {'stone': 44} | classes {'bare': 30, 'shell': 6, 'heavy-shell': 1, 'infra': 7}
+   y63: [b5r1 x-112,z312 w2 shell stone_brick_wallx2] [b6r1 x-104,z312 w2 bare] [b6r2 x-104,z320 w1 bare] [b5r3 x-112,z328 w2 bare] [b6r3 x-104,z328 w2 bare]
+   y71: [b5r1 x-112,z312 w2 shell stone_brick_wallx2] [b6r1 x-104,z312 w2 bare] [b6r2 x-104,z320 w1 bare] [b5r3 x-112,z328 w2 bare] [b6r3 x-104,z328 w2 bare]
+   y79: [b3r1 x-128,z312 w3 bare] [b4r1 x-120,z312 w3 bare] [b5r1 x-112,z312 w3 bare] [b6r1 x-104,z312 w4 bare] [b5r2 x-112,z320 w1 shell stone_brick_wallx2] [b5r3 x-112,z328 w4 bare] [b4r4 x-120,z336 w3 shell stone_brick_wallx2] [b5r4 x-112,z336 w1 bare] [b6r4 x-104,z336 w2 bare] [b5r5 x-112,z344 w1 bare] [b6r5 x-104,z344 w2 bare] [b5r6 x-112,z352 w3 bare] [b6r6 x-104,z352 w3 bare]
+   y87: [b3r1 x-128,z312 w2 shell sandstone_wallx7] [b4r1 x-120,z312 w0 bare] [b6r1 x-104,z312 w0 bare] [b3r2 x-128,z320 w0 heavy-shell andesite_barsx14,sandstone_wallx7] [b1r3 x-144,z328 w3 bare] [b2r3 x-136,z328 w2 bare] [b3r3 x-128,z328 w1 bare] [b4r3 x-120,z328 w2 shell stone_brick_wallx2] [b5r3 x-112,z328 w2 bare] [b4r4 x-120,z336 w3 bare] [b5r4 x-112,z336 w1 bare] [b6r4 x-104,z336 w2 bare] [b5r5 x-112,z344 w2 bare] [b6r5 x-104,z344 w2 bare]
+   y95: [b3r1 x-128,z312 w1 infra sandstone_slabx7,stone_brick_wallx6] [b3r2 x-128,z320 w1 infra sandstone_slabx7,trackx7] [b3r3 x-128,z328 w1 infra sandstone_slabx7,trackx7] [b3r4 x-128,z336 w1 infra dark_oak_fencex14,stone_brick_wallx8] [b3r5 x-128,z344 w0 infra andesite_barsx10,stone_brick_wallx5] [b4r5 x-120,z344 w0 infra stone_brick_wallx7,fake_trackx4] [b7r5 x-96,z344 w0 infra stone_brick_wallx7,fake_trackx5]
+
+### S2: 36 cells | x -120..-96 z 288..304 | families {'paving': 36} | classes {'bare': 30, 'shell': 6}
+   y79: [b1r1 x-120,z288 w2 bare] [b2r1 x-112,z288 w1 bare] [b3r1 x-104,z288 w2 bare] [b1r2 x-120,z296 w2 bare] [b2r2 x-112,z296 w1 bare] [b3r2 x-104,z296 w2 shell heavy_weighted_pressure_platex1]
+   y87: [b1r1 x-120,z288 w2 bare] [b2r1 x-112,z288 w1 bare] [b3r1 x-104,z288 w2 bare] [b1r2 x-120,z296 w2 bare] [b2r2 x-112,z296 w1 bare] [b3r2 x-104,z296 w2 shell heavy_weighted_pressure_platex1]
+   y95: [b1r1 x-120,z288 w2 bare] [b2r1 x-112,z288 w1 bare] [b3r1 x-104,z288 w2 bare] [b1r2 x-120,z296 w2 bare] [b2r2 x-112,z296 w1 bare] [b3r2 x-104,z296 w2 shell heavy_weighted_pressure_platex1]
+   y103: [b1r1 x-120,z288 w2 bare] [b2r1 x-112,z288 w1 bare] [b3r1 x-104,z288 w2 bare] [b1r2 x-120,z296 w2 bare] [b2r2 x-112,z296 w1 bare] [b3r2 x-104,z296 w2 shell heavy_weighted_pressure_platex1]
+   y111: [b1r1 x-120,z288 w2 bare] [b2r1 x-112,z288 w1 bare] [b3r1 x-104,z288 w2 bare] [b1r2 x-120,z296 w2 bare] [b2r2 x-112,z296 w1 bare] [b3r2 x-104,z296 w2 shell heavy_weighted_pressure_platex1]
+   y119: [b1r1 x-120,z288 w2 bare] [b2r1 x-112,z288 w1 bare] [b3r1 x-104,z288 w2 bare] [b1r2 x-120,z296 w2 bare] [b2r2 x-112,z296 w1 bare] [b3r2 x-104,z296 w2 shell heavy_weighted_pressure_platex1]
+
+### S3: 24 cells | x -152..-128 z 312..360 | families {'prismarine': 24} | classes {'shell': 5, 'bare': 16, 'heavy-shell': 3}
+   y63: [b1r3 x-152,z328 w1 shell deepslate_brick_wallx9,verdant_froglightx7]
+   y71: [b3r2 x-136,z320 w2 shell andesite_barsx7] [b3r3 x-136,z328 w2 shell andesite_barsx7]
+   y79: [b2r1 x-144,z312 w4 bare] [b2r3 x-144,z328 w4 bare]
+   y87: [b2r1 x-144,z312 w2 bare] [b3r1 x-136,z312 w3 bare] [b2r2 x-144,z320 w3 shell sandstone_wallx1] [b3r2 x-136,z320 w3 shell sandstone_wallx19]
+   y95: [b2r1 x-144,z312 w2 bare] [b3r1 x-136,z312 w2 bare] [b2r2 x-144,z320 w1 bare] [b3r2 x-136,z320 w1 bare] [b2r3 x-144,z328 w1 bare] [b3r3 x-136,z328 w2 bare]
+   y103: [b2r1 x-144,z312 w1 bare] [b3r1 x-136,z312 w2 bare] [b2r2 x-144,z320 w1 bare] [b3r2 x-136,z320 w1 bare] [b2r3 x-144,z328 w1 bare] [b3r3 x-136,z328 w2 bare] [b2r4 x-144,z336 w1 heavy-shell sandstone_wallx48,sandstone_slabx19] [b2r5 x-144,z344 w1 heavy-shell sandstone_wallx48,prismarine_brick_slabx21] [b2r6 x-144,z352 w1 heavy-shell sandstone_wallx48,prismarine_brick_slabx21]
+
+### S4: 22 cells | x -192..-176 z 344..368 | families {'deepslate': 22} | classes {'bare': 20, 'shell': 2}
+   y63: [b2r1 x-184,z344 w2 bare] [b2r2 x-184,z352 w1 bare]
+   y71: [b2r1 x-184,z344 w2 bare] [b2r2 x-184,z352 w1 bare]
+   y79: [b1r1 x-192,z344 w2 bare] [b1r2 x-192,z352 w1 bare]
+   y87: [b1r1 x-192,z344 w2 bare] [b1r2 x-192,z352 w1 bare]
+   y95: [b1r1 x-192,z344 w2 bare] [b1r2 x-192,z352 w1 bare]
+   y103: [b1r1 x-192,z344 w2 bare] [b1r2 x-192,z352 w1 bare]
+   y111: [b1r1 x-192,z344 w1 bare] [b2r1 x-184,z344 w2 bare] [b1r2 x-192,z352 w0 bare] [b2r2 x-184,z352 w1 bare] [b2r3 x-184,z360 w2 shell lanternx1,oak_fencex1]
+   y119: [b1r1 x-192,z344 w1 bare] [b2r1 x-184,z344 w2 bare] [b1r2 x-192,z352 w0 bare] [b2r2 x-184,z352 w1 bare] [b2r3 x-184,z360 w2 shell lanternx1,oak_fencex1]
+
+### S5: 22 cells | x -176..-96 z 336..368 | families {'paving': 22} | classes {'heavy-shell': 16, 'shell': 6}
+   y79: [b5r4 x-144,z360 w2 shell deepslate_brick_wallx7,andesite_barsx7]
+   y87: [b1r4 x-176,z360 w2 heavy-shell metal_girderx14,industrial_iron_barsx9] [b4r4 x-152,z360 w2 heavy-shell metal_girderx14,industrial_iron_barsx9]
+   y95: [b5r1 x-144,z336 w1 heavy-shell ornate_iron_window_panex70,andesite_barsx16] [b5r2 x-144,z344 w1 heavy-shell oak_fencex15,andesite_barsx13] [b6r2 x-136,z344 w0 shell andesite_barsx14] [b5r3 x-144,z352 w1 heavy-shell oak_fencex15,andesite_barsx14] [b1r4 x-176,z360 w3 heavy-shell metal_girderx34,andesite_barsx7] [b2r4 x-168,z360 w4 heavy-shell metal_girderx34,andesite_barsx7] [b3r4 x-160,z360 w4 heavy-shell oak_fencex15,metal_girderx10] [b4r4 x-152,z360 w4 heavy-shell oak_fencex16,metal_girderx10] [b5r4 x-144,z360 w2 heavy-shell andesite_barsx31,stone_brick_wallx15]
+   y103: [b6r2 x-136,z344 w0 shell snowx2] [b7r2 x-128,z344 w0 shell snowx4] [b6r3 x-136,z352 w0 shell snowx4] [b7r3 x-128,z352 w0 shell snowx8] [b5r4 x-144,z360 w1 heavy-shell sandstone_wallx34,prismarine_brick_slabx18] [b6r4 x-136,z360 w1 heavy-shell sandstone_wallx28,prismarine_brick_slabx21] [b7r4 x-128,z360 w1 heavy-shell sandstone_wallx28,prismarine_brick_slabx21] [b8r4 x-120,z360 w1 heavy-shell sandstone_wallx28,prismarine_brick_slabx21] [b9r4 x-112,z360 w1 heavy-shell sandstone_wallx28,prismarine_brick_slabx21] [b10r4 x-104,z360 w1 heavy-shell sandstone_wallx28,prismarine_brick_slabx21]
+
+### S6: 15 cells | x -192..-168 z 288..312 | families {'wood': 15} | classes {'bare': 15}
+   y63: [b2r1 x-184,z288 w2 bare] [b3r1 x-176,z288 w2 bare] [b3r2 x-176,z296 w2 bare] [b2r3 x-184,z304 w2 bare] [b3r3 x-176,z304 w2 bare]
+   y71: [b1r1 x-192,z288 w4 bare] [b3r1 x-176,z288 w4 bare] [b3r3 x-176,z304 w4 bare]
+   y79: [b1r1 x-192,z288 w2 bare] [b2r1 x-184,z288 w2 bare] [b3r1 x-176,z288 w2 bare] [b1r2 x-192,z296 w2 bare] [b3r2 x-176,z296 w2 bare] [b2r3 x-184,z304 w2 bare] [b3r3 x-176,z304 w2 bare]
+
+### S7: 15 cells | x -128..-96 z 312..344 | families {'paving': 15} | classes {'infra': 9, 'bare': 6}
+   y103: [b1r1 x-128,z312 w1 infra sandstone_slabx7,guard_railx7] [b2r1 x-120,z312 w0 infra andesite_catwalk_railingx5,stone_brick_wallx2] [b3r1 x-112,z312 w0 infra andesite_catwalk_railingx13] [b4r1 x-104,z312 w0 infra andesite_catwalk_railingx7,guard_railx7] [b1r2 x-128,z320 w1 infra sandstone_slabx55,guard_railx7] [b2r2 x-120,z320 w0 bare] [b3r2 x-112,z320 w0 bare] [b4r2 x-104,z320 w0 infra guard_railx7] [b1r3 x-128,z328 w1 infra sandstone_slabx55,guard_railx7] [b2r3 x-120,z328 w0 bare] [b3r3 x-112,z328 w0 bare] [b4r3 x-104,z328 w0 infra guard_railx7] [b2r4 x-120,z336 w0 bare] [b3r4 x-112,z336 w0 bare] [b4r4 x-104,z336 w0 infra guard_railx7]
+
+### S8: 14 cells | x -120..-104 z 264..272 | families {'concrete': 14} | classes {'bare': 12, 'infra': 2}
+   y63: [b1r1 x-120,z264 w2 bare] [b2r1 x-112,z264 w1 bare]
+   y71: [b1r1 x-120,z264 w1 bare] [b2r1 x-112,z264 w1 bare]
+   y79: [b1r1 x-120,z264 w1 bare] [b2r1 x-112,z264 w1 bare]
+   y87: [b1r1 x-120,z264 w1 bare] [b2r1 x-112,z264 w1 bare]
+   y95: [b1r1 x-120,z264 w1 bare] [b2r1 x-112,z264 w1 bare]
+   y111: [b1r1 x-120,z264 w1 bare] [b2r1 x-112,z264 w1 infra andesite_catwalk_railingx1]
+   y119: [b1r1 x-120,z264 w1 bare] [b2r1 x-112,z264 w1 infra andesite_catwalk_railingx1]
+
+### S9: 6 cells | x -88..-80 z 256..272 | families {'paving': 6} | classes {'heavy-shell': 6}
+   y79: [b1r1 x-88,z256 w1 heavy-shell yellow_framed_glass_panex35,metal_girderx10] [b1r2 x-88,z264 w1 heavy-shell yellow_framed_glass_panex49,metal_girderx14]
+   y87: [b1r1 x-88,z256 w1 heavy-shell yellow_framed_glass_panex35,metal_girderx10] [b1r2 x-88,z264 w1 heavy-shell yellow_framed_glass_panex49,metal_girderx14]
+   y95: [b1r1 x-88,z256 w1 heavy-shell yellow_framed_glass_panex35,metal_girderx10] [b1r2 x-88,z264 w1 heavy-shell yellow_framed_glass_panex49,metal_girderx14]
+
+### S10: 6 cells | x -128..-96 z 344..368 | families {'sandstone': 6} | classes {'bare': 4, 'shell': 2}
+   y111: [b1r1 x-128,z344 w3 bare] [b1r2 x-128,z352 w2 bare] [b1r3 x-128,z360 w2 bare] [b2r3 x-120,z360 w2 shell lanternx1,oak_fencex1] [b3r3 x-112,z360 w2 bare] [b4r3 x-104,z360 w2 shell lanternx1,oak_fencex1]
+
+### S11: 4 cells | x -160..-128 z 280..288 | families {'stone': 4} | classes {'infra': 4}
+   y95: [b1r1 x-160,z280 w2 infra andesite_barsx14,trackx7] [b2r1 x-152,z280 w2 infra andesite_barsx14,trackx7] [b3r1 x-144,z280 w2 infra andesite_barsx14,trackx7] [b4r1 x-136,z280 w2 infra andesite_barsx15,trackx7]
+
+### S12: 4 cells | x -88..-80 z 280..312 | families {'stone': 4} | classes {'infra': 4}
+   y95: [b1r1 x-88,z280 w2 infra andesite_barsx11,trackx7] [b1r2 x-88,z288 w1 infra andesite_barsx8,trackx4] [b1r3 x-88,z296 w1 infra andesite_barsx8,trackx4] [b1r4 x-88,z304 w1 infra trackx7,andesite_barsx6]
+
+### S13: 3 cells | x -120..-104 z 264..280 | families {'paving': 3} | classes {'bare': 2, 'infra': 1}
+   y103: [b1r1 x-120,z264 w1 bare] [b2r1 x-112,z264 w1 bare] [b2r2 x-112,z272 w1 infra guard_railx2]
+
+### S14: 3 cells | x -184..-160 z 304..312 | families {'other:framed_glass': 3} | classes {'heavy-shell': 3}
+   y103: [b1r1 x-184,z304 w4 heavy-shell cut_limestone_brick_wallx24,andesite_barsx7] [b2r1 x-176,z304 w4 heavy-shell cut_limestone_brick_wallx24,andesite_barsx7] [b3r1 x-168,z304 w4 heavy-shell cut_limestone_brick_wallx24,andesite_barsx7]
+
+### S15: 2 cells | x -168..-152 z 328..336 | families {'deepslate': 2} | classes {'shell': 2}
+   y79: [b1r1 x-168,z328 w2 shell deepslate_brick_wallx9] [b2r1 x-160,z328 w1 shell deepslate_brick_wallx7]
+
+### S16: 2 cells | x -184..-168 z 280..288 | families {'stone': 2} | classes {'infra': 2}
+   y95: [b1r1 x-184,z280 w2 infra andesite_barsx15,trackx7] [b2r1 x-176,z280 w2 infra andesite_barsx14,trackx7]
+
+### S17: 2 cells | x -168..-160 z 288..304 | families {'metal': 2} | classes {'shell': 2}
+   y95: [b1r1 x-168,z288 w1 shell andesite_barsx14] [b1r2 x-168,z296 w1 shell andesite_barsx14]
+
+### S18: 2 cells | x -160..-144 z 304..312 | families {'stone': 2} | classes {'infra': 2}
+   y95: [b1r1 x-160,z304 w3 infra andesite_barsx14,trackx7] [b2r1 x-152,z304 w3 infra andesite_barsx14,trackx7]
+
+### S19: 2 cells | x -160..-152 z 264..280 | families {'obsidian': 2} | classes {'heavy-shell': 1, 'shell': 1}
+   y103: [b1r1 x-160,z264 w0 heavy-shell red_carpetx25,wall_lanternx4] [b1r2 x-160,z272 w1 shell wall_lanternx4,polished_blackstone_brick_stairsx3]
+
+### S20: 2 cells | x -184..-168 z 304..312 | families {'paving': 2} | classes {'heavy-shell': 2}
+   y111: [b1r1 x-184,z304 w1 heavy-shell cut_limestone_brick_wallx24,andesite_barsx7] [b2r1 x-176,z304 w1 heavy-shell cut_limestone_brick_wallx24,andesite_barsx7]
+
+### S21: 2 cells | x -160..-144 z 344..352 | families {'wood': 2} | classes {'shell': 2}
+   y111: [b1r1 x-160,z344 w3 shell sconce_wallx3] [b2r1 x-152,z344 w2 shell sconce_wallx2]
+
+### S22: 1 cells | x -192..-184 z 360..368 | families {'paving': 1} | classes {'bare': 1}
+   y79: [b1r1 x-192,z360 w2 bare]
+
+### S23: 1 cells | x -112..-104 z 360..368 | families {'paving': 1} | classes {'shell': 1}
+   y79: [b1r1 x-112,z360 w2 shell andesite_barsx12]
+
+### S24: 1 cells | x -192..-184 z 312..320 | families {'paving': 1} | classes {'shell': 1}
+   y87: [b1r1 x-192,z312 w0 shell andesite_barsx9]
+
+### S25: 1 cells | x -192..-184 z 360..368 | families {'paving': 1} | classes {'bare': 1}
+   y87: [b1r1 x-192,z360 w2 bare]
+
+### S26: 1 cells | x -168..-160 z 264..272 | families {'stone': 1} | classes {'shell': 1}
+   y95: [b1r1 x-168,z264 w0 shell andesite_barsx14]
+
+### S27: 1 cells | x -168..-160 z 272..280 | families {'metal': 1} | classes {'shell': 1}
+   y95: [b1r1 x-168,z272 w1 shell andesite_barsx14]
+
+### S28: 1 cells | x -136..-128 z 296..304 | families {'other:framed_glass': 1} | classes {'shell': 1}
+   y95: [b1r1 x-136,z296 w1 shell framed_glass_panex8]
+
+### S29: 1 cells | x -88..-80 z 344..352 | families {'paving': 1} | classes {'infra': 1}
+   y95: [b1r1 x-88,z344 w1 infra stone_brick_wallx6,fake_trackx2]
+
+### S30: 1 cells | x -192..-184 z 360..368 | families {'paving': 1} | classes {'bare': 1}
+   y95: [b1r1 x-192,z360 w2 bare]
+
+### S31: 1 cells | x -144..-136 z 264..272 | families {'obsidian': 1} | classes {'shell': 1}
+   y103: [b1r1 x-144,z264 w1 shell wall_lanternx4]
+
+### S32: 1 cells | x -136..-128 z 304..312 | families {'paving': 1} | classes {'infra': 1}
+   y103: [b1r1 x-136,z304 w2 infra framed_glass_panex21,guard_railx7]
+
+### S33: 1 cells | x -88..-80 z 344..352 | families {'paving': 1} | classes {'shell': 1}
+   y103: [b1r1 x-88,z344 w1 shell lanternx1,oak_fencex1]
+
+### S34: 1 cells | x -88..-80 z 352..360 | families {'metal': 1} | classes {'bare': 1}
+   y103: [b1r1 x-88,z352 w1 bare]
+
+### S35: 1 cells | x -192..-184 z 360..368 | families {'paving': 1} | classes {'bare': 1}
+   y103: [b1r1 x-192,z360 w2 bare]
+
+### S36: 1 cells | x -88..-80 z 360..368 | families {'paving': 1} | classes {'shell': 1}
+   y103: [b1r1 x-88,z360 w2 shell lanternx1,oak_fencex1]
+
+### S37: 1 cells | x -184..-176 z 280..288 | families {'metal': 1} | classes {'heavy-shell': 1}
+   y111: [b1r1 x-184,z280 w3 heavy-shell cut_limestone_brick_wallx24,andesite_barsx14]
+
+### S38: 1 cells | x -136..-128 z 304..312 | families {'paving': 1} | classes {'heavy-shell': 1}
+   y111: [b1r1 x-136,z304 w0 heavy-shell stone_brick_wallx28,andesite_barsx10]
+
+### S39: 1 cells | x -112..-104 z 312..320 | families {'sandstone': 1} | classes {'shell': 1}
+   y111: [b1r1 x-112,z312 w1 shell sandstone_stairsx13]
+
+### S40: 1 cells | x -192..-184 z 360..368 | families {'paving': 1} | classes {'bare': 1}
+   y111: [b1r1 x-192,z360 w1 bare]
+
+### S41: 1 cells | x -96..-88 z 360..368 | families {'metal': 1} | classes {'bare': 1}
+   y111: [b1r1 x-96,z360 w2 bare]
+
+### S42: 1 cells | x -88..-80 z 256..264 | families {'paving': 1} | classes {'shell': 1}
+   y119: [b1r1 x-88,z256 w1 shell chainx7,metal_girderx6]
+
+### S43: 1 cells | x -88..-80 z 264..272 | families {'metal': 1} | classes {'heavy-shell': 1}
+   y119: [b1r1 x-88,z264 w1 heavy-shell metal_girderx13,industrial_iron_barsx6]
+
+### S44: 1 cells | x -88..-80 z 280..288 | families {'paving': 1} | classes {'shell': 1}
+   y119: [b1r1 x-88,z280 w1 shell andesite_barsx12,lanternx1]
+
+### S45: 1 cells | x -176..-168 z 304..312 | families {'metal': 1} | classes {'heavy-shell': 1}
+   y119: [b1r1 x-176,z304 w1 heavy-shell cut_limestone_brick_wallx24,andesite_barsx14]
+
+### S46: 1 cells | x -136..-128 z 304..312 | families {'paving': 1} | classes {'infra': 1}
+   y119: [b1r1 x-136,z304 w0 infra stone_brick_wallx28,andesite_barsx10]
+
+### S47: 1 cells | x -192..-184 z 360..368 | families {'paving': 1} | classes {'bare': 1}
+   y119: [b1r1 x-192,z360 w1 bare]
+

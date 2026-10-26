@@ -1,0 +1,180 @@
+
+j15 floor y126 walk y127   (cols i -26..-10 = x -208..-80, rows k 30..46 = z 240..368)
+        65432109876543210   (i)
+  k 30 z  240  .................
+  k 31 z  248  ..ssssssssssssss.
+  k 32 z  256  .sssssBBBsCCCs.ss
+  k 33 z  264  .sssssKKKsCCC?.ss
+  k 34 z  272  .sssssKKKsvvsssss
+  k 35 z  280  .sssss?BBssssssss
+  k 36 z  288  .sLLLs...ssssssss
+  k 37 z  296  .sLLLs...ssssssss
+  k 38 z  304  .sRRRssssssRsRsss
+  k 39 z  312  .ssg.svvvvsSsSSss
+  k 40 z  320  .ssggsvvvvsSsSSss
+  k 41 z  328  .ssgssvvvssSsSSss
+  k 42 z  336  .ssssssssssssssss
+  k 43 z  344  .sDDDsoovsSSsSSss
+  k 44 z  352  .sDDDsooos.....ss
+  k 45 z  360  .ssDssvvsssssssss
+  k 46 z  368  ..ssssssssssssss.
+
+j14 floor y118 walk y119   (cols i -26..-10 = x -208..-80, rows k 30..46 = z 240..368)
+        65432109876543210   (i)
+  k 30 z  240  .................
+  k 31 z  248  .bssssssssssssssb
+  k 32 z  256  .ssss?BBB?CCCs.sO
+  k 33 z  264  .ssgg?BKB?CCCC.RO
+  k 34 z  272  .ssss?BKB?CCgCROO
+  k 35 z  280  .sLRL?????sbbbssO
+  k 36 z  288  .sLLLL...ggbsbbOO
+  k 37 z  296  .sLLLL...ssbsbbOO
+  k 38 z  304  .sLLLLsssssbbbsOO
+  k 39 z  312  .ssg.sssssSSSSSOO
+  k 40 z  320  .ssggsssssSSSSSOO
+  k 41 z  328  .ssgssssssSSSSSOO
+  k 42 z  336  .sDDDssgsKSSSSSOO
+  k 43 z  344  .sDDDooosSSSSSSOO
+  k 44 z  352  .sDDDooosSSSSSSOO
+  k 45 z  360  .sDDOOOOssSSSSSOO
+  k 46 z  368  .bOOOOOOOOOOOOOOb
+
+j13 floor y110 walk y111   (cols i -26..-10 = x -208..-80, rows k 30..46 = z 240..368)
+        65432109876543210   (i)
+  k 30 z  240  .................
+  k 31 z  248  .bssssssssssssssb
+  k 32 z  256  .ssssBBBBsCCCs.OO
+  k 33 z  264  .s.gB?KKBRCCCCgOO
+  k 34 z  272  .s..B?BKBsCCsssOO
+  k 35 z  280  .sLLLL???ssssssOO
+  k 36 z  288  .sLLLLL.?ssbsbbOO
+  k 37 z  296  .sLLLLL..ssbsbbOO
+  k 38 z  304  .ssLLsssssgssbsOO
+  k 39 z  312  .ss..sOOPPSSSSSOO
+  k 40 z  320  .s?b.sOOPPwSSSSOO
+  k 41 z  328  .ss..sOOPPwSSSSOO
+  k 42 z  336  .sDDDssssKSSSSSOO
+  k 43 z  344  .sDDDsoosSSSSSSMO
+  k 44 z  352  .sDDDsoosgSSSSSMO
+  k 45 z  360  .sDDOsOOssSSSSOOO
+  k 46 z  368  .bOOOOOOOOOOOOOOb
+
+j12 floor y102 walk y103   (cols i -26..-10 = x -208..-80, rows k 30..46 = z 240..368)
+        65432109876543210   (i)
+  k 30 z  240  .................
+  k 31 z  248  .bssssssssssssssb
+  k 32 z  256  .sss?BBBBBssss.sO
+  k 33 z  264  .s.gg????gsssC.OO
+  k 34 z  272  .s..g???gssCCs?OO
+  k 35 z  280  .sssLLssssssbssOO
+  k 36 z  288  .sLLLLL.ggbbsbbOO
+  k 37 z  296  .sLLLLL..ssbsbbOO
+  k 38 z  304  .sLLLLLsSssssbsOO
+  k 39 z  312  .s?bbbbPPPssss?OO
+  k 40 z  320  .s???bbPPPssss?OO
+  k 41 z  328  .s?bbbbPPPssss?OO
+  k 42 z  336  .sDDDbggPPssss?OO
+  k 43 z  344  .sDD??gggsssss?OO
+  k 44 z  352  .sDD??gggsssss?OO
+  k 45 z  360  .sDDOoggOOOOOOOOO
+  k 46 z  368  .bOOOOOOOOOOOOOOb
+
+j11 floor y94 walk y95   (cols i -26..-10 = x -208..-80, rows k 30..46 = z 240..368)
+        65432109876543210   (i)
+  k 30 z  240  .................
+  k 31 z  248  .bssssssssssssssb
+  k 32 z  256  .sssssssssCCCs.sO
+  k 33 z  264  .s.ggsBBBRCCCCgOO
+  k 34 z  272  .sgggBgggggggggOO
+  k 35 z  280  .Osgggggggsssssss
+  k 36 z  288  .ssLggggggsbsbbOO
+  k 37 z  296  .ssLgLggggsbsbbOO
+  k 38 z  304  .OssssgggPsssssss
+  k 39 z  312  .sbbbbggPPssssssO
+  k 40 z  320  .sbvvb?PPPsssssOO
+  k 41 z  328  .sbbbbOPPPssssssO
+  k 42 z  336  .sDDgoooSPsssssOO
+  k 43 z  344  .sDDoOOOosssssssO
+  k 44 z  352  .sDD?oOOos.ssb??O
+  k 45 z  360  .sDD??oosOOOOO??O
+  k 46 z  368  .bOOOOOOOOOOOOOOb
+
+j10 floor y86 walk y87   (cols i -26..-10 = x -208..-80, rows k 30..46 = z 240..368)
+        65432109876543210   (i)
+  k 30 z  240  .................
+  k 31 z  248  .bssssssssssssssb
+  k 32 z  256  .ss.ss??KsCCCs.sO
+  k 33 z  264  .s.ggsDDDRCCCCgOO
+  k 34 z  272  .ss..s??..CCCggOO
+  k 35 z  280  .ssDDs?MMMsbbbsOO
+  k 36 z  288  .Dppps?..MMbsbbOO
+  k 37 z  296  .DpDps?..RbbsbbOO
+  k 38 z  304  .DpppsDPPPssbssOO
+  k 39 z  312  .ssbbsbPgPbbsbsOO
+  k 40 z  320  .sbbbs?PPPPssssOO
+  k 41 z  328  .ssssgssbbssbssOO
+  k 42 z  336  .sDDD?DDsgsIIIsOO
+  k 43 z  344  .sDDD??Ds??IIIsOO
+  k 44 z  352  .sDDD??Ds??sbs??O
+  k 45 z  360  .sDDOOOOOOOOOO??O
+  k 46 z  368  .bOOOOOOOOOOOOOOb
+
+j9 floor y78 walk y79   (cols i -26..-10 = x -208..-80, rows k 30..46 = z 240..368)
+        65432109876543210   (i)
+  k 30 z  240  .................
+  k 31 z  248  .bssssssssssssssb
+  k 32 z  256  .ss.sssDssCCCs.sO
+  k 33 z  264  .ssggsDDDRCCCCgOO
+  k 34 z  272  .ss..sDD..CCgggOO
+  k 35 z  280  .pDDDp....sssssOO
+  k 36 z  288  .DDDDD...MMbsbbOO
+  k 37 z  296  .DDDDD...?bbsbbOO
+  k 38 z  304  .DDDDDggP??ssssOO
+  k 39 z  312  .pDDDggPPPGGGGsOO
+  k 40 z  320  .ss.ggDPPPsssssOO
+  k 41 z  328  .s??gDDDPPPgGbsOO
+  k 42 z  336  .sDDDDDDPPsIbIsOO
+  k 43 z  344  .sDDDDDDR??IIIsOO
+  k 44 z  352  .sDDDDDDD??vII??O
+  k 45 z  360  .sDDDDDDOOOvsO??O
+  k 46 z  368  .bOOOOOOOOOOOOOOb
+
+j8 floor y70 walk y71   (cols i -26..-10 = x -208..-80, rows k 30..46 = z 240..368)
+        65432109876543210   (i)
+  k 30 z  240  .................
+  k 31 z  248  .bssssssssssssssb
+  k 32 z  256  .sssssdddsCCCsssO
+  k 33 z  264  .ssggsdddRCCCCgsO
+  k 34 z  272  .ss.gsdddsCCgggOO
+  k 35 z  280  .pDpDpsss.ssbsssO
+  k 36 z  288  .DDDDD...MMbbbbOO
+  k 37 z  296  .pDpDp...??bbbbsO
+  k 38 z  304  .DDDDD..g?sssssOO
+  k 39 z  312  .pDpDpDggPssGGssO
+  k 40 z  320  .s??bsbggPPsGGsOO
+  k 41 z  328  .s??bDDggPPsGGssO
+  k 42 z  336  .sDDDsssggKssssOO
+  k 43 z  344  .sDDD??gvvssosRsO
+  k 44 z  352  .sDDD??gvvggss??O
+  k 45 z  360  .sDDOsOsvvOsOs??O
+  k 46 z  368  .bOOOOOOOOOOOOOOb
+
+j7 floor y62 walk y63   (cols i -26..-10 = x -208..-80, rows k 30..46 = z 240..368)
+        65432109876543210   (i)
+  k 30 z  240  vvvvddddddddddddd
+  k 31 z  248  vvvvvvOvOvOvOvOdd
+  k 32 z  256  wwOvOOOOOOCCOOOOO
+  k 33 z  264  wwOvvvO??vCCCCROO
+  k 34 z  272  wwOvvwwwbbwwwwROO
+  k 35 z  280  wwDwwwwwwdsssssOO
+  k 36 z  288  wwDDDDDDDdMbsbbOO
+  k 37 z  296  wwDDDDDDDObbsbbOO
+  k 38 z  304  wwDDDDDDDvsssssOO
+  k 39 z  312  wwDwwwwggovvGGGOs
+  k 40 z  320  wOwwwwwgvvvGGGGOO
+  k 41 z  328  vOOwwwwggvdGGGGOO
+  k 42 z  336  dvODwwwvvgdddddOO
+  k 43 z  344  ddDDwwwwwpbvdddOO
+  k 44 z  352  vvDDDwwwwwwbdd??O
+  k 45 z  360  wvODOOOOOOOOOO??s
+  k 46 z  368  wbOOOOOOOOOOOOOss

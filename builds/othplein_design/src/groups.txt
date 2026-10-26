@@ -1,0 +1,187 @@
+# empty cells 143   groups 21
+
+### G1: 30 cells | x -120..-96 z 288..304 | floors [78, 86, 94, 102, 110, 118] | footprint 3x2 cells | fams {'paving': 30} | walls {'paving': 48}
+    y  78 w  79 b1r1 i-15k36 x -120 z  288 [W/paving o7 o7 W/paving] f=rechiseled:stone_crushed_connecting c=rechiseled:stone_crushed_connecting decor=0 lights=0
+    y  78 w  79 b2r1 i-14k36 x -112 z  288 [W3/paving o7 o7 o7] f=rechiseled:stone_crushed_connecting c=rechiseled:stone_crushed_connecting decor=0 lights=0
+    y  78 w  79 b3r1 i-13k36 x -104 z  288 [W/paving W/paving o7 o7] f=rechiseled:stone_crushed_connecting c=rechiseled:stone_crushed_connecting decor=0 lights=0
+    y  78 w  79 b1r2 i-15k37 x -120 z  296 [o7 o7 W/paving W/paving] f=rechiseled:stone_crushed_connecting c=rechiseled:stone_crushed_connecting decor=0 lights=0
+    y  78 w  79 b2r2 i-14k37 x -112 z  296 [o7 o7 W3/paving o7] f=rechiseled:stone_crushed_connecting c=rechiseled:stone_crushed_connecting decor=0 lights=0
+    y  86 w  87 b1r1 i-15k36 x -120 z  288 [W/paving o7 o7 W/paving] f=rechiseled:stone_crushed_connecting c=rechiseled:stone_crushed_connecting decor=0 lights=0
+    y  86 w  87 b2r1 i-14k36 x -112 z  288 [W3/paving o7 o7 o7] f=rechiseled:stone_crushed_connecting c=rechiseled:stone_crushed_connecting decor=0 lights=0
+    y  86 w  87 b3r1 i-13k36 x -104 z  288 [W/paving W/paving o7 o7] f=rechiseled:stone_crushed_connecting c=rechiseled:stone_crushed_connecting decor=0 lights=0
+    y  86 w  87 b1r2 i-15k37 x -120 z  296 [o7 o7 W/paving W/paving] f=rechiseled:stone_crushed_connecting c=rechiseled:stone_crushed_connecting decor=0 lights=0
+    y  86 w  87 b2r2 i-14k37 x -112 z  296 [o7 o7 W/paving o7] f=rechiseled:stone_crushed_connecting c=rechiseled:stone_crushed_connecting decor=0 lights=0
+    y  94 w  95 b1r1 i-15k36 x -120 z  288 [W/paving o7 o7 W/paving] f=rechiseled:stone_crushed_connecting c=rechiseled:stone_crushed_connecting decor=0 lights=0
+    y  94 w  95 b2r1 i-14k36 x -112 z  288 [W/paving o7 o7 o7] f=rechiseled:stone_crushed_connecting c=rechiseled:stone_crushed_connecting decor=0 lights=0
+    y  94 w  95 b3r1 i-13k36 x -104 z  288 [W/paving W/paving o7 o7] f=rechiseled:stone_crushed_connecting c=rechiseled:stone_crushed_connecting decor=0 lights=0
+    y  94 w  95 b1r2 i-15k37 x -120 z  296 [o7 o7 W/paving W/paving] f=rechiseled:stone_crushed_connecting c=rechiseled:stone_crushed_connecting decor=0 lights=0
+    y  94 w  95 b2r2 i-14k37 x -112 z  296 [o7 o7 W/paving o7] f=rechiseled:stone_crushed_connecting c=rechiseled:stone_crushed_connecting decor=0 lights=0
+    y 102 w 103 b1r1 i-15k36 x -120 z  288 [W/paving o7 o7 W/paving] f=rechiseled:stone_crushed_connecting c=rechiseled:stone_crushed_connecting decor=0 lights=0
+    y 102 w 103 b2r1 i-14k36 x -112 z  288 [W/paving o7 o7 o7] f=rechiseled:stone_crushed_connecting c=rechiseled:stone_crushed_connecting decor=0 lights=0
+    y 102 w 103 b3r1 i-13k36 x -104 z  288 [W/paving W/paving o7 o7] f=rechiseled:stone_crushed_connecting c=rechiseled:stone_crushed_connecting decor=0 lights=0
+    y 102 w 103 b1r2 i-15k37 x -120 z  296 [o7 o7 W/paving W/paving] f=rechiseled:stone_crushed_connecting c=rechiseled:stone_crushed_connecting decor=0 lights=0
+    y 102 w 103 b2r2 i-14k37 x -112 z  296 [o7 o7 W/paving o7] f=rechiseled:stone_crushed_connecting c=rechiseled:stone_crushed_connecting decor=0 lights=0
+    y 110 w 111 b1r1 i-15k36 x -120 z  288 [W/paving o7 o7 W3/paving] f=rechiseled:stone_crushed_connecting c=rechiseled:stone_crushed_connecting decor=0 lights=0
+    y 110 w 111 b2r1 i-14k36 x -112 z  288 [W/paving o7 o7 o7] f=rechiseled:stone_crushed_connecting c=rechiseled:stone_crushed_connecting decor=0 lights=0
+    y 110 w 111 b3r1 i-13k36 x -104 z  288 [W/paving W/paving o7 o7] f=rechiseled:stone_crushed_connecting c=rechiseled:stone_crushed_connecting decor=0 lights=0
+    y 110 w 111 b1r2 i-15k37 x -120 z  296 [o7 o7 W3/paving W/paving] f=rechiseled:stone_crushed_connecting c=rechiseled:stone_crushed_connecting decor=0 lights=0
+    y 110 w 111 b2r2 i-14k37 x -112 z  296 [o7 o7 W3/paving o7] f=rechiseled:stone_crushed_connecting c=rechiseled:stone_crushed_connecting decor=0 lights=0
+    y 118 w 119 b1r1 i-15k36 x -120 z  288 [W/paving o7 o7 W3/paving] f=rechiseled:stone_crushed_connecting c=rechiseled:stone_crushed_connecting decor=0 lights=0
+    y 118 w 119 b2r1 i-14k36 x -112 z  288 [W/paving o7 o7 o7] f=rechiseled:stone_crushed_connecting c=rechiseled:stone_crushed_connecting decor=0 lights=0
+    y 118 w 119 b3r1 i-13k36 x -104 z  288 [W/paving W/paving o7 o7] f=rechiseled:stone_crushed_connecting c=rechiseled:stone_crushed_connecting decor=0 lights=0
+    y 118 w 119 b1r2 i-15k37 x -120 z  296 [o7 o7 W/paving W/paving] f=rechiseled:stone_crushed_connecting c=rechiseled:stone_crushed_connecting decor=0 lights=0
+    y 118 w 119 b2r2 i-14k37 x -112 z  296 [o7 o7 W/paving o7] f=rechiseled:stone_crushed_connecting c=rechiseled:stone_crushed_connecting decor=0 lights=0
+
+### G2: 26 cells | x -128..-96 z 312..360 | floors [62, 70, 78, 86] | footprint 4x6 cells | fams {'stone_brick': 26} | walls {'granite': 30, 'prismarine': 1, 'diorite': 19, 'stone': 2}
+    y  62 w  63 b4r1 i-13k39 x -104 z  312 [W/granite W/granite o7 o7] f=stone_bricks c=stone_bricks decor=0 lights=0
+    y  62 w  63 b4r2 i-13k40 x -104 z  320 [o7 W/granite o7 o7] f=stone_bricks c=stone_bricks decor=0 lights=0
+    y  62 w  63 b3r3 i-14k41 x -112 z  328 [o7 o7 W/granite W/granite] f=stone_bricks c=stone_bricks decor=0 lights=0
+    y  62 w  63 b4r3 i-13k41 x -104 z  328 [o7 W/granite W/granite o7] f=stone_bricks c=stone_bricks decor=0 lights=0
+    y  70 w  71 b4r1 i-13k39 x -104 z  312 [W/granite W/granite o7 o7] f=stone_bricks c=stone_bricks decor=0 lights=0
+    y  70 w  71 b4r2 i-13k40 x -104 z  320 [o7 W/granite o7 o7] f=stone_bricks c=stone_bricks decor=0 lights=0
+    y  70 w  71 b3r3 i-14k41 x -112 z  328 [o7 o7 W/granite W/granite] f=stone_bricks c=stone_bricks decor=0 lights=0
+    y  70 w  71 b4r3 i-13k41 x -104 z  328 [o7 W3/granite W3/granite o7] f=stone_bricks c=stone_bricks decor=0 lights=0
+    y  78 w  79 b1r1 i-16k39 x -128 z  312 [W/granite o7 W/granite W/prismarine] f=stone_bricks c=stone_bricks decor=0 lights=0
+    y  78 w  79 b2r1 i-15k39 x -120 z  312 [W/granite W3/granite W/granite o7] f=stone_bricks c=stone_bricks decor=0 lights=0
+    y  78 w  79 b3r1 i-14k39 x -112 z  312 [W3/stone W3/granite o5 W3/granite] f=stone_bricks c=smooth_stone decor=0 lights=0
+    y  78 w  79 b4r1 i-13k39 x -104 z  312 [W/granite W/granite W/granite W3/granite] f=stone_bricks c=stone_bricks decor=0 lights=0
+    y  78 w  79 b3r3 i-14k41 x -112 z  328 [W3/granite W3/granite W3/granite W3/granite] f=stone_bricks c=stone_bricks decor=0 lights=0
+    y  78 w  79 b3r4 i-14k42 x -112 z  336 [W3/granite o7 o7 o7] f=stone_bricks c=stone_bricks decor=0 lights=0
+    y  78 w  79 b4r4 i-13k42 x -104 z  336 [W/diorite W/diorite o7 o7] f=stone_bricks c=stone_bricks decor=0 lights=0
+    y  78 w  79 b3r5 i-14k43 x -112 z  344 [o7 o7 o7 W/diorite] f=stone_bricks c=stone_bricks decor=0 lights=0
+    y  78 w  79 b4r5 i-13k43 x -104 z  344 [o7 W/diorite W/diorite o7] f=stone_bricks c=stone_bricks decor=0 lights=0
+    y  78 w  79 b3r6 i-14k44 x -112 z  352 [o7 W/diorite W3/diorite W/diorite] f=stone_bricks c=stone_bricks decor=0 lights=0
+    y  86 w  87 b2r1 i-15k39 x -120 z  312 [o o3 o o7] f=stone_bricks c=smooth_stone decor=0 lights=0
+    y  86 w  87 b4r1 i-13k39 x -104 z  312 [o o3 o3 o3] f=stone_bricks c=smooth_stone decor=0 lights=0
+    y  86 w  87 b3r3 i-14k41 x -112 z  328 [o3 W/stone W3/diorite o6] f=stone_bricks c=smooth_stone decor=0 lights=0
+    y  86 w  87 b2r4 i-15k42 x -120 z  336 [W/diorite o7 W/diorite W/diorite] f=stone_bricks c=smooth_stone decor=0 lights=0
+    y  86 w  87 b3r4 i-14k42 x -112 z  336 [W3/diorite o7 o7 o7] f=stone_bricks c=smooth_stone decor=0 lights=0
+    y  86 w  87 b4r4 i-13k42 x -104 z  336 [W/diorite W/diorite o7 o7] f=stone_bricks c=smooth_stone decor=0 lights=0
+    y  86 w  87 b3r5 i-14k43 x -112 z  344 [o7 o7 W3/diorite W/diorite] f=stone_bricks c=smooth_stone decor=0 lights=0
+    y  86 w  87 b4r5 i-13k43 x -104 z  344 [o7 W/diorite W/diorite o7] f=stone_bricks c=smooth_stone decor=0 lights=0
+
+### G3: 20 cells | x -192..-176 z 344..360 | floors [62, 70, 78, 86, 94, 102, 110, 118] | footprint 2x2 cells | fams {'deepslate': 20} | walls {'deepslate': 26}
+    y  62 w  63 b2r1 i-23k43 x -184 z  344 [W/deepslate W/deepslate o7 o7] f=deepslate_bricks c=deepslate_bricks decor=0 lights=0
+    y  62 w  63 b2r2 i-23k44 x -184 z  352 [o7 W/deepslate o7 o7] f=deepslate_bricks c=deepslate_bricks decor=0 lights=0
+    y  70 w  71 b2r1 i-23k43 x -184 z  344 [W/deepslate W/deepslate o7 o7] f=deepslate_bricks c=deepslate_bricks decor=0 lights=0
+    y  70 w  71 b2r2 i-23k44 x -184 z  352 [o7 W/deepslate o7 o7] f=deepslate_bricks c=deepslate_bricks decor=0 lights=0
+    y  78 w  79 b1r1 i-24k43 x -192 z  344 [W1/deepslate W/deepslate o7 o7] f=deepslate_bricks c=deepslate_bricks decor=0 lights=0
+    y  78 w  79 b1r2 i-24k44 x -192 z  352 [o7 W/deepslate o7 o7] f=deepslate_bricks c=deepslate_bricks decor=0 lights=0
+    y  86 w  87 b1r1 i-24k43 x -192 z  344 [W1/deepslate W/deepslate o7 o7] f=deepslate_bricks c=deepslate_bricks decor=0 lights=0
+    y  86 w  87 b1r2 i-24k44 x -192 z  352 [o7 W/deepslate o7 o7] f=deepslate_bricks c=deepslate_bricks decor=0 lights=0
+    y  94 w  95 b1r1 i-24k43 x -192 z  344 [W1/deepslate W/deepslate o7 o7] f=deepslate_bricks c=deepslate_bricks decor=0 lights=0
+    y  94 w  95 b1r2 i-24k44 x -192 z  352 [o7 W/deepslate o7 o7] f=deepslate_bricks c=deepslate_bricks decor=0 lights=0
+    y 102 w 103 b1r1 i-24k43 x -192 z  344 [W1/deepslate W/deepslate o7 o7] f=deepslate_bricks c=deepslate_bricks decor=0 lights=0
+    y 102 w 103 b1r2 i-24k44 x -192 z  352 [o7 W/deepslate o7 o7] f=deepslate_bricks c=deepslate_bricks decor=0 lights=0
+    y 110 w 111 b1r1 i-24k43 x -192 z  344 [W1/deepslate o7 o7 o7] f=deepslate_bricks c=deepslate_bricks decor=0 lights=0
+    y 110 w 111 b2r1 i-23k43 x -184 z  344 [W/deepslate W/deepslate o7 o7] f=deepslate_bricks c=deepslate_bricks decor=0 lights=0
+    y 110 w 111 b1r2 i-24k44 x -192 z  352 [o7 o7 o7 o7] f=deepslate_bricks c=deepslate_bricks decor=0 lights=0
+    y 110 w 111 b2r2 i-23k44 x -184 z  352 [o7 W/deepslate o7 o7] f=deepslate_bricks c=deepslate_bricks decor=0 lights=0
+    y 118 w 119 b1r1 i-24k43 x -192 z  344 [W1/deepslate o7 o7 o7] f=deepslate_bricks c=deepslate_bricks decor=0 lights=0
+    y 118 w 119 b2r1 i-23k43 x -184 z  344 [W/deepslate W/deepslate o7 o7] f=deepslate_bricks c=deepslate_bricks decor=0 lights=0
+    y 118 w 119 b1r2 i-24k44 x -192 z  352 [o7 o7 o7 o7] f=deepslate_bricks c=deepslate_bricks decor=0 lights=0
+    y 118 w 119 b2r2 i-23k44 x -184 z  352 [o7 W/deepslate o7 o7] f=deepslate_bricks c=deepslate_bricks decor=0 lights=0
+
+### G4: 16 cells | x -144..-128 z 312..336 | floors [78, 86, 94, 102] | footprint 2x3 cells | fams {'prismarine': 16} | walls {'prismarine': 30}
+    y  78 w  79 b1r1 i-18k39 x -144 z  312 [W/prismarine W1/prismarine W1/prismarine W/prismarine] f=prismarine c=prismarine decor=0 lights=0
+    y  78 w  79 b1r3 i-18k41 x -144 z  328 [W1/prismarine W1/prismarine W/prismarine W/prismarine] f=prismarine c=stone_bricks decor=0 lights=0
+    y  86 w  87 b1r1 i-18k39 x -144 z  312 [W/prismarine o7 o7 W/prismarine] f=prismarine c=prismarine decor=0 lights=0
+    y  86 w  87 b2r1 i-17k39 x -136 z  312 [W/prismarine W3/prismarine W/prismarine o7] f=prismarine c=prismarine decor=0 lights=0
+    y  94 w  95 b1r1 i-18k39 x -144 z  312 [W/prismarine o4 o7 W/prismarine] f=prismarine c=prismarine decor=0 lights=0
+    y  94 w  95 b2r1 i-17k39 x -136 z  312 [W/prismarine W/prismarine o7 o4] f=prismarine c=prismarine decor=0 lights=0
+    y  94 w  95 b1r2 i-18k40 x -144 z  320 [o7 o7 o7 W/prismarine] f=prismarine c=prismarine decor=0 lights=0
+    y  94 w  95 b2r2 i-17k40 x -136 z  320 [o7 W/prismarine o7 o7] f=prismarine c=prismarine decor=0 lights=0
+    y  94 w  95 b1r3 i-18k41 x -144 z  328 [o7 o7 o7 W/prismarine] f=prismarine c=prismarine decor=0 lights=0
+    y  94 w  95 b2r3 i-17k41 x -136 z  328 [o7 W/prismarine W3/prismarine o7] f=prismarine c=prismarine decor=0 lights=0
+    y 102 w 103 b1r1 i-18k39 x -144 z  312 [o5 o7 o7 W/prismarine] f=prismarine c=prismarine decor=0 lights=0
+    y 102 w 103 b2r1 i-17k39 x -136 z  312 [W/prismarine W/prismarine o7 o7] f=prismarine c=prismarine decor=0 lights=0
+    y 102 w 103 b1r2 i-18k40 x -144 z  320 [o7 o7 o7 W/prismarine] f=prismarine c=prismarine decor=0 lights=0
+    y 102 w 103 b2r2 i-17k40 x -136 z  320 [o7 W/prismarine o7 o7] f=prismarine c=prismarine decor=0 lights=0
+    y 102 w 103 b1r3 i-18k41 x -144 z  328 [o7 o7 o5 W/prismarine] f=prismarine c=prismarine decor=0 lights=0
+    y 102 w 103 b2r3 i-17k41 x -136 z  328 [o7 W/prismarine W3/prismarine o7] f=prismarine c=prismarine decor=0 lights=0
+
+### G5: 15 cells | x -192..-168 z 288..312 | floors [62, 70, 78] | footprint 3x3 cells | fams {'wood': 15} | walls {'deepslate': 36}
+    y  62 w  63 b2r1 i-23k36 x -184 z  288 [W3/deepslate o7 W3/deepslate o7] f=spruce_planks c=spruce_planks decor=0 lights=0
+    y  62 w  63 b3r1 i-22k36 x -176 z  288 [W3/deepslate W3/deepslate o7 o7] f=spruce_planks c=spruce_planks decor=0 lights=0
+    y  62 w  63 b3r2 i-22k37 x -176 z  296 [o7 W3/deepslate o7 W3/deepslate] f=spruce_planks c=spruce_planks decor=0 lights=0
+    y  62 w  63 b2r3 i-23k38 x -184 z  304 [W3/deepslate o7 W3/deepslate o7] f=spruce_planks c=spruce_planks decor=0 lights=0
+    y  62 w  63 b3r3 i-22k38 x -176 z  304 [o7 W3/deepslate W3/deepslate o7] f=spruce_planks c=spruce_planks decor=0 lights=0
+    y  70 w  71 b1r1 i-24k36 x -192 z  288 [W3/deepslate W3/deepslate W3/deepslate W3/deepslate] f=spruce_planks c=spruce_planks decor=0 lights=0
+    y  70 w  71 b3r1 i-22k36 x -176 z  288 [W3/deepslate W3/deepslate W3/deepslate W3/deepslate] f=spruce_planks c=spruce_planks decor=0 lights=0
+    y  70 w  71 b3r3 i-22k38 x -176 z  304 [W3/deepslate W3/deepslate W3/deepslate W3/deepslate] f=spruce_planks c=spruce_planks decor=0 lights=0
+    y  78 w  79 b1r1 i-24k36 x -192 z  288 [W3/deepslate o7 o7 W3/deepslate] f=spruce_planks c=spruce_planks decor=0 lights=0
+    y  78 w  79 b2r1 i-23k36 x -184 z  288 [W3/deepslate o7 W3/deepslate o7] f=spruce_planks c=spruce_planks decor=0 lights=0
+    y  78 w  79 b3r1 i-22k36 x -176 z  288 [W3/deepslate W3/deepslate o7 o7] f=spruce_planks c=spruce_planks decor=0 lights=0
+    y  78 w  79 b1r2 i-24k37 x -192 z  296 [o7 W3/deepslate o7 W3/deepslate] f=spruce_planks c=spruce_planks decor=0 lights=0
+    y  78 w  79 b3r2 i-22k37 x -176 z  296 [o7 W3/deepslate o7 W3/deepslate] f=spruce_planks c=spruce_planks decor=0 lights=0
+    y  78 w  79 b2r3 i-23k38 x -184 z  304 [W3/deepslate o7 W3/deepslate o7] f=spruce_planks c=spruce_planks decor=0 lights=0
+    y  78 w  79 b3r3 i-22k38 x -176 z  304 [o7 W3/deepslate W3/deepslate o7] f=spruce_planks c=spruce_planks decor=0 lights=0
+
+### G6: 11 cells | x -120..-104 z 264..272 | floors [62, 70, 78, 86, 94, 110] | footprint 2x1 cells | fams {'concrete': 11} | walls {'concrete': 12}
+    y  62 w  63 b1r1 i-15k33 x -120 z  264 [o7 o7 W/concrete W3/concrete] f=white_concrete c=white_concrete decor=0 lights=0
+    y  62 w  63 b2r1 i-14k33 x -112 z  264 [o7 o7 W/concrete o7] f=white_concrete c=white_concrete decor=0 lights=0
+    y  70 w  71 b1r1 i-15k33 x -120 z  264 [o7 o7 W/concrete o7] f=white_concrete c=white_concrete decor=0 lights=0
+    y  70 w  71 b2r1 i-14k33 x -112 z  264 [o7 o7 W/concrete o7] f=white_concrete c=white_concrete decor=0 lights=0
+    y  78 w  79 b1r1 i-15k33 x -120 z  264 [o7 o7 W/concrete o7] f=white_concrete c=white_concrete decor=0 lights=0
+    y  78 w  79 b2r1 i-14k33 x -112 z  264 [o7 o7 W/concrete o7] f=white_concrete c=white_concrete decor=0 lights=0
+    y  86 w  87 b1r1 i-15k33 x -120 z  264 [o7 o7 W/concrete o7] f=white_concrete c=white_concrete decor=0 lights=0
+    y  86 w  87 b2r1 i-14k33 x -112 z  264 [o7 o7 W3/concrete o7] f=white_concrete c=white_concrete decor=0 lights=0
+    y  94 w  95 b1r1 i-15k33 x -120 z  264 [o7 o7 W/concrete o7] f=white_concrete c=rechiseled:stone_path_connecting decor=0 lights=0
+    y  94 w  95 b2r1 i-14k33 x -112 z  264 [o7 o7 W/concrete o7] f=white_concrete c=rechiseled:stone_path_connecting decor=0 lights=0
+    y 110 w 111 b1r1 i-15k33 x -120 z  264 [o7 o7 W/concrete o7] f=white_concrete c=white_concrete decor=0 lights=0
+
+### G7: 6 cells | x -120..-104 z 320..344 | floors [102] | footprint 2x3 cells | fams {'paving': 6} | walls {}
+    y 102 w 103 b1r1 i-15k40 x -120 z  320 [o6 o7 o7 o7] f=rechiseled:stone_path_connecting c=sandstone decor=0 lights=0
+    y 102 w 103 b2r1 i-14k40 x -112 z  320 [o5 o7 o7 o7] f=rechiseled:stone_path_connecting c=sandstone decor=0 lights=0
+    y 102 w 103 b1r2 i-15k41 x -120 z  328 [o7 o7 o7 o7] f=rechiseled:stone_path_connecting c=sandstone decor=0 lights=0
+    y 102 w 103 b2r2 i-14k41 x -112 z  328 [o7 o7 o7 o7] f=rechiseled:stone_path_connecting c=sandstone decor=0 lights=0
+    y 102 w 103 b1r3 i-15k42 x -120 z  336 [o7 o7 o o7] f=rechiseled:stone_path_connecting c=sandstone decor=0 lights=0
+    y 102 w 103 b2r3 i-14k42 x -112 z  336 [o7 o7 o o7] f=rechiseled:stone_path_connecting c=sandstone decor=0 lights=0
+
+### G8: 3 cells | x -144..-120 z 328..336 | floors [86] | footprint 3x1 cells | fams {'stone_brick': 3} | walls {'prismarine': 2, 'stone': 2, 'stone_brick': 1}
+    y  86 w  87 b1r1 i-18k41 x -144 z  328 [W3/prismarine o6 W3/stone W3/stone_brick] f=stone_bricks c=prismarine decor=0 lights=0
+    y  86 w  87 b2r1 i-17k41 x -136 z  328 [W/prismarine o6 W3 o6] f=stone_bricks c=prismarine decor=0 lights=0
+    y  86 w  87 b3r1 i-16k41 x -128 z  328 [o3 o6 W/stone o6] f=stone_bricks c=smooth_stone decor=0 lights=0
+
+### G9: 3 cells | x -128..-120 z 344..368 | floors [110] | footprint 1x3 cells | fams {'sandstone': 3} | walls {'sandstone': 6, 'stone_brick': 1}
+    y 110 w 111 b1r1 i-16k43 x -128 z  344 [W/sandstone W/sandstone o5 W3/sandstone] f=sandstone c=sandstone decor=0 lights=0
+    y 110 w 111 b1r2 i-16k44 x -128 z  352 [o5 W/sandstone o5 W/sandstone] f=sandstone c=sandstone decor=0 lights=0
+    y 110 w 111 b1r3 i-16k45 x -128 z  360 [o5 o6 W1/stone_brick W2/sandstone] f=sandstone c=sandstone decor=0 lights=0
+
+### G10: 2 cells | x -120..-104 z 264..272 | floors [102] | footprint 2x1 cells | fams {'paving': 2} | walls {'concrete': 2}
+    y 102 w 103 b1r1 i-15k33 x -120 z  264 [o7 o7 W/concrete o7] f=rechiseled:stone_path_connecting c=white_concrete decor=0 lights=0
+    y 102 w 103 b2r1 i-14k33 x -112 z  264 [o7 o7 W/concrete o7] f=rechiseled:stone_path_connecting c=white_concrete decor=0 lights=0
+
+### G11: 1 cells | x -192..-184 z 360..368 | floors [78] | footprint 1x1 cells | fams {'paving': 1} | walls {'deepslate': 1, 'stone_brick': 1}
+    y  78 w  79 b1r1 i-24k45 x -192 z  360 [o7 W2/deepslate W1/stone_brick o7] f=rechiseled:stone_path_connecting c=rechiseled:stone_path_connecting decor=0 lights=0
+
+### G12: 1 cells | x -192..-184 z 360..368 | floors [86] | footprint 1x1 cells | fams {'paving': 1} | walls {'deepslate': 1, 'stone_brick': 1}
+    y  86 w  87 b1r1 i-24k45 x -192 z  360 [o7 W2/deepslate W1/stone_brick o7] f=rechiseled:stone_path_connecting c=rechiseled:stone_path_connecting decor=0 lights=0
+
+### G13: 1 cells | x -192..-184 z 360..368 | floors [94] | footprint 1x1 cells | fams {'paving': 1} | walls {'deepslate': 1, 'stone_brick': 1}
+    y  94 w  95 b1r1 i-24k45 x -192 z  360 [o7 W2/deepslate W1/stone_brick o7] f=rechiseled:stone_path_connecting c=rechiseled:stone_path_connecting decor=0 lights=0
+
+### G14: 1 cells | x -192..-184 z 360..368 | floors [102] | footprint 1x1 cells | fams {'paving': 1} | walls {'deepslate': 1, 'stone_brick': 1}
+    y 102 w 103 b1r1 i-24k45 x -192 z  360 [o7 W2/deepslate W1/stone_brick o7] f=rechiseled:stone_path_connecting c=rechiseled:stone_path_connecting decor=0 lights=0
+
+### G15: 1 cells | x -192..-184 z 360..368 | floors [110] | footprint 1x1 cells | fams {'paving': 1} | walls {'stone_brick': 1}
+    y 110 w 111 b1r1 i-24k45 x -192 z  360 [o7 o7 W1/stone_brick o7] f=rechiseled:stone_path_connecting c=rechiseled:stone_path_connecting decor=0 lights=0
+
+### G16: 1 cells | x -192..-184 z 360..368 | floors [118] | footprint 1x1 cells | fams {'paving': 1} | walls {'stone_brick': 1}
+    y 118 w 119 b1r1 i-24k45 x -192 z  360 [o7 o7 W1/stone_brick o7] f=rechiseled:stone_path_connecting c=rechiseled:stone_path_connecting decor=0 lights=0
+
+### G17: 1 cells | x -120..-112 z 264..272 | floors [118] | footprint 1x1 cells | fams {'concrete': 1} | walls {'concrete': 1}
+    y 118 w 119 b1r1 i-15k33 x -120 z  264 [o7 o7 W/concrete o7] f=white_concrete c=white_concrete decor=0 lights=0
+
+### G18: 1 cells | x -112..-104 z 360..368 | floors [110] | footprint 1x1 cells | fams {'sandstone': 1} | walls {'sandstone': 1, 'stone_brick': 1}
+    y 110 w 111 b1r1 i-14k45 x -112 z  360 [W/sandstone o6 W1/stone_brick o6] f=sandstone c=sandstone decor=0 lights=0
+
+### G19: 1 cells | x -104..-96 z 352..360 | floors [78] | footprint 1x1 cells | fams {'stone': 1} | walls {'diorite': 2, 'stone_brick': 1}
+    y  78 w  79 b1r1 i-13k44 x -104 z  352 [W/diorite W3/stone_brick o5 W/diorite] f=smooth_stone c=smooth_stone decor=0 lights=0
+
+### G20: 1 cells | x -96..-88 z 360..368 | floors [110] | footprint 1x1 cells | fams {'metal': 1} | walls {'sandstone': 1, 'stone_brick': 1}
+    y 110 w 111 b1r1 i-12k45 x  -96 z  360 [o5 W2/sandstone W1/stone_brick o6] f=architects_palette:sheet_metal_block c=sandstone decor=0 lights=0
+
+### G21: 1 cells | x -88..-80 z 352..360 | floors [102] | footprint 1x1 cells | fams {'metal': 1} | walls {'stone_brick': 1}
+    y 102 w 103 b1r1 i-11k44 x  -88 z  352 [o7 W1/stone_brick o7 o7] f=architects_palette:plating_block c=architects_palette:sheet_metal_block decor=0 lights=0
+

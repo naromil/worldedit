@@ -1,0 +1,517 @@
+
+===== G1: 30 empty cells, footprint x -120..-96 z 288..304, empty levels y 78..118
+      empty cells: (i-15,y78,k36) (i-14,y78,k36) (i-13,y78,k36) (i-15,y78,k37) (i-14,y78,k37) (i-15,y86,k36) (i-14,y86,k36) (i-13,y86,k36) (i-15,y86,k37) (i-14,y86,k37) (i-15,y94,k36) (i-14,y94,k36) (i-13,y94,k36) (i-15,y94,k37) (i-14,y94,k37) (i-15,y102,k36) (i-14,y102,k36) (i-13,y102,k36) (i-15,y102,k37) (i-14,y102,k37) (i-15,y110,k36) (i-14,y110,k36) (i-13,y110,k36) (i-15,y110,k37) (i-14,y110,k37) (i-15,y118,k36) (i-14,y118,k36) (i-13,y118,k36) (i-15,y118,k37) (i-14,y118,k37)
+      same footprint, other rooms:
+        y70 i-15k36: 41f rechiseled:stone_diagonal_bricks_connecting:40,stone_bricks:1  |shell oak_trapdoor:21,oak_fence:12,stone_brick_stairs:8  floor=rechiseled:stone_small_bricks
+        y70 i-15k37: 41f rechiseled:stone_diagonal_bricks_connecting:40,stone_bricks:1  |shell oak_trapdoor:21,oak_fence:12,stone_brick_stairs:8  floor=rechiseled:stone_small_bricks
+        y70 i-14k36: 41f rechiseled:stone_diagonal_bricks_connecting:40,stone_bricks:1  |shell oak_trapdoor:21,oak_fence:12,stone_brick_stairs:8  floor=stone_brick_slab
+        y70 i-14k37: 41f rechiseled:stone_diagonal_bricks_connecting:40,stone_bricks:1  |shell oak_trapdoor:21,oak_fence:12,stone_brick_stairs:8  floor=stone_brick_slab
+        y70 i-13k36: 49f rechiseled:stone_diagonal_bricks_connecting:49  floor=rechiseled:stone_small_bricks
+        y70 i-13k37: 24f rechiseled:stone_diagonal_bricks_connecting:24  floor=rechiseled:stone_small_bricks
+        y78 i-13k37: 1f heavy_weighted_pressure_plate:1  floor=rechiseled:stone_crushed_connecting
+        y86 i-13k37: 1f heavy_weighted_pressure_plate:1  floor=rechiseled:stone_crushed_connecting
+        y94 i-13k37: 1f heavy_weighted_pressure_plate:1  floor=rechiseled:stone_crushed_connecting
+        y102 i-13k37: 1f heavy_weighted_pressure_plate:1  floor=rechiseled:stone_crushed_connecting
+        y110 i-13k37: 1f heavy_weighted_pressure_plate:1  floor=rechiseled:stone_crushed_connecting
+        y118 i-13k37: 1f heavy_weighted_pressure_plate:1  floor=rechiseled:stone_crushed_connecting
+      just outside the footprint:
+        y78 i-15k35: 124f fruitsdelight:mango_leaves:52,grass_block:22,water:12,jungle_log:12  |shell stone_brick_stairs:20,stone_brick_wall:12,oak_trapdoor:10  floor=stone_bricks
+        y78 i-14k35: 57f grass_block:21,water:14,gray_concrete:12,chiseled_stone_bricks:6  |shell stone_brick_stairs:18,oak_trapdoor:9,stone_brick_slab:7  floor=stone_bricks
+        y78 i-13k35: 124f fruitsdelight:mango_leaves:52,grass_block:22,water:12,jungle_log:12  |shell stone_brick_stairs:20,stone_brick_wall:12,oak_trapdoor:10  floor=stone_bricks
+        y78 i-16k36: 208f architects_palette:sheet_metal_block:43,tconstruct:seared_bricks:42,create:industrial_iron_block:28,storagedrawers:oak_trim:14  |shell architects_palette:flint_tile_wall:14,create:andesite_encased_shaft:11,create:encased_chain_drive:5  floor=create:industrial_iron_block
+        y78 i-12k36: 8f chiseled_stone_bricks:8  |shell stone_brick_stairs:20,oak_trapdoor:17,stone_brick_wall:12  floor=smooth_stone
+        y78 i-16k37: 50f quark:yellow_blossom_leaves:37,chiseled_stone_bricks:8,snow:5  |shell stone_brick_stairs:20,oak_trapdoor:17,stone_brick_wall:12  floor=smooth_stone
+        y78 i-15k38: 8f chiseled_stone_bricks:8  |shell stone_brick_stairs:20,oak_trapdoor:17,stone_brick_wall:12  floor=smooth_stone
+        y78 i-14k38: 18f oak_leaves:12,chiseled_stone_bricks:6  |shell stone_brick_stairs:16,oak_trapdoor:13,create:andesite_bars:12  floor=smooth_stone
+        y86 i-15k35: 25f fruitsdelight:mango_leaves:10,chiseled_stone_bricks:8,architects_palette:sheet_metal_block:7  |shell stone_brick_stairs:20,oak_trapdoor:17,stone_brick_wall:12  floor=smooth_stone
+        y86 i-14k35: 13f architects_palette:sheet_metal_block:7,chiseled_stone_bricks:6  |shell stone_brick_stairs:15,oak_trapdoor:13,create:framed_glass_pane:12  floor=gray_concrete
+        y86 i-13k35: 25f fruitsdelight:mango_leaves:10,chiseled_stone_bricks:8,architects_palette:sheet_metal_block:7  |shell stone_brick_stairs:20,oak_trapdoor:17,stone_brick_wall:12  floor=smooth_stone
+        y86 i-16k36: 153f architects_palette:sheet_metal_block:35,create:industrial_iron_block:26,create:gearbox:26,create:belt:20  |shell create:encased_chain_drive:14,architects_palette:flint_tile_wall:14,create:andesite_encased_shaft:11  floor=create:industrial_iron_block
+        y86 i-12k36: 8f chiseled_stone_bricks:8  |shell stone_brick_stairs:20,oak_trapdoor:17,stone_brick_wall:12  floor=smooth_stone
+        y86 i-16k37: 16f chiseled_stone_bricks:8,createdeco:andesite_support:7,architects_palette:sheet_metal_block:1  |shell stone_brick_stairs:20,oak_trapdoor:17,stone_brick_wall:12  floor=smooth_stone
+        y86 i-15k38: 22f chiseled_stone_bricks:8,oak_leaves:7,architects_palette:sheet_metal_block:7  |shell stone_brick_stairs:20,oak_trapdoor:17,stone_brick_wall:12  floor=smooth_stone
+        y86 i-14k38: 17f chiseled_stone_bricks:8,architects_palette:sheet_metal_block:7,oak_leaves:2  |shell stone_brick_stairs:20,oak_trapdoor:17,stone_brick_wall:12  floor=smooth_stone
+        y94 i-15k35: 8f chiseled_stone_bricks:8  |shell stone_brick_stairs:20,oak_trapdoor:17,stone_brick_wall:12  floor=smooth_stone
+        y94 i-14k35: 8f chiseled_stone_bricks:8  |shell stone_brick_stairs:20,oak_trapdoor:17,stone_brick_wall:12  floor=smooth_stone
+        y94 i-13k35: 8f chiseled_stone_bricks:8  |shell stone_brick_stairs:20,oak_trapdoor:17,stone_brick_wall:12  floor=smooth_stone
+        y94 i-16k36: 9f chiseled_stone_bricks:8,snow:1  |shell stone_brick_stairs:20,oak_trapdoor:17,stone_brick_wall:12  floor=smooth_stone
+        y94 i-12k36: 8f chiseled_stone_bricks:8  |shell stone_brick_stairs:20,oak_trapdoor:17,stone_brick_wall:12  floor=smooth_stone
+        y94 i-16k37: 9f chiseled_stone_bricks:8,snow:1  |shell stone_brick_stairs:20,oak_trapdoor:17,stone_brick_wall:12  floor=smooth_stone
+        y94 i-15k38: 8f chiseled_stone_bricks:8  |shell stone_brick_stairs:20,oak_trapdoor:17,stone_brick_wall:12  floor=smooth_stone
+        y94 i-14k38: 8f chiseled_stone_bricks:8  |shell stone_brick_stairs:20,oak_trapdoor:17,stone_brick_wall:12  floor=smooth_stone
+        y102 i-15k35: 15f chiseled_stone_bricks:8,rechiseled:cobblestone_pillar_connecting:7  |shell stone_brick_stairs:26,oak_trapdoor:17,stone_brick_wall:12  floor=rechiseled:stone_path_connecting
+        y102 i-14k35: 15f chiseled_stone_bricks:8,rechiseled:cobblestone_pillar_connecting:7  |shell stone_brick_stairs:25,oak_trapdoor:17,stone_brick_wall:12  floor=rechiseled:stone_path_connecting
+        y102 i-13k35: 10f chiseled_stone_bricks:8,car:sign_post:1,car:sign:1  |shell stone_brick_stairs:20,oak_trapdoor:17,stone_brick_wall:12  floor=rechiseled:stone_path_connecting
+        y102 i-16k36: 8f chiseled_stone_bricks:8  |shell stone_brick_stairs:20,oak_trapdoor:17,stone_brick_wall:12  floor=rechiseled:stone_path_connecting
+        y102 i-12k36: 8f chiseled_stone_bricks:8  |shell stone_brick_stairs:20,oak_trapdoor:17,stone_brick_wall:12  floor=smooth_basalt
+        y102 i-16k37: 15f chiseled_stone_bricks:8,rechiseled:cobblestone_pillar_connecting:7  |shell stone_brick_stairs:25,oak_trapdoor:17,stone_brick_wall:12  floor=rechiseled:stone_path_connecting
+        y102 i-15k38: 8f chiseled_stone_bricks:8  |shell stone_brick_stairs:56,stone_brick_wall:34,oak_trapdoor:14  floor=rechiseled:stone_path_connecting
+        y102 i-14k38: 8f chiseled_stone_bricks:8  |shell stone_brick_stairs:20,oak_trapdoor:17,stone_brick_wall:12  floor=rechiseled:stone_path_connecting
+        y110 i-15k35: 12f chiseled_stone_bricks:8,everycomp:af/quark/blossom_bench:4  |shell stone_brick_stairs:20,oak_trapdoor:17,stone_brick_wall:12  floor=rechiseled:stone_path_connecting
+        y110 i-14k35: 15f chiseled_stone_bricks:8,supplementaries:rope_buntings:3,supplementaries:rope:2,quark:blossom_log:1  |shell stone_brick_stairs:20,oak_trapdoor:17,stone_brick_wall:12  floor=rechiseled:stone_path_connecting
+        y110 i-13k35: 88f biomesoplenty:maple_log:35,biomesoplenty:maple_planks:34,chiseled_stone_bricks:8,farmersdelight:rope:8  |shell stone_brick_stairs:25,oak_trapdoor:17,stone_brick_wall:12  floor=rechiseled:stone_path_connecting
+        y110 i-16k36: 6f chiseled_stone_bricks:6  |shell stone_brick_stairs:16,oak_trapdoor:13,stone_brick_wall:8  floor=rechiseled:stone_path_connecting
+        y110 i-12k36: 36f architects_palette:sheet_metal_block:28,chiseled_stone_bricks:8  |shell create:framed_glass:21,stone_brick_stairs:20,oak_trapdoor:17  floor=smooth_stone
+        y110 i-16k37: 8f chiseled_stone_bricks:8  |shell stone_brick_stairs:26,oak_trapdoor:17,stone_brick_wall:12  floor=rechiseled:stone_path_connecting
+        y110 i-15k38: 17f oak_leaves:7,chiseled_stone_bricks:6,chiseled_sandstone:4  |shell stone_brick_stairs:16,sandstone_stairs:14,oak_trapdoor:13  floor=smooth_stone
+        y110 i-14k38: 11f chiseled_stone_bricks:6,chiseled_sandstone:3,oak_leaves:2  |shell sandstone_wall:18,stone_brick_stairs:16,oak_trapdoor:13  floor=create:framed_glass
+        y118 i-15k35: 15f chiseled_stone_bricks:8,ae2:cable_bus:7  |shell stone_brick_stairs:20,oak_trapdoor:17,stone_brick_wall:12  floor=smooth_stone
+        y118 i-14k35: 15f chiseled_stone_bricks:8,ae2:cable_bus:7  |shell stone_brick_stairs:20,oak_trapdoor:17,stone_brick_wall:12  floor=smooth_stone
+        y118 i-13k35: 60f biomesoplenty:maple_log:37,biomesoplenty:maple_planks:8,chiseled_stone_bricks:8,ae2:cable_bus:7  |shell stone_brick_stairs:44,oak_trapdoor:17,stone_brick_wall:12  floor=biomesoplenty:maple_planks
+        y118 i-16k36: 6f chiseled_stone_bricks:6  |shell stone_brick_stairs:16,oak_trapdoor:13,stone_brick_wall:8  floor=rechiseled:stone_path_connecting
+        y118 i-12k36: 8f chiseled_stone_bricks:8  |shell stone_brick_stairs:20,oak_trapdoor:17,stone_brick_wall:12  floor=smooth_stone
+        y118 i-16k37: 10f chiseled_stone_bricks:8,supplementaries:statue:2  |shell stone_brick_stairs:26,oak_trapdoor:17,stone_brick_wall:12  floor=smooth_stone
+        y118 i-15k38: 12f chiseled_stone_bricks:8,chiseled_red_sandstone:4  |shell stone_brick_stairs:20,oak_trapdoor:17,red_sandstone_stairs:16  floor=smooth_stone
+        y118 i-14k38: 12f chiseled_stone_bricks:8,chiseled_red_sandstone:4  |shell stone_brick_stairs:20,oak_trapdoor:17,red_sandstone_stairs:16  floor=smooth_stone
+
+===== G2: 26 empty cells, footprint x -128..-96 z 312..360, empty levels y 62..86
+      empty cells: (i-13,y62,k39) (i-13,y62,k40) (i-14,y62,k41) (i-13,y62,k41) (i-13,y70,k39) (i-13,y70,k40) (i-14,y70,k41) (i-13,y70,k41) (i-16,y78,k39) (i-15,y78,k39) (i-14,y78,k39) (i-13,y78,k39) (i-14,y78,k41) (i-14,y78,k42) (i-13,y78,k42) (i-14,y78,k43) (i-13,y78,k43) (i-14,y78,k44) (i-15,y86,k39) (i-13,y86,k39) (i-14,y86,k41) (i-15,y86,k42) (i-14,y86,k42) (i-13,y86,k42) (i-14,y86,k43) (i-13,y86,k43)
+      same footprint, other rooms:
+        y62 i-16k39: 33f oak_planks:17,architects_palette:heavy_stone_bricks:15,chest:1  |shell oak_slab:20,oak_fence:12,glass_pane:10  floor=oak_planks
+        y62 i-16k40: 17f fruitsdelight:orange_leaves:7,oak_leaves:6,grass:3,grass_block:1  |shell oak_slab:9,oak_stairs:6,oak_fence:4  floor=dark_prismarine
+        y62 i-16k41: 40f fruitsdelight:orange_leaves:21,grass_block:11,oak_log:6,dirt:1  |shell stone_brick_wall:6  floor=stone_bricks
+        y62 i-16k42: 43f water:17,cobblestone:14,oak_leaves:6,grass_block:4  |shell dark_oak_fence:14  floor=stone_bricks
+        y62 i-16k43: 4f lily_pad:3,grass:1  |shell stone_brick_wall:2,spruce_fence:1  floor=stone_bricks
+        y62 i-16k44: 1f lily_pad:1  |shell stone_brick_wall:25,stone_brick_stairs:13  floor=stone_bricks
+        y62 i-15k39: 2f grass:2  |shell stone_brick_wall:4  floor=stone_bricks
+        y62 i-15k40: 24f oak_leaves:14,smooth_stone:7,grass_block:2,grass:1  |shell stone_brick_wall:4  floor=stone_bricks
+        y62 i-15k41: 33f oak_leaves:14,grass_block:7,smooth_stone:7,grass:4  |shell stone_brick_wall:4  floor=stone_bricks
+        y62 i-15k42: 95f oak_leaves:66,oak_log:12,grass_block:11,grass:3  |shell stone_brick_wall:4  floor=stone_bricks
+        y62 i-15k43: 12f grass_block:7,grass:3,oak_leaves:2  |shell stone_brick_stairs:39,stone_brick_wall:33,oak_slab:3  floor=stone_bricks
+        y62 i-15k44: 8f grass_block:7,cave_vines:1  |shell stone_brick_wall:4  floor=stone_bricks
+        y62 i-14k39: 0f   |shell stone_brick_wall:2  floor=stone_bricks
+        y62 i-14k40: 0f   |shell stone_brick_stairs:39,stone_brick_wall:22  floor=stone_bricks
+        y62 i-14k42: 88f grass_block:33,grass:12,dirt:9,smooth_stone:7  |shell oak_slab:2  floor=smooth_stone
+        y62 i-14k43: 109f oak_log:45,grass_block:42,dirt:16,grass:5  |shell stone_brick_wall:11,spruce_trapdoor:5,ladder:4  floor=None
+        y62 i-14k44: 111f grass_block:48,oak_leaves:46,dirt:8,oxeye_daisy:4  floor=None
+        y62 i-13k42: 146f oak_leaves:50,dirt:36,grass_block:34,grass:10  floor=smooth_stone
+        y62 i-13k43: 167f oak_leaves:55,dirt:52,grass_block:48,grass:5  floor=None
+        y62 i-13k44: 151f dirt:94,grass_block:48,stone:4,oak_log:3  floor=None
+        y70 i-16k39: 11f oak_leaves:6,oak_planks:5  |shell oak_stairs:20,create:andesite_bars:8,oak_slab:5  floor=oak_planks
+        y70 i-16k40: 0f   |shell stone_brick_wall:14,stone_brick_slab:7,oak_stairs:1  floor=dark_prismarine
+        y70 i-16k41: 4f fruitsdelight:orange_leaves:4  |shell stone_brick_stairs:39,stone_brick_wall:24,stone_brick_slab:4  floor=dark_prismarine
+        y70 i-16k42: 2f chiseled_stone_bricks:2  |shell dark_oak_fence:17,stone_brick_wall:10,stone_brick_slab:9  floor=stripped_dark_oak_log
+        y70 i-16k43: 9f quark:orange_blossom_leaves:8,grass_block:1  |shell stone_brick_stairs:39,stone_brick_wall:23,create:andesite_bars:3  floor=smooth_stone
+        y70 i-16k44: 6f oak_leaves:5,grass_block:1  |shell create:andesite_bars:14,createdeco:industrial_iron_bars:3,stone_brick_wall:1  floor=create:framed_glass
+        y70 i-15k39: 14f oak_leaves:14  |shell create:andesite_bars:14  floor=smooth_stone
+        y70 i-15k42: 7f smooth_stone:7  |shell stone_brick_stairs:39,stone_brick_wall:23,stone_brick_slab:2  floor=smooth_stone
+        y70 i-15k43: 32f cave_vines_plant:29,cave_vines:3  |shell stone_brick_wall:2  floor=smooth_stone
+        y70 i-15k44: 27f cave_vines_plant:17,oak_leaves:7,cave_vines:3  |shell create:andesite_bars:14  floor=create:framed_glass
+        y70 i-14k39: 0f   |shell stone_brick_wall:2  floor=stone_bricks
+        y70 i-14k40: 0f   |shell stone_brick_stairs:39,stone_brick_wall:36  floor=stone_bricks
+        y70 i-14k42: 56f oak_leaves:29,oak_planks:12,oak_log:6,vine:4  |shell oak_fence:6,create:framed_glass_pane:3,ladder:3  floor=smooth_stone
+        y70 i-14k43: 182f oak_leaves:81,oak_planks:57,oak_log:29,vine:7  |shell oak_fence:13,spruce_fence:13,create:framed_glass_pane:9  floor=oak_planks
+        y70 i-14k44: 7f oak_leaves:7  |shell create:andesite_bars:13,oak_fence_gate:1  floor=smooth_stone
+        y70 i-13k42: 7f oak_leaves:7  |shell create:andesite_bars:14  floor=smooth_stone
+        y70 i-13k43: 11f oak_leaves:7,vine:3,quark:cut_vine:1  |shell create:andesite_bars:14  floor=create:framed_glass
+        y70 i-13k44: 9f oak_leaves:7,oak_log:2  |shell create:andesite_bars:13  floor=create:framed_glass
+        y78 i-16k40: 7f oak_leaves:7  |shell create:andesite_bars:14  floor=smooth_stone
+        y78 i-16k41: 16f prismarine_bricks:14,chiseled_sandstone:2  |shell sandstone_wall:12,prismarine_wall:3,stone_brick_wall:2  floor=dark_prismarine
+        y78 i-16k42: 0f   |shell dark_oak_fence:14  floor=smooth_stone
+        y78 i-16k43: 62f quark:orange_blossom_leaves:54,smooth_stone:7,vine:1  |shell stone_brick_wall:2  floor=quark:orange_blossom_leaves
+        y78 i-16k44: 83f quark:orange_blossom_leaves:83  floor=chiseled_stone_bricks
+        y78 i-15k40: 0f   |shell create:andesite_bars:7  floor=create:framed_glass
+        y78 i-15k41: 0f   |shell stone_brick_stairs:39,stone_brick_wall:22  floor=create:framed_glass
+        y78 i-15k42: 0f   |shell stone_brick_wall:2  floor=stone_bricks
+        y78 i-15k43: 61f sweet_berry_bush:35,vine:19,quark:cut_vine:7  floor=smooth_stone
+        y78 i-15k44: 66f sweet_berry_bush:41,vine:19,quark:cut_vine:6  floor=smooth_stone
+        y78 i-14k40: 0f   |shell stone_brick_wall:2  floor=stone_bricks
+        y78 i-13k40: 0f   |shell stone_brick_stairs:39,stone_brick_wall:22  floor=stone_bricks
+        y78 i-13k41: 0f   |shell stone_brick_wall:2  floor=stone_bricks
+        y86 i-16k39: 0f   |shell sandstone_wall:7  floor=stone_bricks
+        y86 i-16k40: 0f   |shell create:andesite_bars:14,sandstone_wall:7  floor=smooth_stone
+        y86 i-16k42: 0f   |shell dark_oak_fence:14  floor=smooth_stone
+        y86 i-16k43: 50f quark:orange_blossom_leaves:43,smooth_stone:7  floor=quark:orange_blossom_leaves
+        y86 i-16k44: 26f quark:orange_blossom_leaves:26  floor=quark:orange_blossom_leaves
+        y86 i-15k40: 0f   |shell stone_brick_stairs:39,stone_brick_wall:22  floor=smooth_stone
+        y86 i-15k41: 0f   |shell stone_brick_wall:2  floor=stone_bricks
+        y86 i-14k39: 7f oak_leaves:7  |shell create:andesite_bars:13  floor=smooth_stone
+        y86 i-14k40: 7f oak_leaves:7  |shell create:andesite_bars:14  floor=smooth_stone
+        y86 i-13k40: 1f oak_leaves:1  |shell stone_brick_wall:2  floor=smooth_stone
+        y86 i-13k41: 7f oak_leaves:7  floor=smooth_stone
+        y94 i-16k39: 0f   |shell sandstone_slab:7,stone_brick_wall:6,create:track:4  floor=smooth_stone
+        y94 i-16k40: 0f   |shell sandstone_slab:7,create:track:7,stone_brick_wall:7  floor=smooth_stone
+        y94 i-16k41: 0f   |shell sandstone_slab:7,create:track:7,stone_brick_wall:7  floor=smooth_stone
+        y94 i-16k42: 0f   |shell dark_oak_fence:14,stone_brick_wall:8,create:track:4  floor=smooth_stone
+        y94 i-16k43: 0f   |shell create:andesite_bars:10,stone_brick_wall:5,create:fake_track:2  floor=smooth_stone
+        y94 i-15k39: 3f smooth_stone:3  |shell stone_brick_stairs:44,stone_brick_wall:32,createdeco:andesite_catwalk_stairs:6  floor=smooth_stone
+        y94 i-15k40: 7f smooth_stone:7  |shell stone_brick_wall:8,stone_brick_stairs:7  floor=smooth_stone
+        y94 i-15k41: 7f smooth_stone:7  |shell stone_brick_stairs:7,stone_brick_wall:7  floor=smooth_stone
+        y94 i-15k42: 3f smooth_stone:3  |shell stone_brick_wall:11,stone_brick_stairs:5  floor=smooth_stone
+        y94 i-15k43: 0f   |shell stone_brick_wall:7,create:fake_track:4,create:track:4  floor=smooth_stone
+        y94 i-14k39: 6f smooth_stone:6  |shell createdeco:andesite_catwalk_stairs:12,stone_brick_stairs:10,create:track:4  floor=smooth_stone
+        y94 i-14k40: 14f smooth_stone:14  |shell stone_brick_stairs:14,create:track:7  floor=smooth_stone
+        y94 i-14k41: 14f smooth_stone:14  |shell stone_brick_stairs:14,create:track:7  floor=smooth_stone
+        y94 i-14k42: 6f smooth_stone:6  |shell stone_brick_stairs:10,create:track:4,create:fake_track:3  floor=smooth_stone
+        y94 i-14k43: 14f grass_block:7,sweet_berry_bush:7  |shell create:track:7,stone_brick_wall:7,create:fake_track:3  floor=smooth_stone
+        y94 i-13k39: 6f smooth_stone:6  |shell createdeco:andesite_catwalk_stairs:12,stone_brick_stairs:10,create:track:4  floor=smooth_stone
+        y94 i-13k40: 14f smooth_stone:14  |shell stone_brick_stairs:14,create:track:7  floor=smooth_stone
+        y94 i-13k41: 14f smooth_stone:14  |shell stone_brick_stairs:14,create:track:7  floor=smooth_stone
+        y94 i-13k42: 6f smooth_stone:6  |shell stone_brick_stairs:10,create:track:4,create:fake_track:3  floor=smooth_stone
+        y94 i-13k43: 10f grass_block:7,sweet_berry_bush:3  |shell create:track:7,stone_brick_wall:7,create:fake_track:3  floor=smooth_stone
+      just outside the footprint:
+        y62 i-13k38: 25f oak_leaves:14,smooth_stone:7,chiseled_stone_bricks:4  |shell stone_brick_wall:17,stone_brick_stairs:7,oak_trapdoor:7  floor=smooth_stone
+        y62 i-12k39: 14f smooth_stone:7,oak_leaves:7  |shell stone_brick_wall:2  floor=deepslate_bricks
+        y62 i-12k40: 14f smooth_stone:7,oak_leaves:7  |shell stone_brick_wall:2  floor=stone_bricks
+        y62 i-12k41: 14f smooth_stone:7,oak_leaves:7  |shell stone_brick_wall:2  floor=stone_bricks
+        y70 i-13k38: 2f chiseled_stone_bricks:2  |shell stone_brick_wall:14,stone_brick_stairs:12,oak_trapdoor:7  floor=smooth_stone
+        y70 i-12k41: 14f oak_leaves:14  |shell create:andesite_bars:14  floor=smooth_stone
+        y78 i-16k38: 87f quark:yellow_blossom_leaves:75,smooth_stone:7,quark:blossom_log:4,snow:1  |shell create:framed_glass:31  floor=quark:yellow_blossom_leaves
+        y78 i-15k38: 8f chiseled_stone_bricks:8  |shell stone_brick_stairs:20,oak_trapdoor:17,stone_brick_wall:12  floor=smooth_stone
+        y78 i-14k38: 18f oak_leaves:12,chiseled_stone_bricks:6  |shell stone_brick_stairs:16,oak_trapdoor:13,create:andesite_bars:12  floor=smooth_stone
+        y78 i-13k38: 8f chiseled_stone_bricks:8  |shell stone_brick_stairs:20,oak_trapdoor:17,stone_brick_wall:12  floor=smooth_stone
+        y78 i-17k39: 7f prismarine_bricks:7  floor=prismarine
+        y78 i-14k45: 0f   |shell create:andesite_bars:12  floor=rechiseled:stone_path_connecting
+        y86 i-15k38: 22f chiseled_stone_bricks:8,oak_leaves:7,architects_palette:sheet_metal_block:7  |shell stone_brick_stairs:20,oak_trapdoor:17,stone_brick_wall:12  floor=smooth_stone
+        y86 i-13k38: 22f chiseled_stone_bricks:8,oak_leaves:7,architects_palette:sheet_metal_block:7  |shell stone_brick_stairs:20,oak_trapdoor:17,stone_brick_wall:12  floor=smooth_stone
+        y86 i-12k39: 14f oak_leaves:14  |shell create:andesite_bars:14  floor=smooth_stone
+
+===== G3: 20 empty cells, footprint x -192..-176 z 344..360, empty levels y 62..118
+      empty cells: (i-23,y62,k43) (i-23,y62,k44) (i-23,y70,k43) (i-23,y70,k44) (i-24,y78,k43) (i-24,y78,k44) (i-24,y86,k43) (i-24,y86,k44) (i-24,y94,k43) (i-24,y94,k44) (i-24,y102,k43) (i-24,y102,k44) (i-24,y110,k43) (i-23,y110,k43) (i-24,y110,k44) (i-23,y110,k44) (i-24,y118,k43) (i-23,y118,k43) (i-24,y118,k44) (i-23,y118,k44)
+      same footprint, other rooms:
+        y62 i-24k43: 62f rechiseled:cobblestone_brick_paving:28,rechiseled:stone_small_bricks:21,rechiseled:stone_tiles:7,chiseled_stone_bricks:6  |shell stone_brick_wall:23,stone_brick_stairs:9  floor=deepslate_bricks
+        y62 i-24k44: 62f rechiseled:cobblestone_brick_paving:35,rechiseled:stone_small_bricks:14,rechiseled:stone_tiles:7,chiseled_stone_bricks:6  |shell stone_brick_wall:23,stone_brick_stairs:10  floor=deepslate_bricks
+        y70 i-24k43: 13f rechiseled:stone_waves_connecting:11,snow:2  |shell stone_brick_slab:7,stone_brick_wall:6,oak_trapdoor:1  floor=deepslate_bricks
+        y70 i-24k44: 13f rechiseled:stone_waves_connecting:11,snow:2  |shell stone_brick_slab:7,stone_brick_wall:6  floor=deepslate_bricks
+        y78 i-23k43: 14f rechiseled:cobbled_deepslate_pillar_connecting:14  |shell deepslate_brick_wall:7,deepslate_brick_stairs:5  floor=deepslate_bricks
+        y78 i-23k44: 14f rechiseled:cobbled_deepslate_pillar_connecting:14  |shell deepslate_brick_wall:7,deepslate_brick_stairs:5  floor=deepslate_bricks
+        y86 i-23k43: 14f rechiseled:cobbled_deepslate_pillar_connecting:14  |shell deepslate_brick_stairs:6  floor=polished_deepslate
+        y86 i-23k44: 14f rechiseled:cobbled_deepslate_pillar_connecting:14  |shell deepslate_brick_stairs:6  floor=polished_deepslate
+        y94 i-23k43: 14f rechiseled:cobbled_deepslate_pillar_connecting:14  |shell deepslate_brick_stairs:5  floor=polished_deepslate
+        y94 i-23k44: 14f rechiseled:cobbled_deepslate_pillar_connecting:14  |shell deepslate_brick_stairs:5,createdeco:andesite_catwalk:1,createdeco:andesite_catwalk_railing:1  floor=polished_deepslate
+        y102 i-23k43: 14f rechiseled:cobbled_deepslate_pillar_connecting:14  |shell deepslate_brick_stairs:5  floor=polished_deepslate
+        y102 i-23k44: 14f rechiseled:cobbled_deepslate_pillar_connecting:14  |shell deepslate_brick_stairs:5  floor=polished_deepslate
+      just outside the footprint:
+        y62 i-23k42: 30f rechiseled:cobbled_deepslate_pillar_connecting:28,stone_pressure_plate:2  |shell create:andesite_bars:10,deepslate_brick_wall:7,deepslate_brick_stairs:3  floor=deepslate_tiles
+        y62 i-22k43: 14f rechiseled:cobbled_deepslate_pillar_connecting:14  |shell stone_brick_stairs:39,stone_brick_wall:11,deepslate_brick_stairs:5  floor=polished_deepslate
+        y62 i-22k44: 77f dark_oak_leaves:36,rechiseled:cobbled_deepslate_pillar_connecting:14,dark_oak_log:12,grass:11  |shell deepslate_brick_stairs:5,stone_brick_wall:1  floor=polished_deepslate
+        y62 i-23k45: 104f rechiseled:cobblestone_brick_paving:56,rechiseled:stone_small_bricks:28,rechiseled:stone_tiles:14,chiseled_stone_bricks:6  |shell stone_brick_wall:23,stone_brick_stairs:9,oak_fence:1  floor=deepslate_bricks
+        y70 i-23k42: 86f quark:blue_blossom_leaves:49,rechiseled:cobbled_deepslate_pillar_connecting:35,stone_pressure_plate:2  |shell create:andesite_bars:10,deepslate_brick_stairs:3  floor=deepslate_tiles
+        y70 i-22k43: 77f obsidian:27,deepslate_bricks:25,rechiseled:cobbled_deepslate_pillar_connecting:14,polished_deepslate:8  |shell deepslate_brick_slab:7,deepslate_brick_stairs:4,stone_brick_wall:1  floor=polished_deepslate
+        y70 i-22k44: 77f obsidian:27,deepslate_bricks:25,rechiseled:cobbled_deepslate_pillar_connecting:14,polished_deepslate:8  |shell deepslate_brick_slab:7,deepslate_brick_stairs:4  floor=polished_deepslate
+        y70 i-23k45: 13f rechiseled:stone_waves_connecting:11,snow:2  |shell stone_brick_wall:8,stone_brick_slab:8,oak_trapdoor:2  floor=rechiseled:stone_path_connecting
+        y78 i-24k42: 16f rechiseled:cobbled_deepslate_pillar_connecting:14,quark:blue_blossom_leaves:2  |shell create:andesite_bars:14,deepslate_brick_stairs:4  floor=deepslate_tiles
+        y78 i-25k43: 62f rechiseled:cobblestone_brick_paving:28,rechiseled:stone_small_bricks:21,rechiseled:stone_tiles:7,chiseled_stone_bricks:6  |shell stone_brick_wall:23,stone_brick_stairs:9  floor=rechiseled:stone_path_connecting
+        y78 i-25k44: 62f rechiseled:cobblestone_brick_paving:35,rechiseled:stone_small_bricks:14,rechiseled:stone_tiles:7,chiseled_stone_bricks:6  |shell stone_brick_wall:23,stone_brick_stairs:10  floor=rechiseled:stone_path_connecting
+        y86 i-24k42: 14f rechiseled:cobbled_deepslate_pillar_connecting:14  |shell create:andesite_bars:14,deepslate_brick_stairs:4  floor=deepslate_tiles
+        y86 i-25k43: 62f rechiseled:cobblestone_brick_paving:28,rechiseled:stone_small_bricks:21,rechiseled:stone_tiles:7,chiseled_stone_bricks:6  |shell stone_brick_wall:23,stone_brick_stairs:9  floor=rechiseled:stone_path_connecting
+        y86 i-25k44: 62f rechiseled:cobblestone_brick_paving:35,rechiseled:stone_small_bricks:14,rechiseled:stone_tiles:7,chiseled_stone_bricks:6  |shell stone_brick_wall:23,stone_brick_stairs:10  floor=rechiseled:stone_path_connecting
+        y94 i-24k42: 48f vine:34,rechiseled:cobbled_deepslate_pillar_connecting:14  |shell create:andesite_bars:14,mossy_cobblestone_wall:7,deepslate_brick_stairs:4  floor=deepslate_tiles
+        y94 i-25k43: 62f rechiseled:cobblestone_brick_paving:28,rechiseled:stone_small_bricks:21,rechiseled:stone_tiles:7,chiseled_stone_bricks:6  |shell stone_brick_wall:23,stone_brick_stairs:9  floor=rechiseled:stone_path_connecting
+        y94 i-25k44: 62f rechiseled:cobblestone_brick_paving:35,rechiseled:stone_small_bricks:14,rechiseled:stone_tiles:7,chiseled_stone_bricks:6  |shell stone_brick_wall:23,stone_brick_stairs:10  floor=rechiseled:stone_path_connecting
+        y102 i-24k42: 15f rechiseled:cobbled_deepslate_pillar_connecting:14,trials:chiseled_tuff_bricks:1  |shell create:andesite_bars:13,deepslate_brick_stairs:4  floor=deepslate_tiles
+        y102 i-25k43: 62f rechiseled:cobblestone_brick_paving:28,rechiseled:stone_small_bricks:21,rechiseled:stone_tiles:7,chiseled_stone_bricks:6  |shell stone_brick_wall:23,stone_brick_stairs:9  floor=rechiseled:stone_path_connecting
+        y102 i-25k44: 62f rechiseled:cobblestone_brick_paving:35,rechiseled:stone_small_bricks:14,rechiseled:stone_tiles:7,chiseled_stone_bricks:6  |shell stone_brick_wall:23,stone_brick_stairs:10  floor=rechiseled:stone_path_connecting
+        y110 i-24k42: 14f rechiseled:cobbled_deepslate_pillar_connecting:14  |shell create:andesite_bars:14,deepslate_brick_stairs:4  floor=deepslate_tiles
+        y110 i-23k42: 37f rechiseled:cobbled_deepslate_pillar_connecting:35,stone_pressure_plate:2  |shell create:andesite_bars:10,deepslate_brick_stairs:3  floor=deepslate_tiles
+        y110 i-25k43: 62f rechiseled:cobblestone_brick_paving:28,rechiseled:stone_small_bricks:21,rechiseled:stone_tiles:7,chiseled_stone_bricks:6  |shell stone_brick_wall:23,stone_brick_stairs:9  floor=rechiseled:stone_path_connecting
+        y110 i-22k43: 14f rechiseled:cobbled_deepslate_pillar_connecting:14  |shell deepslate_brick_stairs:5  floor=polished_deepslate
+        y110 i-25k44: 62f rechiseled:cobblestone_brick_paving:35,rechiseled:stone_small_bricks:14,rechiseled:stone_tiles:7,chiseled_stone_bricks:6  |shell stone_brick_wall:23,stone_brick_stairs:10  floor=rechiseled:stone_path_connecting
+        y110 i-22k44: 14f rechiseled:cobbled_deepslate_pillar_connecting:14  |shell deepslate_brick_stairs:5  floor=polished_deepslate
+        y110 i-23k45: 0f   |shell oak_fence:1  floor=deepslate_bricks
+        y118 i-24k42: 14f rechiseled:cobbled_deepslate_pillar_connecting:14  |shell create:andesite_bars:14,deepslate_brick_stairs:4  floor=deepslate_tiles
+        y118 i-23k42: 37f rechiseled:cobbled_deepslate_pillar_connecting:35,stone_pressure_plate:2  |shell create:andesite_bars:10,deepslate_brick_stairs:3  floor=deepslate_tiles
+        y118 i-25k43: 62f rechiseled:cobblestone_brick_paving:28,rechiseled:stone_small_bricks:21,rechiseled:stone_tiles:7,chiseled_stone_bricks:6  |shell stone_brick_wall:23,stone_brick_stairs:9  floor=rechiseled:stone_path_connecting
+        y118 i-22k43: 14f rechiseled:cobbled_deepslate_pillar_connecting:14  |shell deepslate_brick_stairs:5  floor=polished_deepslate
+        y118 i-25k44: 62f rechiseled:cobblestone_brick_paving:35,rechiseled:stone_small_bricks:14,rechiseled:stone_tiles:7,chiseled_stone_bricks:6  |shell stone_brick_wall:23,stone_brick_stairs:10  floor=rechiseled:stone_path_connecting
+        y118 i-22k44: 14f rechiseled:cobbled_deepslate_pillar_connecting:14  |shell deepslate_brick_stairs:5  floor=polished_deepslate
+        y118 i-23k45: 0f   |shell oak_fence:1  floor=deepslate_bricks
+
+===== G4: 16 empty cells, footprint x -144..-128 z 312..336, empty levels y 78..102
+      empty cells: (i-18,y78,k39) (i-18,y78,k41) (i-18,y86,k39) (i-17,y86,k39) (i-18,y94,k39) (i-17,y94,k39) (i-18,y94,k40) (i-17,y94,k40) (i-18,y94,k41) (i-17,y94,k41) (i-18,y102,k39) (i-17,y102,k39) (i-18,y102,k40) (i-17,y102,k40) (i-18,y102,k41) (i-17,y102,k41)
+      same footprint, other rooms:
+        y70 i-17k39: 16f oak_planks:16  |shell oak_stairs:37,oak_slab:21,oak_fence:8  floor=oak_planks
+        y70 i-17k40: 0f   |shell create:andesite_bars:7  floor=prismarine_bricks
+        y70 i-17k41: 0f   |shell create:andesite_bars:7  floor=prismarine_bricks
+        y78 i-18k40: 14f prismarine_bricks:14  floor=prismarine
+        y78 i-17k39: 7f prismarine_bricks:7  floor=prismarine
+        y78 i-17k40: 29f prismarine_bricks:12,water:11,chiseled_sandstone:6  |shell create:framed_glass_trapdoor:17,prismarine_wall:9,sandstone_wall:6  floor=prismarine
+        y78 i-17k41: 7f prismarine_bricks:7  floor=prismarine
+        y86 i-18k40: 0f   |shell sandstone_wall:1  floor=prismarine
+        y86 i-17k40: 0f   |shell sandstone_wall:19  floor=prismarine_brick_stairs
+        y110 i-18k39: 98f cobblestone:42,obsidian:30,stone:12,cave_vines:7  |shell create:framed_glass:14,cobblestone_wall:7  floor=prismarine
+        y110 i-18k40: 147f obsidian:56,cobblestone:49,stone:42  floor=prismarine
+        y110 i-18k41: 109f cobblestone:49,obsidian:30,cave_vines:11,cave_vines_plant:11  floor=prismarine
+        y110 i-17k39: 12f cobblestone:12  |shell create:framed_glass:14,cobblestone_wall:9  floor=prismarine
+        y110 i-17k40: 14f cobblestone:14  |shell create:framed_glass:14,cobblestone_wall:7  floor=prismarine
+        y110 i-17k41: 14f cobblestone:14  |shell create:framed_glass:14,cobblestone_wall:7  floor=prismarine
+      just outside the footprint:
+        y78 i-18k38: 16f prismarine_bricks:14,chiseled_sandstone:2  |shell sandstone_wall:12,prismarine_wall:3  floor=dark_prismarine
+        y78 i-19k39: 16f prismarine_bricks:14,chiseled_sandstone:2  |shell sandstone_wall:12,deepslate_brick_stairs:11,prismarine_wall:3  floor=deepslate_bricks
+        y78 i-19k41: 16f prismarine_bricks:14,chiseled_sandstone:2  |shell sandstone_wall:12,deepslate_brick_wall:7,prismarine_wall:3  floor=deepslate_bricks
+        y78 i-18k42: 16f prismarine_bricks:14,chiseled_sandstone:2  |shell sandstone_wall:12,deepslate_brick_wall:7,prismarine_wall:3  floor=dark_prismarine
+        y86 i-18k38: 7f architects_palette:sheet_metal_block:7  |shell sandstone_wall:7  floor=dark_prismarine
+        y86 i-17k38: 7f architects_palette:sheet_metal_block:7  |shell sandstone_wall:7  floor=dark_prismarine
+        y86 i-19k39: 0f   |shell sandstone_wall:7  floor=dark_prismarine
+        y86 i-16k39: 0f   |shell sandstone_wall:7  floor=stone_bricks
+        y94 i-18k38: 7f end_stone:5,chiseled_sandstone:2  |shell create:andesite_bars:7,create:track:7,sandstone_slab:7  floor=dark_prismarine
+        y94 i-17k38: 7f end_stone:5,chiseled_sandstone:2  |shell create:andesite_bars:8,create:track:7,sandstone_slab:7  floor=dark_prismarine
+        y94 i-19k39: 0f   |shell sandstone_slab:7  floor=dark_prismarine
+        y94 i-16k39: 0f   |shell sandstone_slab:7,stone_brick_wall:6,create:track:4  floor=smooth_stone
+        y94 i-19k40: 0f   |shell sandstone_slab:7  floor=dark_prismarine
+        y94 i-16k40: 0f   |shell sandstone_slab:7,create:track:7,stone_brick_wall:7  floor=smooth_stone
+        y94 i-19k41: 0f   |shell sandstone_slab:7  floor=dark_prismarine
+        y94 i-16k41: 0f   |shell sandstone_slab:7,create:track:7,stone_brick_wall:7  floor=smooth_stone
+        y94 i-18k42: 0f   |shell create:ornate_iron_window_pane:70,create:andesite_bars:16,stone_brick_wall:14  floor=rechiseled:stone_path_connecting
+        y94 i-17k42: 16f sandstone:14,heavy_weighted_pressure_plate:1,dark_oak_button:1  |shell create:dark_oak_window:32,dark_oak_fence:31,create:andesite_encased_shaft:7  floor=dark_prismarine
+        y102 i-18k38: 7f biomesoplenty:orange_maple_leaves:7  |shell create:framed_glass_pane:69,createdeco:industrial_iron_window:13,sandstone_slab:7  floor=rechiseled:stone_path_connecting
+        y102 i-17k38: 0f   |shell create:framed_glass_pane:21,car:guard_rail:7,sandstone_slab:7  floor=rechiseled:stone_path_connecting
+        y102 i-19k39: 0f   |shell sandstone_slab:7  floor=dark_prismarine
+        y102 i-16k39: 0f   |shell sandstone_slab:7,car:guard_rail:7  floor=rechiseled:stone_path_connecting
+        y102 i-19k40: 0f   |shell sandstone_slab:7  floor=dark_prismarine
+        y102 i-16k40: 0f   |shell sandstone_slab:55,car:guard_rail:7  floor=rechiseled:stone_path_connecting
+        y102 i-19k41: 0f   |shell sandstone_slab:7  floor=dark_prismarine
+        y102 i-16k41: 0f   |shell sandstone_slab:55,car:guard_rail:7  floor=rechiseled:stone_path_connecting
+        y102 i-18k42: 0f   |shell sandstone_wall:48,sandstone_slab:19,prismarine_brick_slab:18  floor=dark_prismarine
+        y102 i-17k42: 16f sandstone:14,heavy_weighted_pressure_plate:1,dark_oak_button:1  |shell create:dark_oak_window:32,dark_oak_fence:31,create:andesite_encased_shaft:7  floor=dark_prismarine
+
+===== G5: 15 empty cells, footprint x -192..-168 z 288..312, empty levels y 62..78
+      empty cells: (i-23,y62,k36) (i-22,y62,k36) (i-22,y62,k37) (i-23,y62,k38) (i-22,y62,k38) (i-24,y70,k36) (i-22,y70,k36) (i-22,y70,k38) (i-24,y78,k36) (i-23,y78,k36) (i-22,y78,k36) (i-24,y78,k37) (i-22,y78,k37) (i-23,y78,k38) (i-22,y78,k38)
+      same footprint, other rooms:
+        y62 i-24k36: 62f rechiseled:cobblestone_brick_paving:35,rechiseled:stone_small_bricks:14,rechiseled:stone_tiles:7,chiseled_stone_bricks:6  |shell stone_brick_wall:23,stone_brick_stairs:10  floor=spruce_planks
+        y62 i-24k37: 62f rechiseled:cobblestone_brick_paving:26,rechiseled:stone_small_bricks:23,rechiseled:stone_tiles:7,chiseled_stone_bricks:6  |shell stone_brick_wall:23,stone_brick_stairs:9  floor=spruce_planks
+        y62 i-24k38: 69f rechiseled:cobblestone_brick_paving:35,rechiseled:stone_small_bricks:14,rechiseled:stone_tiles:7,architects_palette:sheet_metal_block:7  |shell stone_brick_wall:23,stone_brick_stairs:10  floor=spruce_planks
+        y62 i-23k37: 52f deepslate_bricks:52  floor=polished_deepslate
+        y70 i-24k37: 26f deepslate_bricks:26  floor=spruce_planks
+        y70 i-24k38: 7f architects_palette:sheet_metal_block:7  floor=spruce_planks
+        y70 i-23k36: 26f deepslate_bricks:26  floor=spruce_planks
+        y70 i-23k37: 28f spruce_log:28  floor=polished_deepslate
+        y70 i-23k38: 26f deepslate_bricks:26  floor=spruce_planks
+        y70 i-22k37: 26f deepslate_bricks:26  floor=spruce_planks
+        y78 i-24k38: 7f architects_palette:sheet_metal_block:7  floor=spruce_planks
+        y78 i-23k37: 52f deepslate_bricks:52  floor=polished_deepslate
+        y86 i-24k36: 7f architects_palette:sheet_metal_block:7  floor=spruce_planks
+        y86 i-24k37: 7f architects_palette:sheet_metal_block:7  floor=spruce_planks
+        y86 i-24k38: 16f architects_palette:sheet_metal_block:15,snow:1  floor=spruce_planks
+        y86 i-23k38: 7f architects_palette:sheet_metal_block:7  floor=spruce_planks
+        y86 i-22k38: 7f architects_palette:sheet_metal_block:7  floor=spruce_planks
+      just outside the footprint:
+        y62 i-23k35: 13f deepslate_bricks:13  |shell spruce_fence:16,spruce_slab:11  floor=polished_deepslate
+        y62 i-22k35: 13f deepslate_bricks:13  floor=polished_deepslate
+        y62 i-21k36: 15f deepslate_bricks:13,chiseled_deepslate:2  |shell deepslate_brick_wall:5  floor=polished_deepslate
+        y62 i-21k37: 27f deepslate_bricks:13,create:nixie_tube:8,chiseled_deepslate:6  |shell deepslate_brick_wall:12,architects_palette:flint_tile_wall:4  floor=deepslate_bricks
+        y62 i-21k38: 15f deepslate_bricks:13,chiseled_deepslate:2  |shell deepslate_brick_wall:5  floor=polished_deepslate
+        y62 i-23k39: 13f deepslate_bricks:13  |shell stone_brick_wall:16,stone_brick_stairs:9  floor=stone_bricks
+        y62 i-22k39: 13f deepslate_bricks:13  floor=polished_deepslate
+        y70 i-24k35: 20f deepslate_bricks:13,architects_palette:sheet_metal_block:7  |shell create:andesite_bars:8,oak_trapdoor:1  floor=rechiseled:stone_path_connecting
+        y70 i-22k35: 24f deepslate_bricks:13,birch_leaves:11  |shell create:andesite_bars:14  floor=create:framed_glass
+        y70 i-25k36: 62f rechiseled:cobblestone_brick_paving:27,deepslate_bricks:13,rechiseled:stone_small_bricks:9,rechiseled:stone_tiles:7  |shell stone_brick_wall:27,stone_brick_stairs:10,stone_brick_slab:3  floor=polished_deepslate
+        y70 i-21k36: 13f deepslate_bricks:13  floor=polished_deepslate
+        y70 i-21k38: 13f deepslate_bricks:13  floor=polished_deepslate
+        y70 i-22k39: 35f spruce_leaves:22,deepslate_bricks:13  |shell create:andesite_bars:12  floor=stone_bricks
+        y78 i-24k35: 20f deepslate_bricks:13,architects_palette:sheet_metal_block:7  |shell create:andesite_bars:8  floor=rechiseled:stone_path_connecting
+        y78 i-23k35: 13f deepslate_bricks:13  floor=polished_deepslate
+        y78 i-22k35: 13f deepslate_bricks:13  floor=polished_deepslate
+        y78 i-25k36: 62f rechiseled:cobblestone_brick_paving:27,deepslate_bricks:13,rechiseled:stone_small_bricks:9,rechiseled:stone_tiles:7  |shell stone_brick_wall:23,stone_brick_stairs:10  floor=polished_deepslate
+        y78 i-21k36: 13f deepslate_bricks:13  floor=polished_deepslate
+        y78 i-25k37: 67f rechiseled:cobblestone_brick_paving:21,rechiseled:stone_small_bricks:20,deepslate_bricks:13,rechiseled:stone_tiles:7  |shell stone_brick_wall:23,stone_brick_stairs:9  floor=polished_deepslate
+        y78 i-21k37: 13f deepslate_bricks:13  floor=polished_deepslate
+        y78 i-21k38: 13f deepslate_bricks:13  floor=polished_deepslate
+        y78 i-23k39: 13f deepslate_bricks:13  floor=polished_deepslate
+        y78 i-22k39: 13f deepslate_bricks:13  floor=polished_deepslate
+
+===== G6: 11 empty cells, footprint x -120..-104 z 264..272, empty levels y 62..110
+      empty cells: (i-15,y62,k33) (i-14,y62,k33) (i-15,y70,k33) (i-14,y70,k33) (i-15,y78,k33) (i-14,y78,k33) (i-15,y86,k33) (i-14,y86,k33) (i-15,y94,k33) (i-14,y94,k33) (i-15,y110,k33)
+      same footprint, other rooms:
+        y110 i-14k33: 0f   |shell createdeco:andesite_catwalk_railing:1  floor=white_concrete
+        y118 i-14k33: 0f   |shell createdeco:andesite_catwalk_railing:1  floor=white_concrete
+      just outside the footprint:
+        y62 i-15k32: 96f rechiseled:cobblestone_brick_paving:28,gray_concrete:24,rechiseled:stone_small_bricks:21,tall_grass:8  |shell create:framed_glass_pane:24,stone_brick_wall:23,stone_brick_stairs:9  floor=white_concrete
+        y62 i-14k32: 93f rechiseled:cobblestone_brick_paving:35,gray_concrete:24,rechiseled:stone_small_bricks:14,rechiseled:stone_tiles:7  |shell create:framed_glass_pane:24,stone_brick_wall:23,stone_brick_stairs:10  floor=white_concrete
+        y62 i-16k33: 21f gray_concrete:14,oak_leaves:7  floor=stone_bricks
+        y62 i-13k33: 48f gray_concrete:24,smooth_stone:24  |shell create:metal_girder:7,createdeco:andesite_catwalk_stairs:4,createdeco:andesite_catwalk:2  floor=create:metal_girder
+        y62 i-15k34: 14f grass_block:7,snow:6,grass:1  floor=gray_concrete
+        y62 i-14k34: 11f grass_block:7,snow:2,grass:2  floor=gray_concrete
+        y70 i-15k32: 27f white_concrete:20,gray_concrete:7  |shell create:framed_glass_pane:28,oak_trapdoor:1  floor=white_concrete
+        y70 i-14k32: 27f white_concrete:20,gray_concrete:7  |shell create:framed_glass_pane:28  floor=white_concrete
+        y70 i-16k33: 29f gray_concrete:19,white_concrete:10  |shell create:framed_glass_pane:10  floor=white_concrete
+        y70 i-13k33: 48f smooth_stone:24,white_concrete:12,gray_concrete:12  |shell create:metal_girder:7,createdeco:andesite_catwalk_stairs:4,createdeco:andesite_catwalk:2  floor=create:metal_girder
+        y70 i-15k34: 7f birch_leaves:7  |shell create:andesite_bars:14  floor=create:framed_glass
+        y70 i-14k34: 7f birch_leaves:7  |shell create:andesite_bars:14  floor=create:framed_glass
+        y78 i-15k32: 20f white_concrete:20  |shell create:framed_glass_pane:28  floor=white_concrete
+        y78 i-14k32: 20f white_concrete:20  |shell create:framed_glass_pane:28  floor=white_concrete
+        y78 i-16k33: 29f gray_concrete:19,white_concrete:10  |shell create:framed_glass_pane:10  floor=white_concrete
+        y78 i-13k33: 48f smooth_stone:24,white_concrete:12,gray_concrete:12  |shell create:metal_girder:7,createdeco:andesite_catwalk_stairs:4,createdeco:andesite_catwalk:2  floor=create:metal_girder
+        y78 i-14k34: 14f gray_concrete:14  floor=gray_concrete
+        y86 i-15k32: 20f white_concrete:20  |shell create:framed_glass_pane:28  floor=white_concrete
+        y86 i-14k32: 20f white_concrete:20  |shell create:framed_glass_pane:28  floor=white_concrete
+        y86 i-16k33: 29f gray_concrete:19,white_concrete:10  |shell create:framed_glass_pane:10  floor=white_concrete
+        y86 i-13k33: 48f smooth_stone:24,white_concrete:12,gray_concrete:12  |shell create:metal_girder:7,createdeco:andesite_catwalk_stairs:4,createdeco:andesite_catwalk:2  floor=create:metal_girder
+        y86 i-14k34: 0f   |shell create:framed_glass_pane:14  floor=gray_concrete
+        y94 i-15k32: 20f white_concrete:20  |shell create:framed_glass_pane:28  floor=white_concrete
+        y94 i-14k32: 20f white_concrete:20  |shell create:framed_glass_pane:28  floor=white_concrete
+        y94 i-16k33: 29f gray_concrete:19,white_concrete:10  |shell create:framed_glass_pane:10  floor=white_concrete
+        y94 i-13k33: 48f smooth_stone:24,white_concrete:12,gray_concrete:12  |shell create:metal_girder:7,createdeco:andesite_catwalk_stairs:4,createdeco:andesite_catwalk:2  floor=create:metal_girder
+        y110 i-15k32: 20f white_concrete:20  |shell create:framed_glass_pane:28  floor=white_concrete
+        y110 i-16k33: 29f gray_concrete:19,white_concrete:10  |shell create:framed_glass_pane:10  floor=white_concrete
+        y110 i-15k34: 0f   |shell create:andesite_bars:7  floor=rechiseled:stone_path_connecting
+
+===== G7: 6 empty cells, footprint x -120..-104 z 320..344, empty levels y 102..102
+      empty cells: (i-15,y102,k40) (i-14,y102,k40) (i-15,y102,k41) (i-14,y102,k41) (i-15,y102,k42) (i-14,y102,k42)
+      same footprint, other rooms:
+        y94 i-15k40: 7f smooth_stone:7  |shell stone_brick_wall:8,stone_brick_stairs:7  floor=smooth_stone
+        y94 i-15k41: 7f smooth_stone:7  |shell stone_brick_stairs:7,stone_brick_wall:7  floor=smooth_stone
+        y94 i-15k42: 3f smooth_stone:3  |shell stone_brick_wall:11,stone_brick_stairs:5  floor=smooth_stone
+        y94 i-14k40: 14f smooth_stone:14  |shell stone_brick_stairs:14,create:track:7  floor=smooth_stone
+        y94 i-14k41: 14f smooth_stone:14  |shell stone_brick_stairs:14,create:track:7  floor=smooth_stone
+        y94 i-14k42: 6f smooth_stone:6  |shell stone_brick_stairs:10,create:track:4,create:fake_track:3  floor=smooth_stone
+        y110 i-15k40: 2f chiseled_sandstone:1,lectern:1  |shell sandstone_stairs:34,sandstone_wall:1  floor=sandstone
+        y110 i-15k41: 28f dark_oak_planks:18,sandstone:10  |shell sandstone_stairs:30,dark_oak_fence:20  floor=sandstone
+        y110 i-15k42: 2f chiseled_sandstone:1,lectern:1  |shell sandstone_stairs:34,sandstone_wall:1  floor=sandstone
+        y110 i-14k40: 0f   |shell sandstone_stairs:24,sandstone_wall:2  floor=sandstone
+        y110 i-14k41: 0f   |shell sandstone_stairs:16,sandstone_wall:1  floor=sandstone
+        y110 i-14k42: 0f   |shell sandstone_stairs:27,sandstone_wall:2  floor=sandstone
+      just outside the footprint:
+        y102 i-15k39: 0f   |shell createdeco:andesite_catwalk_railing:5,stone_brick_wall:2  floor=rechiseled:stone_path_connecting
+        y102 i-14k39: 0f   |shell createdeco:andesite_catwalk_railing:13  floor=rechiseled:stone_path_connecting
+        y102 i-16k40: 0f   |shell sandstone_slab:55,car:guard_rail:7  floor=rechiseled:stone_path_connecting
+        y102 i-13k40: 0f   |shell car:guard_rail:7  floor=rechiseled:stone_path_connecting
+        y102 i-16k41: 0f   |shell sandstone_slab:55,car:guard_rail:7  floor=rechiseled:stone_path_connecting
+        y102 i-13k41: 0f   |shell car:guard_rail:7  floor=rechiseled:stone_path_connecting
+        y102 i-16k42: 14f rechiseled:cobblestone_pillar_connecting:14  |shell dark_oak_fence:14,stone_brick_stairs:6,car:guard_rail:6  floor=rechiseled:stone_path_connecting
+        y102 i-13k42: 0f   |shell car:guard_rail:7  floor=rechiseled:stone_path_connecting
+        y102 i-15k43: 53f sandstone:49,snow:4  floor=rechiseled:stone_path_connecting
+        y102 i-14k43: 53f sandstone:49,snow:4  floor=rechiseled:stone_path_connecting
+
+===== G8: 3 empty cells, footprint x -144..-120 z 328..336, empty levels y 86..86
+      empty cells: (i-18,y86,k41) (i-17,y86,k41) (i-16,y86,k41)
+      same footprint, other rooms:
+        y78 i-17k41: 7f prismarine_bricks:7  floor=prismarine
+        y78 i-16k41: 16f prismarine_bricks:14,chiseled_sandstone:2  |shell sandstone_wall:12,prismarine_wall:3,stone_brick_wall:2  floor=dark_prismarine
+        y94 i-16k41: 0f   |shell sandstone_slab:7,create:track:7,stone_brick_wall:7  floor=smooth_stone
+      just outside the footprint:
+        y86 i-18k40: 0f   |shell sandstone_wall:1  floor=prismarine
+        y86 i-17k40: 0f   |shell sandstone_wall:19  floor=prismarine_brick_stairs
+        y86 i-16k40: 0f   |shell create:andesite_bars:14,sandstone_wall:7  floor=smooth_stone
+        y86 i-19k41: 28f smooth_stone:28  |shell create:framed_glass_pane:56,stone_brick_slab:21,sandstone_wall:7  floor=smooth_stone
+        y86 i-15k41: 0f   |shell stone_brick_wall:2  floor=stone_bricks
+        y86 i-18k42: 28f smooth_stone:28  |shell create:framed_glass_pane:56,stone_brick_slab:21,create:metal_girder:8  floor=smooth_stone
+        y86 i-17k42: 16f sandstone:14,heavy_weighted_pressure_plate:1,dark_oak_button:1  |shell create:dark_oak_window:32,dark_oak_fence:31,create:framed_glass_pane:7  floor=smooth_stone
+        y86 i-16k42: 0f   |shell dark_oak_fence:14  floor=smooth_stone
+
+===== G9: 3 empty cells, footprint x -128..-120 z 344..368, empty levels y 110..110
+      empty cells: (i-16,y110,k43) (i-16,y110,k44) (i-16,y110,k45)
+      same footprint, other rooms:
+        y102 i-16k43: 4f snow:4  floor=rechiseled:stone_path_connecting
+        y102 i-16k44: 8f snow:8  floor=rechiseled:stone_path_connecting
+        y102 i-16k45: 2f snow:2  |shell sandstone_wall:28,prismarine_brick_slab:21,sandstone_slab:14  floor=rechiseled:stone_path_connecting
+        y118 i-16k43: 3f sandstone:1,chiseled_sandstone:1,create:andesite_table_cloth:1  |shell sandstone_stairs:2,oak_wall_sign:2  floor=sandstone
+        y118 i-16k44: 0f   |shell oak_wall_sign:1  floor=sandstone
+      just outside the footprint:
+        y110 i-16k42: 18f oak_leaves:10,chiseled_sandstone:8  |shell sandstone_stairs:26,sandstone_wall:20,dark_oak_fence:14  floor=cut_sandstone
+        y110 i-17k43: 5f chiseled_sandstone:3,oak_leaves:2  |shell sandstone_wall:21,sandstone_stairs:12  floor=sandstone_slab
+        y110 i-15k43: 44f water:33,chiseled_sandstone:8,createdeco:brass_facade:3  |shell sandstone_stairs:26,sandstone_wall:20  floor=smooth_sandstone
+        y110 i-17k44: 11f oak_leaves:7,chiseled_sandstone:4  |shell stone_brick_stairs:26,sandstone_wall:23,stone_brick_wall:20  floor=glass
+        y110 i-15k44: 44f water:32,chiseled_sandstone:8,createdeco:brass_facade:4  |shell sandstone_stairs:26,sandstone_wall:20  floor=smooth_sandstone
+        y110 i-17k45: 6f oak_leaves:3,chiseled_sandstone:3  |shell stone_brick_wall:10,sandstone_wall:8,sandstone_stairs:7  floor=rechiseled:stone_path_connecting
+        y110 i-15k45: 0f   |shell oak_fence:1  floor=sandstone
+        y110 i-16k46: 20f rechiseled:stone_small_bricks:7,rechiseled:stone_tiles:7,chiseled_stone_bricks:6  |shell stone_brick_wall:23,stone_brick_stairs:10  floor=rechiseled:stone_path_connecting
+
+===== G10: 2 empty cells, footprint x -120..-104 z 264..272, empty levels y 102..102
+      empty cells: (i-15,y102,k33) (i-14,y102,k33)
+      same footprint, other rooms:
+        y110 i-14k33: 0f   |shell createdeco:andesite_catwalk_railing:1  floor=white_concrete
+      just outside the footprint:
+        y102 i-15k32: 13f gray_concrete:13  |shell create:framed_glass_pane:14  floor=rechiseled:stone_path_connecting
+        y102 i-14k32: 13f gray_concrete:13  |shell create:framed_glass_pane:14  floor=rechiseled:stone_path_connecting
+        y102 i-16k33: 29f gray_concrete:29  |shell create:framed_glass_pane:10  floor=rechiseled:stone_path_connecting
+        y102 i-13k33: 48f gray_concrete:24,smooth_stone:24  |shell create:metal_girder:7,createdeco:andesite_catwalk_stairs:4,createdeco:andesite_catwalk:2  floor=create:industrial_iron_block
+        y102 i-15k34: 21f car:asphalt_slope_flat_lower:9,car:asphalt:6,car:asphalt_slope_flat_upper:6  |shell car:guard_rail:24,car:asphalt_slab:3  floor=rechiseled:stone_path_connecting
+        y102 i-14k34: 0f   |shell car:guard_rail:2  floor=rechiseled:stone_path_connecting
+
+===== G11: 1 empty cells, footprint x -192..-184 z 360..368, empty levels y 78..78
+      empty cells: (i-24,y78,k45)
+      same footprint, other rooms:
+        y70 i-24k45: 14f rechiseled:stone_waves_connecting:13,snow:1  |shell stone_brick_slab:9,stone_brick_wall:6,oak_trapdoor:1  floor=rechiseled:stone_path_connecting
+      just outside the footprint:
+        y78 i-25k45: 62f rechiseled:cobblestone_brick_paving:28,rechiseled:stone_small_bricks:21,rechiseled:stone_tiles:7,chiseled_stone_bricks:6  |shell stone_brick_wall:23,stone_brick_stairs:9  floor=rechiseled:stone_path_connecting
+        y78 i-23k45: 7f rechiseled:cobbled_deepslate_pillar_connecting:7  |shell deepslate_brick_wall:7,deepslate_brick_stairs:6,oak_fence:1  floor=deepslate_bricks
+        y78 i-24k46: 20f rechiseled:stone_small_bricks:7,rechiseled:stone_tiles:7,chiseled_stone_bricks:6  |shell stone_brick_wall:23,stone_brick_stairs:9  floor=rechiseled:stone_path_connecting
+
+===== G12: 1 empty cells, footprint x -192..-184 z 360..368, empty levels y 86..86
+      empty cells: (i-24,y86,k45)
+      same footprint, other rooms:
+      just outside the footprint:
+        y86 i-25k45: 62f rechiseled:cobblestone_brick_paving:28,rechiseled:stone_small_bricks:21,rechiseled:stone_tiles:7,chiseled_stone_bricks:6  |shell stone_brick_wall:23,stone_brick_stairs:9  floor=rechiseled:stone_path_connecting
+        y86 i-23k45: 7f rechiseled:cobbled_deepslate_pillar_connecting:7  |shell create:andesite_bars:7,deepslate_brick_stairs:7,oak_fence:1  floor=rechiseled:stone_path_connecting
+        y86 i-24k46: 20f rechiseled:stone_small_bricks:7,rechiseled:stone_tiles:7,chiseled_stone_bricks:6  |shell stone_brick_wall:23,stone_brick_stairs:9  floor=rechiseled:stone_path_connecting
+
+===== G13: 1 empty cells, footprint x -192..-184 z 360..368, empty levels y 94..94
+      empty cells: (i-24,y94,k45)
+      same footprint, other rooms:
+      just outside the footprint:
+        y94 i-25k45: 62f rechiseled:cobblestone_brick_paving:28,rechiseled:stone_small_bricks:21,rechiseled:stone_tiles:7,chiseled_stone_bricks:6  |shell stone_brick_wall:23,stone_brick_stairs:9  floor=rechiseled:stone_path_connecting
+        y94 i-23k45: 7f rechiseled:cobbled_deepslate_pillar_connecting:7  |shell create:andesite_bars:7,deepslate_brick_stairs:6,createdeco:andesite_catwalk_stairs:2  floor=rechiseled:stone_path_connecting
+        y94 i-24k46: 20f rechiseled:stone_small_bricks:7,rechiseled:stone_tiles:7,chiseled_stone_bricks:6  |shell stone_brick_wall:23,stone_brick_stairs:9  floor=rechiseled:stone_path_connecting
+
+===== G14: 1 empty cells, footprint x -192..-184 z 360..368, empty levels y 102..102
+      empty cells: (i-24,y102,k45)
+      same footprint, other rooms:
+      just outside the footprint:
+        y102 i-25k45: 62f rechiseled:cobblestone_brick_paving:28,rechiseled:stone_small_bricks:21,rechiseled:stone_tiles:7,chiseled_stone_bricks:6  |shell stone_brick_wall:23,stone_brick_stairs:9  floor=rechiseled:stone_path_connecting
+        y102 i-23k45: 7f rechiseled:cobbled_deepslate_pillar_connecting:7  |shell createdeco:andesite_catwalk_railing:8,deepslate_brick_stairs:6,oak_fence:1  floor=rechiseled:stone_path_connecting
+        y102 i-24k46: 20f rechiseled:stone_small_bricks:7,rechiseled:stone_tiles:7,chiseled_stone_bricks:6  |shell stone_brick_wall:23,stone_brick_stairs:9  floor=rechiseled:stone_path_connecting
+
+===== G15: 1 empty cells, footprint x -192..-184 z 360..368, empty levels y 110..110
+      empty cells: (i-24,y110,k45)
+      same footprint, other rooms:
+      just outside the footprint:
+        y110 i-25k45: 62f rechiseled:cobblestone_brick_paving:28,rechiseled:stone_small_bricks:21,rechiseled:stone_tiles:7,chiseled_stone_bricks:6  |shell stone_brick_wall:23,stone_brick_stairs:9  floor=rechiseled:stone_path_connecting
+        y110 i-23k45: 0f   |shell oak_fence:1  floor=deepslate_bricks
+        y110 i-24k46: 20f rechiseled:stone_small_bricks:7,rechiseled:stone_tiles:7,chiseled_stone_bricks:6  |shell stone_brick_wall:23,stone_brick_stairs:9  floor=rechiseled:stone_path_connecting
+
+===== G16: 1 empty cells, footprint x -192..-184 z 360..368, empty levels y 118..118
+      empty cells: (i-24,y118,k45)
+      same footprint, other rooms:
+      just outside the footprint:
+        y118 i-25k45: 62f rechiseled:cobblestone_brick_paving:28,rechiseled:stone_small_bricks:21,rechiseled:stone_tiles:7,chiseled_stone_bricks:6  |shell stone_brick_wall:23,stone_brick_stairs:9  floor=rechiseled:stone_path_connecting
+        y118 i-23k45: 0f   |shell oak_fence:1  floor=deepslate_bricks
+        y118 i-24k46: 20f rechiseled:stone_small_bricks:7,rechiseled:stone_tiles:7,chiseled_stone_bricks:6  |shell stone_brick_wall:23,stone_brick_stairs:9  floor=rechiseled:stone_path_connecting
+
+===== G17: 1 empty cells, footprint x -120..-112 z 264..272, empty levels y 118..118
+      empty cells: (i-15,y118,k33)
+      same footprint, other rooms:
+      just outside the footprint:
+        y118 i-15k32: 20f white_concrete:20  |shell create:framed_glass_pane:28  floor=white_concrete
+        y118 i-16k33: 29f gray_concrete:19,white_concrete:10  |shell create:framed_glass_pane:10  floor=white_concrete
+        y118 i-14k33: 0f   |shell createdeco:andesite_catwalk_railing:1  floor=white_concrete
+
+===== G18: 1 empty cells, footprint x -112..-104 z 360..368, empty levels y 110..110
+      empty cells: (i-14,y110,k45)
+      same footprint, other rooms:
+        y102 i-14k45: 16f snow:16  |shell sandstone_wall:28,prismarine_brick_slab:21,sandstone_slab:14  floor=rechiseled:stone_path_connecting
+        y118 i-14k45: 0f   |shell oak_wall_sign:1  floor=sandstone
+      just outside the footprint:
+        y110 i-14k44: 46f water:38,createdeco:brass_facade:4,chiseled_sandstone:4  |shell sandstone_stairs:14,sandstone_wall:12  floor=smooth_sandstone
+        y110 i-15k45: 0f   |shell oak_fence:1  floor=sandstone
+        y110 i-13k45: 0f   |shell oak_fence:1  floor=sandstone
+        y110 i-14k46: 20f rechiseled:stone_small_bricks:7,rechiseled:stone_tiles:7,chiseled_stone_bricks:6  |shell stone_brick_wall:23,stone_brick_stairs:10  floor=rechiseled:stone_path_connecting
+
+===== G19: 1 empty cells, footprint x -104..-96 z 352..360, empty levels y 78..78
+      empty cells: (i-13,y78,k44)
+      same footprint, other rooms:
+        y70 i-13k44: 9f oak_leaves:7,oak_log:2  |shell create:andesite_bars:13  floor=create:framed_glass
+      just outside the footprint:
+        y78 i-12k44: 315f lava:252,polished_andesite:63  |shell create:industrial_iron_window:14  floor=lava
+        y78 i-13k45: 0f   |shell create:andesite_bars:7,oak_fence:1  floor=rechiseled:stone_path_connecting
+
+===== G20: 1 empty cells, footprint x -96..-88 z 360..368, empty levels y 110..110
+      empty cells: (i-12,y110,k45)
+      same footprint, other rooms:
+        y102 i-12k45: 12f create:industrial_iron_block:7,chiseled_stone_bricks:5  |shell stone_brick_wall:6,stone_brick_slab:3,stone_brick_stairs:2  floor=thermal:obsidian_glass
+      just outside the footprint:
+        y110 i-12k44: 12f architects_palette:sheet_metal_block:12  floor=architects_palette:sheet_metal_block
+        y110 i-13k45: 0f   |shell oak_fence:1  floor=sandstone
+        y110 i-11k45: 6f chiseled_sandstone:3,oak_leaves:3  |shell sandstone_wall:8,sandstone_stairs:7,oak_fence:1  floor=rechiseled:stone_path_connecting
+        y110 i-12k46: 20f rechiseled:stone_small_bricks:7,rechiseled:stone_tiles:7,chiseled_stone_bricks:6  |shell stone_brick_wall:23,stone_brick_stairs:10  floor=rechiseled:stone_path_connecting
+
+===== G21: 1 empty cells, footprint x -88..-80 z 352..360, empty levels y 102..102
+      empty cells: (i-11,y102,k44)
+      same footprint, other rooms:
+        y94 i-11k44: 183f lava:120,polished_andesite:63  |shell create:industrial_iron_window:7  floor=lava
+        y110 i-11k44: 22f architects_palette:sheet_metal_block:12,oak_leaves:6,chiseled_sandstone:3,snow:1  |shell sandstone_stairs:14,sandstone_wall:10  floor=architects_palette:sheet_metal_block
+      just outside the footprint:
+        y102 i-11k43: 0f   |shell oak_fence:1  floor=rechiseled:stone_path_connecting
+        y102 i-12k44: 20f chiseled_stone_bricks:7,create:industrial_iron_block:7,stone_bricks:6  floor=architects_palette:plating_block
+        y102 i-10k44: 20f rechiseled:stone_tiles:7,rechiseled:stone_small_bricks:7,chiseled_stone_bricks:6  |shell stone_brick_wall:23,stone_brick_stairs:10  floor=rechiseled:stone_path_connecting
+        y102 i-11k45: 0f   |shell oak_fence:1  floor=rechiseled:stone_path_connecting

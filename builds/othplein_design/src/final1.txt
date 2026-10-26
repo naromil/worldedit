@@ -1,0 +1,1859 @@
+# cells with structure: 2283   empty rooms: 359
+# per floor: {'y62': 30, 'y70': 23, 'y78': 48, 'y86': 38, 'y94': 67, 'y102': 59, 'y110': 52, 'y118': 42}
+
+room y62 walk63 cell i-15k33 x-120..-112 z264..272
+   floor white_concrete (81/81)  ceiling white_concrete (81/81)
+   sides: N 0/49 door7 [None]  E 0/49 door7 [None]  S49/49 [gray_concrete]  W31/49 door3 [gray_concrete]
+   interior 0 blocks []  lights 0 glass 0
+
+room y62 walk63 cell i-14k33 x-112..-104 z264..272
+   floor white_concrete (81/81)  ceiling white_concrete (76/81)
+   sides: N 0/49 door7 [None]  E 7/49 door7 [createdeco:andesite_catwalk_stairs]  S49/49 [gray_concrete]  W 0/49 door7 [None]
+   interior 0 blocks []  lights 0 glass 0
+
+room y62 walk63 cell i-20k34 x-160..-152 z272..280
+   floor water (81/81)  ceiling dirt (81/81)
+   sides: N 1/49 door7 [stone_brick_stairs]  E 4/49 door4 [grass]  S14/49 door7 [glowstone]  W14/49 door7 [glowstone]
+   interior 55 blocks [('water', 42), ('stone_brick_stairs', 13)]  lights 0 glass 0
+
+room y62 walk63 cell i-16k34 x-128..-120 z272..280
+   floor water (81/81)  ceiling create:framed_glass (74/81)
+   sides: N14/49 door5 [gray_concrete]  E15/49 door5 [smooth_stone]  S 0/49 door7 [None]  W12/49 door3 [smooth_stone]
+   interior 19 blocks [('spruce_fence', 11), ('gray_concrete', 7), ('snow', 1)]  lights 0 glass 0
+
+room y62 walk63 cell i-15k34 x-120..-112 z272..280
+   floor water (81/81)  ceiling create:framed_glass (74/81)
+   sides: N49/49 [gray_concrete]  E15/49 door5 [smooth_stone]  S 0/49 door7 [None]  W15/49 door5 [smooth_stone]
+   interior 14 blocks [('grass_block', 7), ('snow', 6), ('grass', 1)]  lights 0 glass 0
+
+room y62 walk63 cell i-14k34 x-112..-104 z272..280
+   floor water (81/81)  ceiling create:framed_glass (74/81)
+   sides: N49/49 [gray_concrete]  E11/49 door5 [smooth_stone]  S 0/49 door7 [None]  W15/49 door5 [smooth_stone]
+   interior 11 blocks [('grass_block', 7), ('snow', 2), ('grass', 2)]  lights 0 glass 0
+
+room y62 walk63 cell i-13k34 x-104..-96 z272..280
+   floor water (81/81)  ceiling create:framed_glass (55/81)
+   sides: N49/49 [createdeco:industrial_iron_bars]  E 9/49 door6 [stone_brick_stairs]  S 0/49 door7 [None]  W11/49 door5 [smooth_stone]
+   interior 18 blocks [('grass_block', 6), ('gray_concrete', 6), ('stone_brick_stairs', 3), ('snow', 2), ('dirt', 1)]  lights 0 glass 0
+
+room y62 walk63 cell i-23k36 x-184..-176 z288..296
+   floor spruce_planks (81/81)  ceiling spruce_planks (81/81)
+   sides: N37/49 door3 [deepslate_bricks]  E 0/49 door7 [None]  S37/49 door3 [deepslate_bricks]  W 0/49 door7 [None]
+   interior 0 blocks []  lights 0 glass 0
+
+room y62 walk63 cell i-22k36 x-176..-168 z288..296
+   floor spruce_planks (81/81)  ceiling spruce_planks (81/81)
+   sides: N37/49 door3 [deepslate_bricks]  E37/49 door3 [deepslate_bricks]  S 0/49 door7 [None]  W 0/49 door7 [None]
+   interior 0 blocks []  lights 0 glass 0
+
+room y62 walk63 cell i-22k37 x-176..-168 z296..304
+   floor spruce_planks (81/81)  ceiling spruce_planks (81/81)
+   sides: N 0/49 door7 [None]  E37/49 door3 [deepslate_bricks]  S 0/49 door7 [None]  W37/49 door3 [deepslate_bricks]
+   interior 0 blocks []  lights 0 glass 0
+
+room y62 walk63 cell i-23k38 x-184..-176 z304..312
+   floor spruce_planks (81/81)  ceiling spruce_planks (81/81)
+   sides: N37/49 door3 [deepslate_bricks]  E 0/49 door7 [None]  S37/49 door3 [deepslate_bricks]  W 0/49 door7 [None]
+   interior 0 blocks []  lights 0 glass 0
+
+room y62 walk63 cell i-22k38 x-176..-168 z304..312
+   floor spruce_planks (81/81)  ceiling spruce_planks (81/81)
+   sides: N 0/49 door7 [None]  E37/49 door3 [deepslate_bricks]  S37/49 door3 [deepslate_bricks]  W 0/49 door7 [None]
+   interior 0 blocks []  lights 0 glass 0
+
+room y62 walk63 cell i-14k39 x-112..-104 z312..320
+   floor stone_bricks (81/81)  ceiling stone_bricks (81/81)
+   sides: N49/49 [polished_granite]  E14/49 door7 [polished_granite]  S21/49 [polished_granite]  W34/49 door3 [polished_granite]
+   interior 2 blocks [('stone_brick_wall', 2)]  lights 0 glass 0
+
+room y62 walk63 cell i-13k39 x-104..-96 z312..320
+   floor stone_bricks (81/81)  ceiling stone_bricks (81/81)
+   sides: N49/49 [polished_granite]  E49/49 [polished_granite]  S14/49 door7 [polished_granite]  W14/49 door7 [polished_granite]
+   interior 0 blocks []  lights 0 glass 0
+
+room y62 walk63 cell i-22k40 x-176..-168 z320..328
+   floor water (81/81)  ceiling stone_bricks (66/81)
+   sides: N 9/49 door7 [smooth_stone]  E 9/49 door7 [smooth_stone]  S 9/49 door7 [smooth_stone]  W 8/49 door7 [stone_brick_stairs]
+   interior 3 blocks [('stone_brick_stairs', 3)]  lights 0 glass 0
+
+room y62 walk63 cell i-21k40 x-168..-160 z320..328
+   floor water (81/81)  ceiling stone_bricks (53/81)
+   sides: N 0/49 door7 [None]  E 9/49 door7 [smooth_stone]  S 0/49 door7 [None]  W 9/49 door7 [smooth_stone]
+   interior 0 blocks []  lights 0 glass 0
+
+room y62 walk63 cell i-20k40 x-160..-152 z320..328
+   floor water (81/81)  ceiling stone_bricks (58/81)
+   sides: N 0/49 door7 [None]  E 9/49 door7 [smooth_stone]  S 0/49 door7 [None]  W 9/49 door7 [smooth_stone]
+   interior 0 blocks []  lights 0 glass 0
+
+room y62 walk63 cell i-14k40 x-112..-104 z320..328
+   floor stone_bricks (81/81)  ceiling stone_bricks (69/81)
+   sides: N21/49 [polished_granite]  E14/49 door7 [polished_granite]  S14/49 door7 [polished_granite]  W49/49 [polished_granite]
+   interior 61 blocks [('stone_brick_stairs', 39), ('stone_brick_wall', 22)]  lights 0 glass 0
+
+room y62 walk63 cell i-13k40 x-104..-96 z320..328
+   floor stone_bricks (81/81)  ceiling stone_bricks (81/81)
+   sides: N14/49 door7 [polished_granite]  E49/49 [polished_granite]  S14/49 door7 [polished_granite]  W14/49 door7 [polished_granite]
+   interior 0 blocks []  lights 0 glass 0
+
+room y62 walk63 cell i-22k41 x-176..-168 z328..336
+   floor water (81/81)  ceiling stone_bricks (65/81)
+   sides: N 9/49 door7 [smooth_stone]  E 0/49 door7 [None]  S 9/49 door7 [smooth_stone]  W 0/49 door7 [None]
+   interior 0 blocks []  lights 0 glass 0
+
+room y62 walk63 cell i-17k41 x-136..-128 z328..336
+   floor grass_block (81/81)  ceiling prismarine_bricks (49/81)
+   sides: N 6/49 door3 [oak_leaves]  E 7/49 door7 [sandstone_wall]  S37/49 door3 [dark_prismarine]  W 3/49 door2 [grass]
+   interior 9 blocks [('grass', 9)]  lights 0 glass 0
+
+room y62 walk63 cell i-14k41 x-112..-104 z328..336
+   floor stone_bricks (81/81)  ceiling stone_bricks (81/81)
+   sides: N14/49 door7 [polished_granite]  E14/49 door7 [polished_granite]  S49/49 [polished_granite]  W49/49 [polished_granite]
+   interior 0 blocks []  lights 0 glass 0
+
+room y62 walk63 cell i-13k41 x-104..-96 z328..336
+   floor stone_bricks (81/81)  ceiling stone_bricks (81/81)
+   sides: N14/49 door7 [polished_granite]  E49/49 [polished_granite]  S49/49 [polished_granite]  W14/49 door7 [polished_granite]
+   interior 0 blocks []  lights 0 glass 0
+
+room y62 walk63 cell i-21k42 x-168..-160 z336..344
+   floor water (81/81)  ceiling smooth_stone (53/81)
+   sides: N 0/49 door7 [None]  E 9/49 door7 [smooth_stone]  S 0/49 door7 [None]  W 9/49 door7 [smooth_stone]
+   interior 0 blocks []  lights 0 glass 0
+
+room y62 walk63 cell i-20k42 x-160..-152 z336..344
+   floor water (81/81)  ceiling smooth_stone (53/81)
+   sides: N 0/49 door7 [None]  E 9/49 door7 [smooth_stone]  S 0/49 door7 [None]  W 9/49 door7 [smooth_stone]
+   interior 0 blocks []  lights 0 glass 0
+
+room y62 walk63 cell i-23k43 x-184..-176 z344..352
+   floor deepslate_bricks (81/81)  ceiling deepslate_bricks (81/81)
+   sides: N49/49 [deepslate_bricks]  E49/49 [deepslate_bricks]  S14/49 door7 [deepslate_bricks]  W14/49 door7 [deepslate_bricks]
+   interior 0 blocks []  lights 0 glass 0
+
+room y62 walk63 cell i-23k44 x-184..-176 z352..360
+   floor deepslate_bricks (81/81)  ceiling deepslate_bricks (81/81)
+   sides: N14/49 door7 [deepslate_bricks]  E49/49 [deepslate_bricks]  S14/49 door7 [deepslate_bricks]  W14/49 door7 [deepslate_bricks]
+   interior 0 blocks []  lights 0 glass 0
+
+room y62 walk63 cell i-18k44 x-144..-136 z352..360
+   floor water (81/81)  ceiling grass_block (81/81)
+   sides: N 7/49 door7 [smooth_stone]  E 7/49 door7 [smooth_stone]  S 7/49 door7 [smooth_stone]  W14/49 door7 [stone_brick_wall]
+   interior 49 blocks [('stone_brick_slab', 49)]  lights 0 glass 0
+
+room y62 walk63 cell i-16k44 x-128..-120 z352..360
+   floor water (81/81)  ceiling create:framed_glass (48/81)
+   sides: N 5/49 door3 [stone_brick_wall]  E 7/49 door3 [stone_brick_wall]  S13/49 door4 [stone_brick_stairs]  W 7/49 door7 [smooth_stone]
+   interior 39 blocks [('stone_brick_wall', 25), ('stone_brick_stairs', 13), ('lily_pad', 1)]  lights 0 glass 0
+
+room y62 walk63 cell i-13k44 x-104..-96 z352..360
+   floor stone (81/81)  ceiling create:framed_glass (73/81)
+   sides: N21/49 [dirt]  E32/49 [dirt]  S15/49 [grass_block]  W16/49 [dirt]
+   interior 151 blocks [('dirt', 94), ('grass_block', 48), ('stone', 4), ('oak_log', 3), ('oxeye_daisy', 1), ('grass', 1)]  lights 0 glass 0
+
+room y70 walk71 cell i-15k33 x-120..-112 z264..272
+   floor white_concrete (81/81)  ceiling white_concrete (81/81)
+   sides: N 0/49 door7 [None]  E 0/49 door7 [None]  S49/49 [white_concrete]  W 0/49 door7 [None]
+   interior 0 blocks []  lights 0 glass 0
+
+room y70 walk71 cell i-14k33 x-112..-104 z264..272
+   floor white_concrete (76/81)  ceiling white_concrete (76/81)
+   sides: N 0/49 door7 [None]  E 7/49 door7 [createdeco:andesite_catwalk_stairs]  S49/49 [white_concrete]  W 0/49 door7 [None]
+   interior 0 blocks []  lights 0 glass 0
+
+room y70 walk71 cell i-24k36 x-192..-184 z288..296
+   floor spruce_planks (81/81)  ceiling spruce_planks (81/81)
+   sides: N37/49 door3 [deepslate_bricks]  E37/49 door3 [deepslate_bricks]  S37/49 door3 [deepslate_bricks]  W37/49 door3 [deepslate_bricks]
+   interior 0 blocks []  lights 0 glass 0
+
+room y70 walk71 cell i-22k36 x-176..-168 z288..296
+   floor spruce_planks (81/81)  ceiling spruce_planks (81/81)
+   sides: N37/49 door3 [deepslate_bricks]  E37/49 door3 [deepslate_bricks]  S37/49 door3 [deepslate_bricks]  W37/49 door3 [deepslate_bricks]
+   interior 0 blocks []  lights 0 glass 0
+
+room y70 walk71 cell i-23k37 x-184..-176 z296..304
+   floor polished_deepslate (56/81)  ceiling polished_deepslate (56/81)
+   sides: N34/49 [spruce_log]  E34/49 [spruce_log]  S34/49 [spruce_log]  W34/49 [spruce_log]
+   interior 28 blocks [('spruce_log', 28)]  lights 0 glass 0
+
+room y70 walk71 cell i-24k38 x-192..-184 z304..312
+   floor spruce_planks (81/81)  ceiling spruce_planks (81/81)
+   sides: N37/49 door3 [deepslate_bricks]  E37/49 door3 [deepslate_bricks]  S37/49 door3 [deepslate_bricks]  W37/49 door3 [deepslate_bricks]
+   interior 7 blocks [('architects_palette:sheet_metal_block', 7)]  lights 0 glass 0
+
+room y70 walk71 cell i-22k38 x-176..-168 z304..312
+   floor spruce_planks (81/81)  ceiling spruce_planks (81/81)
+   sides: N37/49 door3 [deepslate_bricks]  E37/49 door3 [deepslate_bricks]  S37/49 door3 [deepslate_bricks]  W37/49 door3 [deepslate_bricks]
+   interior 0 blocks []  lights 0 glass 0
+
+room y70 walk71 cell i-14k39 x-112..-104 z312..320
+   floor stone_bricks (81/81)  ceiling stone_bricks (81/81)
+   sides: N49/49 [polished_granite]  E14/49 door7 [polished_granite]  S21/49 [polished_granite]  W34/49 door3 [polished_granite]
+   interior 2 blocks [('stone_brick_wall', 2)]  lights 0 glass 0
+
+room y70 walk71 cell i-13k39 x-104..-96 z312..320
+   floor stone_bricks (81/81)  ceiling stone_bricks (81/81)
+   sides: N49/49 [polished_granite]  E49/49 [polished_granite]  S14/49 door7 [polished_granite]  W14/49 door7 [polished_granite]
+   interior 0 blocks []  lights 0 glass 0
+
+room y70 walk71 cell i-17k40 x-136..-128 z320..328
+   floor prismarine_bricks (52/81)  ceiling prismarine (81/81)
+   sides: N20/49 [dark_prismarine]  E15/49 [create:andesite_bars]  S 8/49 door3 [dark_prismarine]  W 7/49 door7 [dark_prismarine]
+   interior 7 blocks [('create:andesite_bars', 7)]  lights 0 glass 0
+
+room y70 walk71 cell i-14k40 x-112..-104 z320..328
+   floor stone_bricks (69/81)  ceiling stone_bricks (69/81)
+   sides: N21/49 [polished_granite]  E14/49 door7 [polished_granite]  S14/49 door7 [polished_granite]  W49/49 [polished_granite]
+   interior 75 blocks [('stone_brick_stairs', 39), ('stone_brick_wall', 36)]  lights 0 glass 0
+
+room y70 walk71 cell i-13k40 x-104..-96 z320..328
+   floor stone_bricks (81/81)  ceiling stone_bricks (81/81)
+   sides: N14/49 door7 [polished_granite]  E49/49 [polished_granite]  S14/49 door7 [polished_granite]  W14/49 door7 [polished_granite]
+   interior 0 blocks []  lights 0 glass 0
+
+room y70 walk71 cell i-11k40 x-88..-80 z320..328
+   floor rechiseled:stone_path_connecting (41/81)  ceiling rechiseled:stone_path_connecting (59/81)
+   sides: N 7/49 door2 [stone_brick_slab]  E42/49 [rechiseled:cobblestone_brick_paving]  S 2/49 door4 [rechiseled:stone_waves_connecting]  W 0/49 door7 [None]
+   interior 25 blocks [('rechiseled:stone_waves_connecting', 11), ('stone_brick_slab', 7), ('stone_brick_wall', 6), ('oak_trapdoor', 1)]  lights 0 glass 0
+
+room y70 walk71 cell i-17k41 x-136..-128 z328..336
+   floor prismarine_bricks (49/81)  ceiling prismarine (81/81)
+   sides: N 8/49 door3 [dark_prismarine]  E16/49 [dark_prismarine]  S37/49 door3 [dark_prismarine]  W 7/49 door7 [dark_prismarine]
+   interior 7 blocks [('create:andesite_bars', 7)]  lights 0 glass 0
+
+room y70 walk71 cell i-14k41 x-112..-104 z328..336
+   floor stone_bricks (81/81)  ceiling stone_bricks (81/81)
+   sides: N14/49 door7 [polished_granite]  E14/49 door7 [polished_granite]  S49/49 [polished_granite]  W49/49 [polished_granite]
+   interior 0 blocks []  lights 0 glass 0
+
+room y70 walk71 cell i-13k41 x-104..-96 z328..336
+   floor stone_bricks (81/81)  ceiling stone_bricks (81/81)
+   sides: N14/49 door7 [polished_granite]  E34/49 door3 [polished_granite]  S34/49 door3 [polished_granite]  W14/49 door7 [polished_granite]
+   interior 0 blocks []  lights 0 glass 0
+
+room y70 walk71 cell i-24k43 x-192..-184 z344..352
+   floor deepslate_bricks (81/81)  ceiling deepslate_bricks (81/81)
+   sides: N42/49 [deepslate_bricks]  E14/49 door7 [deepslate_bricks]  S17/49 door3 [deepslate_bricks]  W 5/49 door5 [stone_brick_wall]
+   interior 27 blocks [('rechiseled:stone_waves_connecting', 11), ('stone_brick_slab', 7), ('stone_brick_wall', 6), ('snow', 2), ('oak_trapdoor', 1)]  lights 0 glass 0
+
+room y70 walk71 cell i-23k43 x-184..-176 z344..352
+   floor deepslate_bricks (81/81)  ceiling deepslate_bricks (81/81)
+   sides: N49/49 [deepslate_bricks]  E49/49 [deepslate_bricks]  S14/49 door7 [deepslate_bricks]  W14/49 door7 [deepslate_bricks]
+   interior 0 blocks []  lights 0 glass 0
+
+room y70 walk71 cell i-24k44 x-192..-184 z352..360
+   floor deepslate_bricks (81/81)  ceiling deepslate_bricks (81/81)
+   sides: N17/49 door3 [deepslate_bricks]  E14/49 door7 [deepslate_bricks]  S16/49 door5 [deepslate_bricks]  W 1/49 door6 [oak_trapdoor]
+   interior 26 blocks [('rechiseled:stone_waves_connecting', 11), ('stone_brick_slab', 7), ('stone_brick_wall', 6), ('snow', 2)]  lights 0 glass 0
+
+room y70 walk71 cell i-23k44 x-184..-176 z352..360
+   floor deepslate_bricks (81/81)  ceiling deepslate_bricks (81/81)
+   sides: N14/49 door7 [deepslate_bricks]  E49/49 [deepslate_bricks]  S14/49 door7 [deepslate_bricks]  W14/49 door7 [deepslate_bricks]
+   interior 0 blocks []  lights 0 glass 0
+
+room y70 walk71 cell i-24k45 x-192..-184 z360..368
+   floor rechiseled:stone_path_connecting (81/81)  ceiling rechiseled:stone_path_connecting (81/81)
+   sides: N16/49 door5 [deepslate_bricks]  E16/49 door4 [deepslate_bricks]  S42/49 [rechiseled:cobblestone_brick_paving]  W 5/49 door5 [stone_brick_wall]
+   interior 30 blocks [('rechiseled:stone_waves_connecting', 13), ('stone_brick_slab', 9), ('stone_brick_wall', 6), ('oak_trapdoor', 1), ('snow', 1)]  lights 0 glass 0
+
+room y70 walk71 cell i-18k45 x-144..-136 z360..368
+   floor grass_block (81/81)  ceiling rechiseled:stone_path_connecting (40/81)
+   sides: N 7/49 [grass]  E 4/49 door3 [grass]  S42/49 [rechiseled:cobblestone_brick_paving]  W24/49 door2 [stone_brick_wall]
+   interior 19 blocks [('grass', 11), ('fruitsdelight:lemon_tree', 4), ('oak_trapdoor', 1), ('deepslate_brick_stairs', 1), ('dandelion', 1), ('poppy', 1)]  lights 1 glass 0
+
+room y70 walk71 cell i-14k45 x-112..-104 z360..368
+   floor rechiseled:stone_path_connecting (49/81)  ceiling rechiseled:stone_path_connecting (65/81)
+   sides: N 7/49 door7 [smooth_stone]  E 5/49 door2 [oak_fence]  S42/49 [rechiseled:cobblestone_brick_paving]  W 7/49 door2 [stone_brick_wall]
+   interior 27 blocks [('rechiseled:stone_waves_connecting', 11), ('stone_brick_slab', 7), ('stone_brick_wall', 6), ('oak_fence', 2), ('oak_trapdoor', 1)]  lights 0 glass 0
+
+room y78 walk79 cell i-15k33 x-120..-112 z264..272
+   floor white_concrete (81/81)  ceiling white_concrete (81/81)
+   sides: N 0/49 door7 [None]  E 0/49 door7 [None]  S49/49 [white_concrete]  W 0/49 door7 [None]
+   interior 0 blocks []  lights 0 glass 0
+
+room y78 walk79 cell i-14k33 x-112..-104 z264..272
+   floor white_concrete (76/81)  ceiling white_concrete (76/81)
+   sides: N 0/49 door7 [None]  E 7/49 door7 [createdeco:andesite_catwalk_stairs]  S49/49 [white_concrete]  W 0/49 door7 [None]
+   interior 0 blocks []  lights 0 glass 0
+
+room y78 walk79 cell i-24k36 x-192..-184 z288..296
+   floor spruce_planks (81/81)  ceiling spruce_planks (81/81)
+   sides: N37/49 door3 [deepslate_bricks]  E 0/49 door7 [None]  S 0/49 door7 [None]  W37/49 door3 [deepslate_bricks]
+   interior 0 blocks []  lights 0 glass 0
+
+room y78 walk79 cell i-23k36 x-184..-176 z288..296
+   floor spruce_planks (81/81)  ceiling spruce_planks (81/81)
+   sides: N37/49 door3 [deepslate_bricks]  E 0/49 door7 [None]  S37/49 door3 [deepslate_bricks]  W 0/49 door7 [None]
+   interior 0 blocks []  lights 0 glass 0
+
+room y78 walk79 cell i-22k36 x-176..-168 z288..296
+   floor spruce_planks (81/81)  ceiling spruce_planks (81/81)
+   sides: N37/49 door3 [deepslate_bricks]  E37/49 door3 [deepslate_bricks]  S 0/49 door7 [None]  W 0/49 door7 [None]
+   interior 0 blocks []  lights 0 glass 0
+
+room y78 walk79 cell i-15k36 x-120..-112 z288..296
+   floor rechiseled:stone_crushed_connecting (81/81)  ceiling rechiseled:stone_crushed_connecting (81/81)
+   sides: N49/49 [rechiseled:stone_small_bricks]  E 7/49 door7 [smooth_stone]  S 7/49 door7 [smooth_stone]  W49/49 [rechiseled:stone_small_bricks]
+   interior 0 blocks []  lights 0 glass 0
+
+room y78 walk79 cell i-14k36 x-112..-104 z288..296
+   floor rechiseled:stone_crushed_connecting (81/81)  ceiling rechiseled:stone_crushed_connecting (81/81)
+   sides: N34/49 door3 [rechiseled:stone_small_bricks]  E 7/49 door7 [smooth_stone]  S 7/49 door7 [smooth_stone]  W 7/49 door7 [smooth_stone]
+   interior 0 blocks []  lights 0 glass 0
+
+room y78 walk79 cell i-13k36 x-104..-96 z288..296
+   floor rechiseled:stone_crushed_connecting (81/81)  ceiling rechiseled:stone_crushed_connecting (81/81)
+   sides: N49/49 [rechiseled:stone_small_bricks]  E49/49 [rechiseled:stone_small_bricks]  S 7/49 door7 [smooth_stone]  W 7/49 door7 [smooth_stone]
+   interior 0 blocks []  lights 0 glass 0
+
+room y78 walk79 cell i-24k37 x-192..-184 z296..304
+   floor spruce_planks (81/81)  ceiling spruce_planks (81/81)
+   sides: N 0/49 door7 [None]  E37/49 door3 [deepslate_bricks]  S 0/49 door7 [None]  W37/49 door3 [deepslate_bricks]
+   interior 0 blocks []  lights 0 glass 0
+
+room y78 walk79 cell i-22k37 x-176..-168 z296..304
+   floor spruce_planks (81/81)  ceiling spruce_planks (81/81)
+   sides: N 0/49 door7 [None]  E37/49 door3 [deepslate_bricks]  S 0/49 door7 [None]  W37/49 door3 [deepslate_bricks]
+   interior 0 blocks []  lights 0 glass 0
+
+room y78 walk79 cell i-15k37 x-120..-112 z296..304
+   floor rechiseled:stone_crushed_connecting (81/81)  ceiling rechiseled:stone_crushed_connecting (81/81)
+   sides: N 7/49 door7 [smooth_stone]  E 7/49 door7 [smooth_stone]  S49/49 [rechiseled:stone_small_bricks]  W49/49 [rechiseled:stone_small_bricks]
+   interior 0 blocks []  lights 0 glass 0
+
+room y78 walk79 cell i-14k37 x-112..-104 z296..304
+   floor rechiseled:stone_crushed_connecting (81/81)  ceiling rechiseled:stone_crushed_connecting (81/81)
+   sides: N 7/49 door7 [smooth_stone]  E 7/49 door7 [smooth_stone]  S37/49 door3 [rechiseled:stone_small_bricks]  W 7/49 door7 [smooth_stone]
+   interior 0 blocks []  lights 0 glass 0
+
+room y78 walk79 cell i-24k38 x-192..-184 z304..312
+   floor spruce_planks (81/81)  ceiling spruce_planks (81/81)
+   sides: N 0/49 door7 [None]  E 0/49 door7 [None]  S37/49 door3 [deepslate_bricks]  W37/49 door3 [deepslate_bricks]
+   interior 7 blocks [('architects_palette:sheet_metal_block', 7)]  lights 0 glass 0
+
+room y78 walk79 cell i-23k38 x-184..-176 z304..312
+   floor spruce_planks (81/81)  ceiling spruce_planks (81/81)
+   sides: N37/49 door3 [deepslate_bricks]  E 0/49 door7 [None]  S37/49 door3 [deepslate_bricks]  W 0/49 door7 [None]
+   interior 0 blocks []  lights 0 glass 0
+
+room y78 walk79 cell i-22k38 x-176..-168 z304..312
+   floor spruce_planks (81/81)  ceiling spruce_planks (81/81)
+   sides: N 0/49 door7 [None]  E37/49 door3 [deepslate_bricks]  S37/49 door3 [deepslate_bricks]  W 0/49 door7 [None]
+   interior 0 blocks []  lights 0 glass 0
+
+room y78 walk79 cell i-18k39 x-144..-136 z312..320
+   floor prismarine (81/81)  ceiling prismarine (81/81)
+   sides: N49/49 [prismarine_bricks]  E45/49 [prismarine_bricks]  S45/49 [prismarine_bricks]  W49/49 [prismarine_bricks]
+   interior 0 blocks []  lights 0 glass 0
+
+room y78 walk79 cell i-17k39 x-136..-128 z312..320
+   floor prismarine (81/81)  ceiling prismarine (81/81)
+   sides: N49/49 [prismarine_bricks]  E49/49 [prismarine_bricks]  S49/49 [prismarine_bricks]  W45/49 [prismarine_bricks]
+   interior 7 blocks [('prismarine_bricks', 7)]  lights 0 glass 0
+
+room y78 walk79 cell i-16k39 x-128..-120 z312..320
+   floor stone_bricks (81/81)  ceiling stone_bricks (81/81)
+   sides: N49/49 [polished_granite]  E14/49 door7 [polished_granite]  S49/49 [polished_granite]  W49/49 [prismarine_bricks]
+   interior 0 blocks []  lights 0 glass 0
+
+room y78 walk79 cell i-15k39 x-120..-112 z312..320
+   floor stone_bricks (81/81)  ceiling stone_bricks (81/81)
+   sides: N49/49 [polished_granite]  E34/49 door3 [polished_granite]  S49/49 [polished_granite]  W14/49 door7 [polished_granite]
+   interior 0 blocks []  lights 0 glass 0
+
+room y78 walk79 cell i-14k39 x-112..-104 z312..320
+   floor stone_bricks (81/81)  ceiling smooth_stone (67/81)
+   sides: N16/49 door3 [smooth_stone]  E34/49 door3 [polished_granite]  S14/49 door5 [smooth_stone]  W34/49 door3 [polished_granite]
+   interior 0 blocks []  lights 0 glass 0
+
+room y78 walk79 cell i-13k39 x-104..-96 z312..320
+   floor stone_bricks (81/81)  ceiling stone_bricks (81/81)
+   sides: N49/49 [polished_granite]  E49/49 [polished_granite]  S49/49 [polished_granite]  W34/49 door3 [polished_granite]
+   interior 0 blocks []  lights 0 glass 0
+
+room y78 walk79 cell i-18k40 x-144..-136 z320..328
+   floor prismarine (81/81)  ceiling prismarine (81/81)
+   sides: N45/49 [prismarine_bricks]  E49/49 [prismarine_bricks]  S45/49 [prismarine_bricks]  W49/49 [prismarine_bricks]
+   interior 14 blocks [('prismarine_bricks', 14)]  lights 0 glass 0
+
+room y78 walk79 cell i-14k40 x-112..-104 z320..328
+   floor stone_bricks (69/81)  ceiling smooth_stone (57/81)
+   sides: N14/49 door5 [smooth_stone]  E14/49 door5 [smooth_stone]  S34/49 door3 [polished_granite]  W15/49 door4 [smooth_stone]
+   interior 2 blocks [('stone_brick_wall', 2)]  lights 0 glass 0
+
+room y78 walk79 cell i-21k41 x-168..-160 z328..336
+   floor polished_deepslate (46/81)  ceiling stone_bricks (81/81)
+   sides: N 7/49 [create:andesite_bars]  E 9/49 door5 [deepslate_brick_wall]  S49/49 [deepslate_bricks]  W49/49 [deepslate_brick_wall]
+   interior 9 blocks [('deepslate_brick_wall', 9)]  lights 0 glass 0
+
+room y78 walk79 cell i-20k41 x-160..-152 z328..336
+   floor deepslate_bricks (81/81)  ceiling smooth_stone (81/81)
+   sides: N 4/49 door5 [deepslate_brick_wall]  E 7/49 door6 [deepslate_brick_wall]  S49/49 [deepslate_bricks]  W 9/49 door5 [deepslate_brick_wall]
+   interior 7 blocks [('deepslate_brick_wall', 7)]  lights 0 glass 0
+
+room y78 walk79 cell i-19k41 x-152..-144 z328..336
+   floor deepslate_bricks (81/81)  ceiling smooth_stone (81/81)
+   sides: N14/49 door5 [sandstone]  E49/49 [prismarine_bricks]  S49/49 [deepslate_bricks]  W 7/49 door6 [deepslate_brick_wall]
+   interior 38 blocks [('prismarine_bricks', 14), ('sandstone_wall', 12), ('deepslate_brick_wall', 7), ('prismarine_wall', 3), ('chiseled_sandstone', 2)]  lights 0 glass 0
+
+room y78 walk79 cell i-18k41 x-144..-136 z328..336
+   floor prismarine (81/81)  ceiling stone_bricks (81/81)
+   sides: N45/49 [prismarine_bricks]  E45/49 [prismarine_bricks]  S49/49 [prismarine_bricks]  W49/49 [prismarine_bricks]
+   interior 0 blocks []  lights 0 glass 0
+
+room y78 walk79 cell i-17k41 x-136..-128 z328..336
+   floor prismarine (81/81)  ceiling stone_bricks (81/81)
+   sides: N49/49 [prismarine_bricks]  E49/49 [prismarine_bricks]  S49/49 [prismarine_bricks]  W45/49 [prismarine_bricks]
+   interior 7 blocks [('prismarine_bricks', 7)]  lights 0 glass 0
+
+room y78 walk79 cell i-15k41 x-120..-112 z328..336
+   floor create:framed_glass (81/81)  ceiling stone_bricks (69/81)
+   sides: N 7/49 door6 [smooth_stone]  E34/49 door3 [polished_granite]  S37/49 [polished_diorite]  W10/49 door3 [smooth_stone]
+   interior 61 blocks [('stone_brick_stairs', 39), ('stone_brick_wall', 22)]  lights 0 glass 0
+
+room y78 walk79 cell i-14k41 x-112..-104 z328..336
+   floor stone_bricks (81/81)  ceiling stone_bricks (81/81)
+   sides: N34/49 door3 [polished_granite]  E34/49 door3 [polished_granite]  S34/49 door3 [polished_granite]  W34/49 door3 [polished_granite]
+   interior 0 blocks []  lights 0 glass 0
+
+room y78 walk79 cell i-22k42 x-176..-168 z336..344
+   floor deepslate_bricks (75/81)  ceiling polished_deepslate (50/81)
+   sides: N49/49 [deepslate_bricks]  E10/49 door4 [polished_deepslate]  S20/49 door4 [deepslate_bricks]  W28/49 door3 [rechiseled:cobbled_deepslate_pillar_connecting]
+   interior 82 blocks [('polished_deepslate', 22), ('rechiseled:cobbled_deepslate_pillar_connecting', 21), ('deepslate_bricks', 10), ('chiseled_deepslate', 9), ('deepslate_brick_wall', 9), ('createdeco:industrial_iron_bars', 9)]  lights 0 glass 0
+
+room y78 walk79 cell i-19k42 x-152..-144 z336..344
+   floor deepslate_bricks (81/81)  ceiling polished_deepslate (56/81)
+   sides: N49/49 [deepslate_bricks]  E49/49 [deepslate_bricks]  S20/49 door4 [deepslate_bricks]  W10/49 door4 [polished_deepslate]
+   interior 51 blocks [('polished_deepslate', 22), ('chiseled_deepslate', 9), ('deepslate_brick_wall', 9), ('createdeco:industrial_iron_bars', 9), ('deepslate_brick_stairs', 2)]  lights 0 glass 0
+
+room y78 walk79 cell i-18k42 x-144..-136 z336..344
+   floor dark_prismarine (52/81)  ceiling smooth_stone (76/81)
+   sides: N49/49 [prismarine_bricks]  E15/49 door3 [dark_prismarine]  S49/49 [deepslate_brick_wall]  W49/49 [deepslate_bricks]
+   interior 40 blocks [('prismarine_bricks', 14), ('sandstone_wall', 12), ('deepslate_brick_wall', 7), ('prismarine_wall', 3), ('chiseled_sandstone', 2), ('stone_brick_wall', 2)]  lights 0 glass 0
+
+room y78 walk79 cell i-15k42 x-120..-112 z336..344
+   floor stone_bricks (69/81)  ceiling stone_bricks (81/81)
+   sides: N37/49 [polished_diorite]  E14/49 door7 [polished_diorite]  S49/49 [polished_diorite]  W49/49 [polished_diorite]
+   interior 2 blocks [('stone_brick_wall', 2)]  lights 0 glass 0
+
+room y78 walk79 cell i-14k42 x-112..-104 z336..344
+   floor stone_bricks (81/81)  ceiling stone_bricks (81/81)
+   sides: N34/49 door3 [polished_granite]  E14/49 door7 [polished_diorite]  S14/49 door7 [polished_diorite]  W14/49 door7 [polished_diorite]
+   interior 0 blocks []  lights 0 glass 0
+
+room y78 walk79 cell i-13k42 x-104..-96 z336..344
+   floor stone_bricks (81/81)  ceiling stone_bricks (81/81)
+   sides: N49/49 [polished_diorite]  E49/49 [polished_diorite]  S14/49 door7 [polished_diorite]  W14/49 door7 [polished_diorite]
+   interior 0 blocks []  lights 0 glass 0
+
+room y78 walk79 cell i-24k43 x-192..-184 z344..352
+   floor deepslate_bricks (81/81)  ceiling deepslate_bricks (81/81)
+   sides: N42/49 [deepslate_bricks]  E49/49 [deepslate_bricks]  S14/49 door7 [deepslate_bricks]  W 2/49 door7 [lantern]
+   interior 0 blocks []  lights 0 glass 0
+
+room y78 walk79 cell i-23k43 x-184..-176 z344..352
+   floor deepslate_bricks (81/81)  ceiling polished_deepslate (40/81)
+   sides: N14/49 door5 [polished_deepslate]  E49/49 [deepslate_bricks]  S14/49 door5 [polished_deepslate]  W49/49 [deepslate_bricks]
+   interior 26 blocks [('rechiseled:cobbled_deepslate_pillar_connecting', 14), ('deepslate_brick_wall', 7), ('deepslate_brick_stairs', 5)]  lights 0 glass 0
+
+room y78 walk79 cell i-14k43 x-112..-104 z344..352
+   floor stone_bricks (81/81)  ceiling stone_bricks (81/81)
+   sides: N14/49 door7 [polished_diorite]  E14/49 door7 [polished_diorite]  S14/49 door7 [polished_diorite]  W49/49 [polished_diorite]
+   interior 0 blocks []  lights 0 glass 0
+
+room y78 walk79 cell i-13k43 x-104..-96 z344..352
+   floor stone_bricks (81/81)  ceiling stone_bricks (81/81)
+   sides: N14/49 door7 [polished_diorite]  E49/49 [polished_diorite]  S49/49 [polished_diorite]  W14/49 door7 [polished_diorite]
+   interior 0 blocks []  lights 0 glass 0
+
+room y78 walk79 cell i-24k44 x-192..-184 z352..360
+   floor deepslate_bricks (81/81)  ceiling deepslate_bricks (81/81)
+   sides: N14/49 door7 [deepslate_bricks]  E49/49 [deepslate_bricks]  S14/49 door7 [deepslate_bricks]  W 0/49 door7 [None]
+   interior 0 blocks []  lights 0 glass 0
+
+room y78 walk79 cell i-23k44 x-184..-176 z352..360
+   floor deepslate_bricks (81/81)  ceiling polished_deepslate (40/81)
+   sides: N14/49 door5 [polished_deepslate]  E49/49 [deepslate_bricks]  S14/49 door5 [polished_deepslate]  W49/49 [deepslate_bricks]
+   interior 26 blocks [('rechiseled:cobbled_deepslate_pillar_connecting', 14), ('deepslate_brick_wall', 7), ('deepslate_brick_stairs', 5)]  lights 0 glass 0
+
+room y78 walk79 cell i-14k44 x-112..-104 z352..360
+   floor stone_bricks (81/81)  ceiling stone_bricks (81/81)
+   sides: N14/49 door7 [polished_diorite]  E49/49 [polished_diorite]  S34/49 door3 [polished_diorite]  W49/49 [polished_diorite]
+   interior 0 blocks []  lights 0 glass 0
+
+room y78 walk79 cell i-13k44 x-104..-96 z352..360
+   floor smooth_stone (40/81)  ceiling smooth_stone (40/81)
+   sides: N49/49 [polished_diorite]  E21/49 door3 [stone_brick_wall]  S14/49 door5 [smooth_stone]  W49/49 [polished_diorite]
+   interior 0 blocks []  lights 0 glass 0
+
+room y78 walk79 cell i-24k45 x-192..-184 z360..368
+   floor rechiseled:stone_path_connecting (81/81)  ceiling rechiseled:stone_path_connecting (81/81)
+   sides: N14/49 door7 [deepslate_bricks]  E35/49 door2 [deepslate_bricks]  S42/49 [rechiseled:cobblestone_brick_paving]  W 2/49 door7 [lantern]
+   interior 0 blocks []  lights 0 glass 0
+
+room y78 walk79 cell i-22k45 x-176..-168 z360..368
+   floor deepslate_bricks (81/81)  ceiling rechiseled:stone_path_connecting (56/81)
+   sides: N20/49 door4 [deepslate_bricks]  E 8/49 door4 [polished_deepslate]  S42/49 [rechiseled:cobblestone_brick_paving]  W37/49 door2 [deepslate_bricks]
+   interior 59 blocks [('polished_deepslate', 22), ('chiseled_deepslate', 9), ('deepslate_brick_wall', 9), ('createdeco:industrial_iron_bars', 9), ('snow', 8), ('deepslate_brick_stairs', 2)]  lights 0 glass 0
+
+room y78 walk79 cell i-18k45 x-144..-136 z360..368
+   floor rechiseled:stone_path_connecting (40/81)  ceiling rechiseled:stone_path_connecting (75/81)
+   sides: N 7/49 door6 [deepslate_brick_wall]  E 1/49 door4 [create:andesite_bars]  S42/49 [rechiseled:cobblestone_brick_paving]  W37/49 door2 [deepslate_bricks]
+   interior 14 blocks [('deepslate_brick_wall', 7), ('create:andesite_bars', 7)]  lights 0 glass 0
+
+room y78 walk79 cell i-14k45 x-112..-104 z360..368
+   floor rechiseled:stone_path_connecting (65/81)  ceiling stone_bricks (81/81)
+   sides: N34/49 door3 [polished_diorite]  E 8/49 door3 [smooth_stone]  S42/49 [rechiseled:cobblestone_brick_paving]  W10/49 door3 [smooth_stone]
+   interior 12 blocks [('create:andesite_bars', 12)]  lights 0 glass 0
+
+room y86 walk87 cell i-15k33 x-120..-112 z264..272
+   floor white_concrete (81/81)  ceiling white_concrete (81/81)
+   sides: N 0/49 door7 [None]  E 0/49 door7 [None]  S49/49 [white_concrete]  W 0/49 door7 [None]
+   interior 0 blocks []  lights 0 glass 0
+
+room y86 walk87 cell i-14k33 x-112..-104 z264..272
+   floor white_concrete (76/81)  ceiling white_concrete (76/81)
+   sides: N 0/49 door7 [None]  E 7/49 door7 [createdeco:andesite_catwalk_stairs]  S40/49 door3 [white_concrete]  W 0/49 door7 [None]
+   interior 0 blocks []  lights 0 glass 0
+
+room y86 walk87 cell i-24k35 x-192..-184 z280..288
+   floor rechiseled:stone_path_connecting (52/81)  ceiling smooth_stone (65/81)
+   sides: N 2/49 door3 [create:andesite_bars]  E 4/49 door6 [architects_palette:sheet_metal_block]  S10/49 [deepslate_tiles]  W 3/49 door6 [polished_deepslate]
+   interior 25 blocks [('architects_palette:sheet_metal_block', 15), ('create:andesite_bars', 9), ('snow', 1)]  lights 0 glass 0
+
+room y86 walk87 cell i-24k36 x-192..-184 z288..296
+   floor spruce_planks (81/81)  ceiling smooth_stone (65/81)
+   sides: N10/49 [deepslate_tiles]  E 7/49 [deepslate_tiles]  S 8/49 [deepslate_tiles]  W 7/49 [deepslate_tiles]
+   interior 7 blocks [('architects_palette:sheet_metal_block', 7)]  lights 0 glass 0
+
+room y86 walk87 cell i-15k36 x-120..-112 z288..296
+   floor rechiseled:stone_crushed_connecting (81/81)  ceiling rechiseled:stone_crushed_connecting (81/81)
+   sides: N49/49 [rechiseled:stone_small_bricks]  E 7/49 door7 [smooth_stone]  S 7/49 door7 [smooth_stone]  W49/49 [rechiseled:stone_small_bricks]
+   interior 0 blocks []  lights 0 glass 0
+
+room y86 walk87 cell i-14k36 x-112..-104 z288..296
+   floor rechiseled:stone_crushed_connecting (81/81)  ceiling rechiseled:stone_crushed_connecting (81/81)
+   sides: N34/49 door3 [rechiseled:stone_small_bricks]  E 7/49 door7 [smooth_stone]  S 7/49 door7 [smooth_stone]  W 7/49 door7 [smooth_stone]
+   interior 0 blocks []  lights 0 glass 0
+
+room y86 walk87 cell i-13k36 x-104..-96 z288..296
+   floor rechiseled:stone_crushed_connecting (81/81)  ceiling rechiseled:stone_crushed_connecting (81/81)
+   sides: N49/49 [rechiseled:stone_small_bricks]  E49/49 [rechiseled:stone_small_bricks]  S 7/49 door7 [smooth_stone]  W 7/49 door7 [smooth_stone]
+   interior 0 blocks []  lights 0 glass 0
+
+room y86 walk87 cell i-24k37 x-192..-184 z296..304
+   floor spruce_planks (81/81)  ceiling smooth_stone (65/81)
+   sides: N 8/49 [deepslate_tiles]  E 7/49 [deepslate_tiles]  S10/49 [deepslate_tiles]  W 9/49 [deepslate_tiles]
+   interior 7 blocks [('architects_palette:sheet_metal_block', 7)]  lights 0 glass 0
+
+room y86 walk87 cell i-15k37 x-120..-112 z296..304
+   floor rechiseled:stone_crushed_connecting (81/81)  ceiling rechiseled:stone_crushed_connecting (81/81)
+   sides: N 7/49 door7 [smooth_stone]  E 7/49 door7 [smooth_stone]  S49/49 [rechiseled:stone_small_bricks]  W49/49 [rechiseled:stone_small_bricks]
+   interior 0 blocks []  lights 0 glass 0
+
+room y86 walk87 cell i-14k37 x-112..-104 z296..304
+   floor rechiseled:stone_crushed_connecting (81/81)  ceiling rechiseled:stone_crushed_connecting (81/81)
+   sides: N 7/49 door7 [smooth_stone]  E 7/49 door7 [smooth_stone]  S49/49 [rechiseled:stone_small_bricks]  W 7/49 door7 [smooth_stone]
+   interior 0 blocks []  lights 0 glass 0
+
+room y86 walk87 cell i-24k38 x-192..-184 z304..312
+   floor spruce_planks (81/81)  ceiling smooth_stone (72/81)
+   sides: N10/49 [deepslate_tiles]  E11/49 [deepslate_tiles]  S14/49 [deepslate_tiles]  W 7/49 [deepslate_tiles]
+   interior 16 blocks [('architects_palette:sheet_metal_block', 15), ('snow', 1)]  lights 0 glass 0
+
+room y86 walk87 cell i-23k38 x-184..-176 z304..312
+   floor spruce_planks (81/81)  ceiling smooth_stone (58/81)
+   sides: N 7/49 [deepslate_tiles]  E 9/49 [deepslate_tiles]  S14/49 [deepslate_tiles]  W11/49 [deepslate_tiles]
+   interior 7 blocks [('architects_palette:sheet_metal_block', 7)]  lights 0 glass 0
+
+room y86 walk87 cell i-22k38 x-176..-168 z304..312
+   floor spruce_planks (81/81)  ceiling smooth_stone (58/81)
+   sides: N 7/49 [deepslate_tiles]  E 9/49 [deepslate_tiles]  S14/49 [deepslate_tiles]  W 9/49 [deepslate_tiles]
+   interior 7 blocks [('architects_palette:sheet_metal_block', 7)]  lights 0 glass 0
+
+room y86 walk87 cell i-24k39 x-192..-184 z312..320
+   floor rechiseled:stone_path_connecting (52/81)  ceiling quark:tuff_bricks (81/81)
+   sides: N14/49 [deepslate_tiles]  E 8/49 door6 [trials:chiseled_tuff_bricks]  S 9/49 door3 [trials:chiseled_tuff_bricks]  W 3/49 door6 [polished_deepslate]
+   interior 9 blocks [('create:andesite_bars', 9)]  lights 0 glass 0
+
+room y86 walk87 cell i-18k39 x-144..-136 z312..320
+   floor prismarine (81/81)  ceiling prismarine (81/81)
+   sides: N49/49 [prismarine_bricks]  E14/49 door7 [prismarine_bricks]  S14/49 door7 [prismarine_bricks]  W49/49 [prismarine_bricks]
+   interior 0 blocks []  lights 0 glass 0
+
+room y86 walk87 cell i-17k39 x-136..-128 z312..320
+   floor prismarine (81/81)  ceiling prismarine (81/81)
+   sides: N49/49 [prismarine_bricks]  E34/49 door3 [dark_prismarine]  S49/49 [prismarine_bricks]  W14/49 door7 [prismarine_bricks]
+   interior 0 blocks []  lights 0 glass 0
+
+room y86 walk87 cell i-16k39 x-128..-120 z312..320
+   floor stone_bricks (81/81)  ceiling smooth_stone (81/81)
+   sides: N14/49 [dark_prismarine]  E 2/49 door7 [stone_brick_stairs]  S11/49 door3 [dark_prismarine]  W34/49 door3 [dark_prismarine]
+   interior 7 blocks [('sandstone_wall', 7)]  lights 0 glass 0
+
+room y86 walk87 cell i-15k39 x-120..-112 z312..320
+   floor stone_bricks (81/81)  ceiling smooth_stone (56/81)
+   sides: N 9/49 [create:andesite_bars]  E 6/49 door3 [create:andesite_bars]  S 9/49 [create:andesite_bars]  W 2/49 door7 [stone_brick_stairs]
+   interior 0 blocks []  lights 0 glass 0
+
+room y86 walk87 cell i-13k39 x-104..-96 z312..320
+   floor stone_bricks (81/81)  ceiling smooth_stone (71/81)
+   sides: N 9/49 [create:andesite_bars]  E 6/49 door3 [create:andesite_bars]  S 6/49 door3 [create:andesite_bars]  W 6/49 door3 [create:andesite_bars]
+   interior 0 blocks []  lights 0 glass 0
+
+room y86 walk87 cell i-18k40 x-144..-136 z320..328
+   floor prismarine (81/81)  ceiling prismarine (81/81)
+   sides: N14/49 door7 [prismarine_bricks]  E49/49 [prismarine_bricks]  S37/49 door3 [prismarine_bricks]  W49/49 [prismarine_bricks]
+   interior 1 blocks [('sandstone_wall', 1)]  lights 0 glass 0
+
+room y86 walk87 cell i-17k40 x-136..-128 z320..328
+   floor prismarine_brick_stairs (46/81)  ceiling prismarine (81/81)
+   sides: N49/49 [prismarine_bricks]  E19/49 door5 [dark_prismarine]  S24/49 [dark_prismarine]  W49/49 [prismarine_bricks]
+   interior 19 blocks [('sandstone_wall', 19)]  lights 0 glass 0
+
+room y86 walk87 cell i-16k40 x-128..-120 z320..328
+   floor smooth_stone (58/81)  ceiling smooth_stone (81/81)
+   sides: N11/49 door3 [dark_prismarine]  E 2/49 door7 [stone_brick_stairs]  S11/49 door3 [dark_prismarine]  W19/49 door5 [dark_prismarine]
+   interior 21 blocks [('create:andesite_bars', 14), ('sandstone_wall', 7)]  lights 0 glass 0
+
+room y86 walk87 cell i-21k41 x-168..-160 z328..336
+   floor stone_bricks (81/81)  ceiling quark:tuff_bricks (81/81)
+   sides: N30/49 door3 [trials:chiseled_tuff_bricks]  E30/49 door3 [trials:chiseled_tuff_bricks]  S30/49 door3 [trials:chiseled_tuff_bricks]  W30/49 door3 [trials:chiseled_tuff_bricks]
+   interior 49 blocks [('stone_brick_slab', 37), ('smooth_stone', 12)]  lights 0 glass 0
+
+room y86 walk87 cell i-18k41 x-144..-136 z328..336
+   floor stone_bricks (81/81)  ceiling prismarine (81/81)
+   sides: N37/49 door3 [prismarine_bricks]  E19/49 door6 [dark_prismarine]  S37/49 door3 [smooth_stone]  W37/49 door3 [stone_bricks]
+   interior 0 blocks []  lights 0 glass 0
+
+room y86 walk87 cell i-17k41 x-136..-128 z328..336
+   floor stone_bricks (81/81)  ceiling prismarine (81/81)
+   sides: N24/49 [dark_prismarine]  E19/49 door6 [dark_prismarine]  S28/49 door3 [None]  W19/49 door6 [dark_prismarine]
+   interior 0 blocks []  lights 0 glass 0
+
+room y86 walk87 cell i-16k41 x-128..-120 z328..336
+   floor stone_bricks (81/81)  ceiling smooth_stone (81/81)
+   sides: N11/49 door3 [dark_prismarine]  E 8/49 door6 [smooth_stone]  S49/49 [smooth_stone]  W19/49 door6 [dark_prismarine]
+   interior 0 blocks []  lights 0 glass 0
+
+room y86 walk87 cell i-15k41 x-120..-112 z328..336
+   floor stone_bricks (69/81)  ceiling smooth_stone (42/81)
+   sides: N13/49 [stone_brick_stairs]  E 8/49 door6 [smooth_stone]  S49/49 [polished_diorite]  W 8/49 door6 [smooth_stone]
+   interior 2 blocks [('stone_brick_wall', 2)]  lights 0 glass 0
+
+room y86 walk87 cell i-14k41 x-112..-104 z328..336
+   floor stone_bricks (81/81)  ceiling smooth_stone (63/81)
+   sides: N 6/49 door3 [create:andesite_bars]  E14/49 [smooth_stone]  S34/49 door3 [polished_diorite]  W 8/49 door6 [smooth_stone]
+   interior 0 blocks []  lights 0 glass 0
+
+room y86 walk87 cell i-24k42 x-192..-184 z336..344
+   floor deepslate_tiles (62/81)  ceiling deepslate_tiles (69/81)
+   sides: N 8/49 door5 [trials:chiseled_tuff_bricks]  E16/49 door3 [polished_deepslate]  S42/49 [deepslate_bricks]  W 0/49 door7 [None]
+   interior 32 blocks [('create:andesite_bars', 14), ('rechiseled:cobbled_deepslate_pillar_connecting', 14), ('deepslate_brick_stairs', 4)]  lights 0 glass 0
+
+room y86 walk87 cell i-15k42 x-120..-112 z336..344
+   floor stone_bricks (81/81)  ceiling smooth_stone (81/81)
+   sides: N49/49 [polished_diorite]  E14/49 door7 [polished_diorite]  S49/49 [polished_diorite]  W49/49 [polished_diorite]
+   interior 0 blocks []  lights 0 glass 0
+
+room y86 walk87 cell i-14k42 x-112..-104 z336..344
+   floor stone_bricks (81/81)  ceiling smooth_stone (81/81)
+   sides: N34/49 door3 [polished_diorite]  E14/49 door7 [polished_diorite]  S14/49 door7 [polished_diorite]  W14/49 door7 [polished_diorite]
+   interior 0 blocks []  lights 0 glass 0
+
+room y86 walk87 cell i-13k42 x-104..-96 z336..344
+   floor stone_bricks (81/81)  ceiling smooth_stone (78/81)
+   sides: N49/49 [polished_diorite]  E49/49 [polished_diorite]  S14/49 door7 [polished_diorite]  W14/49 door7 [polished_diorite]
+   interior 0 blocks []  lights 0 glass 0
+
+room y86 walk87 cell i-24k43 x-192..-184 z344..352
+   floor deepslate_bricks (81/81)  ceiling deepslate_bricks (81/81)
+   sides: N42/49 [deepslate_bricks]  E49/49 [deepslate_bricks]  S14/49 door7 [deepslate_bricks]  W 2/49 door7 [lantern]
+   interior 0 blocks []  lights 0 glass 0
+
+room y86 walk87 cell i-14k43 x-112..-104 z344..352
+   floor stone_bricks (81/81)  ceiling smooth_stone (81/81)
+   sides: N14/49 door7 [polished_diorite]  E14/49 door7 [polished_diorite]  S34/49 door3 [polished_diorite]  W49/49 [polished_diorite]
+   interior 0 blocks []  lights 0 glass 0
+
+room y86 walk87 cell i-13k43 x-104..-96 z344..352
+   floor stone_bricks (81/81)  ceiling smooth_stone (81/81)
+   sides: N14/49 door7 [polished_diorite]  E49/49 [polished_diorite]  S49/49 [polished_diorite]  W14/49 door7 [polished_diorite]
+   interior 0 blocks []  lights 0 glass 0
+
+room y86 walk87 cell i-24k44 x-192..-184 z352..360
+   floor deepslate_bricks (81/81)  ceiling deepslate_bricks (81/81)
+   sides: N14/49 door7 [deepslate_bricks]  E49/49 [deepslate_bricks]  S14/49 door7 [deepslate_bricks]  W 0/49 door7 [None]
+   interior 0 blocks []  lights 0 glass 0
+
+room y86 walk87 cell i-24k45 x-192..-184 z360..368
+   floor rechiseled:stone_path_connecting (81/81)  ceiling rechiseled:stone_path_connecting (81/81)
+   sides: N14/49 door7 [deepslate_bricks]  E35/49 door2 [deepslate_bricks]  S42/49 [rechiseled:cobblestone_brick_paving]  W 2/49 door7 [lantern]
+   interior 0 blocks []  lights 0 glass 0
+
+room y86 walk87 cell i-22k45 x-176..-168 z360..368
+   floor rechiseled:stone_path_connecting (56/81)  ceiling rechiseled:stone_path_connecting (54/81)
+   sides: N16/49 door4 [create:metal_girder]  E10/49 door4 [create:metal_girder]  S42/49 [rechiseled:cobblestone_brick_paving]  W17/49 door2 [polished_deepslate]
+   interior 27 blocks [('create:metal_girder', 14), ('createdeco:industrial_iron_bars', 9), ('deepslate_brick_stairs', 3), ('chiseled_deepslate', 1)]  lights 0 glass 0
+
+room y94 walk95 cell i-21k32 x-168..-160 z256..264
+   floor smooth_stone (57/81)  ceiling polished_blackstone (81/81)
+   sides: N 2/49 door7 [lantern]  E12/49 door3 [smooth_stone]  S11/49 door3 [polished_blackstone_bricks]  W12/49 door3 [smooth_stone]
+   interior 26 blocks [('create:andesite_bars', 17), ('polished_blackstone_bricks', 7), ('smooth_stone', 2)]  lights 0 glass 0
+
+room y94 walk95 cell i-21k33 x-168..-160 z264..272
+   floor smooth_stone (51/81)  ceiling rechiseled:obsidian_bordered_connecting (81/81)
+   sides: N11/49 door3 [polished_blackstone_bricks]  E 7/49 door7 [polished_blackstone_bricks]  S11/49 door3 [polished_blackstone_bricks]  W 7/49 door7 [polished_blackstone_bricks]
+   interior 14 blocks [('create:andesite_bars', 14)]  lights 0 glass 0
+
+room y94 walk95 cell i-19k33 x-152..-144 z264..272
+   floor deepslate_tile_stairs (41/81)  ceiling rechiseled:obsidian_bordered_connecting (81/81)
+   sides: N 8/49 door5 [polished_blackstone_bricks]  E 9/49 door3 [polished_blackstone_bricks]  S 7/49 door7 [polished_blackstone_bricks]  W23/49 [polished_blackstone_bricks]
+   interior 56 blocks [('dark_oak_fence', 18), ('deepslate_tile_stairs', 16), ('deepslate_tile_slab', 8), ('deepslate_brick_wall', 4), ('dark_oak_planks', 4), ('deepslate_bricks', 2)]  lights 0 glass 0
+
+room y94 walk95 cell i-15k33 x-120..-112 z264..272
+   floor white_concrete (81/81)  ceiling rechiseled:stone_path_connecting (81/81)
+   sides: N 0/49 door7 [None]  E 0/49 door7 [None]  S49/49 [white_concrete]  W 0/49 door7 [None]
+   interior 0 blocks []  lights 0 glass 0
+
+room y94 walk95 cell i-14k33 x-112..-104 z264..272
+   floor white_concrete (76/81)  ceiling rechiseled:stone_path_connecting (76/81)
+   sides: N 0/49 door7 [None]  E 7/49 door7 [createdeco:andesite_catwalk_stairs]  S49/49 [white_concrete]  W 0/49 door7 [None]
+   interior 0 blocks []  lights 0 glass 0
+
+room y94 walk95 cell i-21k34 x-168..-160 z272..280
+   floor createdeco:industrial_iron_catwalk (49/81)  ceiling rechiseled:obsidian_bordered_connecting (81/81)
+   sides: N11/49 door3 [polished_blackstone_bricks]  E 7/49 door7 [polished_blackstone_bricks]  S37/49 door3 [polished_blackstone_bricks]  W 7/49 door7 [polished_blackstone_bricks]
+   interior 14 blocks [('create:andesite_bars', 14)]  lights 0 glass 0
+
+room y94 walk95 cell i-24k35 x-192..-184 z280..288
+   floor smooth_stone (65/81)  ceiling smooth_stone (75/81)
+   sides: N29/49 [create:andesite_bars]  E 7/49 [create:andesite_bars]  S 8/49 door4 [create:polished_cut_limestone]  W 3/49 [create:andesite_bars]
+   interior 21 blocks [('create:andesite_bars', 11), ('create:track', 7), ('create:fake_track', 2), ('create:polished_cut_limestone', 1)]  lights 0 glass 0
+
+room y94 walk95 cell i-23k35 x-184..-176 z280..288
+   floor smooth_stone (50/81)  ceiling smooth_stone (74/81)
+   sides: N49/49 [None]  E 8/49 [smooth_stone]  S31/49 door3 [create:limestone_pillar]  W 7/49 [create:andesite_bars]
+   interior 23 blocks [('create:andesite_bars', 15), ('create:track', 7), ('create:fake_track', 1)]  lights 0 glass 0
+
+room y94 walk95 cell i-22k35 x-176..-168 z280..288
+   floor smooth_stone (51/81)  ceiling smooth_stone (76/81)
+   sides: N49/49 [polished_blackstone]  E 8/49 [smooth_stone]  S49/49 [create:limestone_pillar]  W 8/49 [smooth_stone]
+   interior 21 blocks [('create:andesite_bars', 14), ('create:track', 7)]  lights 0 glass 0
+
+room y94 walk95 cell i-21k35 x-168..-160 z280..288
+   floor smooth_stone (68/81)  ceiling stone_bricks (81/81)
+   sides: N37/49 door3 [polished_blackstone_bricks]  E 8/49 [smooth_stone]  S37/49 door3 [create:limestone_pillar]  W 8/49 [smooth_stone]
+   interior 29 blocks [('create:andesite_bars', 18), ('create:track', 7), ('smooth_stone', 4)]  lights 0 glass 0
+
+room y94 walk95 cell i-20k35 x-160..-152 z280..288
+   floor smooth_stone (59/81)  ceiling smooth_stone (76/81)
+   sides: N49/49 [polished_blackstone_bricks]  E 7/49 [smooth_stone]  S49/49 [create:polished_cut_limestone]  W 8/49 [smooth_stone]
+   interior 24 blocks [('create:andesite_bars', 14), ('create:track', 7), ('snow', 3)]  lights 0 glass 0
+
+room y94 walk95 cell i-19k35 x-152..-144 z280..288
+   floor smooth_stone (58/81)  ceiling smooth_stone (74/81)
+   sides: N49/49 [polished_blackstone_bricks]  E 7/49 [smooth_stone]  S49/49 [None]  W 7/49 [smooth_stone]
+   interior 24 blocks [('create:andesite_bars', 14), ('create:track', 7), ('snow', 3)]  lights 0 glass 0
+
+room y94 walk95 cell i-18k35 x-144..-136 z280..288
+   floor smooth_stone (58/81)  ceiling smooth_stone (74/81)
+   sides: N49/49 [polished_blackstone_bricks]  E 7/49 [smooth_stone]  S49/49 [None]  W 7/49 [smooth_stone]
+   interior 24 blocks [('create:andesite_bars', 14), ('create:track', 7), ('snow', 3)]  lights 0 glass 0
+
+room y94 walk95 cell i-17k35 x-136..-128 z280..288
+   floor smooth_stone (57/81)  ceiling rechiseled:stone_path_connecting (81/81)
+   sides: N49/49 [polished_blackstone]  E 6/49 [create:andesite_bars]  S28/49 door3 [None]  W 7/49 [smooth_stone]
+   interior 24 blocks [('create:andesite_bars', 15), ('create:track', 7), ('snow', 1), ('create:fake_track', 1)]  lights 0 glass 0
+
+room y94 walk95 cell i-16k35 x-128..-120 z280..288
+   floor smooth_stone (65/81)  ceiling rechiseled:stone_path_connecting (81/81)
+   sides: N49/49 [None]  E18/49 [smooth_stone]  S16/49 door2 [smooth_stone]  W 6/49 [create:andesite_bars]
+   interior 27 blocks [('create:andesite_bars', 7), ('create:track', 7), ('smooth_stone', 7), ('snow', 4), ('create:fake_track', 2)]  lights 0 glass 0
+
+room y94 walk95 cell i-12k35 x-96..-88 z280..288
+   floor smooth_stone (53/81)  ceiling smooth_basalt (81/81)
+   sides: N49/49 [None]  E 6/49 [create:andesite_bars]  S14/49 door5 [smooth_stone]  W18/49 [smooth_stone]
+   interior 30 blocks [('create:andesite_bars', 15), ('create:track', 7), ('smooth_stone', 7), ('create:fake_track', 1)]  lights 0 glass 0
+
+room y94 walk95 cell i-11k35 x-88..-80 z280..288
+   floor smooth_stone (67/81)  ceiling smooth_basalt (81/81)
+   sides: N31/49 door2 [create:andesite_bars]  E14/49 [create:metal_girder]  S 4/49 door4 [create:andesite_bars]  W 6/49 [create:andesite_bars]
+   interior 20 blocks [('create:andesite_bars', 11), ('create:track', 7), ('create:fake_track', 2)]  lights 0 glass 0
+
+room y94 walk95 cell i-24k36 x-192..-184 z288..296
+   floor smooth_stone (65/81)  ceiling create:polished_cut_limestone (81/81)
+   sides: N 8/49 door4 [create:polished_cut_limestone]  E 7/49 door7 [create:limestone_pillar]  S12/49 door2 [create:polished_cut_limestone]  W 0/49 door7 [None]
+   interior 22 blocks [('create:andesite_bars', 8), ('create:limestone_pillar', 7), ('create:track', 4), ('create:fake_track', 3)]  lights 0 glass 0
+
+room y94 walk95 cell i-21k36 x-168..-160 z288..296
+   floor createdeco:industrial_iron_catwalk (54/81)  ceiling create:cut_limestone (81/81)
+   sides: N37/49 door3 [create:limestone_pillar]  E 7/49 door7 [create:limestone_pillar]  S11/49 door3 [create:limestone_pillar]  W 7/49 door7 [create:limestone_pillar]
+   interior 14 blocks [('create:andesite_bars', 14)]  lights 0 glass 0
+
+room y94 walk95 cell i-17k36 x-136..-128 z288..296
+   floor create:framed_glass (81/81)  ceiling create:framed_glass (76/81)
+   sides: N28/49 door3 [None]  E 1/49 door4 [createdeco:industrial_iron_catwalk_railing]  S 1/49 door7 [None]  W 7/49 door7 [None]
+   interior 43 blocks [('createdeco:industrial_iron_catwalk_stairs', 14), ('createdeco:industrial_iron_catwalk', 10), ('createdeco:industrial_iron_catwalk_railing', 10), ('createdeco:industrial_iron_support', 9)]  lights 0 glass 0
+
+room y94 walk95 cell i-15k36 x-120..-112 z288..296
+   floor rechiseled:stone_crushed_connecting (81/81)  ceiling rechiseled:stone_crushed_connecting (81/81)
+   sides: N49/49 [rechiseled:stone_small_bricks]  E 7/49 door7 [smooth_stone]  S 7/49 door7 [smooth_stone]  W49/49 [rechiseled:stone_small_bricks]
+   interior 0 blocks []  lights 0 glass 0
+
+room y94 walk95 cell i-14k36 x-112..-104 z288..296
+   floor rechiseled:stone_crushed_connecting (81/81)  ceiling rechiseled:stone_crushed_connecting (81/81)
+   sides: N49/49 [rechiseled:stone_small_bricks]  E 7/49 door7 [smooth_stone]  S 7/49 door7 [smooth_stone]  W 7/49 door7 [smooth_stone]
+   interior 0 blocks []  lights 0 glass 0
+
+room y94 walk95 cell i-13k36 x-104..-96 z288..296
+   floor rechiseled:stone_crushed_connecting (81/81)  ceiling rechiseled:stone_crushed_connecting (81/81)
+   sides: N49/49 [rechiseled:stone_small_bricks]  E49/49 [rechiseled:stone_small_bricks]  S 7/49 door7 [smooth_stone]  W 7/49 door7 [smooth_stone]
+   interior 0 blocks []  lights 0 glass 0
+
+room y94 walk95 cell i-11k36 x-88..-80 z288..296
+   floor smooth_stone (65/81)  ceiling smooth_basalt (81/81)
+   sides: N 4/49 door4 [create:andesite_bars]  E49/49 [rechiseled:cobblestone_brick_paving]  S 8/49 door2 [lantern]  W 0/49 door7 [None]
+   interior 15 blocks [('create:andesite_bars', 8), ('create:track', 4), ('create:fake_track', 3)]  lights 0 glass 0
+
+room y94 walk95 cell i-24k37 x-192..-184 z296..304
+   floor smooth_stone (65/81)  ceiling create:polished_cut_limestone (81/81)
+   sides: N12/49 door2 [create:polished_cut_limestone]  E 7/49 door7 [create:limestone_pillar]  S 8/49 door4 [create:polished_cut_limestone]  W 0/49 door7 [None]
+   interior 22 blocks [('create:andesite_bars', 8), ('create:limestone_pillar', 7), ('create:track', 4), ('create:fake_track', 3)]  lights 0 glass 0
+
+room y94 walk95 cell i-21k37 x-168..-160 z296..304
+   floor createdeco:industrial_iron_catwalk (54/81)  ceiling create:cut_limestone (81/81)
+   sides: N11/49 door3 [create:limestone_pillar]  E 7/49 door7 [create:limestone_pillar]  S37/49 door3 [create:limestone_pillar]  W 7/49 door7 [create:limestone_pillar]
+   interior 14 blocks [('create:andesite_bars', 14)]  lights 0 glass 0
+
+room y94 walk95 cell i-15k37 x-120..-112 z296..304
+   floor rechiseled:stone_crushed_connecting (81/81)  ceiling rechiseled:stone_crushed_connecting (81/81)
+   sides: N 7/49 door7 [smooth_stone]  E 7/49 door7 [smooth_stone]  S49/49 [rechiseled:stone_small_bricks]  W49/49 [rechiseled:stone_small_bricks]
+   interior 0 blocks []  lights 0 glass 0
+
+room y94 walk95 cell i-14k37 x-112..-104 z296..304
+   floor rechiseled:stone_crushed_connecting (81/81)  ceiling rechiseled:stone_crushed_connecting (81/81)
+   sides: N 7/49 door7 [smooth_stone]  E 7/49 door7 [smooth_stone]  S49/49 [rechiseled:stone_small_bricks]  W 7/49 door7 [smooth_stone]
+   interior 0 blocks []  lights 0 glass 0
+
+room y94 walk95 cell i-11k37 x-88..-80 z296..304
+   floor smooth_stone (65/81)  ceiling smooth_basalt (81/81)
+   sides: N 8/49 door2 [lantern]  E49/49 [rechiseled:cobblestone_brick_paving]  S 4/49 door4 [create:andesite_bars]  W 0/49 door7 [None]
+   interior 15 blocks [('create:andesite_bars', 8), ('create:track', 4), ('create:fake_track', 3)]  lights 0 glass 0
+
+room y94 walk95 cell i-20k38 x-160..-152 z304..312
+   floor smooth_stone (61/81)  ceiling smooth_stone (57/81)
+   sides: N49/49 [create:polished_cut_limestone]  E 7/49 [smooth_stone]  S49/49 [quark:tuff_pillar]  W13/49 [quark:tuff_pillar]
+   interior 28 blocks [('create:andesite_bars', 14), ('create:track', 7), ('mossy_cobblestone_wall', 7)]  lights 0 glass 0
+
+room y94 walk95 cell i-19k38 x-152..-144 z304..312
+   floor smooth_stone (61/81)  ceiling smooth_stone (55/81)
+   sides: N49/49 [None]  E12/49 [sandstone_wall]  S49/49 [sandstone_wall]  W 7/49 [smooth_stone]
+   interior 21 blocks [('create:andesite_bars', 14), ('create:track', 7)]  lights 0 glass 0
+
+room y94 walk95 cell i-16k38 x-128..-120 z304..312
+   floor smooth_stone (78/81)  ceiling rechiseled:stone_path_connecting (77/81)
+   sides: N16/49 door2 [smooth_stone]  E16/49 door2 [smooth_stone]  S 8/49 door3 [sandstone_wall]  W11/49 [sandstone_wall]
+   interior 22 blocks [('create:track', 7), ('smooth_stone', 7), ('create:fake_track', 4), ('snow', 2), ('create:andesite_bars', 2)]  lights 0 glass 0
+
+room y94 walk95 cell i-12k38 x-96..-88 z304..312
+   floor smooth_stone (69/81)  ceiling smooth_basalt (81/81)
+   sides: N14/49 door5 [smooth_stone]  E 4/49 door2 [create:fake_track]  S 1/49 door4 [create:fake_track]  W16/49 door2 [smooth_stone]
+   interior 26 blocks [('create:andesite_bars', 8), ('smooth_stone', 7), ('create:track', 7), ('create:fake_track', 4)]  lights 0 glass 0
+
+room y94 walk95 cell i-11k38 x-88..-80 z304..312
+   floor smooth_stone (78/81)  ceiling smooth_basalt (81/81)
+   sides: N 4/49 door4 [create:andesite_bars]  E14/49 [create:metal_girder]  S 3/49 door4 [create:fake_track]  W 4/49 door2 [create:fake_track]
+   interior 17 blocks [('create:track', 7), ('create:andesite_bars', 6), ('create:fake_track', 4)]  lights 0 glass 0
+
+room y94 walk95 cell i-18k39 x-144..-136 z312..320
+   floor prismarine (81/81)  ceiling prismarine (81/81)
+   sides: N29/49 [prismarine_bricks]  E17/49 door4 [dark_prismarine]  S14/49 door7 [dark_prismarine]  W49/49 [prismarine_bricks]
+   interior 0 blocks []  lights 0 glass 0
+
+room y94 walk95 cell i-17k39 x-136..-128 z312..320
+   floor prismarine (81/81)  ceiling prismarine (81/81)
+   sides: N29/49 [prismarine_bricks]  E49/49 [prismarine_bricks]  S14/49 door7 [dark_prismarine]  W17/49 door4 [dark_prismarine]
+   interior 0 blocks []  lights 0 glass 0
+
+room y94 walk95 cell i-16k39 x-128..-120 z312..320
+   floor smooth_stone (81/81)  ceiling rechiseled:stone_path_connecting (74/81)
+   sides: N 8/49 door3 [sandstone_wall]  E 1/49 door4 [stone_brick_wall]  S 9/49 door2 [sandstone_wall]  W49/49 [prismarine_bricks]
+   interior 20 blocks [('sandstone_slab', 7), ('stone_brick_wall', 6), ('create:track', 4), ('create:fake_track', 3)]  lights 0 glass 0
+
+room y94 walk95 cell i-15k39 x-120..-112 z312..320
+   floor smooth_stone (56/81)  ceiling rechiseled:stone_path_connecting (65/81)
+   sides: N 0/49 door7 [None]  E 5/49 door3 [smooth_stone]  S12/49 [stone_brick_stairs]  W 1/49 door4 [stone_brick_wall]
+   interior 85 blocks [('stone_brick_stairs', 44), ('stone_brick_wall', 32), ('createdeco:andesite_catwalk_stairs', 6), ('smooth_stone', 3)]  lights 0 glass 0
+
+room y94 walk95 cell i-14k39 x-112..-104 z312..320
+   floor smooth_stone (71/81)  ceiling rechiseled:stone_path_connecting (73/81)
+   sides: N 1/49 door4 [create:fake_track]  E 5/49 door3 [smooth_stone]  S 9/49 [stone_brick_stairs]  W 5/49 door3 [smooth_stone]
+   interior 36 blocks [('createdeco:andesite_catwalk_stairs', 12), ('stone_brick_stairs', 10), ('smooth_stone', 6), ('create:track', 4), ('create:fake_track', 3), ('createdeco:andesite_catwalk_railing', 1)]  lights 0 glass 0
+
+room y94 walk95 cell i-13k39 x-104..-96 z312..320
+   floor smooth_stone (71/81)  ceiling rechiseled:stone_path_connecting (64/81)
+   sides: N 1/49 door4 [create:fake_track]  E 5/49 door3 [smooth_stone]  S 9/49 [stone_brick_stairs]  W 5/49 door3 [smooth_stone]
+   interior 35 blocks [('createdeco:andesite_catwalk_stairs', 12), ('stone_brick_stairs', 10), ('smooth_stone', 6), ('create:track', 4), ('create:fake_track', 3)]  lights 0 glass 0
+
+room y94 walk95 cell i-18k40 x-144..-136 z320..328
+   floor prismarine (81/81)  ceiling prismarine (81/81)
+   sides: N14/49 door7 [dark_prismarine]  E14/49 door7 [dark_prismarine]  S14/49 door7 [dark_prismarine]  W49/49 [prismarine_bricks]
+   interior 0 blocks []  lights 0 glass 0
+
+room y94 walk95 cell i-17k40 x-136..-128 z320..328
+   floor prismarine (81/81)  ceiling prismarine (81/81)
+   sides: N14/49 door7 [dark_prismarine]  E49/49 [prismarine_bricks]  S14/49 door7 [dark_prismarine]  W14/49 door7 [dark_prismarine]
+   interior 0 blocks []  lights 0 glass 0
+
+room y94 walk95 cell i-16k40 x-128..-120 z320..328
+   floor smooth_stone (81/81)  ceiling rechiseled:stone_path_connecting (74/81)
+   sides: N 9/49 door2 [sandstone_wall]  E 0/49 door7 [None]  S 9/49 door2 [sandstone_wall]  W49/49 [prismarine_bricks]
+   interior 21 blocks [('sandstone_slab', 7), ('create:track', 7), ('stone_brick_wall', 7)]  lights 0 glass 0
+
+room y94 walk95 cell i-15k40 x-120..-112 z320..328
+   floor smooth_stone (41/81)  ceiling rechiseled:stone_path_connecting (81/81)
+   sides: N12/49 [stone_brick_stairs]  E 9/49 [smooth_stone]  S 4/49 door5 [stone_brick_stairs]  W 0/49 door7 [None]
+   interior 22 blocks [('stone_brick_wall', 8), ('stone_brick_stairs', 7), ('smooth_stone', 7)]  lights 0 glass 0
+
+room y94 walk95 cell i-14k40 x-112..-104 z320..328
+   floor smooth_stone (61/81)  ceiling rechiseled:stone_path_connecting (81/81)
+   sides: N 9/49 [stone_brick_stairs]  E 9/49 [smooth_stone]  S 7/49 [stone_brick_stairs]  W 9/49 [smooth_stone]
+   interior 35 blocks [('smooth_stone', 14), ('stone_brick_stairs', 14), ('create:track', 7)]  lights 0 glass 0
+
+room y94 walk95 cell i-13k40 x-104..-96 z320..328
+   floor smooth_stone (58/81)  ceiling rechiseled:stone_path_connecting (67/81)
+   sides: N 9/49 [stone_brick_stairs]  E 9/49 [smooth_stone]  S 7/49 [stone_brick_stairs]  W 9/49 [smooth_stone]
+   interior 35 blocks [('smooth_stone', 14), ('stone_brick_stairs', 14), ('create:track', 7)]  lights 0 glass 0
+
+room y94 walk95 cell i-12k40 x-96..-88 z320..328
+   floor smooth_stone (52/81)  ceiling smooth_basalt (81/81)
+   sides: N 7/49 [stone_brick_stairs]  E 9/49 [smooth_stone]  S 7/49 [stone_brick_stairs]  W 9/49 [smooth_stone]
+   interior 35 blocks [('smooth_stone', 14), ('stone_brick_stairs', 14), ('create:track', 7)]  lights 0 glass 0
+
+room y94 walk95 cell i-11k40 x-88..-80 z320..328
+   floor rechiseled:stone_path_connecting (65/81)  ceiling smooth_basalt (81/81)
+   sides: N 6/49 door3 [stone_brick_stairs]  E42/49 [rechiseled:cobblestone_brick_paving]  S 4/49 door3 [stone_brick_stairs]  W 9/49 [smooth_stone]
+   interior 21 blocks [('smooth_stone', 7), ('stone_brick_stairs', 7), ('create:track', 7)]  lights 0 glass 0
+
+room y94 walk95 cell i-18k41 x-144..-136 z328..336
+   floor prismarine (81/81)  ceiling prismarine (81/81)
+   sides: N14/49 door7 [dark_prismarine]  E14/49 door7 [dark_prismarine]  S14/49 door7 [dark_prismarine]  W49/49 [prismarine_bricks]
+   interior 0 blocks []  lights 0 glass 0
+
+room y94 walk95 cell i-17k41 x-136..-128 z328..336
+   floor prismarine (81/81)  ceiling prismarine (81/81)
+   sides: N14/49 door7 [dark_prismarine]  E49/49 [prismarine_bricks]  S34/49 door3 [prismarine_bricks]  W14/49 door7 [dark_prismarine]
+   interior 0 blocks []  lights 0 glass 0
+
+room y94 walk95 cell i-16k41 x-128..-120 z328..336
+   floor smooth_stone (81/81)  ceiling rechiseled:stone_path_connecting (74/81)
+   sides: N 9/49 door2 [sandstone_wall]  E 0/49 door7 [None]  S 9/49 door2 [sandstone_wall]  W49/49 [prismarine_bricks]
+   interior 21 blocks [('sandstone_slab', 7), ('create:track', 7), ('stone_brick_wall', 7)]  lights 0 glass 0
+
+room y94 walk95 cell i-15k41 x-120..-112 z328..336
+   floor smooth_stone (42/81)  ceiling rechiseled:stone_path_connecting (81/81)
+   sides: N 4/49 door5 [stone_brick_stairs]  E 9/49 [smooth_stone]  S 4/49 door5 [stone_brick_stairs]  W 0/49 door7 [None]
+   interior 21 blocks [('stone_brick_stairs', 7), ('stone_brick_wall', 7), ('smooth_stone', 7)]  lights 0 glass 0
+
+room y94 walk95 cell i-14k41 x-112..-104 z328..336
+   floor smooth_stone (63/81)  ceiling rechiseled:stone_path_connecting (81/81)
+   sides: N 7/49 [stone_brick_stairs]  E 9/49 [smooth_stone]  S 7/49 [stone_brick_stairs]  W 9/49 [smooth_stone]
+   interior 35 blocks [('smooth_stone', 14), ('stone_brick_stairs', 14), ('create:track', 7)]  lights 0 glass 0
+
+room y94 walk95 cell i-13k41 x-104..-96 z328..336
+   floor smooth_stone (61/81)  ceiling rechiseled:stone_path_connecting (67/81)
+   sides: N 7/49 [stone_brick_stairs]  E 9/49 [smooth_stone]  S 7/49 [stone_brick_stairs]  W 9/49 [smooth_stone]
+   interior 35 blocks [('smooth_stone', 14), ('stone_brick_stairs', 14), ('create:track', 7)]  lights 0 glass 0
+
+room y94 walk95 cell i-12k41 x-96..-88 z328..336
+   floor smooth_stone (54/81)  ceiling smooth_basalt (81/81)
+   sides: N 7/49 [stone_brick_stairs]  E 9/49 [smooth_stone]  S 7/49 [stone_brick_stairs]  W 9/49 [smooth_stone]
+   interior 35 blocks [('smooth_stone', 14), ('stone_brick_stairs', 14), ('create:track', 7)]  lights 0 glass 0
+
+room y94 walk95 cell i-18k42 x-144..-136 z336..344
+   floor rechiseled:stone_path_connecting (62/81)  ceiling dark_prismarine (72/81)
+   sides: N14/49 door7 [dark_prismarine]  E14/49 door5 [sandstone_wall]  S12/49 door3 [oak_fence]  W26/49 [sandstone_wall]
+   interior 107 blocks [('create:ornate_iron_window_pane', 70), ('create:andesite_bars', 16), ('stone_brick_wall', 14), ('sandstone_slab', 7)]  lights 0 glass 0
+
+room y94 walk95 cell i-16k42 x-128..-120 z336..344
+   floor smooth_stone (78/81)  ceiling rechiseled:stone_path_connecting (63/81)
+   sides: N 9/49 door2 [sandstone_wall]  E 1/49 door4 [stone_brick_wall]  S 2/49 door2 [stone_brick_wall]  W49/49 [create:dark_oak_window]
+   interior 29 blocks [('dark_oak_fence', 14), ('stone_brick_wall', 8), ('create:track', 4), ('create:fake_track', 3)]  lights 0 glass 0
+
+room y94 walk95 cell i-11k42 x-88..-80 z336..344
+   floor smooth_stone (73/81)  ceiling smooth_basalt (81/81)
+   sides: N 6/49 door3 [stone_brick_stairs]  E42/49 [rechiseled:cobblestone_brick_paving]  S 1/49 door4 [create:fake_track]  W 6/49 door3 [smooth_stone]
+   interior 15 blocks [('stone_brick_stairs', 5), ('create:track', 4), ('smooth_stone', 3), ('create:fake_track', 3)]  lights 0 glass 0
+
+room y94 walk95 cell i-24k43 x-192..-184 z344..352
+   floor deepslate_bricks (81/81)  ceiling deepslate_bricks (81/81)
+   sides: N42/49 [deepslate_bricks]  E49/49 [deepslate_bricks]  S14/49 door7 [deepslate_bricks]  W 2/49 door7 [lantern]
+   interior 0 blocks []  lights 0 glass 0
+
+room y94 walk95 cell i-18k43 x-144..-136 z344..352
+   floor rechiseled:stone_path_connecting (68/81)  ceiling prismarine_bricks (81/81)
+   sides: N12/49 door3 [oak_fence]  E 6/49 door3 [smooth_stone]  S12/49 door3 [oak_fence]  W49/49 [cobblestone]
+   interior 42 blocks [('oak_fence', 15), ('create:andesite_bars', 13), ('oak_slab', 8), ('oak_stairs', 6)]  lights 0 glass 0
+
+room y94 walk95 cell i-12k43 x-96..-88 z344..352
+   floor smooth_stone (74/81)  ceiling polished_basalt (81/81)
+   sides: N 1/49 door4 [create:fake_track]  E 2/49 door2 [create:fake_track]  S14/49 door3 [stone_brick_wall]  W 4/49 door2 [create:fake_track]
+   interior 16 blocks [('stone_brick_wall', 7), ('create:fake_track', 5), ('create:track', 4)]  lights 0 glass 0
+
+room y94 walk95 cell i-24k44 x-192..-184 z352..360
+   floor deepslate_bricks (81/81)  ceiling deepslate_bricks (81/81)
+   sides: N14/49 door7 [deepslate_bricks]  E49/49 [deepslate_bricks]  S14/49 door7 [deepslate_bricks]  W 0/49 door7 [None]
+   interior 0 blocks []  lights 0 glass 0
+
+room y94 walk95 cell i-18k44 x-144..-136 z352..360
+   floor rechiseled:stone_path_connecting (60/81)  ceiling prismarine_bricks (81/81)
+   sides: N12/49 door3 [oak_fence]  E 0/49 door7 [None]  S12/49 door3 [oak_fence]  W49/49 [cobblestone]
+   interior 43 blocks [('oak_fence', 15), ('create:andesite_bars', 14), ('oak_slab', 8), ('oak_stairs', 6)]  lights 0 glass 0
+
+room y94 walk95 cell i-24k45 x-192..-184 z360..368
+   floor rechiseled:stone_path_connecting (81/81)  ceiling rechiseled:stone_path_connecting (81/81)
+   sides: N14/49 door7 [deepslate_bricks]  E35/49 door2 [deepslate_bricks]  S42/49 [rechiseled:cobblestone_brick_paving]  W 2/49 door7 [lantern]
+   interior 0 blocks []  lights 0 glass 0
+
+room y94 walk95 cell i-22k45 x-176..-168 z360..368
+   floor rechiseled:stone_path_connecting (54/81)  ceiling oak_slab (81/81)
+   sides: N15/49 [create:metal_girder]  E19/49 door2 [create:metal_girder]  S42/49 [rechiseled:cobblestone_brick_paving]  W21/49 door2 [create:metal_girder]
+   interior 41 blocks [('create:metal_girder', 34), ('create:andesite_bars', 7)]  lights 0 glass 0
+
+room y94 walk95 cell i-20k45 x-160..-152 z360..368
+   floor rechiseled:stone_path_connecting (54/81)  ceiling oak_slab (81/81)
+   sides: N49/49 [cobblestone]  E13/49 door2 [oak_fence]  S42/49 [rechiseled:cobblestone_brick_paving]  W20/49 door2 [create:metal_girder]
+   interior 46 blocks [('oak_fence', 15), ('create:metal_girder', 10), ('oak_slab', 8), ('create:andesite_bars', 7), ('oak_stairs', 6)]  lights 0 glass 0
+
+room y94 walk95 cell i-18k45 x-144..-136 z360..368
+   floor rechiseled:stone_path_connecting (66/81)  ceiling rechiseled:stone_path_connecting (81/81)
+   sides: N12/49 door3 [oak_fence]  E 1/49 door4 [create:andesite_bars]  S42/49 [rechiseled:cobblestone_brick_paving]  W15/49 door2 [oak_fence]
+   interior 46 blocks [('create:andesite_bars', 31), ('stone_brick_wall', 15)]  lights 0 glass 0
+
+room y102 walk103 cell i-17k32 x-136..-128 z256..264
+   floor polished_blackstone (69/81)  ceiling rechiseled:stone_path_connecting (81/81)
+   sides: N 2/49 door7 [lantern]  E 7/49 door5 [gray_concrete]  S14/49 door5 [rechiseled:obsidian_pillars_connecting]  W42/49 [rechiseled:obsidian_pillars_connecting]
+   interior 32 blocks [('rechiseled:obsidian_pillars_connecting', 21), ('create:andesite_bars', 5), ('dark_oak_stairs', 3), ('dark_oak_fence', 3)]  lights 0 glass 0
+
+room y102 walk103 cell i-15k33 x-120..-112 z264..272
+   floor rechiseled:stone_path_connecting (81/81)  ceiling white_concrete (81/81)
+   sides: N 0/49 door7 [None]  E 0/49 door7 [None]  S49/49 [gray_concrete]  W 0/49 door7 [None]
+   interior 0 blocks []  lights 0 glass 0
+
+room y102 walk103 cell i-14k33 x-112..-104 z264..272
+   floor rechiseled:stone_path_connecting (76/81)  ceiling white_concrete (76/81)
+   sides: N 0/49 door7 [None]  E 7/49 door7 [createdeco:andesite_catwalk_stairs]  S49/49 [gray_concrete]  W 0/49 door7 [None]
+   interior 0 blocks []  lights 0 glass 0
+
+room y102 walk103 cell i-16k34 x-128..-120 z272..280
+   floor rechiseled:stone_path_connecting (81/81)  ceiling rechiseled:stone_path_connecting (40/81)
+   sides: N24/49 door5 [gray_concrete]  E17/49 [gray_concrete]  S 9/49 door3 [rechiseled:cobblestone_pillar_connecting]  W 8/49 door7 [car:asphalt_slab]
+   interior 76 blocks [('car:guard_rail', 26), ('car:asphalt', 12), ('car:asphalt_slope_flat_lower', 12), ('car:asphalt_slab', 9), ('car:asphalt_slope_flat_upper', 9), ('gray_concrete', 7)]  lights 0 glass 0
+
+room y102 walk103 cell i-15k34 x-120..-112 z272..280
+   floor rechiseled:stone_path_connecting (81/81)  ceiling rechiseled:stone_path_connecting (41/81)
+   sides: N49/49 [gray_concrete]  E 9/49 door2 [gray_concrete]  S 0/49 door7 [None]  W17/49 [gray_concrete]
+   interior 48 blocks [('car:guard_rail', 24), ('car:asphalt_slope_flat_lower', 9), ('car:asphalt', 6), ('car:asphalt_slope_flat_upper', 6), ('car:asphalt_slab', 3)]  lights 0 glass 0
+
+room y102 walk103 cell i-14k34 x-112..-104 z272..280
+   floor rechiseled:stone_path_connecting (81/81)  ceiling rechiseled:stone_path_connecting (81/81)
+   sides: N49/49 [gray_concrete]  E 0/49 door7 [None]  S 0/49 door7 [None]  W 9/49 door2 [gray_concrete]
+   interior 2 blocks [('car:guard_rail', 2)]  lights 0 glass 0
+
+room y102 walk103 cell i-16k35 x-128..-120 z280..288
+   floor rechiseled:stone_path_connecting (81/81)  ceiling rechiseled:stone_path_connecting (81/81)
+   sides: N 9/49 door3 [rechiseled:cobblestone_pillar_connecting]  E23/49 door3 [smooth_stone]  S14/49 door5 [smooth_stone]  W 0/49 door7 [None]
+   interior 20 blocks [('rechiseled:cobblestone_pillar_connecting', 7), ('smooth_stone', 7), ('stone_brick_stairs', 6)]  lights 0 glass 0
+
+room y102 walk103 cell i-23k36 x-184..-176 z288..296
+   floor create:cut_limestone (81/81)  ceiling create:cut_limestone (81/81)
+   sides: N49/49 [create:cut_limestone_bricks]  E25/49 door3 [create:cut_limestone_bricks]  S49/49 [create:cut_limestone_bricks]  W24/49 door5 [create:cut_limestone_bricks]
+   interior 25 blocks [('iron_bars', 15), ('create:limestone_pillar', 6), ('create:cut_limestone_bricks', 4)]  lights 0 glass 0
+
+room y102 walk103 cell i-22k36 x-176..-168 z288..296
+   floor create:cut_limestone (81/81)  ceiling create:cut_limestone (81/81)
+   sides: N49/49 [create:cut_limestone_bricks]  E24/49 door5 [create:cut_limestone_bricks]  S49/49 [create:cut_limestone_bricks]  W25/49 door3 [create:cut_limestone_bricks]
+   interior 25 blocks [('iron_bars', 15), ('create:limestone_pillar', 6), ('create:cut_limestone_bricks', 4)]  lights 0 glass 0
+
+room y102 walk103 cell i-21k36 x-168..-160 z288..296
+   floor create:cut_limestone (81/81)  ceiling create:cut_limestone (81/81)
+   sides: N29/49 door5 [create:cut_limestone_bricks]  E49/49 [create:cut_limestone_bricks]  S29/49 [create:cut_limestone_bricks]  W24/49 door5 [create:cut_limestone_bricks]
+   interior 12 blocks [('redstone_wire', 12)]  lights 0 glass 0
+
+room y102 walk103 cell i-17k36 x-136..-128 z288..296
+   floor create:framed_glass (76/81)  ceiling rechiseled:stone_path_connecting (81/81)
+   sides: N23/49 door3 [createdeco:industrial_iron_window]  E 2/49 door3 [createdeco:industrial_iron_catwalk_railing]  S14/49 door5 [createdeco:industrial_iron_window]  W49/49 [None]
+   interior 36 blocks [('createdeco:industrial_iron_catwalk_stairs', 14), ('createdeco:industrial_iron_support', 10), ('createdeco:industrial_iron_catwalk', 6), ('createdeco:industrial_iron_catwalk_railing', 5), ('stone_brick_stairs', 1)]  lights 0 glass 0
+
+room y102 walk103 cell i-15k36 x-120..-112 z288..296
+   floor rechiseled:stone_crushed_connecting (81/81)  ceiling rechiseled:stone_crushed_connecting (81/81)
+   sides: N49/49 [rechiseled:stone_small_bricks]  E 7/49 door7 [smooth_stone]  S 7/49 door7 [smooth_stone]  W49/49 [rechiseled:stone_small_bricks]
+   interior 0 blocks []  lights 0 glass 0
+
+room y102 walk103 cell i-14k36 x-112..-104 z288..296
+   floor rechiseled:stone_crushed_connecting (81/81)  ceiling rechiseled:stone_crushed_connecting (81/81)
+   sides: N49/49 [rechiseled:stone_small_bricks]  E 7/49 door7 [smooth_stone]  S 7/49 door7 [smooth_stone]  W 7/49 door7 [smooth_stone]
+   interior 0 blocks []  lights 0 glass 0
+
+room y102 walk103 cell i-13k36 x-104..-96 z288..296
+   floor rechiseled:stone_crushed_connecting (81/81)  ceiling rechiseled:stone_crushed_connecting (81/81)
+   sides: N49/49 [rechiseled:stone_small_bricks]  E49/49 [rechiseled:stone_small_bricks]  S 7/49 door7 [smooth_stone]  W 7/49 door7 [smooth_stone]
+   interior 0 blocks []  lights 0 glass 0
+
+room y102 walk103 cell i-23k37 x-184..-176 z296..304
+   floor create:cut_limestone (81/81)  ceiling create:cut_limestone (81/81)
+   sides: N49/49 [create:cut_limestone_bricks]  E25/49 door3 [create:cut_limestone_bricks]  S49/49 [create:cut_limestone_bricks]  W24/49 door5 [create:cut_limestone_bricks]
+   interior 25 blocks [('iron_bars', 15), ('create:limestone_pillar', 6), ('create:cut_limestone_bricks', 4)]  lights 0 glass 0
+
+room y102 walk103 cell i-22k37 x-176..-168 z296..304
+   floor create:cut_limestone (81/81)  ceiling create:cut_limestone (81/81)
+   sides: N49/49 [create:cut_limestone_bricks]  E24/49 door5 [create:cut_limestone_bricks]  S49/49 [create:cut_limestone_bricks]  W25/49 door3 [create:cut_limestone_bricks]
+   interior 25 blocks [('iron_bars', 15), ('create:limestone_pillar', 6), ('create:cut_limestone_bricks', 4)]  lights 0 glass 0
+
+room y102 walk103 cell i-21k37 x-168..-160 z296..304
+   floor create:cut_limestone (81/81)  ceiling create:cut_limestone (81/81)
+   sides: N29/49 [create:cut_limestone_bricks]  E49/49 [create:cut_limestone_bricks]  S49/49 [create:cut_limestone_bricks]  W24/49 door5 [create:cut_limestone_bricks]
+   interior 12 blocks [('redstone_wire', 12)]  lights 0 glass 0
+
+room y102 walk103 cell i-15k37 x-120..-112 z296..304
+   floor rechiseled:stone_crushed_connecting (81/81)  ceiling rechiseled:stone_crushed_connecting (81/81)
+   sides: N 7/49 door7 [smooth_stone]  E 7/49 door7 [smooth_stone]  S49/49 [rechiseled:stone_small_bricks]  W49/49 [rechiseled:stone_small_bricks]
+   interior 0 blocks []  lights 0 glass 0
+
+room y102 walk103 cell i-14k37 x-112..-104 z296..304
+   floor rechiseled:stone_crushed_connecting (81/81)  ceiling rechiseled:stone_crushed_connecting (81/81)
+   sides: N 7/49 door7 [smooth_stone]  E 7/49 door7 [smooth_stone]  S49/49 [rechiseled:stone_small_bricks]  W 7/49 door7 [smooth_stone]
+   interior 0 blocks []  lights 0 glass 0
+
+room y102 walk103 cell i-24k38 x-192..-184 z304..312
+   floor rechiseled:stone_path_connecting (72/81)  ceiling rechiseled:stone_path_connecting (58/81)
+   sides: N42/49 [create:cut_limestone_bricks]  E16/49 door3 [create:limestone_pillar]  S12/49 [trials:chiseled_tuff_bricks]  W 0/49 door7 [None]
+   interior 47 blocks [('create:limestone_pillar', 21), ('create:cut_limestone_brick_wall', 16), ('create:andesite_bars', 9), ('trials:chiseled_tuff_bricks', 1)]  lights 0 glass 0
+
+room y102 walk103 cell i-23k38 x-184..-176 z304..312
+   floor create:framed_glass (74/81)  ceiling rechiseled:stone_path_connecting (56/81)
+   sides: N49/49 [create:cut_limestone_bricks]  E16/49 door3 [create:limestone_pillar]  S14/49 [trials:chiseled_tuff_bricks]  W16/49 door3 [create:limestone_pillar]
+   interior 31 blocks [('create:cut_limestone_brick_wall', 24), ('create:andesite_bars', 7)]  lights 0 glass 0
+
+room y102 walk103 cell i-22k38 x-176..-168 z304..312
+   floor create:framed_glass (74/81)  ceiling rechiseled:stone_path_connecting (56/81)
+   sides: N49/49 [create:cut_limestone_bricks]  E16/49 door3 [create:limestone_pillar]  S14/49 [trials:chiseled_tuff_bricks]  W16/49 door3 [create:limestone_pillar]
+   interior 31 blocks [('create:cut_limestone_brick_wall', 24), ('create:andesite_bars', 7)]  lights 0 glass 0
+
+room y102 walk103 cell i-21k38 x-168..-160 z304..312
+   floor create:framed_glass (74/81)  ceiling rechiseled:stone_path_connecting (70/81)
+   sides: N49/49 [create:cut_limestone_bricks]  E16/49 door3 [create:limestone_pillar]  S14/49 [trials:chiseled_tuff_bricks]  W16/49 door3 [create:limestone_pillar]
+   interior 31 blocks [('create:cut_limestone_brick_wall', 24), ('create:andesite_bars', 7)]  lights 0 glass 0
+
+room y102 walk103 cell i-16k38 x-128..-120 z304..312
+   floor rechiseled:stone_path_connecting (77/81)  ceiling create:framed_glass (81/81)
+   sides: N23/49 door3 [smooth_stone]  E15/49 door5 [smooth_stone]  S16/49 door4 [sandstone_wall]  W15/49 door4 [sandstone_wall]
+   interior 12 blocks [('smooth_stone', 7), ('car:guard_rail', 4), ('stone_brick_stairs', 1)]  lights 0 glass 0
+
+room y102 walk103 cell i-18k39 x-144..-136 z312..320
+   floor prismarine (81/81)  ceiling prismarine (81/81)
+   sides: N16/49 door5 [dark_prismarine]  E14/49 door7 [dark_prismarine]  S14/49 door7 [dark_prismarine]  W49/49 [prismarine_bricks]
+   interior 0 blocks []  lights 0 glass 0
+
+room y102 walk103 cell i-17k39 x-136..-128 z312..320
+   floor prismarine (81/81)  ceiling prismarine (81/81)
+   sides: N49/49 [prismarine_bricks]  E49/49 [prismarine_bricks]  S14/49 door7 [dark_prismarine]  W14/49 door7 [dark_prismarine]
+   interior 0 blocks []  lights 0 glass 0
+
+room y102 walk103 cell i-16k39 x-128..-120 z312..320
+   floor rechiseled:stone_path_connecting (74/81)  ceiling sandstone_slab (81/81)
+   sides: N16/49 door4 [sandstone_wall]  E 5/49 door7 [sandstone_stairs]  S20/49 door4 [sandstone_wall]  W49/49 [prismarine_bricks]
+   interior 14 blocks [('sandstone_slab', 7), ('car:guard_rail', 7)]  lights 0 glass 0
+
+room y102 walk103 cell i-15k39 x-120..-112 z312..320
+   floor rechiseled:stone_path_connecting (65/81)  ceiling sandstone (81/81)
+   sides: N12/49 [stone_brick_wall]  E11/49 [createdeco:andesite_catwalk_railing]  S 6/49 door6 [sandstone_stairs]  W 5/49 door7 [sandstone_stairs]
+   interior 7 blocks [('createdeco:andesite_catwalk_railing', 5), ('stone_brick_wall', 2)]  lights 0 glass 0
+
+room y102 walk103 cell i-14k39 x-112..-104 z312..320
+   floor rechiseled:stone_path_connecting (73/81)  ceiling sandstone (81/81)
+   sides: N 5/49 door7 [sandstone_stairs]  E10/49 door2 [createdeco:andesite_catwalk_railing]  S 7/49 door5 [createdeco:andesite_catwalk_railing]  W11/49 [createdeco:andesite_catwalk_railing]
+   interior 13 blocks [('createdeco:andesite_catwalk_railing', 13)]  lights 0 glass 0
+
+room y102 walk103 cell i-13k39 x-104..-96 z312..320
+   floor rechiseled:stone_path_connecting (64/81)  ceiling sandstone (81/81)
+   sides: N 7/49 door4 [sandstone_stairs]  E12/49 [createdeco:andesite_catwalk_railing]  S 7/49 door3 [sandstone_stairs]  W10/49 door2 [createdeco:andesite_catwalk_railing]
+   interior 14 blocks [('createdeco:andesite_catwalk_railing', 7), ('car:guard_rail', 7)]  lights 0 glass 0
+
+room y102 walk103 cell i-18k40 x-144..-136 z320..328
+   floor prismarine (81/81)  ceiling prismarine (81/81)
+   sides: N14/49 door7 [dark_prismarine]  E14/49 door7 [dark_prismarine]  S14/49 door7 [dark_prismarine]  W49/49 [prismarine_bricks]
+   interior 0 blocks []  lights 0 glass 0
+
+room y102 walk103 cell i-17k40 x-136..-128 z320..328
+   floor prismarine (81/81)  ceiling prismarine (81/81)
+   sides: N14/49 door7 [dark_prismarine]  E49/49 [prismarine_bricks]  S14/49 door7 [dark_prismarine]  W14/49 door7 [dark_prismarine]
+   interior 0 blocks []  lights 0 glass 0
+
+room y102 walk103 cell i-16k40 x-128..-120 z320..328
+   floor rechiseled:stone_path_connecting (74/81)  ceiling water (81/81)
+   sides: N20/49 door4 [sandstone_wall]  E 5/49 door7 [sandstone_stairs]  S20/49 door4 [sandstone_wall]  W49/49 [prismarine_bricks]
+   interior 62 blocks [('sandstone_slab', 55), ('car:guard_rail', 7)]  lights 0 glass 0
+
+room y102 walk103 cell i-13k40 x-104..-96 z320..328
+   floor rechiseled:stone_path_connecting (67/81)  ceiling sandstone (81/81)
+   sides: N 7/49 door3 [sandstone_stairs]  E12/49 [createdeco:andesite_catwalk_railing]  S 6/49 door4 [sandstone_stairs]  W 5/49 door7 [sandstone_stairs]
+   interior 7 blocks [('car:guard_rail', 7)]  lights 0 glass 0
+
+room y102 walk103 cell i-18k41 x-144..-136 z328..336
+   floor prismarine (81/81)  ceiling prismarine (81/81)
+   sides: N14/49 door7 [dark_prismarine]  E14/49 door7 [dark_prismarine]  S24/49 door5 [prismarine_bricks]  W49/49 [prismarine_bricks]
+   interior 0 blocks []  lights 0 glass 0
+
+room y102 walk103 cell i-17k41 x-136..-128 z328..336
+   floor prismarine (81/81)  ceiling prismarine (81/81)
+   sides: N14/49 door7 [dark_prismarine]  E49/49 [prismarine_bricks]  S34/49 door3 [prismarine_bricks]  W14/49 door7 [dark_prismarine]
+   interior 0 blocks []  lights 0 glass 0
+
+room y102 walk103 cell i-16k41 x-128..-120 z328..336
+   floor rechiseled:stone_path_connecting (74/81)  ceiling water (81/81)
+   sides: N20/49 door4 [sandstone_wall]  E 5/49 door7 [sandstone_stairs]  S20/49 door4 [sandstone_wall]  W49/49 [prismarine_bricks]
+   interior 62 blocks [('sandstone_slab', 55), ('car:guard_rail', 7)]  lights 0 glass 0
+
+room y102 walk103 cell i-13k41 x-104..-96 z328..336
+   floor rechiseled:stone_path_connecting (67/81)  ceiling sandstone (81/81)
+   sides: N 6/49 door4 [sandstone_stairs]  E12/49 [createdeco:andesite_catwalk_railing]  S 6/49 door4 [sandstone_stairs]  W 5/49 door7 [sandstone_stairs]
+   interior 7 blocks [('car:guard_rail', 7)]  lights 0 glass 0
+
+room y102 walk103 cell i-24k42 x-192..-184 z336..344
+   floor deepslate_tiles (69/81)  ceiling deepslate_tiles (55/81)
+   sides: N12/49 [trials:chiseled_tuff_bricks]  E16/49 door3 [polished_deepslate]  S42/49 [deepslate_bricks]  W 0/49 door7 [None]
+   interior 32 blocks [('rechiseled:cobbled_deepslate_pillar_connecting', 14), ('create:andesite_bars', 13), ('deepslate_brick_stairs', 4), ('trials:chiseled_tuff_bricks', 1)]  lights 0 glass 0
+
+room y102 walk103 cell i-16k42 x-128..-120 z336..344
+   floor rechiseled:stone_path_connecting (63/81)  ceiling cut_sandstone (60/81)
+   sides: N20/49 door4 [sandstone_wall]  E 5/49 door7 [sandstone_stairs]  S12/49 [stone_brick_wall]  W49/49 [create:dark_oak_window]
+   interior 40 blocks [('dark_oak_fence', 14), ('rechiseled:cobblestone_pillar_connecting', 14), ('stone_brick_stairs', 6), ('car:guard_rail', 6)]  lights 0 glass 0
+
+room y102 walk103 cell i-15k42 x-120..-112 z336..344
+   floor rechiseled:stone_path_connecting (81/81)  ceiling sandstone (81/81)
+   sides: N 5/49 door7 [sandstone_stairs]  E 5/49 door7 [sandstone_stairs]  S12/49 [stone_brick_wall]  W 5/49 door7 [sandstone_stairs]
+   interior 0 blocks []  lights 0 glass 0
+
+room y102 walk103 cell i-14k42 x-112..-104 z336..344
+   floor rechiseled:stone_path_connecting (81/81)  ceiling sandstone (81/81)
+   sides: N 5/49 door7 [sandstone_stairs]  E 5/49 door7 [sandstone_stairs]  S12/49 [stone_brick_wall]  W 5/49 door7 [sandstone_stairs]
+   interior 0 blocks []  lights 0 glass 0
+
+room y102 walk103 cell i-13k42 x-104..-96 z336..344
+   floor rechiseled:stone_path_connecting (69/81)  ceiling sandstone (81/81)
+   sides: N 6/49 door4 [sandstone_stairs]  E12/49 [createdeco:andesite_catwalk_railing]  S11/49 [stone_brick_wall]  W 5/49 door7 [sandstone_stairs]
+   interior 7 blocks [('car:guard_rail', 7)]  lights 0 glass 0
+
+room y102 walk103 cell i-24k43 x-192..-184 z344..352
+   floor deepslate_bricks (81/81)  ceiling deepslate_bricks (81/81)
+   sides: N42/49 [deepslate_bricks]  E49/49 [deepslate_bricks]  S14/49 door7 [deepslate_bricks]  W 2/49 door7 [lantern]
+   interior 0 blocks []  lights 0 glass 0
+
+room y102 walk103 cell i-17k43 x-136..-128 z344..352
+   floor rechiseled:stone_path_connecting (81/81)  ceiling sandstone_slab (81/81)
+   sides: N 8/49 [stone_brick_wall]  E12/49 [stone_brick_wall]  S 3/49 door5 [snow]  W 0/49 door7 [None]
+   interior 2 blocks [('snow', 2)]  lights 0 glass 0
+
+room y102 walk103 cell i-16k43 x-128..-120 z344..352
+   floor rechiseled:stone_path_connecting (81/81)  ceiling sandstone (81/81)
+   sides: N12/49 [stone_brick_wall]  E12/49 [stone_brick_wall]  S 9/49 door3 [snow]  W12/49 [stone_brick_wall]
+   interior 4 blocks [('snow', 4)]  lights 0 glass 0
+
+room y102 walk103 cell i-15k43 x-120..-112 z344..352
+   floor rechiseled:stone_path_connecting (81/81)  ceiling smooth_sandstone (81/81)
+   sides: N12/49 [stone_brick_wall]  E14/49 [stone_brick_wall]  S11/49 door3 [sandstone]  W12/49 [stone_brick_wall]
+   interior 53 blocks [('sandstone', 49), ('snow', 4)]  lights 0 glass 0
+
+room y102 walk103 cell i-14k43 x-112..-104 z344..352
+   floor rechiseled:stone_path_connecting (81/81)  ceiling smooth_sandstone (81/81)
+   sides: N12/49 [stone_brick_wall]  E14/49 [stone_brick_wall]  S11/49 door3 [sandstone]  W14/49 [stone_brick_wall]
+   interior 53 blocks [('sandstone', 49), ('snow', 4)]  lights 0 glass 0
+
+room y102 walk103 cell i-13k43 x-104..-96 z344..352
+   floor rechiseled:stone_path_connecting (81/81)  ceiling smooth_sandstone (81/81)
+   sides: N11/49 [stone_brick_wall]  E12/49 [stone_brick_wall]  S11/49 door3 [sandstone]  W14/49 [stone_brick_wall]
+   interior 53 blocks [('sandstone', 49), ('snow', 4)]  lights 0 glass 0
+
+room y102 walk103 cell i-12k43 x-96..-88 z344..352
+   floor polished_basalt (81/81)  ceiling architects_palette:sheet_metal_block (41/81)
+   sides: N 8/49 door5 [create:ornate_iron_window]  E 0/49 door7 [None]  S14/49 door5 [stone_brick_wall]  W12/49 [stone_brick_wall]
+   interior 55 blocks [('quark:iron_plate', 34), ('create:ornate_iron_window', 15), ('snow', 6)]  lights 0 glass 0
+
+room y102 walk103 cell i-24k44 x-192..-184 z352..360
+   floor deepslate_bricks (81/81)  ceiling deepslate_bricks (81/81)
+   sides: N14/49 door7 [deepslate_bricks]  E49/49 [deepslate_bricks]  S14/49 door7 [deepslate_bricks]  W 0/49 door7 [None]
+   interior 0 blocks []  lights 0 glass 0
+
+room y102 walk103 cell i-17k44 x-136..-128 z352..360
+   floor rechiseled:stone_path_connecting (81/81)  ceiling glass (81/81)
+   sides: N 3/49 door5 [snow]  E 7/49 door5 [snow]  S11/49 door3 [sandstone_wall]  W 0/49 door7 [None]
+   interior 4 blocks [('snow', 4)]  lights 0 glass 0
+
+room y102 walk103 cell i-16k44 x-128..-120 z352..360
+   floor rechiseled:stone_path_connecting (81/81)  ceiling sandstone (81/81)
+   sides: N 9/49 door3 [snow]  E 7/49 door5 [snow]  S15/49 door3 [sandstone_wall]  W 7/49 door5 [snow]
+   interior 8 blocks [('snow', 8)]  lights 0 glass 0
+
+room y102 walk103 cell i-15k44 x-120..-112 z352..360
+   floor rechiseled:stone_path_connecting (81/81)  ceiling smooth_sandstone (81/81)
+   sides: N11/49 door3 [sandstone]  E 9/49 door5 [sandstone]  S15/49 door3 [sandstone_wall]  W 7/49 door5 [snow]
+   interior 57 blocks [('sandstone', 49), ('snow', 8)]  lights 0 glass 0
+
+room y102 walk103 cell i-14k44 x-112..-104 z352..360
+   floor rechiseled:stone_path_connecting (81/81)  ceiling smooth_sandstone (81/81)
+   sides: N11/49 door3 [sandstone]  E 9/49 door5 [sandstone]  S15/49 door3 [sandstone_wall]  W 9/49 door5 [sandstone]
+   interior 57 blocks [('sandstone', 49), ('snow', 8)]  lights 0 glass 0
+
+room y102 walk103 cell i-13k44 x-104..-96 z352..360
+   floor rechiseled:stone_path_connecting (81/81)  ceiling smooth_sandstone (81/81)
+   sides: N11/49 door3 [sandstone]  E12/49 door7 [stone_brick_slab]  S15/49 door3 [sandstone_wall]  W 9/49 door5 [sandstone]
+   interior 55 blocks [('sandstone', 49), ('snow', 6)]  lights 0 glass 0
+
+room y102 walk103 cell i-11k44 x-88..-80 z352..360
+   floor architects_palette:plating_block (81/81)  ceiling architects_palette:sheet_metal_block (81/81)
+   sides: N 2/49 door7 [lantern]  E42/49 [rechiseled:cobblestone_brick_paving]  S 0/49 door7 [None]  W 0/49 door7 [None]
+   interior 0 blocks []  lights 0 glass 0
+
+room y102 walk103 cell i-24k45 x-192..-184 z360..368
+   floor rechiseled:stone_path_connecting (81/81)  ceiling rechiseled:stone_path_connecting (81/81)
+   sides: N14/49 door7 [deepslate_bricks]  E35/49 door2 [deepslate_bricks]  S42/49 [rechiseled:cobblestone_brick_paving]  W 2/49 door7 [lantern]
+   interior 0 blocks []  lights 0 glass 0
+
+room y102 walk103 cell i-12k45 x-96..-88 z360..368
+   floor thermal:obsidian_glass (81/81)  ceiling architects_palette:sheet_metal_block (81/81)
+   sides: N 8/49 door6 [stone_brick_wall]  E 0/49 door7 [None]  S42/49 [rechiseled:cobblestone_brick_paving]  W15/49 door3 [sandstone_wall]
+   interior 23 blocks [('create:industrial_iron_block', 7), ('stone_brick_wall', 6), ('chiseled_stone_bricks', 5), ('stone_brick_slab', 3), ('stone_brick_stairs', 2)]  lights 0 glass 0
+
+room y110 walk111 cell i-17k32 x-136..-128 z256..264
+   floor rechiseled:stone_path_connecting (81/81)  ceiling rechiseled:stone_path_connecting (40/81)
+   sides: N 2/49 door7 [lantern]  E 7/49 door5 [gray_concrete]  S14/49 door5 [rechiseled:obsidian_pillars_connecting]  W42/49 [rechiseled:obsidian_pillars_connecting]
+   interior 30 blocks [('rechiseled:obsidian_pillars_connecting', 21), ('dark_oak_stairs', 3), ('dark_oak_trapdoor', 3), ('dark_oak_fence', 3)]  lights 0 glass 0
+
+room y110 walk111 cell i-20k33 x-160..-152 z264..272
+   floor dark_oak_planks (81/81)  ceiling dark_oak_planks (81/81)
+   sides: N46/49 [polished_blackstone_bricks]  E49/49 [polished_blackstone_bricks]  S46/49 [dark_oak_planks]  W49/49 [polished_blackstone_bricks]
+   interior 133 blocks [('dark_oak_planks', 78), ('polished_blackstone_bricks', 38), ('dark_oak_door', 8), ('red_carpet', 7), ('dark_oak_fence', 2)]  lights 0 glass 0
+
+room y110 walk111 cell i-19k33 x-152..-144 z264..272
+   floor dark_oak_planks (81/81)  ceiling dark_oak_planks (81/81)
+   sides: N46/49 [polished_blackstone_bricks]  E49/49 [polished_blackstone_bricks]  S46/49 [dark_oak_planks]  W49/49 [polished_blackstone_bricks]
+   interior 133 blocks [('dark_oak_planks', 78), ('polished_blackstone_bricks', 38), ('dark_oak_door', 8), ('red_carpet', 7), ('dark_oak_fence', 2)]  lights 0 glass 0
+
+room y110 walk111 cell i-18k33 x-144..-136 z264..272
+   floor dark_oak_planks (81/81)  ceiling dark_oak_planks (81/81)
+   sides: N46/49 [polished_blackstone_bricks]  E49/49 [polished_blackstone_bricks]  S46/49 [polished_blackstone_bricks]  W49/49 [polished_blackstone_bricks]
+   interior 133 blocks [('dark_oak_planks', 78), ('polished_blackstone_bricks', 38), ('dark_oak_door', 8), ('red_carpet', 7), ('dark_oak_fence', 2)]  lights 0 glass 0
+
+room y110 walk111 cell i-15k33 x-120..-112 z264..272
+   floor white_concrete (81/81)  ceiling white_concrete (81/81)
+   sides: N 0/49 door7 [None]  E 0/49 door7 [None]  S49/49 [white_concrete]  W 0/49 door7 [None]
+   interior 0 blocks []  lights 0 glass 0
+
+room y110 walk111 cell i-14k33 x-112..-104 z264..272
+   floor white_concrete (76/81)  ceiling white_concrete (76/81)
+   sides: N 0/49 door7 [None]  E 8/49 door7 [createdeco:andesite_catwalk_stairs]  S49/49 [white_concrete]  W 0/49 door7 [None]
+   interior 1 blocks [('createdeco:andesite_catwalk_railing', 1)]  lights 0 glass 0
+
+room y110 walk111 cell i-20k34 x-160..-152 z272..280
+   floor dark_oak_planks (81/81)  ceiling dark_oak_planks (81/81)
+   sides: N46/49 [dark_oak_planks]  E49/49 [polished_blackstone_bricks]  S49/49 [polished_blackstone_bricks]  W49/49 [polished_blackstone_bricks]
+   interior 133 blocks [('dark_oak_planks', 78), ('polished_blackstone_bricks', 38), ('dark_oak_door', 8), ('red_carpet', 7), ('dark_oak_fence', 2)]  lights 0 glass 0
+
+room y110 walk111 cell i-19k34 x-152..-144 z272..280
+   floor dark_oak_planks (81/81)  ceiling dark_oak_planks (81/81)
+   sides: N46/49 [dark_oak_planks]  E49/49 [polished_blackstone_bricks]  S49/49 [polished_blackstone_bricks]  W49/49 [polished_blackstone_bricks]
+   interior 133 blocks [('dark_oak_planks', 78), ('polished_blackstone_bricks', 38), ('dark_oak_door', 8), ('red_carpet', 7), ('dark_oak_fence', 2)]  lights 0 glass 0
+
+room y110 walk111 cell i-18k34 x-144..-136 z272..280
+   floor dark_oak_planks (81/81)  ceiling dark_oak_planks (81/81)
+   sides: N46/49 [polished_blackstone_bricks]  E49/49 [polished_blackstone_bricks]  S49/49 [polished_blackstone_bricks]  W49/49 [polished_blackstone_bricks]
+   interior 133 blocks [('dark_oak_planks', 78), ('polished_blackstone_bricks', 38), ('dark_oak_door', 8), ('red_carpet', 7), ('dark_oak_fence', 2)]  lights 0 glass 0
+
+room y110 walk111 cell i-24k35 x-192..-184 z280..288
+   floor rechiseled:stone_path_connecting (63/81)  ceiling rechiseled:stone_path_connecting (46/81)
+   sides: N 1/49 door5 [create:andesite_bars]  E16/49 door3 [create:limestone_pillar]  S42/49 [create:cut_limestone_bricks]  W 2/49 door7 [lantern]
+   interior 53 blocks [('create:limestone_pillar', 21), ('create:andesite_bars', 16), ('create:cut_limestone_brick_wall', 16)]  lights 0 glass 0
+
+room y110 walk111 cell i-23k35 x-184..-176 z280..288
+   floor createdeco:industrial_iron_catwalk (57/81)  ceiling createdeco:industrial_iron_catwalk (81/81)
+   sides: N 0/49 door7 [None]  E16/49 door3 [create:limestone_pillar]  S49/49 [create:cut_limestone_bricks]  W16/49 door3 [create:limestone_pillar]
+   interior 38 blocks [('create:cut_limestone_brick_wall', 24), ('create:andesite_bars', 14)]  lights 0 glass 0
+
+room y110 walk111 cell i-23k36 x-184..-176 z288..296
+   floor create:cut_limestone (81/81)  ceiling create:cut_limestone (81/81)
+   sides: N49/49 [create:cut_limestone_bricks]  E40/49 [create:cut_limestone_bricks]  S49/49 [create:cut_limestone_bricks]  W24/49 door5 [create:cut_limestone_bricks]
+   interior 67 blocks [('iron_bars', 24), ('architects_palette:sheet_metal_block', 12), ('create:cut_limestone_brick_wall', 12), ('iron_trapdoor', 12), ('redstone_wire', 7)]  lights 0 glass 0
+
+room y110 walk111 cell i-22k36 x-176..-168 z288..296
+   floor create:cut_limestone (81/81)  ceiling create:cut_limestone (81/81)
+   sides: N49/49 [create:cut_limestone_bricks]  E49/49 [create:cut_limestone_bricks]  S49/49 [create:cut_limestone_bricks]  W40/49 [create:cut_limestone_bricks]
+   interior 67 blocks [('iron_bars', 24), ('architects_palette:sheet_metal_block', 12), ('create:cut_limestone_brick_wall', 12), ('iron_trapdoor', 12), ('redstone_wire', 7)]  lights 0 glass 0
+
+room y110 walk111 cell i-15k36 x-120..-112 z288..296
+   floor rechiseled:stone_crushed_connecting (81/81)  ceiling rechiseled:stone_crushed_connecting (81/81)
+   sides: N49/49 [rechiseled:stone_small_bricks]  E 7/49 door7 [smooth_stone]  S 7/49 door7 [smooth_stone]  W37/49 door3 [rechiseled:stone_small_bricks]
+   interior 0 blocks []  lights 0 glass 0
+
+room y110 walk111 cell i-14k36 x-112..-104 z288..296
+   floor rechiseled:stone_crushed_connecting (81/81)  ceiling rechiseled:stone_crushed_connecting (81/81)
+   sides: N49/49 [rechiseled:stone_small_bricks]  E 7/49 door7 [smooth_stone]  S 7/49 door7 [smooth_stone]  W 7/49 door7 [smooth_stone]
+   interior 0 blocks []  lights 0 glass 0
+
+room y110 walk111 cell i-13k36 x-104..-96 z288..296
+   floor rechiseled:stone_crushed_connecting (81/81)  ceiling rechiseled:stone_crushed_connecting (81/81)
+   sides: N49/49 [rechiseled:stone_small_bricks]  E49/49 [rechiseled:stone_small_bricks]  S 7/49 door7 [smooth_stone]  W 7/49 door7 [smooth_stone]
+   interior 0 blocks []  lights 0 glass 0
+
+room y110 walk111 cell i-23k37 x-184..-176 z296..304
+   floor create:cut_limestone (81/81)  ceiling create:cut_limestone (81/81)
+   sides: N49/49 [create:cut_limestone_bricks]  E40/49 [create:cut_limestone_bricks]  S49/49 [create:cut_limestone_bricks]  W24/49 door5 [create:cut_limestone_bricks]
+   interior 67 blocks [('iron_bars', 24), ('architects_palette:sheet_metal_block', 12), ('create:cut_limestone_brick_wall', 12), ('iron_trapdoor', 12), ('redstone_wire', 7)]  lights 0 glass 0
+
+room y110 walk111 cell i-22k37 x-176..-168 z296..304
+   floor create:cut_limestone (81/81)  ceiling create:cut_limestone (81/81)
+   sides: N49/49 [create:cut_limestone_bricks]  E49/49 [create:cut_limestone_bricks]  S49/49 [create:cut_limestone_bricks]  W40/49 [create:cut_limestone_bricks]
+   interior 67 blocks [('iron_bars', 24), ('architects_palette:sheet_metal_block', 12), ('create:cut_limestone_brick_wall', 12), ('iron_trapdoor', 12), ('redstone_wire', 7)]  lights 0 glass 0
+
+room y110 walk111 cell i-15k37 x-120..-112 z296..304
+   floor rechiseled:stone_crushed_connecting (81/81)  ceiling rechiseled:stone_crushed_connecting (81/81)
+   sides: N 7/49 door7 [smooth_stone]  E 7/49 door7 [smooth_stone]  S37/49 door3 [rechiseled:stone_small_bricks]  W49/49 [rechiseled:stone_small_bricks]
+   interior 0 blocks []  lights 0 glass 0
+
+room y110 walk111 cell i-14k37 x-112..-104 z296..304
+   floor rechiseled:stone_crushed_connecting (81/81)  ceiling rechiseled:stone_crushed_connecting (81/81)
+   sides: N 7/49 door7 [smooth_stone]  E 7/49 door7 [smooth_stone]  S37/49 door3 [rechiseled:stone_small_bricks]  W 7/49 door7 [smooth_stone]
+   interior 0 blocks []  lights 0 glass 0
+
+room y110 walk111 cell i-24k38 x-192..-184 z304..312
+   floor rechiseled:stone_path_connecting (58/81)  ceiling createdeco:industrial_iron_catwalk (54/81)
+   sides: N42/49 [create:cut_limestone_bricks]  E15/49 door3 [create:limestone_pillar]  S 1/49 door5 [create:andesite_bars]  W 0/49 door7 [None]
+   interior 47 blocks [('create:limestone_pillar', 21), ('create:cut_limestone_brick_wall', 16), ('create:andesite_bars', 10)]  lights 0 glass 0
+
+room y110 walk111 cell i-23k38 x-184..-176 z304..312
+   floor rechiseled:stone_path_connecting (56/81)  ceiling createdeco:industrial_iron_catwalk (47/81)
+   sides: N49/49 [create:cut_limestone_bricks]  E15/49 door3 [create:limestone_pillar]  S 0/49 door7 [None]  W15/49 door3 [create:limestone_pillar]
+   interior 31 blocks [('create:cut_limestone_brick_wall', 24), ('create:andesite_bars', 7)]  lights 0 glass 0
+
+room y110 walk111 cell i-22k38 x-176..-168 z304..312
+   floor rechiseled:stone_path_connecting (56/81)  ceiling createdeco:industrial_iron_catwalk (48/81)
+   sides: N49/49 [create:cut_limestone_bricks]  E15/49 door3 [create:limestone_pillar]  S 0/49 door7 [None]  W15/49 door3 [create:limestone_pillar]
+   interior 31 blocks [('create:cut_limestone_brick_wall', 24), ('create:andesite_bars', 7)]  lights 0 glass 0
+
+room y110 walk111 cell i-21k38 x-168..-160 z304..312
+   floor rechiseled:stone_path_connecting (70/81)  ceiling rechiseled:stone_path_connecting (54/81)
+   sides: N16/49 door3 [create:limestone_pillar]  E 3/49 door3 [create:andesite_bars]  S 4/49 door3 [create:andesite_bars]  W15/49 door3 [create:limestone_pillar]
+   interior 43 blocks [('stone_brick_wall', 28), ('create:andesite_bars', 8), ('create:limestone_pillar', 7)]  lights 0 glass 0
+
+room y110 walk111 cell i-15k39 x-120..-112 z312..320
+   floor sandstone (81/81)  ceiling sandstone (81/81)
+   sides: N33/49 [sandstone]  E20/49 door5 [sandstone_wall]  S49/49 [sandstone]  W34/49 door3 [sandstone]
+   interior 29 blocks [('sandstone_stairs', 29)]  lights 0 glass 0
+
+room y110 walk111 cell i-14k39 x-112..-104 z312..320
+   floor sandstone (81/81)  ceiling sandstone (81/81)
+   sides: N34/49 door3 [sandstone]  E20/49 door5 [sandstone_wall]  S20/49 door5 [sandstone_wall]  W20/49 door5 [sandstone_wall]
+   interior 13 blocks [('sandstone_stairs', 13)]  lights 0 glass 0
+
+room y110 walk111 cell i-13k39 x-104..-96 z312..320
+   floor sandstone (81/81)  ceiling sandstone (81/81)
+   sides: N33/49 [sandstone]  E33/49 [sandstone]  S49/49 [sandstone]  W20/49 door5 [sandstone_wall]
+   interior 36 blocks [('sandstone_stairs', 30), ('cut_sandstone', 6)]  lights 0 glass 0
+
+room y110 walk111 cell i-18k40 x-144..-136 z320..328
+   floor prismarine (81/81)  ceiling stone (81/81)
+   sides: N21/49 door7 [obsidian]  E21/49 door7 [cobblestone]  S21/49 door7 [obsidian]  W28/49 [prismarine_bricks]
+   interior 147 blocks [('obsidian', 56), ('cobblestone', 49), ('stone', 42)]  lights 0 glass 0
+
+room y110 walk111 cell i-14k40 x-112..-104 z320..328
+   floor sandstone (81/81)  ceiling sandstone (81/81)
+   sides: N20/49 door5 [sandstone_wall]  E40/49 door3 [sandstone]  S20/49 door5 [sandstone_wall]  W40/49 door3 [sandstone]
+   interior 26 blocks [('sandstone_stairs', 24), ('sandstone_wall', 2)]  lights 0 glass 0
+
+room y110 walk111 cell i-14k41 x-112..-104 z328..336
+   floor sandstone (81/81)  ceiling sandstone (81/81)
+   sides: N20/49 door5 [sandstone_wall]  E40/49 door3 [sandstone]  S20/49 door5 [sandstone_wall]  W14/49 door5 [sandstone_wall]
+   interior 17 blocks [('sandstone_stairs', 16), ('sandstone_wall', 1)]  lights 0 glass 0
+
+room y110 walk111 cell i-24k42 x-192..-184 z336..344
+   floor deepslate_tiles (55/81)  ceiling deepslate_tiles (55/81)
+   sides: N 1/49 door5 [create:andesite_bars]  E15/49 door3 [polished_deepslate]  S42/49 [deepslate_bricks]  W 0/49 door7 [None]
+   interior 32 blocks [('create:andesite_bars', 14), ('rechiseled:cobbled_deepslate_pillar_connecting', 14), ('deepslate_brick_stairs', 4)]  lights 0 glass 0
+
+room y110 walk111 cell i-21k42 x-168..-160 z336..344
+   floor rechiseled:stone_path_connecting (64/81)  ceiling rechiseled:stone_path_connecting (57/81)
+   sides: N 8/49 door3 [create:andesite_bars]  E12/49 door3 [oak_stairs]  S11/49 door3 [oak_stairs]  W 2/49 door3 [create:andesite_bars]
+   interior 45 blocks [('stone_brick_wall', 28), ('create:andesite_bars', 8), ('oak_log', 7), ('cobblestone_wall', 2)]  lights 0 glass 0
+
+room y110 walk111 cell i-20k42 x-160..-152 z336..344
+   floor rechiseled:stone_path_connecting (51/81)  ceiling rechiseled:stone_path_connecting (63/81)
+   sides: N17/49 door7 [cobblestone]  E12/49 door3 [oak_stairs]  S49/49 [oak_planks]  W12/49 door3 [oak_stairs]
+   interior 70 blocks [('dark_oak_fence', 16), ('stone_brick_wall', 14), ('create:andesite_bars', 12), ('dark_oak_slab', 8), ('cobblestone_wall', 7), ('dark_oak_stairs', 6)]  lights 0 glass 0
+
+room y110 walk111 cell i-19k42 x-152..-144 z336..344
+   floor rechiseled:stone_path_connecting (56/81)  ceiling rechiseled:stone_path_connecting (58/81)
+   sides: N22/49 door6 [cobblestone]  E13/49 door3 [oak_stairs]  S49/49 [oak_planks]  W12/49 door3 [oak_stairs]
+   interior 70 blocks [('dark_oak_fence', 16), ('stone_brick_wall', 14), ('create:andesite_bars', 12), ('dark_oak_slab', 8), ('cobblestone_wall', 7), ('dark_oak_stairs', 6)]  lights 0 glass 0
+
+room y110 walk111 cell i-18k42 x-144..-136 z336..344
+   floor rechiseled:stone_path_connecting (74/81)  ceiling rechiseled:stone_path_connecting (60/81)
+   sides: N21/49 door3 [cobblestone]  E 2/49 door6 [dark_prismarine]  S11/49 door3 [oak_stairs]  W13/49 door3 [oak_stairs]
+   interior 45 blocks [('stone_brick_wall', 21), ('create:andesite_bars', 10), ('oak_log', 7), ('cobblestone_wall', 7)]  lights 0 glass 0
+
+room y110 walk111 cell i-14k42 x-112..-104 z336..344
+   floor sandstone (81/81)  ceiling sandstone (81/81)
+   sides: N20/49 door5 [sandstone_wall]  E40/49 door3 [sandstone]  S29/49 [sandstone]  W40/49 door3 [sandstone]
+   interior 29 blocks [('sandstone_stairs', 27), ('sandstone_wall', 2)]  lights 0 glass 0
+
+room y110 walk111 cell i-24k43 x-192..-184 z344..352
+   floor deepslate_bricks (81/81)  ceiling deepslate_bricks (81/81)
+   sides: N42/49 [deepslate_bricks]  E14/49 door7 [deepslate_bricks]  S14/49 door7 [deepslate_bricks]  W 2/49 door7 [lantern]
+   interior 0 blocks []  lights 0 glass 0
+
+room y110 walk111 cell i-23k43 x-184..-176 z344..352
+   floor deepslate_bricks (81/81)  ceiling deepslate_bricks (81/81)
+   sides: N49/49 [deepslate_bricks]  E49/49 [deepslate_bricks]  S14/49 door7 [deepslate_bricks]  W14/49 door7 [deepslate_bricks]
+   interior 0 blocks []  lights 0 glass 0
+
+room y110 walk111 cell i-18k43 x-144..-136 z344..352
+   floor rechiseled:stone_path_connecting (74/81)  ceiling rechiseled:stone_path_connecting (68/81)
+   sides: N11/49 door3 [oak_stairs]  E 1/49 door5 [sandstone_wall]  S13/49 door3 [oak_stairs]  W49/49 [oak_planks]
+   interior 49 blocks [('dark_oak_fence', 16), ('dark_oak_slab', 8), ('create:andesite_bars', 8), ('dark_oak_stairs', 6), ('oak_slab', 4), ('sandstone_wall', 4)]  lights 0 glass 0
+
+room y110 walk111 cell i-16k43 x-128..-120 z344..352
+   floor sandstone (81/81)  ceiling sandstone (81/81)
+   sides: N33/49 [sandstone]  E33/49 [sandstone]  S14/49 door5 [sandstone_wall]  W34/49 door3 [sandstone]
+   interior 0 blocks []  lights 0 glass 0
+
+room y110 walk111 cell i-24k44 x-192..-184 z352..360
+   floor deepslate_bricks (81/81)  ceiling deepslate_bricks (81/81)
+   sides: N14/49 door7 [deepslate_bricks]  E14/49 door7 [deepslate_bricks]  S14/49 door7 [deepslate_bricks]  W 0/49 door7 [None]
+   interior 0 blocks []  lights 0 glass 0
+
+room y110 walk111 cell i-23k44 x-184..-176 z352..360
+   floor deepslate_bricks (81/81)  ceiling deepslate_bricks (81/81)
+   sides: N14/49 door7 [deepslate_bricks]  E49/49 [deepslate_bricks]  S14/49 door7 [deepslate_bricks]  W14/49 door7 [deepslate_bricks]
+   interior 0 blocks []  lights 0 glass 0
+
+room y110 walk111 cell i-18k44 x-144..-136 z352..360
+   floor rechiseled:stone_path_connecting (74/81)  ceiling rechiseled:stone_path_connecting (55/81)
+   sides: N13/49 door3 [oak_stairs]  E13/49 door4 [sandstone_stairs]  S11/49 door3 [oak_stairs]  W49/49 [oak_planks]
+   interior 75 blocks [('dark_oak_fence', 16), ('create:andesite_bars', 14), ('sandstone_stairs', 13), ('sandstone_wall', 11), ('dark_oak_slab', 8), ('dark_oak_stairs', 6)]  lights 0 glass 0
+
+room y110 walk111 cell i-16k44 x-128..-120 z352..360
+   floor sandstone (81/81)  ceiling sandstone (81/81)
+   sides: N14/49 door5 [sandstone_wall]  E33/49 [sandstone]  S14/49 door5 [sandstone_wall]  W33/49 [sandstone]
+   interior 0 blocks []  lights 0 glass 0
+
+room y110 walk111 cell i-12k44 x-96..-88 z352..360
+   floor architects_palette:sheet_metal_block (81/81)  ceiling sandstone (81/81)
+   sides: N41/49 [architects_palette:sheet_metal_block]  E33/49 [sandstone]  S14/49 door5 [sandstone_wall]  W33/49 [sandstone]
+   interior 12 blocks [('architects_palette:sheet_metal_block', 12)]  lights 0 glass 0
+
+room y110 walk111 cell i-24k45 x-192..-184 z360..368
+   floor rechiseled:stone_path_connecting (81/81)  ceiling rechiseled:stone_path_connecting (81/81)
+   sides: N14/49 door7 [deepslate_bricks]  E14/49 door7 [deepslate_bricks]  S42/49 [rechiseled:cobblestone_brick_paving]  W 2/49 door7 [lantern]
+   interior 0 blocks []  lights 0 glass 0
+
+room y110 walk111 cell i-22k45 x-176..-168 z360..368
+   floor rechiseled:stone_path_connecting (40/81)  ceiling rechiseled:stone_path_connecting (40/81)
+   sides: N14/49 door5 [polished_deepslate]  E 1/49 door4 [create:andesite_bars]  S42/49 [rechiseled:cobblestone_brick_paving]  W37/49 door2 [deepslate_bricks]
+   interior 20 blocks [('rechiseled:cobbled_deepslate_pillar_connecting', 7), ('create:andesite_bars', 7), ('deepslate_brick_stairs', 6)]  lights 0 glass 0
+
+room y110 walk111 cell i-20k45 x-160..-152 z360..368
+   floor grass_block (81/81)  ceiling grass_block (81/81)
+   sides: N49/49 [oak_planks]  E11/49 door2 [oak_stairs]  S42/49 [rechiseled:cobblestone_brick_paving]  W15/49 door2 [oak_stairs]
+   interior 86 blocks [('biomesoplenty:tall_lavender', 42), ('dark_oak_fence', 16), ('dark_oak_slab', 8), ('create:andesite_bars', 7), ('dark_oak_stairs', 6), ('oak_slab', 4)]  lights 0 glass 0
+
+room y110 walk111 cell i-18k45 x-144..-136 z360..368
+   floor rechiseled:stone_path_connecting (74/81)  ceiling rechiseled:stone_path_connecting (69/81)
+   sides: N11/49 door3 [oak_stairs]  E 1/49 door4 [create:andesite_bars]  S42/49 [rechiseled:cobblestone_brick_paving]  W15/49 door2 [oak_stairs]
+   interior 19 blocks [('create:andesite_bars', 12), ('oak_log', 7)]  lights 0 glass 0
+
+room y110 walk111 cell i-16k45 x-128..-120 z360..368
+   floor sandstone (81/81)  ceiling sandstone (81/81)
+   sides: N14/49 door5 [sandstone_wall]  E 7/49 door6 [sandstone_wall]  S42/49 [rechiseled:cobblestone_brick_paving]  W29/49 door2 [sandstone]
+   interior 0 blocks []  lights 0 glass 0
+
+room y110 walk111 cell i-14k45 x-112..-104 z360..368
+   floor sandstone (81/81)  ceiling sandstone (81/81)
+   sides: N33/49 [sandstone]  E 7/49 door6 [sandstone_wall]  S42/49 [rechiseled:cobblestone_brick_paving]  W 9/49 door6 [sandstone_wall]
+   interior 0 blocks []  lights 0 glass 0
+
+room y110 walk111 cell i-12k45 x-96..-88 z360..368
+   floor architects_palette:sheet_metal_block (81/81)  ceiling sandstone (81/81)
+   sides: N14/49 door5 [sandstone_wall]  E27/49 door2 [sandstone]  S42/49 [rechiseled:cobblestone_brick_paving]  W 9/49 door6 [sandstone_wall]
+   interior 0 blocks []  lights 0 glass 0
+
+room y118 walk119 cell i-17k32 x-136..-128 z256..264
+   floor rechiseled:stone_path_connecting (40/81)  ceiling rechiseled:stone_squares_connecting (81/81)
+   sides: N 2/49 door7 [lantern]  E 7/49 door5 [gray_concrete]  S14/49 door5 [rechiseled:obsidian_pillars_connecting]  W42/49 [rechiseled:obsidian_pillars_connecting]
+   interior 37 blocks [('rechiseled:obsidian_pillars_connecting', 21), ('create:andesite_bars', 7), ('dark_oak_stairs', 3), ('dark_oak_trapdoor', 3), ('dark_oak_fence', 3)]  lights 0 glass 0
+
+room y118 walk119 cell i-11k32 x-88..-80 z256..264
+   floor rechiseled:stone_path_connecting (74/81)  ceiling rechiseled:stone_path_connecting (51/81)
+   sides: N 2/49 door7 [lantern]  E42/49 [rechiseled:cobblestone_brick_paving]  S 7/49 door6 [create:metal_girder]  W 2/49 door5 [create:metal_girder]
+   interior 19 blocks [('decorative_blocks:chain', 7), ('create:metal_girder', 6), ('createdeco:industrial_iron_bars', 6)]  lights 0 glass 0
+
+room y118 walk119 cell i-20k33 x-160..-152 z264..272
+   floor dark_oak_planks (81/81)  ceiling dark_oak_planks (81/81)
+   sides: N46/49 [polished_blackstone_bricks]  E49/49 [polished_blackstone_bricks]  S46/49 [polished_blackstone_bricks]  W49/49 [polished_blackstone_bricks]
+   interior 105 blocks [('dark_oak_planks', 68), ('polished_blackstone_bricks', 26), ('red_carpet', 7), ('dark_oak_door', 4)]  lights 0 glass 0
+
+room y118 walk119 cell i-19k33 x-152..-144 z264..272
+   floor dark_oak_planks (81/81)  ceiling dark_oak_planks (81/81)
+   sides: N46/49 [polished_blackstone_bricks]  E49/49 [polished_blackstone_bricks]  S46/49 [polished_blackstone_bricks]  W49/49 [polished_blackstone_bricks]
+   interior 105 blocks [('dark_oak_planks', 68), ('polished_blackstone_bricks', 26), ('red_carpet', 7), ('dark_oak_door', 4)]  lights 0 glass 0
+
+room y118 walk119 cell i-18k33 x-144..-136 z264..272
+   floor dark_oak_planks (81/81)  ceiling dark_oak_planks (81/81)
+   sides: N46/49 [polished_blackstone_bricks]  E49/49 [polished_blackstone_bricks]  S46/49 [polished_blackstone_bricks]  W49/49 [polished_blackstone_bricks]
+   interior 105 blocks [('dark_oak_planks', 68), ('polished_blackstone_bricks', 26), ('red_carpet', 7), ('dark_oak_door', 4)]  lights 0 glass 0
+
+room y118 walk119 cell i-15k33 x-120..-112 z264..272
+   floor white_concrete (81/81)  ceiling white_concrete (81/81)
+   sides: N 0/49 door7 [None]  E 0/49 door7 [None]  S49/49 [white_concrete]  W 0/49 door7 [None]
+   interior 0 blocks []  lights 0 glass 0
+
+room y118 walk119 cell i-14k33 x-112..-104 z264..272
+   floor white_concrete (76/81)  ceiling white_concrete (76/81)
+   sides: N 0/49 door7 [None]  E 8/49 door7 [createdeco:andesite_catwalk_stairs]  S49/49 [white_concrete]  W 0/49 door7 [None]
+   interior 1 blocks [('createdeco:andesite_catwalk_railing', 1)]  lights 0 glass 0
+
+room y118 walk119 cell i-20k34 x-160..-152 z272..280
+   floor dark_oak_planks (81/81)  ceiling dark_oak_planks (81/81)
+   sides: N46/49 [polished_blackstone_bricks]  E49/49 [polished_blackstone_bricks]  S49/49 [polished_blackstone_bricks]  W49/49 [polished_blackstone_bricks]
+   interior 105 blocks [('dark_oak_planks', 68), ('polished_blackstone_bricks', 26), ('red_carpet', 7), ('dark_oak_door', 4)]  lights 0 glass 0
+
+room y118 walk119 cell i-19k34 x-152..-144 z272..280
+   floor dark_oak_planks (81/81)  ceiling dark_oak_planks (81/81)
+   sides: N46/49 [polished_blackstone_bricks]  E49/49 [polished_blackstone_bricks]  S49/49 [polished_blackstone_bricks]  W49/49 [polished_blackstone_bricks]
+   interior 105 blocks [('dark_oak_planks', 68), ('polished_blackstone_bricks', 26), ('red_carpet', 7), ('dark_oak_door', 4)]  lights 0 glass 0
+
+room y118 walk119 cell i-18k34 x-144..-136 z272..280
+   floor dark_oak_planks (81/81)  ceiling dark_oak_planks (81/81)
+   sides: N46/49 [polished_blackstone_bricks]  E49/49 [polished_blackstone_bricks]  S49/49 [polished_blackstone_bricks]  W49/49 [polished_blackstone_bricks]
+   interior 105 blocks [('dark_oak_planks', 68), ('polished_blackstone_bricks', 26), ('red_carpet', 7), ('dark_oak_door', 4)]  lights 0 glass 0
+
+room y118 walk119 cell i-24k35 x-192..-184 z280..288
+   floor rechiseled:stone_path_connecting (46/81)  ceiling rechiseled:stone_squares_connecting (75/81)
+   sides: N 1/49 door5 [create:andesite_bars]  E15/49 door4 [create:limestone_pillar]  S42/49 [create:cut_limestone_bricks]  W 2/49 door7 [lantern]
+   interior 44 blocks [('create:limestone_pillar', 21), ('create:cut_limestone_brick_wall', 16), ('create:andesite_bars', 7)]  lights 0 glass 0
+
+room y118 walk119 cell i-23k35 x-184..-176 z280..288
+   floor createdeco:industrial_iron_catwalk (81/81)  ceiling rechiseled:stone_squares_connecting (56/81)
+   sides: N 2/49 door5 [smooth_stone]  E18/49 [create:limestone_pillar]  S49/49 [create:cut_limestone_bricks]  W15/49 door4 [create:limestone_pillar]
+   interior 59 blocks [('create:cut_limestone_brick_wall', 24), ('createdeco:industrial_iron_catwalk_stairs', 18), ('createdeco:industrial_iron_catwalk_railing', 17)]  lights 0 glass 0
+
+room y118 walk119 cell i-23k36 x-184..-176 z288..296
+   floor create:cut_limestone (81/81)  ceiling create:cut_limestone (81/81)
+   sides: N49/49 [create:cut_limestone_bricks]  E40/49 [create:cut_limestone_bricks]  S49/49 [create:cut_limestone_bricks]  W24/49 door5 [create:cut_limestone_bricks]
+   interior 67 blocks [('redstone_wire', 24), ('architects_palette:sheet_metal_block', 19), ('create:cut_limestone_brick_wall', 8), ('iron_trapdoor', 8), ('create:cut_limestone_brick_stairs', 4), ('iron_bars', 4)]  lights 0 glass 0
+
+room y118 walk119 cell i-22k36 x-176..-168 z288..296
+   floor create:cut_limestone (81/81)  ceiling create:cut_limestone (81/81)
+   sides: N49/49 [create:cut_limestone_bricks]  E49/49 [create:cut_limestone_bricks]  S49/49 [create:cut_limestone_bricks]  W40/49 [create:cut_limestone_bricks]
+   interior 67 blocks [('redstone_wire', 24), ('architects_palette:sheet_metal_block', 19), ('create:cut_limestone_brick_wall', 8), ('iron_trapdoor', 8), ('create:cut_limestone_brick_stairs', 4), ('iron_bars', 4)]  lights 0 glass 0
+
+room y118 walk119 cell i-15k36 x-120..-112 z288..296
+   floor rechiseled:stone_crushed_connecting (81/81)  ceiling rechiseled:stone_crushed_connecting (81/81)
+   sides: N49/49 [rechiseled:stone_small_bricks]  E 7/49 door7 [smooth_stone]  S 7/49 door7 [smooth_stone]  W40/49 door3 [rechiseled:stone_small_bricks]
+   interior 0 blocks []  lights 0 glass 0
+
+room y118 walk119 cell i-14k36 x-112..-104 z288..296
+   floor rechiseled:stone_crushed_connecting (81/81)  ceiling rechiseled:stone_crushed_connecting (81/81)
+   sides: N49/49 [rechiseled:stone_small_bricks]  E 7/49 door7 [smooth_stone]  S 7/49 door7 [smooth_stone]  W 7/49 door7 [smooth_stone]
+   interior 0 blocks []  lights 0 glass 0
+
+room y118 walk119 cell i-13k36 x-104..-96 z288..296
+   floor rechiseled:stone_crushed_connecting (81/81)  ceiling rechiseled:stone_crushed_connecting (81/81)
+   sides: N49/49 [rechiseled:stone_small_bricks]  E49/49 [rechiseled:stone_small_bricks]  S 7/49 door7 [smooth_stone]  W 7/49 door7 [smooth_stone]
+   interior 0 blocks []  lights 0 glass 0
+
+room y118 walk119 cell i-23k37 x-184..-176 z296..304
+   floor create:cut_limestone (81/81)  ceiling create:cut_limestone (81/81)
+   sides: N49/49 [create:cut_limestone_bricks]  E40/49 [create:cut_limestone_bricks]  S49/49 [create:cut_limestone_bricks]  W24/49 door5 [create:cut_limestone_bricks]
+   interior 67 blocks [('redstone_wire', 24), ('architects_palette:sheet_metal_block', 19), ('create:cut_limestone_brick_wall', 8), ('iron_trapdoor', 8), ('create:cut_limestone_brick_stairs', 4), ('iron_bars', 4)]  lights 0 glass 0
+
+room y118 walk119 cell i-22k37 x-176..-168 z296..304
+   floor create:cut_limestone (81/81)  ceiling create:cut_limestone (81/81)
+   sides: N49/49 [create:cut_limestone_bricks]  E49/49 [create:cut_limestone_bricks]  S49/49 [create:cut_limestone_bricks]  W40/49 [create:cut_limestone_bricks]
+   interior 67 blocks [('redstone_wire', 24), ('architects_palette:sheet_metal_block', 19), ('create:cut_limestone_brick_wall', 8), ('iron_trapdoor', 8), ('create:cut_limestone_brick_stairs', 4), ('iron_bars', 4)]  lights 0 glass 0
+
+room y118 walk119 cell i-15k37 x-120..-112 z296..304
+   floor rechiseled:stone_crushed_connecting (81/81)  ceiling rechiseled:stone_crushed_connecting (81/81)
+   sides: N 7/49 door7 [smooth_stone]  E 7/49 door7 [smooth_stone]  S49/49 [rechiseled:stone_small_bricks]  W49/49 [rechiseled:stone_small_bricks]
+   interior 0 blocks []  lights 0 glass 0
+
+room y118 walk119 cell i-14k37 x-112..-104 z296..304
+   floor rechiseled:stone_crushed_connecting (81/81)  ceiling rechiseled:stone_crushed_connecting (81/81)
+   sides: N 7/49 door7 [smooth_stone]  E 7/49 door7 [smooth_stone]  S49/49 [rechiseled:stone_small_bricks]  W 7/49 door7 [smooth_stone]
+   interior 0 blocks []  lights 0 glass 0
+
+room y118 walk119 cell i-24k38 x-192..-184 z304..312
+   floor createdeco:industrial_iron_catwalk (54/81)  ceiling createdeco:industrial_iron_catwalk (54/81)
+   sides: N42/49 [create:cut_limestone_bricks]  E18/49 [create:limestone_pillar]  S 1/49 door5 [create:andesite_bars]  W 0/49 door7 [None]
+   interior 55 blocks [('create:limestone_pillar', 21), ('create:andesite_bars', 16), ('create:cut_limestone_brick_wall', 16), ('createdeco:industrial_iron_catwalk_railing', 2)]  lights 0 glass 0
+
+room y118 walk119 cell i-23k38 x-184..-176 z304..312
+   floor createdeco:industrial_iron_catwalk (47/81)  ceiling createdeco:industrial_iron_catwalk (47/81)
+   sides: N49/49 [create:cut_limestone_bricks]  E15/49 door3 [create:limestone_pillar]  S 0/49 door7 [None]  W18/49 [create:limestone_pillar]
+   interior 56 blocks [('create:cut_limestone_brick_wall', 24), ('createdeco:industrial_iron_catwalk_stairs', 18), ('create:andesite_bars', 14)]  lights 0 glass 0
+
+room y118 walk119 cell i-22k38 x-176..-168 z304..312
+   floor createdeco:industrial_iron_catwalk (48/81)  ceiling createdeco:industrial_iron_catwalk (51/81)
+   sides: N49/49 [create:cut_limestone_bricks]  E16/49 door3 [create:limestone_pillar]  S 1/49 door7 [smooth_stone]  W15/49 door3 [create:limestone_pillar]
+   interior 38 blocks [('create:cut_limestone_brick_wall', 24), ('create:andesite_bars', 14)]  lights 0 glass 0
+
+room y118 walk119 cell i-21k38 x-168..-160 z304..312
+   floor rechiseled:stone_path_connecting (54/81)  ceiling rechiseled:stone_squares_connecting (79/81)
+   sides: N15/49 door5 [create:limestone_pillar]  E 2/49 door3 [create:andesite_bars]  S 5/49 door3 [create:andesite_bars]  W16/49 door3 [create:limestone_pillar]
+   interior 54 blocks [('stone_brick_wall', 28), ('create:andesite_bars', 12), ('create:limestone_pillar', 7), ('ae2:cable_bus', 7)]  lights 0 glass 0
+
+room y118 walk119 cell i-20k40 x-160..-152 z320..328
+   floor stone (72/81)  ceiling grass_block (81/81)
+   sides: N33/49 [stone]  E34/49 [stone]  S34/49 [stone]  W29/49 door4 [cave_vines]
+   interior 225 blocks [('stone', 152), ('dirt', 42), ('coal_ore', 17), ('cobblestone', 14)]  lights 0 glass 0
+
+room y118 walk119 cell i-19k40 x-152..-144 z320..328
+   floor stone (81/81)  ceiling grass_block (81/81)
+   sides: N36/49 [stone]  E38/49 door3 [stone]  S25/49 [stone]  W34/49 [stone]
+   interior 197 blocks [('stone', 143), ('dirt', 49), ('coal_ore', 5)]  lights 0 glass 0
+
+room y118 walk119 cell i-18k40 x-144..-136 z320..328
+   floor stone (81/81)  ceiling grass_block (81/81)
+   sides: N33/49 [stone]  E49/49 [stone]  S24/49 door3 [stone]  W38/49 door3 [stone]
+   interior 167 blocks [('stone', 115), ('dirt', 49), ('coal_ore', 3)]  lights 0 glass 0
+
+room y118 walk119 cell i-24k42 x-192..-184 z336..344
+   floor deepslate_tiles (55/81)  ceiling rechiseled:stone_squares_connecting (55/81)
+   sides: N 1/49 door5 [create:andesite_bars]  E15/49 door3 [polished_deepslate]  S42/49 [deepslate_bricks]  W 0/49 door7 [None]
+   interior 32 blocks [('create:andesite_bars', 14), ('rechiseled:cobbled_deepslate_pillar_connecting', 14), ('deepslate_brick_stairs', 4)]  lights 0 glass 0
+
+room y118 walk119 cell i-21k42 x-168..-160 z336..344
+   floor rechiseled:stone_path_connecting (57/81)  ceiling rechiseled:stone_squares_connecting (81/81)
+   sides: N12/49 door3 [create:andesite_bars]  E12/49 door3 [oak_stairs]  S10/49 door5 [oak_trapdoor]  W 2/49 door3 [create:andesite_bars]
+   interior 52 blocks [('stone_brick_wall', 28), ('create:andesite_bars', 9), ('ae2:cable_bus', 8), ('oak_log', 7)]  lights 0 glass 0
+
+room y118 walk119 cell i-20k42 x-160..-152 z336..344
+   floor rechiseled:stone_path_connecting (63/81)  ceiling rechiseled:stone_squares_connecting (81/81)
+   sides: N38/49 door3 [dirt]  E12/49 door3 [oak_stairs]  S49/49 [oak_planks]  W12/49 door3 [oak_stairs]
+   interior 62 blocks [('dark_oak_fence', 16), ('create:andesite_bars', 11), ('dark_oak_slab', 8), ('ae2:cable_bus', 7), ('stone_brick_wall', 7), ('dark_oak_stairs', 6)]  lights 0 glass 0
+
+room y118 walk119 cell i-19k42 x-152..-144 z336..344
+   floor rechiseled:stone_path_connecting (58/81)  ceiling rechiseled:stone_squares_connecting (81/81)
+   sides: N49/49 [dirt]  E12/49 door3 [oak_stairs]  S49/49 [oak_planks]  W12/49 door3 [oak_stairs]
+   interior 63 blocks [('dark_oak_fence', 16), ('stone_brick_wall', 14), ('create:andesite_bars', 12), ('dark_oak_slab', 8), ('dark_oak_stairs', 6), ('oak_slab', 4)]  lights 0 glass 0
+
+room y118 walk119 cell i-18k42 x-144..-136 z336..344
+   floor rechiseled:stone_path_connecting (60/81)  ceiling rechiseled:stone_squares_connecting (81/81)
+   sides: N38/49 door3 [dirt]  E 2/49 door3 [create:andesite_bars]  S11/49 door3 [oak_stairs]  W12/49 door3 [oak_stairs]
+   interior 30 blocks [('stone_brick_wall', 14), ('create:andesite_bars', 9), ('oak_log', 7)]  lights 0 glass 0
+
+room y118 walk119 cell i-24k43 x-192..-184 z344..352
+   floor deepslate_bricks (81/81)  ceiling deepslate_bricks (81/81)
+   sides: N42/49 [deepslate_bricks]  E14/49 door7 [deepslate_bricks]  S14/49 door7 [deepslate_bricks]  W 2/49 door7 [lantern]
+   interior 0 blocks []  lights 0 glass 0
+
+room y118 walk119 cell i-23k43 x-184..-176 z344..352
+   floor deepslate_bricks (81/81)  ceiling deepslate_bricks (81/81)
+   sides: N49/49 [deepslate_bricks]  E49/49 [deepslate_bricks]  S14/49 door7 [deepslate_bricks]  W14/49 door7 [deepslate_bricks]
+   interior 0 blocks []  lights 0 glass 0
+
+room y118 walk119 cell i-18k43 x-144..-136 z344..352
+   floor rechiseled:stone_path_connecting (68/81)  ceiling grass_block (81/81)
+   sides: N11/49 door3 [oak_stairs]  E 1/49 door5 [sandstone_wall]  S13/49 door3 [oak_stairs]  W49/49 [oak_planks]
+   interior 49 blocks [('dark_oak_fence', 16), ('dark_oak_slab', 8), ('create:andesite_bars', 8), ('dark_oak_stairs', 6), ('oak_slab', 4), ('sandstone_wall', 4)]  lights 0 glass 0
+
+room y118 walk119 cell i-24k44 x-192..-184 z352..360
+   floor deepslate_bricks (81/81)  ceiling deepslate_bricks (81/81)
+   sides: N14/49 door7 [deepslate_bricks]  E14/49 door7 [deepslate_bricks]  S14/49 door7 [deepslate_bricks]  W 0/49 door7 [None]
+   interior 0 blocks []  lights 0 glass 0
+
+room y118 walk119 cell i-23k44 x-184..-176 z352..360
+   floor deepslate_bricks (81/81)  ceiling deepslate_bricks (81/81)
+   sides: N14/49 door7 [deepslate_bricks]  E49/49 [deepslate_bricks]  S14/49 door7 [deepslate_bricks]  W14/49 door7 [deepslate_bricks]
+   interior 0 blocks []  lights 0 glass 0
+
+room y118 walk119 cell i-24k45 x-192..-184 z360..368
+   floor rechiseled:stone_path_connecting (81/81)  ceiling rechiseled:stone_path_connecting (81/81)
+   sides: N14/49 door7 [deepslate_bricks]  E14/49 door7 [deepslate_bricks]  S42/49 [rechiseled:cobblestone_brick_paving]  W 2/49 door7 [lantern]
+   interior 0 blocks []  lights 0 glass 0
+
+room y118 walk119 cell i-22k45 x-176..-168 z360..368
+   floor rechiseled:stone_path_connecting (40/81)  ceiling rechiseled:stone_path_connecting (47/81)
+   sides: N15/49 door5 [polished_deepslate]  E 1/49 door4 [create:andesite_bars]  S42/49 [rechiseled:cobblestone_brick_paving]  W37/49 door2 [deepslate_bricks]
+   interior 20 blocks [('rechiseled:cobbled_deepslate_pillar_connecting', 7), ('create:andesite_bars', 7), ('deepslate_brick_stairs', 6)]  lights 0 glass 0
+
+room y118 walk119 cell i-20k45 x-160..-152 z360..368
+   floor grass_block (81/81)  ceiling grass_block (81/81)
+   sides: N49/49 [oak_planks]  E11/49 door2 [oak_stairs]  S42/49 [rechiseled:cobblestone_brick_paving]  W15/49 door2 [oak_stairs]
+   interior 86 blocks [('biomesoplenty:tall_lavender', 42), ('dark_oak_fence', 16), ('dark_oak_slab', 8), ('create:andesite_bars', 7), ('dark_oak_stairs', 6), ('oak_slab', 4)]  lights 0 glass 0
+
+room y118 walk119 cell i-18k45 x-144..-136 z360..368
+   floor rechiseled:stone_path_connecting (69/81)  ceiling rechiseled:stone_path_connecting (51/81)
+   sides: N11/49 door3 [oak_stairs]  E 0/49 door7 [None]  S42/49 [rechiseled:cobblestone_brick_paving]  W15/49 door2 [oak_stairs]
+   interior 18 blocks [('oak_log', 7), ('create:andesite_bars', 6), ('sandstone_wall', 5)]  lights 0 glass 0
+
+# walled cells with no ceiling and nothing inside: 61
+   y62 walk63 i-18k30 x-144 z240 sides [0, 8, 11, 4] floor dirt int [('grass_block', 28), ('grass', 9)]
+   y62 walk63 i-17k30 x-136 z240 sides [0, 5, 9, 8] floor dirt int [('grass_block', 28), ('grass', 11)]
+   y62 walk63 i-13k30 x-104 z240 sides [0, 8, 12, 10] floor dirt int [('dirt', 28), ('grass_block', 28), ('grass', 2)]
+   y62 walk63 i-11k30 x-88 z240 sides [0, 9, 13, 6] floor dirt int [('grass_block', 28), ('grass', 9), ('biomesoplenty:goldenrod', 6)]
+   y62 walk63 i-10k31 x-80 z248 sides [8, 0, 10, 15] floor dirt int [('stone_brick_wall', 15), ('rechiseled:stone_tiles', 7), ('rechiseled:stone_small_bricks', 7)]
+   y62 walk63 i-23k33 x-184 z264 sides [14, 18, 14, 13] floor grass_block int [('biomesoplenty:tall_white_lavender', 44), ('thermal:obsidian_glass', 35), ('biomesoplenty:tall_lavender', 34)]
+   y62 walk63 i-22k33 x-176 z264 sides [14, 13, 14, 18] floor grass_block int [('biomesoplenty:tall_white_lavender', 40), ('biomesoplenty:tall_lavender', 38), ('thermal:obsidian_glass', 35)]
+   y62 walk63 i-15k36 x-120 z288 sides [49, 0, 0, 49] floor rechiseled:stone_crushed_connecting int []
+   y62 walk63 i-13k36 x-104 z288 sides [49, 49, 0, 0] floor rechiseled:stone_crushed_connecting int []
+   y62 walk63 i-15k37 x-120 z296 sides [0, 0, 49, 49] floor rechiseled:stone_crushed_connecting int []
+   y62 walk63 i-18k38 x-144 z304 sides [0, 13, 49, 0] floor polished_deepslate int [('oak_slab', 3)]
+   y62 walk63 i-21k39 x-168 z312 sides [20, 0, 0, 14] floor water int [('spruce_log', 7)]
+   y62 walk63 i-18k39 x-144 z312 sides [49, 27, 1, 49] floor grass_block int [('oak_slab', 6)]
+   y62 walk63 i-22k43 x-176 z344 sides [14, 11, 19, 49] floor water int [('stone_brick_stairs', 39), ('rechiseled:cobbled_deepslate_pillar_connecting', 14), ('stone_brick_wall', 11)]
+   y62 walk63 i-21k43 x-168 z344 sides [0, 9, 9, 11] floor water int [('deepslate_bricks', 21)]
+   y62 walk63 i-20k43 x-160 z344 sides [0, 0, 9, 9] floor water int [('deepslate_bricks', 21)]
+   y62 walk63 i-20k44 x-160 z352 sides [9, 0, 0, 9] floor water int [('deepslate_bricks', 21)]
+   y70 walk71 i-17k32 x-136 z256 sides [5, 10, 1, 12] floor rechiseled:stone_path_connecting int [('rechiseled:stone_waves_connecting', 11), ('stone_brick_slab', 7), ('stone_brick_wall', 6)]
+   y70 walk71 i-16k45 x-128 z360 sides [0, 2, 42, 9] floor rechiseled:stone_path_connecting int [('rechiseled:stone_waves_connecting', 11), ('stone_brick_wall', 7), ('stone_brick_slab', 7)]
+   y78 walk79 i-19k39 x-152 z312 sides [49, 49, 49, 12] floor deepslate_bricks int [('prismarine_bricks', 14), ('sandstone_wall', 12), ('deepslate_brick_stairs', 11)]
+   y78 walk79 i-19k40 x-152 z320 sides [49, 49, 14, 8] floor deepslate_bricks int [('prismarine_bricks', 14), ('sandstone_wall', 12), ('deepslate_brick_stairs', 11)]
+   y78 walk79 i-15k40 x-120 z320 sides [49, 15, 7, 11] floor create:framed_glass int [('create:andesite_bars', 7)]
+   y78 walk79 i-13k40 x-104 z320 sides [49, 10, 16, 14] floor stone_bricks int [('stone_brick_stairs', 39), ('stone_brick_wall', 22)]
+   y78 walk79 i-13k41 x-104 z328 sides [16, 13, 49, 34] floor stone_bricks int [('stone_brick_wall', 2)]
+   y78 walk79 i-16k42 x-128 z336 sides [28, 49, 19, 49] floor smooth_stone int [('dark_oak_fence', 14)]
+   y78 walk79 i-20k45 x-160 z360 sides [0, 8, 42, 9] floor deepslate_bricks int [('polished_deepslate', 16), ('chiseled_deepslate', 7), ('deepslate_brick_wall', 7)]
+   y86 walk87 i-19k32 x-152 z256 sides [2, 1, 40, 10] floor rechiseled:stone_path_connecting int [('create:andesite_bars', 12), ('deepslate_brick_slab', 12), ('dark_oak_fence', 6)]
+   y86 walk87 i-19k42 x-152 z336 sides [19, 25, 16, 8] floor polished_deepslate int [('deepslate_brick_stairs', 11), ('create:metal_girder', 11), ('createdeco:industrial_iron_bars', 9)]
+   y86 walk87 i-23k43 x-184 z344 sides [15, 28, 15, 49] floor polished_deepslate int [('rechiseled:cobbled_deepslate_pillar_connecting', 14), ('deepslate_brick_stairs', 6)]
+   y86 walk87 i-23k44 x-184 z352 sides [15, 28, 15, 49] floor polished_deepslate int [('rechiseled:cobbled_deepslate_pillar_connecting', 14), ('deepslate_brick_stairs', 6)]
+   y86 walk87 i-14k44 x-112 z352 sides [34, 13, 6, 13] floor stone_bricks int []
+   y86 walk87 i-13k44 x-104 z352 sides [49, 21, 1, 13] floor smooth_stone int []
+   y94 walk95 i-25k35 x-200 z280 sides [10, 3, 24, 1] floor smooth_stone int [('create:track', 7), ('create:metal_girder', 7), ('stone_brick_wall', 6)]
+   y94 walk95 i-25k38 x-200 z304 sides [24, 3, 10, 1] floor smooth_stone int [('create:track', 7), ('create:metal_girder', 7), ('stone_brick_wall', 6)]
+   y102 walk103 i-22k32 x-176 z256 sides [0, 42, 14, 1] floor rechiseled:stone_path_connecting int [('rechiseled:obsidian_pillars_connecting', 21), ('create:andesite_bars', 7), ('dark_oak_stairs', 3)]
+   y102 walk103 i-12k35 x-96 z280 sides [7, 0, 14, 16] floor smooth_basalt int [('create:industrial_iron_block', 39), ('create:ornate_iron_window', 10), ('smooth_stone', 7)]
+   y102 walk103 i-12k38 x-96 z304 sides [14, 0, 9, 15] floor smooth_basalt int [('quark:iron_plate', 32), ('create:ornate_iron_window', 10), ('smooth_stone', 7)]
+   y102 walk103 i-23k39 x-184 z312 sides [14, 8, 19, 12] floor architects_palette:heavy_tuff_bricks int [('architects_palette:tuff_brick_stairs', 42), ('trials:chiseled_tuff', 7)]
+   y102 walk103 i-22k39 x-176 z312 sides [14, 10, 14, 8] floor architects_palette:heavy_tuff_bricks int [('architects_palette:tuff_brick_stairs', 42), ('trials:chiseled_tuff', 7)]
+   y102 walk103 i-12k39 x-96 z312 sides [9, 0, 8, 12] floor smooth_basalt int [('quark:iron_plate', 34), ('create:ornate_iron_window', 15)]
+   y102 walk103 i-12k40 x-96 z320 sides [8, 0, 8, 12] floor smooth_basalt int [('quark:iron_plate', 34), ('create:ornate_iron_window', 15)]
+   y102 walk103 i-23k41 x-184 z328 sides [19, 8, 14, 12] floor architects_palette:heavy_tuff_bricks int [('architects_palette:tuff_brick_stairs', 42), ('trials:chiseled_tuff', 7)]
+   y102 walk103 i-22k41 x-176 z328 sides [14, 10, 14, 8] floor architects_palette:heavy_tuff_bricks int [('architects_palette:tuff_brick_stairs', 42), ('trials:chiseled_tuff', 7)]
+   y102 walk103 i-12k41 x-96 z328 sides [8, 0, 8, 12] floor smooth_basalt int [('quark:iron_plate', 34), ('create:ornate_iron_window', 15)]
+   y102 walk103 i-12k42 x-96 z336 sides [8, 0, 8, 12] floor smooth_basalt int [('quark:iron_plate', 34), ('create:ornate_iron_window', 15)]
+   y110 walk111 i-21k32 x-168 z256 sides [2, 42, 14, 11] floor polished_blackstone int [('rechiseled:obsidian_pillars_connecting', 21), ('create:andesite_bars', 3), ('snow', 3)]
+   y110 walk111 i-21k33 x-168 z264 sides [14, 49, 14, 14] floor rechiseled:obsidian_bordered_connecting int [('snow', 7), ('dark_oak_stairs', 7), ('dark_oak_fence', 7)]
+   y110 walk111 i-21k34 x-168 z272 sides [14, 49, 18, 14] floor rechiseled:obsidian_bordered_connecting int [('dark_oak_stairs', 7), ('dark_oak_fence', 7), ('dark_oak_trapdoor', 6)]
+   y110 walk111 i-17k34 x-136 z272 sides [15, 1, 14, 49] floor rechiseled:stone_path_connecting int [('create:andesite_bars', 9), ('car:guard_rail', 8), ('dark_oak_stairs', 7)]
+   y110 walk111 i-16k34 x-128 z272 sides [49, 8, 0, 1] floor rechiseled:stone_path_connecting int [('gray_concrete', 7), ('create:andesite_bars', 7)]
+   y110 walk111 i-15k34 x-120 z272 sides [49, 13, 6, 8] floor rechiseled:stone_path_connecting int [('create:andesite_bars', 7)]
+   y110 walk111 i-22k35 x-176 z280 sides [1, 19, 49, 16] floor createdeco:industrial_iron_catwalk int [('create:cut_limestone_brick_wall', 24), ('createdeco:industrial_iron_catwalk_stairs', 18), ('create:andesite_bars', 14)]
+   y110 walk111 i-21k35 x-168 z280 sides [18, 16, 16, 19] floor rechiseled:stone_path_connecting int [('create:andesite_bars', 15), ('create:limestone_pillar', 7), ('rechiseled:obsidian_pillars_connecting', 7)]
+   y110 walk111 i-16k35 x-128 z280 sides [0, 14, 31, 1] floor rechiseled:stone_path_connecting int [('smooth_stone', 7), ('stone_brick_stairs', 6)]
+   y110 walk111 i-21k36 x-168 z288 sides [16, 7, 14, 49] floor create:cut_limestone int [('create:cut_limestone_brick_wall', 24)]
+   y110 walk111 i-21k37 x-168 z296 sides [14, 7, 16, 49] floor create:cut_limestone int [('create:cut_limestone_brick_wall', 24)]
+   y110 walk111 i-21k43 x-168 z344 sides [11, 49, 11, 0] floor rechiseled:stone_path_connecting int [('dark_oak_fence', 16), ('create:andesite_bars', 14), ('dark_oak_slab', 8)]
+   y110 walk111 i-21k44 x-168 z352 sides [11, 49, 11, 0] floor rechiseled:stone_path_connecting int [('dark_oak_fence', 16), ('create:andesite_bars', 14), ('dark_oak_slab', 8)]
+   y118 walk119 i-18k44 x-144 z352 sides [13, 13, 11, 49] floor rechiseled:stone_path_connecting int [('dark_oak_fence', 16), ('create:andesite_bars', 13), ('sandstone_stairs', 13)]
+   y118 walk119 i-16k45 x-128 z360 sides [7, 0, 42, 29] floor sandstone int []

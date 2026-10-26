@@ -1,0 +1,4864 @@
+[
+ {
+  "y": 62,
+  "walk": 63,
+  "i": -15,
+  "j": 7,
+  "k": 33,
+  "x": -120,
+  "z": 264,
+  "fmat": "white_concrete",
+  "cmat": "white_concrete",
+  "key": "white_concrete|white_concrete|gray_concrete",
+  "sides": {
+   "N": {
+    "solids": 0,
+    "run": 7,
+    "mat": null
+   },
+   "E": {
+    "solids": 0,
+    "run": 7,
+    "mat": null
+   },
+   "S": {
+    "solids": 21,
+    "run": 0,
+    "mat": "gray_concrete"
+   },
+   "W": {
+    "solids": 12,
+    "run": 3,
+    "mat": "gray_concrete"
+   }
+  }
+ },
+ {
+  "y": 62,
+  "walk": 63,
+  "i": -14,
+  "j": 7,
+  "k": 33,
+  "x": -112,
+  "z": 264,
+  "fmat": "white_concrete",
+  "cmat": "white_concrete",
+  "key": "white_concrete|white_concrete|gray_concrete",
+  "sides": {
+   "N": {
+    "solids": 0,
+    "run": 7,
+    "mat": null
+   },
+   "E": {
+    "solids": 0,
+    "run": 7,
+    "mat": "createdeco:andesite_catwalk_stairs"
+   },
+   "S": {
+    "solids": 21,
+    "run": 0,
+    "mat": "gray_concrete"
+   },
+   "W": {
+    "solids": 0,
+    "run": 7,
+    "mat": null
+   }
+  }
+ },
+ {
+  "y": 62,
+  "walk": 63,
+  "i": -23,
+  "j": 7,
+  "k": 36,
+  "x": -184,
+  "z": 288,
+  "fmat": "spruce_planks",
+  "cmat": "spruce_planks",
+  "key": "spruce_planks|spruce_planks|deepslate_bricks",
+  "sides": {
+   "N": {
+    "solids": 12,
+    "run": 3,
+    "mat": "deepslate_bricks"
+   },
+   "E": {
+    "solids": 0,
+    "run": 7,
+    "mat": null
+   },
+   "S": {
+    "solids": 12,
+    "run": 3,
+    "mat": "deepslate_bricks"
+   },
+   "W": {
+    "solids": 0,
+    "run": 7,
+    "mat": null
+   }
+  }
+ },
+ {
+  "y": 62,
+  "walk": 63,
+  "i": -22,
+  "j": 7,
+  "k": 36,
+  "x": -176,
+  "z": 288,
+  "fmat": "spruce_planks",
+  "cmat": "spruce_planks",
+  "key": "spruce_planks|spruce_planks|deepslate_bricks",
+  "sides": {
+   "N": {
+    "solids": 12,
+    "run": 3,
+    "mat": "deepslate_bricks"
+   },
+   "E": {
+    "solids": 12,
+    "run": 3,
+    "mat": "deepslate_bricks"
+   },
+   "S": {
+    "solids": 0,
+    "run": 7,
+    "mat": null
+   },
+   "W": {
+    "solids": 0,
+    "run": 7,
+    "mat": null
+   }
+  }
+ },
+ {
+  "y": 62,
+  "walk": 63,
+  "i": -22,
+  "j": 7,
+  "k": 37,
+  "x": -176,
+  "z": 296,
+  "fmat": "spruce_planks",
+  "cmat": "spruce_planks",
+  "key": "spruce_planks|spruce_planks|deepslate_bricks",
+  "sides": {
+   "N": {
+    "solids": 0,
+    "run": 7,
+    "mat": null
+   },
+   "E": {
+    "solids": 12,
+    "run": 3,
+    "mat": "deepslate_bricks"
+   },
+   "S": {
+    "solids": 0,
+    "run": 7,
+    "mat": null
+   },
+   "W": {
+    "solids": 12,
+    "run": 3,
+    "mat": "deepslate_bricks"
+   }
+  }
+ },
+ {
+  "y": 62,
+  "walk": 63,
+  "i": -23,
+  "j": 7,
+  "k": 38,
+  "x": -184,
+  "z": 304,
+  "fmat": "spruce_planks",
+  "cmat": "spruce_planks",
+  "key": "spruce_planks|spruce_planks|deepslate_bricks",
+  "sides": {
+   "N": {
+    "solids": 12,
+    "run": 3,
+    "mat": "deepslate_bricks"
+   },
+   "E": {
+    "solids": 0,
+    "run": 7,
+    "mat": null
+   },
+   "S": {
+    "solids": 12,
+    "run": 3,
+    "mat": "deepslate_bricks"
+   },
+   "W": {
+    "solids": 0,
+    "run": 7,
+    "mat": null
+   }
+  }
+ },
+ {
+  "y": 62,
+  "walk": 63,
+  "i": -22,
+  "j": 7,
+  "k": 38,
+  "x": -176,
+  "z": 304,
+  "fmat": "spruce_planks",
+  "cmat": "spruce_planks",
+  "key": "spruce_planks|spruce_planks|deepslate_bricks",
+  "sides": {
+   "N": {
+    "solids": 0,
+    "run": 7,
+    "mat": null
+   },
+   "E": {
+    "solids": 12,
+    "run": 3,
+    "mat": "deepslate_bricks"
+   },
+   "S": {
+    "solids": 12,
+    "run": 3,
+    "mat": "deepslate_bricks"
+   },
+   "W": {
+    "solids": 0,
+    "run": 7,
+    "mat": null
+   }
+  }
+ },
+ {
+  "y": 62,
+  "walk": 63,
+  "i": -13,
+  "j": 7,
+  "k": 39,
+  "x": -104,
+  "z": 312,
+  "fmat": "stone_bricks",
+  "cmat": "stone_bricks",
+  "key": "stone_bricks|stone_bricks|polished_granite",
+  "sides": {
+   "N": {
+    "solids": 21,
+    "run": 0,
+    "mat": "polished_granite"
+   },
+   "E": {
+    "solids": 21,
+    "run": 0,
+    "mat": "polished_granite"
+   },
+   "S": {
+    "solids": 0,
+    "run": 7,
+    "mat": "polished_granite"
+   },
+   "W": {
+    "solids": 0,
+    "run": 7,
+    "mat": "polished_granite"
+   }
+  }
+ },
+ {
+  "y": 62,
+  "walk": 63,
+  "i": -13,
+  "j": 7,
+  "k": 40,
+  "x": -104,
+  "z": 320,
+  "fmat": "stone_bricks",
+  "cmat": "stone_bricks",
+  "key": "stone_bricks|stone_bricks|polished_granite",
+  "sides": {
+   "N": {
+    "solids": 0,
+    "run": 7,
+    "mat": "polished_granite"
+   },
+   "E": {
+    "solids": 21,
+    "run": 0,
+    "mat": "polished_granite"
+   },
+   "S": {
+    "solids": 0,
+    "run": 7,
+    "mat": "polished_granite"
+   },
+   "W": {
+    "solids": 0,
+    "run": 7,
+    "mat": "polished_granite"
+   }
+  }
+ },
+ {
+  "y": 62,
+  "walk": 63,
+  "i": -14,
+  "j": 7,
+  "k": 41,
+  "x": -112,
+  "z": 328,
+  "fmat": "stone_bricks",
+  "cmat": "stone_bricks",
+  "key": "stone_bricks|stone_bricks|polished_granite",
+  "sides": {
+   "N": {
+    "solids": 0,
+    "run": 7,
+    "mat": "polished_granite"
+   },
+   "E": {
+    "solids": 0,
+    "run": 7,
+    "mat": "polished_granite"
+   },
+   "S": {
+    "solids": 21,
+    "run": 0,
+    "mat": "polished_granite"
+   },
+   "W": {
+    "solids": 21,
+    "run": 0,
+    "mat": "polished_granite"
+   }
+  }
+ },
+ {
+  "y": 62,
+  "walk": 63,
+  "i": -13,
+  "j": 7,
+  "k": 41,
+  "x": -104,
+  "z": 328,
+  "fmat": "stone_bricks",
+  "cmat": "stone_bricks",
+  "key": "stone_bricks|stone_bricks|polished_granite",
+  "sides": {
+   "N": {
+    "solids": 0,
+    "run": 7,
+    "mat": "polished_granite"
+   },
+   "E": {
+    "solids": 21,
+    "run": 0,
+    "mat": "polished_granite"
+   },
+   "S": {
+    "solids": 21,
+    "run": 0,
+    "mat": "polished_granite"
+   },
+   "W": {
+    "solids": 0,
+    "run": 7,
+    "mat": "polished_granite"
+   }
+  }
+ },
+ {
+  "y": 62,
+  "walk": 63,
+  "i": -23,
+  "j": 7,
+  "k": 43,
+  "x": -184,
+  "z": 344,
+  "fmat": "deepslate_bricks",
+  "cmat": "deepslate_bricks",
+  "key": "deepslate_bricks|deepslate_bricks|deepslate_bricks",
+  "sides": {
+   "N": {
+    "solids": 21,
+    "run": 0,
+    "mat": "deepslate_bricks"
+   },
+   "E": {
+    "solids": 21,
+    "run": 0,
+    "mat": "deepslate_bricks"
+   },
+   "S": {
+    "solids": 0,
+    "run": 7,
+    "mat": "deepslate_bricks"
+   },
+   "W": {
+    "solids": 0,
+    "run": 7,
+    "mat": "deepslate_bricks"
+   }
+  }
+ },
+ {
+  "y": 62,
+  "walk": 63,
+  "i": -23,
+  "j": 7,
+  "k": 44,
+  "x": -184,
+  "z": 352,
+  "fmat": "deepslate_bricks",
+  "cmat": "deepslate_bricks",
+  "key": "deepslate_bricks|deepslate_bricks|deepslate_bricks",
+  "sides": {
+   "N": {
+    "solids": 0,
+    "run": 7,
+    "mat": "deepslate_bricks"
+   },
+   "E": {
+    "solids": 21,
+    "run": 0,
+    "mat": "deepslate_bricks"
+   },
+   "S": {
+    "solids": 0,
+    "run": 7,
+    "mat": "deepslate_bricks"
+   },
+   "W": {
+    "solids": 0,
+    "run": 7,
+    "mat": "deepslate_bricks"
+   }
+  }
+ },
+ {
+  "y": 70,
+  "walk": 71,
+  "i": -15,
+  "j": 8,
+  "k": 33,
+  "x": -120,
+  "z": 264,
+  "fmat": "white_concrete",
+  "cmat": "white_concrete",
+  "key": "white_concrete|white_concrete|white_concrete",
+  "sides": {
+   "N": {
+    "solids": 0,
+    "run": 7,
+    "mat": null
+   },
+   "E": {
+    "solids": 0,
+    "run": 7,
+    "mat": null
+   },
+   "S": {
+    "solids": 21,
+    "run": 0,
+    "mat": "white_concrete"
+   },
+   "W": {
+    "solids": 0,
+    "run": 7,
+    "mat": null
+   }
+  }
+ },
+ {
+  "y": 70,
+  "walk": 71,
+  "i": -14,
+  "j": 8,
+  "k": 33,
+  "x": -112,
+  "z": 264,
+  "fmat": "white_concrete",
+  "cmat": "white_concrete",
+  "key": "white_concrete|white_concrete|white_concrete",
+  "sides": {
+   "N": {
+    "solids": 0,
+    "run": 7,
+    "mat": null
+   },
+   "E": {
+    "solids": 0,
+    "run": 7,
+    "mat": "createdeco:andesite_catwalk_stairs"
+   },
+   "S": {
+    "solids": 21,
+    "run": 0,
+    "mat": "white_concrete"
+   },
+   "W": {
+    "solids": 0,
+    "run": 7,
+    "mat": null
+   }
+  }
+ },
+ {
+  "y": 70,
+  "walk": 71,
+  "i": -24,
+  "j": 8,
+  "k": 36,
+  "x": -192,
+  "z": 288,
+  "fmat": "spruce_planks",
+  "cmat": "spruce_planks",
+  "key": "spruce_planks|spruce_planks|deepslate_bricks",
+  "sides": {
+   "N": {
+    "solids": 12,
+    "run": 3,
+    "mat": "deepslate_bricks"
+   },
+   "E": {
+    "solids": 12,
+    "run": 3,
+    "mat": "deepslate_bricks"
+   },
+   "S": {
+    "solids": 12,
+    "run": 3,
+    "mat": "deepslate_bricks"
+   },
+   "W": {
+    "solids": 12,
+    "run": 3,
+    "mat": "deepslate_bricks"
+   }
+  }
+ },
+ {
+  "y": 70,
+  "walk": 71,
+  "i": -22,
+  "j": 8,
+  "k": 36,
+  "x": -176,
+  "z": 288,
+  "fmat": "spruce_planks",
+  "cmat": "spruce_planks",
+  "key": "spruce_planks|spruce_planks|deepslate_bricks",
+  "sides": {
+   "N": {
+    "solids": 12,
+    "run": 3,
+    "mat": "deepslate_bricks"
+   },
+   "E": {
+    "solids": 12,
+    "run": 3,
+    "mat": "deepslate_bricks"
+   },
+   "S": {
+    "solids": 12,
+    "run": 3,
+    "mat": "deepslate_bricks"
+   },
+   "W": {
+    "solids": 12,
+    "run": 3,
+    "mat": "deepslate_bricks"
+   }
+  }
+ },
+ {
+  "y": 70,
+  "walk": 71,
+  "i": -22,
+  "j": 8,
+  "k": 38,
+  "x": -176,
+  "z": 304,
+  "fmat": "spruce_planks",
+  "cmat": "spruce_planks",
+  "key": "spruce_planks|spruce_planks|deepslate_bricks",
+  "sides": {
+   "N": {
+    "solids": 12,
+    "run": 3,
+    "mat": "deepslate_bricks"
+   },
+   "E": {
+    "solids": 12,
+    "run": 3,
+    "mat": "deepslate_bricks"
+   },
+   "S": {
+    "solids": 12,
+    "run": 3,
+    "mat": "deepslate_bricks"
+   },
+   "W": {
+    "solids": 12,
+    "run": 3,
+    "mat": "deepslate_bricks"
+   }
+  }
+ },
+ {
+  "y": 70,
+  "walk": 71,
+  "i": -13,
+  "j": 8,
+  "k": 39,
+  "x": -104,
+  "z": 312,
+  "fmat": "stone_bricks",
+  "cmat": "stone_bricks",
+  "key": "stone_bricks|stone_bricks|polished_granite",
+  "sides": {
+   "N": {
+    "solids": 21,
+    "run": 0,
+    "mat": "polished_granite"
+   },
+   "E": {
+    "solids": 21,
+    "run": 0,
+    "mat": "polished_granite"
+   },
+   "S": {
+    "solids": 0,
+    "run": 7,
+    "mat": "polished_granite"
+   },
+   "W": {
+    "solids": 0,
+    "run": 7,
+    "mat": "polished_granite"
+   }
+  }
+ },
+ {
+  "y": 70,
+  "walk": 71,
+  "i": -13,
+  "j": 8,
+  "k": 40,
+  "x": -104,
+  "z": 320,
+  "fmat": "stone_bricks",
+  "cmat": "stone_bricks",
+  "key": "stone_bricks|stone_bricks|polished_granite",
+  "sides": {
+   "N": {
+    "solids": 0,
+    "run": 7,
+    "mat": "polished_granite"
+   },
+   "E": {
+    "solids": 21,
+    "run": 0,
+    "mat": "polished_granite"
+   },
+   "S": {
+    "solids": 0,
+    "run": 7,
+    "mat": "polished_granite"
+   },
+   "W": {
+    "solids": 0,
+    "run": 7,
+    "mat": "polished_granite"
+   }
+  }
+ },
+ {
+  "y": 70,
+  "walk": 71,
+  "i": -14,
+  "j": 8,
+  "k": 41,
+  "x": -112,
+  "z": 328,
+  "fmat": "stone_bricks",
+  "cmat": "stone_bricks",
+  "key": "stone_bricks|stone_bricks|polished_granite",
+  "sides": {
+   "N": {
+    "solids": 0,
+    "run": 7,
+    "mat": "polished_granite"
+   },
+   "E": {
+    "solids": 0,
+    "run": 7,
+    "mat": "polished_granite"
+   },
+   "S": {
+    "solids": 21,
+    "run": 0,
+    "mat": "polished_granite"
+   },
+   "W": {
+    "solids": 21,
+    "run": 0,
+    "mat": "polished_granite"
+   }
+  }
+ },
+ {
+  "y": 70,
+  "walk": 71,
+  "i": -13,
+  "j": 8,
+  "k": 41,
+  "x": -104,
+  "z": 328,
+  "fmat": "stone_bricks",
+  "cmat": "stone_bricks",
+  "key": "stone_bricks|stone_bricks|polished_granite",
+  "sides": {
+   "N": {
+    "solids": 0,
+    "run": 7,
+    "mat": "polished_granite"
+   },
+   "E": {
+    "solids": 12,
+    "run": 3,
+    "mat": "polished_granite"
+   },
+   "S": {
+    "solids": 12,
+    "run": 3,
+    "mat": "polished_granite"
+   },
+   "W": {
+    "solids": 0,
+    "run": 7,
+    "mat": "polished_granite"
+   }
+  }
+ },
+ {
+  "y": 70,
+  "walk": 71,
+  "i": -23,
+  "j": 8,
+  "k": 43,
+  "x": -184,
+  "z": 344,
+  "fmat": "deepslate_bricks",
+  "cmat": "deepslate_bricks",
+  "key": "deepslate_bricks|deepslate_bricks|deepslate_bricks",
+  "sides": {
+   "N": {
+    "solids": 21,
+    "run": 0,
+    "mat": "deepslate_bricks"
+   },
+   "E": {
+    "solids": 21,
+    "run": 0,
+    "mat": "deepslate_bricks"
+   },
+   "S": {
+    "solids": 0,
+    "run": 7,
+    "mat": "deepslate_bricks"
+   },
+   "W": {
+    "solids": 0,
+    "run": 7,
+    "mat": "deepslate_bricks"
+   }
+  }
+ },
+ {
+  "y": 70,
+  "walk": 71,
+  "i": -23,
+  "j": 8,
+  "k": 44,
+  "x": -184,
+  "z": 352,
+  "fmat": "deepslate_bricks",
+  "cmat": "deepslate_bricks",
+  "key": "deepslate_bricks|deepslate_bricks|deepslate_bricks",
+  "sides": {
+   "N": {
+    "solids": 0,
+    "run": 7,
+    "mat": "deepslate_bricks"
+   },
+   "E": {
+    "solids": 21,
+    "run": 0,
+    "mat": "deepslate_bricks"
+   },
+   "S": {
+    "solids": 0,
+    "run": 7,
+    "mat": "deepslate_bricks"
+   },
+   "W": {
+    "solids": 0,
+    "run": 7,
+    "mat": "deepslate_bricks"
+   }
+  }
+ },
+ {
+  "y": 78,
+  "walk": 79,
+  "i": -15,
+  "j": 9,
+  "k": 33,
+  "x": -120,
+  "z": 264,
+  "fmat": "white_concrete",
+  "cmat": "white_concrete",
+  "key": "white_concrete|white_concrete|white_concrete",
+  "sides": {
+   "N": {
+    "solids": 0,
+    "run": 7,
+    "mat": null
+   },
+   "E": {
+    "solids": 0,
+    "run": 7,
+    "mat": null
+   },
+   "S": {
+    "solids": 21,
+    "run": 0,
+    "mat": "white_concrete"
+   },
+   "W": {
+    "solids": 0,
+    "run": 7,
+    "mat": null
+   }
+  }
+ },
+ {
+  "y": 78,
+  "walk": 79,
+  "i": -14,
+  "j": 9,
+  "k": 33,
+  "x": -112,
+  "z": 264,
+  "fmat": "white_concrete",
+  "cmat": "white_concrete",
+  "key": "white_concrete|white_concrete|white_concrete",
+  "sides": {
+   "N": {
+    "solids": 0,
+    "run": 7,
+    "mat": null
+   },
+   "E": {
+    "solids": 0,
+    "run": 7,
+    "mat": "createdeco:andesite_catwalk_stairs"
+   },
+   "S": {
+    "solids": 21,
+    "run": 0,
+    "mat": "white_concrete"
+   },
+   "W": {
+    "solids": 0,
+    "run": 7,
+    "mat": null
+   }
+  }
+ },
+ {
+  "y": 78,
+  "walk": 79,
+  "i": -24,
+  "j": 9,
+  "k": 36,
+  "x": -192,
+  "z": 288,
+  "fmat": "spruce_planks",
+  "cmat": "spruce_planks",
+  "key": "spruce_planks|spruce_planks|deepslate_bricks",
+  "sides": {
+   "N": {
+    "solids": 12,
+    "run": 3,
+    "mat": "deepslate_bricks"
+   },
+   "E": {
+    "solids": 0,
+    "run": 7,
+    "mat": null
+   },
+   "S": {
+    "solids": 0,
+    "run": 7,
+    "mat": null
+   },
+   "W": {
+    "solids": 12,
+    "run": 3,
+    "mat": "deepslate_bricks"
+   }
+  }
+ },
+ {
+  "y": 78,
+  "walk": 79,
+  "i": -23,
+  "j": 9,
+  "k": 36,
+  "x": -184,
+  "z": 288,
+  "fmat": "spruce_planks",
+  "cmat": "spruce_planks",
+  "key": "spruce_planks|spruce_planks|deepslate_bricks",
+  "sides": {
+   "N": {
+    "solids": 12,
+    "run": 3,
+    "mat": "deepslate_bricks"
+   },
+   "E": {
+    "solids": 0,
+    "run": 7,
+    "mat": null
+   },
+   "S": {
+    "solids": 12,
+    "run": 3,
+    "mat": "deepslate_bricks"
+   },
+   "W": {
+    "solids": 0,
+    "run": 7,
+    "mat": null
+   }
+  }
+ },
+ {
+  "y": 78,
+  "walk": 79,
+  "i": -22,
+  "j": 9,
+  "k": 36,
+  "x": -176,
+  "z": 288,
+  "fmat": "spruce_planks",
+  "cmat": "spruce_planks",
+  "key": "spruce_planks|spruce_planks|deepslate_bricks",
+  "sides": {
+   "N": {
+    "solids": 12,
+    "run": 3,
+    "mat": "deepslate_bricks"
+   },
+   "E": {
+    "solids": 12,
+    "run": 3,
+    "mat": "deepslate_bricks"
+   },
+   "S": {
+    "solids": 0,
+    "run": 7,
+    "mat": null
+   },
+   "W": {
+    "solids": 0,
+    "run": 7,
+    "mat": null
+   }
+  }
+ },
+ {
+  "y": 78,
+  "walk": 79,
+  "i": -15,
+  "j": 9,
+  "k": 36,
+  "x": -120,
+  "z": 288,
+  "fmat": "rechiseled:stone_crushed_connecting",
+  "cmat": "rechiseled:stone_crushed_connecting",
+  "key": "rechiseled:stone_crushed_connecting|rechiseled:stone_crushed_connecting|rechiseled:stone_small_bricks",
+  "sides": {
+   "N": {
+    "solids": 21,
+    "run": 0,
+    "mat": "rechiseled:stone_small_bricks"
+   },
+   "E": {
+    "solids": 0,
+    "run": 7,
+    "mat": "smooth_stone"
+   },
+   "S": {
+    "solids": 0,
+    "run": 7,
+    "mat": "smooth_stone"
+   },
+   "W": {
+    "solids": 21,
+    "run": 0,
+    "mat": "rechiseled:stone_small_bricks"
+   }
+  }
+ },
+ {
+  "y": 78,
+  "walk": 79,
+  "i": -14,
+  "j": 9,
+  "k": 36,
+  "x": -112,
+  "z": 288,
+  "fmat": "rechiseled:stone_crushed_connecting",
+  "cmat": "rechiseled:stone_crushed_connecting",
+  "key": "rechiseled:stone_crushed_connecting|rechiseled:stone_crushed_connecting|rechiseled:stone_small_bricks",
+  "sides": {
+   "N": {
+    "solids": 12,
+    "run": 3,
+    "mat": "rechiseled:stone_small_bricks"
+   },
+   "E": {
+    "solids": 0,
+    "run": 7,
+    "mat": "smooth_stone"
+   },
+   "S": {
+    "solids": 0,
+    "run": 7,
+    "mat": "smooth_stone"
+   },
+   "W": {
+    "solids": 0,
+    "run": 7,
+    "mat": "smooth_stone"
+   }
+  }
+ },
+ {
+  "y": 78,
+  "walk": 79,
+  "i": -13,
+  "j": 9,
+  "k": 36,
+  "x": -104,
+  "z": 288,
+  "fmat": "rechiseled:stone_crushed_connecting",
+  "cmat": "rechiseled:stone_crushed_connecting",
+  "key": "rechiseled:stone_crushed_connecting|rechiseled:stone_crushed_connecting|rechiseled:stone_small_bricks",
+  "sides": {
+   "N": {
+    "solids": 21,
+    "run": 0,
+    "mat": "rechiseled:stone_small_bricks"
+   },
+   "E": {
+    "solids": 21,
+    "run": 0,
+    "mat": "rechiseled:stone_small_bricks"
+   },
+   "S": {
+    "solids": 0,
+    "run": 7,
+    "mat": "smooth_stone"
+   },
+   "W": {
+    "solids": 0,
+    "run": 7,
+    "mat": "smooth_stone"
+   }
+  }
+ },
+ {
+  "y": 78,
+  "walk": 79,
+  "i": -24,
+  "j": 9,
+  "k": 37,
+  "x": -192,
+  "z": 296,
+  "fmat": "spruce_planks",
+  "cmat": "spruce_planks",
+  "key": "spruce_planks|spruce_planks|deepslate_bricks",
+  "sides": {
+   "N": {
+    "solids": 0,
+    "run": 7,
+    "mat": null
+   },
+   "E": {
+    "solids": 12,
+    "run": 3,
+    "mat": "deepslate_bricks"
+   },
+   "S": {
+    "solids": 0,
+    "run": 7,
+    "mat": null
+   },
+   "W": {
+    "solids": 12,
+    "run": 3,
+    "mat": "deepslate_bricks"
+   }
+  }
+ },
+ {
+  "y": 78,
+  "walk": 79,
+  "i": -22,
+  "j": 9,
+  "k": 37,
+  "x": -176,
+  "z": 296,
+  "fmat": "spruce_planks",
+  "cmat": "spruce_planks",
+  "key": "spruce_planks|spruce_planks|deepslate_bricks",
+  "sides": {
+   "N": {
+    "solids": 0,
+    "run": 7,
+    "mat": null
+   },
+   "E": {
+    "solids": 12,
+    "run": 3,
+    "mat": "deepslate_bricks"
+   },
+   "S": {
+    "solids": 0,
+    "run": 7,
+    "mat": null
+   },
+   "W": {
+    "solids": 12,
+    "run": 3,
+    "mat": "deepslate_bricks"
+   }
+  }
+ },
+ {
+  "y": 78,
+  "walk": 79,
+  "i": -15,
+  "j": 9,
+  "k": 37,
+  "x": -120,
+  "z": 296,
+  "fmat": "rechiseled:stone_crushed_connecting",
+  "cmat": "rechiseled:stone_crushed_connecting",
+  "key": "rechiseled:stone_crushed_connecting|rechiseled:stone_crushed_connecting|rechiseled:stone_small_bricks",
+  "sides": {
+   "N": {
+    "solids": 0,
+    "run": 7,
+    "mat": "smooth_stone"
+   },
+   "E": {
+    "solids": 0,
+    "run": 7,
+    "mat": "smooth_stone"
+   },
+   "S": {
+    "solids": 21,
+    "run": 0,
+    "mat": "rechiseled:stone_small_bricks"
+   },
+   "W": {
+    "solids": 21,
+    "run": 0,
+    "mat": "rechiseled:stone_small_bricks"
+   }
+  }
+ },
+ {
+  "y": 78,
+  "walk": 79,
+  "i": -14,
+  "j": 9,
+  "k": 37,
+  "x": -112,
+  "z": 296,
+  "fmat": "rechiseled:stone_crushed_connecting",
+  "cmat": "rechiseled:stone_crushed_connecting",
+  "key": "rechiseled:stone_crushed_connecting|rechiseled:stone_crushed_connecting|rechiseled:stone_small_bricks",
+  "sides": {
+   "N": {
+    "solids": 0,
+    "run": 7,
+    "mat": "smooth_stone"
+   },
+   "E": {
+    "solids": 0,
+    "run": 7,
+    "mat": "smooth_stone"
+   },
+   "S": {
+    "solids": 12,
+    "run": 3,
+    "mat": "rechiseled:stone_small_bricks"
+   },
+   "W": {
+    "solids": 0,
+    "run": 7,
+    "mat": "smooth_stone"
+   }
+  }
+ },
+ {
+  "y": 78,
+  "walk": 79,
+  "i": -23,
+  "j": 9,
+  "k": 38,
+  "x": -184,
+  "z": 304,
+  "fmat": "spruce_planks",
+  "cmat": "spruce_planks",
+  "key": "spruce_planks|spruce_planks|deepslate_bricks",
+  "sides": {
+   "N": {
+    "solids": 12,
+    "run": 3,
+    "mat": "deepslate_bricks"
+   },
+   "E": {
+    "solids": 0,
+    "run": 7,
+    "mat": null
+   },
+   "S": {
+    "solids": 12,
+    "run": 3,
+    "mat": "deepslate_bricks"
+   },
+   "W": {
+    "solids": 0,
+    "run": 7,
+    "mat": null
+   }
+  }
+ },
+ {
+  "y": 78,
+  "walk": 79,
+  "i": -22,
+  "j": 9,
+  "k": 38,
+  "x": -176,
+  "z": 304,
+  "fmat": "spruce_planks",
+  "cmat": "spruce_planks",
+  "key": "spruce_planks|spruce_planks|deepslate_bricks",
+  "sides": {
+   "N": {
+    "solids": 0,
+    "run": 7,
+    "mat": null
+   },
+   "E": {
+    "solids": 12,
+    "run": 3,
+    "mat": "deepslate_bricks"
+   },
+   "S": {
+    "solids": 12,
+    "run": 3,
+    "mat": "deepslate_bricks"
+   },
+   "W": {
+    "solids": 0,
+    "run": 7,
+    "mat": null
+   }
+  }
+ },
+ {
+  "y": 78,
+  "walk": 79,
+  "i": -18,
+  "j": 9,
+  "k": 39,
+  "x": -144,
+  "z": 312,
+  "fmat": "prismarine",
+  "cmat": "prismarine",
+  "key": "prismarine|prismarine|prismarine_bricks",
+  "sides": {
+   "N": {
+    "solids": 21,
+    "run": 0,
+    "mat": "prismarine_bricks"
+   },
+   "E": {
+    "solids": 18,
+    "run": 1,
+    "mat": "prismarine_bricks"
+   },
+   "S": {
+    "solids": 18,
+    "run": 1,
+    "mat": "prismarine_bricks"
+   },
+   "W": {
+    "solids": 21,
+    "run": 0,
+    "mat": "prismarine_bricks"
+   }
+  }
+ },
+ {
+  "y": 78,
+  "walk": 79,
+  "i": -16,
+  "j": 9,
+  "k": 39,
+  "x": -128,
+  "z": 312,
+  "fmat": "stone_bricks",
+  "cmat": "stone_bricks",
+  "key": "stone_bricks|stone_bricks|polished_granite|prismarine_bricks",
+  "sides": {
+   "N": {
+    "solids": 21,
+    "run": 0,
+    "mat": "polished_granite"
+   },
+   "E": {
+    "solids": 0,
+    "run": 7,
+    "mat": "polished_granite"
+   },
+   "S": {
+    "solids": 21,
+    "run": 0,
+    "mat": "polished_granite"
+   },
+   "W": {
+    "solids": 21,
+    "run": 0,
+    "mat": "prismarine_bricks"
+   }
+  }
+ },
+ {
+  "y": 78,
+  "walk": 79,
+  "i": -15,
+  "j": 9,
+  "k": 39,
+  "x": -120,
+  "z": 312,
+  "fmat": "stone_bricks",
+  "cmat": "stone_bricks",
+  "key": "stone_bricks|stone_bricks|polished_granite",
+  "sides": {
+   "N": {
+    "solids": 21,
+    "run": 0,
+    "mat": "polished_granite"
+   },
+   "E": {
+    "solids": 12,
+    "run": 3,
+    "mat": "polished_granite"
+   },
+   "S": {
+    "solids": 21,
+    "run": 0,
+    "mat": "polished_granite"
+   },
+   "W": {
+    "solids": 0,
+    "run": 7,
+    "mat": "polished_granite"
+   }
+  }
+ },
+ {
+  "y": 78,
+  "walk": 79,
+  "i": -14,
+  "j": 9,
+  "k": 39,
+  "x": -112,
+  "z": 312,
+  "fmat": "stone_bricks",
+  "cmat": "smooth_stone",
+  "key": "stone_bricks|smooth_stone|polished_granite|smooth_stone",
+  "sides": {
+   "N": {
+    "solids": 8,
+    "run": 3,
+    "mat": "smooth_stone"
+   },
+   "E": {
+    "solids": 12,
+    "run": 3,
+    "mat": "polished_granite"
+   },
+   "S": {
+    "solids": 6,
+    "run": 5,
+    "mat": "smooth_stone"
+   },
+   "W": {
+    "solids": 12,
+    "run": 3,
+    "mat": "polished_granite"
+   }
+  }
+ },
+ {
+  "y": 78,
+  "walk": 79,
+  "i": -13,
+  "j": 9,
+  "k": 39,
+  "x": -104,
+  "z": 312,
+  "fmat": "stone_bricks",
+  "cmat": "stone_bricks",
+  "key": "stone_bricks|stone_bricks|polished_granite",
+  "sides": {
+   "N": {
+    "solids": 21,
+    "run": 0,
+    "mat": "polished_granite"
+   },
+   "E": {
+    "solids": 21,
+    "run": 0,
+    "mat": "polished_granite"
+   },
+   "S": {
+    "solids": 21,
+    "run": 0,
+    "mat": "polished_granite"
+   },
+   "W": {
+    "solids": 12,
+    "run": 3,
+    "mat": "polished_granite"
+   }
+  }
+ },
+ {
+  "y": 78,
+  "walk": 79,
+  "i": -18,
+  "j": 9,
+  "k": 41,
+  "x": -144,
+  "z": 328,
+  "fmat": "prismarine",
+  "cmat": "stone_bricks",
+  "key": "prismarine|stone_bricks|prismarine_bricks",
+  "sides": {
+   "N": {
+    "solids": 18,
+    "run": 1,
+    "mat": "prismarine_bricks"
+   },
+   "E": {
+    "solids": 18,
+    "run": 1,
+    "mat": "prismarine_bricks"
+   },
+   "S": {
+    "solids": 21,
+    "run": 0,
+    "mat": "prismarine_bricks"
+   },
+   "W": {
+    "solids": 21,
+    "run": 0,
+    "mat": "prismarine_bricks"
+   }
+  }
+ },
+ {
+  "y": 78,
+  "walk": 79,
+  "i": -14,
+  "j": 9,
+  "k": 41,
+  "x": -112,
+  "z": 328,
+  "fmat": "stone_bricks",
+  "cmat": "stone_bricks",
+  "key": "stone_bricks|stone_bricks|polished_granite",
+  "sides": {
+   "N": {
+    "solids": 12,
+    "run": 3,
+    "mat": "polished_granite"
+   },
+   "E": {
+    "solids": 12,
+    "run": 3,
+    "mat": "polished_granite"
+   },
+   "S": {
+    "solids": 12,
+    "run": 3,
+    "mat": "polished_granite"
+   },
+   "W": {
+    "solids": 12,
+    "run": 3,
+    "mat": "polished_granite"
+   }
+  }
+ },
+ {
+  "y": 78,
+  "walk": 79,
+  "i": -14,
+  "j": 9,
+  "k": 42,
+  "x": -112,
+  "z": 336,
+  "fmat": "stone_bricks",
+  "cmat": "stone_bricks",
+  "key": "stone_bricks|stone_bricks|polished_granite",
+  "sides": {
+   "N": {
+    "solids": 12,
+    "run": 3,
+    "mat": "polished_granite"
+   },
+   "E": {
+    "solids": 0,
+    "run": 7,
+    "mat": "polished_diorite"
+   },
+   "S": {
+    "solids": 0,
+    "run": 7,
+    "mat": "polished_diorite"
+   },
+   "W": {
+    "solids": 0,
+    "run": 7,
+    "mat": "polished_diorite"
+   }
+  }
+ },
+ {
+  "y": 78,
+  "walk": 79,
+  "i": -13,
+  "j": 9,
+  "k": 42,
+  "x": -104,
+  "z": 336,
+  "fmat": "stone_bricks",
+  "cmat": "stone_bricks",
+  "key": "stone_bricks|stone_bricks|polished_diorite",
+  "sides": {
+   "N": {
+    "solids": 21,
+    "run": 0,
+    "mat": "polished_diorite"
+   },
+   "E": {
+    "solids": 21,
+    "run": 0,
+    "mat": "polished_diorite"
+   },
+   "S": {
+    "solids": 0,
+    "run": 7,
+    "mat": "polished_diorite"
+   },
+   "W": {
+    "solids": 0,
+    "run": 7,
+    "mat": "polished_diorite"
+   }
+  }
+ },
+ {
+  "y": 78,
+  "walk": 79,
+  "i": -24,
+  "j": 9,
+  "k": 43,
+  "x": -192,
+  "z": 344,
+  "fmat": "deepslate_bricks",
+  "cmat": "deepslate_bricks",
+  "key": "deepslate_bricks|deepslate_bricks|deepslate_bricks",
+  "sides": {
+   "N": {
+    "solids": 18,
+    "run": 1,
+    "mat": "deepslate_bricks"
+   },
+   "E": {
+    "solids": 21,
+    "run": 0,
+    "mat": "deepslate_bricks"
+   },
+   "S": {
+    "solids": 0,
+    "run": 7,
+    "mat": "deepslate_bricks"
+   },
+   "W": {
+    "solids": 0,
+    "run": 7,
+    "mat": "lantern"
+   }
+  }
+ },
+ {
+  "y": 78,
+  "walk": 79,
+  "i": -14,
+  "j": 9,
+  "k": 43,
+  "x": -112,
+  "z": 344,
+  "fmat": "stone_bricks",
+  "cmat": "stone_bricks",
+  "key": "stone_bricks|stone_bricks|polished_diorite",
+  "sides": {
+   "N": {
+    "solids": 0,
+    "run": 7,
+    "mat": "polished_diorite"
+   },
+   "E": {
+    "solids": 0,
+    "run": 7,
+    "mat": "polished_diorite"
+   },
+   "S": {
+    "solids": 0,
+    "run": 7,
+    "mat": "polished_diorite"
+   },
+   "W": {
+    "solids": 21,
+    "run": 0,
+    "mat": "polished_diorite"
+   }
+  }
+ },
+ {
+  "y": 78,
+  "walk": 79,
+  "i": -13,
+  "j": 9,
+  "k": 43,
+  "x": -104,
+  "z": 344,
+  "fmat": "stone_bricks",
+  "cmat": "stone_bricks",
+  "key": "stone_bricks|stone_bricks|polished_diorite",
+  "sides": {
+   "N": {
+    "solids": 0,
+    "run": 7,
+    "mat": "polished_diorite"
+   },
+   "E": {
+    "solids": 21,
+    "run": 0,
+    "mat": "polished_diorite"
+   },
+   "S": {
+    "solids": 21,
+    "run": 0,
+    "mat": "polished_diorite"
+   },
+   "W": {
+    "solids": 0,
+    "run": 7,
+    "mat": "polished_diorite"
+   }
+  }
+ },
+ {
+  "y": 78,
+  "walk": 79,
+  "i": -24,
+  "j": 9,
+  "k": 44,
+  "x": -192,
+  "z": 352,
+  "fmat": "deepslate_bricks",
+  "cmat": "deepslate_bricks",
+  "key": "deepslate_bricks|deepslate_bricks|deepslate_bricks",
+  "sides": {
+   "N": {
+    "solids": 0,
+    "run": 7,
+    "mat": "deepslate_bricks"
+   },
+   "E": {
+    "solids": 21,
+    "run": 0,
+    "mat": "deepslate_bricks"
+   },
+   "S": {
+    "solids": 0,
+    "run": 7,
+    "mat": "deepslate_bricks"
+   },
+   "W": {
+    "solids": 0,
+    "run": 7,
+    "mat": null
+   }
+  }
+ },
+ {
+  "y": 78,
+  "walk": 79,
+  "i": -14,
+  "j": 9,
+  "k": 44,
+  "x": -112,
+  "z": 352,
+  "fmat": "stone_bricks",
+  "cmat": "stone_bricks",
+  "key": "stone_bricks|stone_bricks|polished_diorite",
+  "sides": {
+   "N": {
+    "solids": 0,
+    "run": 7,
+    "mat": "polished_diorite"
+   },
+   "E": {
+    "solids": 21,
+    "run": 0,
+    "mat": "polished_diorite"
+   },
+   "S": {
+    "solids": 12,
+    "run": 3,
+    "mat": "polished_diorite"
+   },
+   "W": {
+    "solids": 21,
+    "run": 0,
+    "mat": "polished_diorite"
+   }
+  }
+ },
+ {
+  "y": 78,
+  "walk": 79,
+  "i": -13,
+  "j": 9,
+  "k": 44,
+  "x": -104,
+  "z": 352,
+  "fmat": "smooth_stone",
+  "cmat": "smooth_stone",
+  "key": "smooth_stone|smooth_stone|polished_diorite|stone_brick_wall",
+  "sides": {
+   "N": {
+    "solids": 21,
+    "run": 0,
+    "mat": "polished_diorite"
+   },
+   "E": {
+    "solids": 9,
+    "run": 3,
+    "mat": "stone_brick_wall"
+   },
+   "S": {
+    "solids": 6,
+    "run": 5,
+    "mat": "smooth_stone"
+   },
+   "W": {
+    "solids": 21,
+    "run": 0,
+    "mat": "polished_diorite"
+   }
+  }
+ },
+ {
+  "y": 78,
+  "walk": 79,
+  "i": -24,
+  "j": 9,
+  "k": 45,
+  "x": -192,
+  "z": 360,
+  "fmat": "rechiseled:stone_path_connecting",
+  "cmat": "rechiseled:stone_path_connecting",
+  "key": "rechiseled:stone_path_connecting|rechiseled:stone_path_connecting|deepslate_bricks|rechiseled:cobblestone_brick_paving",
+  "sides": {
+   "N": {
+    "solids": 0,
+    "run": 7,
+    "mat": "deepslate_bricks"
+   },
+   "E": {
+    "solids": 15,
+    "run": 2,
+    "mat": "deepslate_bricks"
+   },
+   "S": {
+    "solids": 18,
+    "run": 1,
+    "mat": "rechiseled:cobblestone_brick_paving"
+   },
+   "W": {
+    "solids": 0,
+    "run": 7,
+    "mat": "lantern"
+   }
+  }
+ },
+ {
+  "y": 86,
+  "walk": 87,
+  "i": -15,
+  "j": 10,
+  "k": 33,
+  "x": -120,
+  "z": 264,
+  "fmat": "white_concrete",
+  "cmat": "white_concrete",
+  "key": "white_concrete|white_concrete|white_concrete",
+  "sides": {
+   "N": {
+    "solids": 0,
+    "run": 7,
+    "mat": null
+   },
+   "E": {
+    "solids": 0,
+    "run": 7,
+    "mat": null
+   },
+   "S": {
+    "solids": 21,
+    "run": 0,
+    "mat": "white_concrete"
+   },
+   "W": {
+    "solids": 0,
+    "run": 7,
+    "mat": null
+   }
+  }
+ },
+ {
+  "y": 86,
+  "walk": 87,
+  "i": -14,
+  "j": 10,
+  "k": 33,
+  "x": -112,
+  "z": 264,
+  "fmat": "white_concrete",
+  "cmat": "white_concrete",
+  "key": "white_concrete|white_concrete|white_concrete",
+  "sides": {
+   "N": {
+    "solids": 0,
+    "run": 7,
+    "mat": null
+   },
+   "E": {
+    "solids": 0,
+    "run": 7,
+    "mat": "createdeco:andesite_catwalk_stairs"
+   },
+   "S": {
+    "solids": 12,
+    "run": 3,
+    "mat": "white_concrete"
+   },
+   "W": {
+    "solids": 0,
+    "run": 7,
+    "mat": null
+   }
+  }
+ },
+ {
+  "y": 86,
+  "walk": 87,
+  "i": -15,
+  "j": 10,
+  "k": 36,
+  "x": -120,
+  "z": 288,
+  "fmat": "rechiseled:stone_crushed_connecting",
+  "cmat": "rechiseled:stone_crushed_connecting",
+  "key": "rechiseled:stone_crushed_connecting|rechiseled:stone_crushed_connecting|rechiseled:stone_small_bricks",
+  "sides": {
+   "N": {
+    "solids": 21,
+    "run": 0,
+    "mat": "rechiseled:stone_small_bricks"
+   },
+   "E": {
+    "solids": 0,
+    "run": 7,
+    "mat": "smooth_stone"
+   },
+   "S": {
+    "solids": 0,
+    "run": 7,
+    "mat": "smooth_stone"
+   },
+   "W": {
+    "solids": 21,
+    "run": 0,
+    "mat": "rechiseled:stone_small_bricks"
+   }
+  }
+ },
+ {
+  "y": 86,
+  "walk": 87,
+  "i": -14,
+  "j": 10,
+  "k": 36,
+  "x": -112,
+  "z": 288,
+  "fmat": "rechiseled:stone_crushed_connecting",
+  "cmat": "rechiseled:stone_crushed_connecting",
+  "key": "rechiseled:stone_crushed_connecting|rechiseled:stone_crushed_connecting|rechiseled:stone_small_bricks",
+  "sides": {
+   "N": {
+    "solids": 12,
+    "run": 3,
+    "mat": "rechiseled:stone_small_bricks"
+   },
+   "E": {
+    "solids": 0,
+    "run": 7,
+    "mat": "smooth_stone"
+   },
+   "S": {
+    "solids": 0,
+    "run": 7,
+    "mat": "smooth_stone"
+   },
+   "W": {
+    "solids": 0,
+    "run": 7,
+    "mat": "smooth_stone"
+   }
+  }
+ },
+ {
+  "y": 86,
+  "walk": 87,
+  "i": -13,
+  "j": 10,
+  "k": 36,
+  "x": -104,
+  "z": 288,
+  "fmat": "rechiseled:stone_crushed_connecting",
+  "cmat": "rechiseled:stone_crushed_connecting",
+  "key": "rechiseled:stone_crushed_connecting|rechiseled:stone_crushed_connecting|rechiseled:stone_small_bricks",
+  "sides": {
+   "N": {
+    "solids": 21,
+    "run": 0,
+    "mat": "rechiseled:stone_small_bricks"
+   },
+   "E": {
+    "solids": 21,
+    "run": 0,
+    "mat": "rechiseled:stone_small_bricks"
+   },
+   "S": {
+    "solids": 0,
+    "run": 7,
+    "mat": "smooth_stone"
+   },
+   "W": {
+    "solids": 0,
+    "run": 7,
+    "mat": "smooth_stone"
+   }
+  }
+ },
+ {
+  "y": 86,
+  "walk": 87,
+  "i": -15,
+  "j": 10,
+  "k": 37,
+  "x": -120,
+  "z": 296,
+  "fmat": "rechiseled:stone_crushed_connecting",
+  "cmat": "rechiseled:stone_crushed_connecting",
+  "key": "rechiseled:stone_crushed_connecting|rechiseled:stone_crushed_connecting|rechiseled:stone_small_bricks",
+  "sides": {
+   "N": {
+    "solids": 0,
+    "run": 7,
+    "mat": "smooth_stone"
+   },
+   "E": {
+    "solids": 0,
+    "run": 7,
+    "mat": "smooth_stone"
+   },
+   "S": {
+    "solids": 21,
+    "run": 0,
+    "mat": "rechiseled:stone_small_bricks"
+   },
+   "W": {
+    "solids": 21,
+    "run": 0,
+    "mat": "rechiseled:stone_small_bricks"
+   }
+  }
+ },
+ {
+  "y": 86,
+  "walk": 87,
+  "i": -14,
+  "j": 10,
+  "k": 37,
+  "x": -112,
+  "z": 296,
+  "fmat": "rechiseled:stone_crushed_connecting",
+  "cmat": "rechiseled:stone_crushed_connecting",
+  "key": "rechiseled:stone_crushed_connecting|rechiseled:stone_crushed_connecting|rechiseled:stone_small_bricks",
+  "sides": {
+   "N": {
+    "solids": 0,
+    "run": 7,
+    "mat": "smooth_stone"
+   },
+   "E": {
+    "solids": 0,
+    "run": 7,
+    "mat": "smooth_stone"
+   },
+   "S": {
+    "solids": 21,
+    "run": 0,
+    "mat": "rechiseled:stone_small_bricks"
+   },
+   "W": {
+    "solids": 0,
+    "run": 7,
+    "mat": "smooth_stone"
+   }
+  }
+ },
+ {
+  "y": 86,
+  "walk": 87,
+  "i": -18,
+  "j": 10,
+  "k": 39,
+  "x": -144,
+  "z": 312,
+  "fmat": "prismarine",
+  "cmat": "prismarine",
+  "key": "prismarine|prismarine|prismarine_bricks",
+  "sides": {
+   "N": {
+    "solids": 21,
+    "run": 0,
+    "mat": "prismarine_bricks"
+   },
+   "E": {
+    "solids": 0,
+    "run": 7,
+    "mat": "prismarine_bricks"
+   },
+   "S": {
+    "solids": 0,
+    "run": 7,
+    "mat": "prismarine_bricks"
+   },
+   "W": {
+    "solids": 21,
+    "run": 0,
+    "mat": "prismarine_bricks"
+   }
+  }
+ },
+ {
+  "y": 86,
+  "walk": 87,
+  "i": -17,
+  "j": 10,
+  "k": 39,
+  "x": -136,
+  "z": 312,
+  "fmat": "prismarine",
+  "cmat": "prismarine",
+  "key": "prismarine|prismarine|prismarine_bricks|dark_prismarine",
+  "sides": {
+   "N": {
+    "solids": 21,
+    "run": 0,
+    "mat": "prismarine_bricks"
+   },
+   "E": {
+    "solids": 12,
+    "run": 3,
+    "mat": "dark_prismarine"
+   },
+   "S": {
+    "solids": 21,
+    "run": 0,
+    "mat": "prismarine_bricks"
+   },
+   "W": {
+    "solids": 0,
+    "run": 7,
+    "mat": "prismarine_bricks"
+   }
+  }
+ },
+ {
+  "y": 86,
+  "walk": 87,
+  "i": -15,
+  "j": 10,
+  "k": 39,
+  "x": -120,
+  "z": 312,
+  "fmat": "stone_bricks",
+  "cmat": "smooth_stone",
+  "key": "stone_bricks|smooth_stone",
+  "sides": {
+   "N": {
+    "solids": 7,
+    "run": 0,
+    "mat": "create:andesite_bars"
+   },
+   "E": {
+    "solids": 4,
+    "run": 3,
+    "mat": "create:andesite_bars"
+   },
+   "S": {
+    "solids": 7,
+    "run": 0,
+    "mat": "create:andesite_bars"
+   },
+   "W": {
+    "solids": 0,
+    "run": 7,
+    "mat": "stone_brick_stairs"
+   }
+  }
+ },
+ {
+  "y": 86,
+  "walk": 87,
+  "i": -13,
+  "j": 10,
+  "k": 39,
+  "x": -104,
+  "z": 312,
+  "fmat": "stone_bricks",
+  "cmat": "smooth_stone",
+  "key": "stone_bricks|smooth_stone",
+  "sides": {
+   "N": {
+    "solids": 7,
+    "run": 0,
+    "mat": "create:andesite_bars"
+   },
+   "E": {
+    "solids": 4,
+    "run": 3,
+    "mat": "create:andesite_bars"
+   },
+   "S": {
+    "solids": 4,
+    "run": 3,
+    "mat": "create:andesite_bars"
+   },
+   "W": {
+    "solids": 4,
+    "run": 3,
+    "mat": "create:andesite_bars"
+   }
+  }
+ },
+ {
+  "y": 86,
+  "walk": 87,
+  "i": -18,
+  "j": 10,
+  "k": 41,
+  "x": -144,
+  "z": 328,
+  "fmat": "stone_bricks",
+  "cmat": "prismarine",
+  "key": "stone_bricks|prismarine|prismarine_bricks|smooth_stone",
+  "sides": {
+   "N": {
+    "solids": 12,
+    "run": 3,
+    "mat": "prismarine_bricks"
+   },
+   "E": {
+    "solids": 3,
+    "run": 6,
+    "mat": "dark_prismarine"
+   },
+   "S": {
+    "solids": 12,
+    "run": 3,
+    "mat": "smooth_stone"
+   },
+   "W": {
+    "solids": 12,
+    "run": 3,
+    "mat": "stone_bricks"
+   }
+  }
+ },
+ {
+  "y": 86,
+  "walk": 87,
+  "i": -17,
+  "j": 10,
+  "k": 41,
+  "x": -136,
+  "z": 328,
+  "fmat": "stone_bricks",
+  "cmat": "prismarine",
+  "key": "stone_bricks|prismarine|dark_prismarine",
+  "sides": {
+   "N": {
+    "solids": 11,
+    "run": 0,
+    "mat": "dark_prismarine"
+   },
+   "E": {
+    "solids": 3,
+    "run": 6,
+    "mat": "dark_prismarine"
+   },
+   "S": {
+    "solids": 12,
+    "run": 3,
+    "mat": null
+   },
+   "W": {
+    "solids": 3,
+    "run": 6,
+    "mat": "dark_prismarine"
+   }
+  }
+ },
+ {
+  "y": 86,
+  "walk": 87,
+  "i": -16,
+  "j": 10,
+  "k": 41,
+  "x": -128,
+  "z": 328,
+  "fmat": "stone_bricks",
+  "cmat": "smooth_stone",
+  "key": "stone_bricks|smooth_stone|smooth_stone",
+  "sides": {
+   "N": {
+    "solids": 6,
+    "run": 3,
+    "mat": "dark_prismarine"
+   },
+   "E": {
+    "solids": 3,
+    "run": 6,
+    "mat": "smooth_stone"
+   },
+   "S": {
+    "solids": 21,
+    "run": 0,
+    "mat": "smooth_stone"
+   },
+   "W": {
+    "solids": 3,
+    "run": 6,
+    "mat": "dark_prismarine"
+   }
+  }
+ },
+ {
+  "y": 86,
+  "walk": 87,
+  "i": -14,
+  "j": 10,
+  "k": 41,
+  "x": -112,
+  "z": 328,
+  "fmat": "stone_bricks",
+  "cmat": "smooth_stone",
+  "key": "stone_bricks|smooth_stone|smooth_stone|polished_diorite",
+  "sides": {
+   "N": {
+    "solids": 4,
+    "run": 3,
+    "mat": "create:andesite_bars"
+   },
+   "E": {
+    "solids": 9,
+    "run": 0,
+    "mat": "smooth_stone"
+   },
+   "S": {
+    "solids": 12,
+    "run": 3,
+    "mat": "polished_diorite"
+   },
+   "W": {
+    "solids": 3,
+    "run": 6,
+    "mat": "smooth_stone"
+   }
+  }
+ },
+ {
+  "y": 86,
+  "walk": 87,
+  "i": -15,
+  "j": 10,
+  "k": 42,
+  "x": -120,
+  "z": 336,
+  "fmat": "stone_bricks",
+  "cmat": "smooth_stone",
+  "key": "stone_bricks|smooth_stone|polished_diorite",
+  "sides": {
+   "N": {
+    "solids": 21,
+    "run": 0,
+    "mat": "polished_diorite"
+   },
+   "E": {
+    "solids": 0,
+    "run": 7,
+    "mat": "polished_diorite"
+   },
+   "S": {
+    "solids": 21,
+    "run": 0,
+    "mat": "polished_diorite"
+   },
+   "W": {
+    "solids": 21,
+    "run": 0,
+    "mat": "polished_diorite"
+   }
+  }
+ },
+ {
+  "y": 86,
+  "walk": 87,
+  "i": -14,
+  "j": 10,
+  "k": 42,
+  "x": -112,
+  "z": 336,
+  "fmat": "stone_bricks",
+  "cmat": "smooth_stone",
+  "key": "stone_bricks|smooth_stone|polished_diorite",
+  "sides": {
+   "N": {
+    "solids": 12,
+    "run": 3,
+    "mat": "polished_diorite"
+   },
+   "E": {
+    "solids": 0,
+    "run": 7,
+    "mat": "polished_diorite"
+   },
+   "S": {
+    "solids": 0,
+    "run": 7,
+    "mat": "polished_diorite"
+   },
+   "W": {
+    "solids": 0,
+    "run": 7,
+    "mat": "polished_diorite"
+   }
+  }
+ },
+ {
+  "y": 86,
+  "walk": 87,
+  "i": -13,
+  "j": 10,
+  "k": 42,
+  "x": -104,
+  "z": 336,
+  "fmat": "stone_bricks",
+  "cmat": "smooth_stone",
+  "key": "stone_bricks|smooth_stone|polished_diorite",
+  "sides": {
+   "N": {
+    "solids": 21,
+    "run": 0,
+    "mat": "polished_diorite"
+   },
+   "E": {
+    "solids": 21,
+    "run": 0,
+    "mat": "polished_diorite"
+   },
+   "S": {
+    "solids": 0,
+    "run": 7,
+    "mat": "polished_diorite"
+   },
+   "W": {
+    "solids": 0,
+    "run": 7,
+    "mat": "polished_diorite"
+   }
+  }
+ },
+ {
+  "y": 86,
+  "walk": 87,
+  "i": -24,
+  "j": 10,
+  "k": 43,
+  "x": -192,
+  "z": 344,
+  "fmat": "deepslate_bricks",
+  "cmat": "deepslate_bricks",
+  "key": "deepslate_bricks|deepslate_bricks|deepslate_bricks",
+  "sides": {
+   "N": {
+    "solids": 18,
+    "run": 1,
+    "mat": "deepslate_bricks"
+   },
+   "E": {
+    "solids": 21,
+    "run": 0,
+    "mat": "deepslate_bricks"
+   },
+   "S": {
+    "solids": 0,
+    "run": 7,
+    "mat": "deepslate_bricks"
+   },
+   "W": {
+    "solids": 0,
+    "run": 7,
+    "mat": "lantern"
+   }
+  }
+ },
+ {
+  "y": 86,
+  "walk": 87,
+  "i": -14,
+  "j": 10,
+  "k": 43,
+  "x": -112,
+  "z": 344,
+  "fmat": "stone_bricks",
+  "cmat": "smooth_stone",
+  "key": "stone_bricks|smooth_stone|polished_diorite",
+  "sides": {
+   "N": {
+    "solids": 0,
+    "run": 7,
+    "mat": "polished_diorite"
+   },
+   "E": {
+    "solids": 0,
+    "run": 7,
+    "mat": "polished_diorite"
+   },
+   "S": {
+    "solids": 12,
+    "run": 3,
+    "mat": "polished_diorite"
+   },
+   "W": {
+    "solids": 21,
+    "run": 0,
+    "mat": "polished_diorite"
+   }
+  }
+ },
+ {
+  "y": 86,
+  "walk": 87,
+  "i": -13,
+  "j": 10,
+  "k": 43,
+  "x": -104,
+  "z": 344,
+  "fmat": "stone_bricks",
+  "cmat": "smooth_stone",
+  "key": "stone_bricks|smooth_stone|polished_diorite",
+  "sides": {
+   "N": {
+    "solids": 0,
+    "run": 7,
+    "mat": "polished_diorite"
+   },
+   "E": {
+    "solids": 21,
+    "run": 0,
+    "mat": "polished_diorite"
+   },
+   "S": {
+    "solids": 21,
+    "run": 0,
+    "mat": "polished_diorite"
+   },
+   "W": {
+    "solids": 0,
+    "run": 7,
+    "mat": "polished_diorite"
+   }
+  }
+ },
+ {
+  "y": 86,
+  "walk": 87,
+  "i": -24,
+  "j": 10,
+  "k": 44,
+  "x": -192,
+  "z": 352,
+  "fmat": "deepslate_bricks",
+  "cmat": "deepslate_bricks",
+  "key": "deepslate_bricks|deepslate_bricks|deepslate_bricks",
+  "sides": {
+   "N": {
+    "solids": 0,
+    "run": 7,
+    "mat": "deepslate_bricks"
+   },
+   "E": {
+    "solids": 21,
+    "run": 0,
+    "mat": "deepslate_bricks"
+   },
+   "S": {
+    "solids": 0,
+    "run": 7,
+    "mat": "deepslate_bricks"
+   },
+   "W": {
+    "solids": 0,
+    "run": 7,
+    "mat": null
+   }
+  }
+ },
+ {
+  "y": 86,
+  "walk": 87,
+  "i": -24,
+  "j": 10,
+  "k": 45,
+  "x": -192,
+  "z": 360,
+  "fmat": "rechiseled:stone_path_connecting",
+  "cmat": "rechiseled:stone_path_connecting",
+  "key": "rechiseled:stone_path_connecting|rechiseled:stone_path_connecting|deepslate_bricks|rechiseled:cobblestone_brick_paving",
+  "sides": {
+   "N": {
+    "solids": 0,
+    "run": 7,
+    "mat": "deepslate_bricks"
+   },
+   "E": {
+    "solids": 15,
+    "run": 2,
+    "mat": "deepslate_bricks"
+   },
+   "S": {
+    "solids": 18,
+    "run": 1,
+    "mat": "rechiseled:cobblestone_brick_paving"
+   },
+   "W": {
+    "solids": 0,
+    "run": 7,
+    "mat": "lantern"
+   }
+  }
+ },
+ {
+  "y": 94,
+  "walk": 95,
+  "i": -15,
+  "j": 11,
+  "k": 33,
+  "x": -120,
+  "z": 264,
+  "fmat": "white_concrete",
+  "cmat": "rechiseled:stone_path_connecting",
+  "key": "white_concrete|rechiseled:stone_path_connecting|white_concrete",
+  "sides": {
+   "N": {
+    "solids": 0,
+    "run": 7,
+    "mat": null
+   },
+   "E": {
+    "solids": 0,
+    "run": 7,
+    "mat": null
+   },
+   "S": {
+    "solids": 21,
+    "run": 0,
+    "mat": "white_concrete"
+   },
+   "W": {
+    "solids": 0,
+    "run": 7,
+    "mat": null
+   }
+  }
+ },
+ {
+  "y": 94,
+  "walk": 95,
+  "i": -14,
+  "j": 11,
+  "k": 33,
+  "x": -112,
+  "z": 264,
+  "fmat": "white_concrete",
+  "cmat": "rechiseled:stone_path_connecting",
+  "key": "white_concrete|rechiseled:stone_path_connecting|white_concrete",
+  "sides": {
+   "N": {
+    "solids": 0,
+    "run": 7,
+    "mat": null
+   },
+   "E": {
+    "solids": 0,
+    "run": 7,
+    "mat": "createdeco:andesite_catwalk_stairs"
+   },
+   "S": {
+    "solids": 21,
+    "run": 0,
+    "mat": "white_concrete"
+   },
+   "W": {
+    "solids": 0,
+    "run": 7,
+    "mat": null
+   }
+  }
+ },
+ {
+  "y": 94,
+  "walk": 95,
+  "i": -15,
+  "j": 11,
+  "k": 36,
+  "x": -120,
+  "z": 288,
+  "fmat": "rechiseled:stone_crushed_connecting",
+  "cmat": "rechiseled:stone_crushed_connecting",
+  "key": "rechiseled:stone_crushed_connecting|rechiseled:stone_crushed_connecting|rechiseled:stone_small_bricks",
+  "sides": {
+   "N": {
+    "solids": 21,
+    "run": 0,
+    "mat": "rechiseled:stone_small_bricks"
+   },
+   "E": {
+    "solids": 0,
+    "run": 7,
+    "mat": "smooth_stone"
+   },
+   "S": {
+    "solids": 0,
+    "run": 7,
+    "mat": "smooth_stone"
+   },
+   "W": {
+    "solids": 21,
+    "run": 0,
+    "mat": "rechiseled:stone_small_bricks"
+   }
+  }
+ },
+ {
+  "y": 94,
+  "walk": 95,
+  "i": -14,
+  "j": 11,
+  "k": 36,
+  "x": -112,
+  "z": 288,
+  "fmat": "rechiseled:stone_crushed_connecting",
+  "cmat": "rechiseled:stone_crushed_connecting",
+  "key": "rechiseled:stone_crushed_connecting|rechiseled:stone_crushed_connecting|rechiseled:stone_small_bricks",
+  "sides": {
+   "N": {
+    "solids": 21,
+    "run": 0,
+    "mat": "rechiseled:stone_small_bricks"
+   },
+   "E": {
+    "solids": 0,
+    "run": 7,
+    "mat": "smooth_stone"
+   },
+   "S": {
+    "solids": 0,
+    "run": 7,
+    "mat": "smooth_stone"
+   },
+   "W": {
+    "solids": 0,
+    "run": 7,
+    "mat": "smooth_stone"
+   }
+  }
+ },
+ {
+  "y": 94,
+  "walk": 95,
+  "i": -13,
+  "j": 11,
+  "k": 36,
+  "x": -104,
+  "z": 288,
+  "fmat": "rechiseled:stone_crushed_connecting",
+  "cmat": "rechiseled:stone_crushed_connecting",
+  "key": "rechiseled:stone_crushed_connecting|rechiseled:stone_crushed_connecting|rechiseled:stone_small_bricks",
+  "sides": {
+   "N": {
+    "solids": 21,
+    "run": 0,
+    "mat": "rechiseled:stone_small_bricks"
+   },
+   "E": {
+    "solids": 21,
+    "run": 0,
+    "mat": "rechiseled:stone_small_bricks"
+   },
+   "S": {
+    "solids": 0,
+    "run": 7,
+    "mat": "smooth_stone"
+   },
+   "W": {
+    "solids": 0,
+    "run": 7,
+    "mat": "smooth_stone"
+   }
+  }
+ },
+ {
+  "y": 94,
+  "walk": 95,
+  "i": -15,
+  "j": 11,
+  "k": 37,
+  "x": -120,
+  "z": 296,
+  "fmat": "rechiseled:stone_crushed_connecting",
+  "cmat": "rechiseled:stone_crushed_connecting",
+  "key": "rechiseled:stone_crushed_connecting|rechiseled:stone_crushed_connecting|rechiseled:stone_small_bricks",
+  "sides": {
+   "N": {
+    "solids": 0,
+    "run": 7,
+    "mat": "smooth_stone"
+   },
+   "E": {
+    "solids": 0,
+    "run": 7,
+    "mat": "smooth_stone"
+   },
+   "S": {
+    "solids": 21,
+    "run": 0,
+    "mat": "rechiseled:stone_small_bricks"
+   },
+   "W": {
+    "solids": 21,
+    "run": 0,
+    "mat": "rechiseled:stone_small_bricks"
+   }
+  }
+ },
+ {
+  "y": 94,
+  "walk": 95,
+  "i": -14,
+  "j": 11,
+  "k": 37,
+  "x": -112,
+  "z": 296,
+  "fmat": "rechiseled:stone_crushed_connecting",
+  "cmat": "rechiseled:stone_crushed_connecting",
+  "key": "rechiseled:stone_crushed_connecting|rechiseled:stone_crushed_connecting|rechiseled:stone_small_bricks",
+  "sides": {
+   "N": {
+    "solids": 0,
+    "run": 7,
+    "mat": "smooth_stone"
+   },
+   "E": {
+    "solids": 0,
+    "run": 7,
+    "mat": "smooth_stone"
+   },
+   "S": {
+    "solids": 21,
+    "run": 0,
+    "mat": "rechiseled:stone_small_bricks"
+   },
+   "W": {
+    "solids": 0,
+    "run": 7,
+    "mat": "smooth_stone"
+   }
+  }
+ },
+ {
+  "y": 94,
+  "walk": 95,
+  "i": -18,
+  "j": 11,
+  "k": 39,
+  "x": -144,
+  "z": 312,
+  "fmat": "prismarine",
+  "cmat": "prismarine",
+  "key": "prismarine|prismarine|prismarine_bricks",
+  "sides": {
+   "N": {
+    "solids": 11,
+    "run": 0,
+    "mat": "prismarine_bricks"
+   },
+   "E": {
+    "solids": 3,
+    "run": 4,
+    "mat": "dark_prismarine"
+   },
+   "S": {
+    "solids": 0,
+    "run": 7,
+    "mat": "dark_prismarine"
+   },
+   "W": {
+    "solids": 21,
+    "run": 0,
+    "mat": "prismarine_bricks"
+   }
+  }
+ },
+ {
+  "y": 94,
+  "walk": 95,
+  "i": -17,
+  "j": 11,
+  "k": 39,
+  "x": -136,
+  "z": 312,
+  "fmat": "prismarine",
+  "cmat": "prismarine",
+  "key": "prismarine|prismarine|prismarine_bricks",
+  "sides": {
+   "N": {
+    "solids": 11,
+    "run": 0,
+    "mat": "prismarine_bricks"
+   },
+   "E": {
+    "solids": 21,
+    "run": 0,
+    "mat": "prismarine_bricks"
+   },
+   "S": {
+    "solids": 0,
+    "run": 7,
+    "mat": "dark_prismarine"
+   },
+   "W": {
+    "solids": 3,
+    "run": 4,
+    "mat": "dark_prismarine"
+   }
+  }
+ },
+ {
+  "y": 94,
+  "walk": 95,
+  "i": -18,
+  "j": 11,
+  "k": 40,
+  "x": -144,
+  "z": 320,
+  "fmat": "prismarine",
+  "cmat": "prismarine",
+  "key": "prismarine|prismarine|prismarine_bricks",
+  "sides": {
+   "N": {
+    "solids": 0,
+    "run": 7,
+    "mat": "dark_prismarine"
+   },
+   "E": {
+    "solids": 0,
+    "run": 7,
+    "mat": "dark_prismarine"
+   },
+   "S": {
+    "solids": 0,
+    "run": 7,
+    "mat": "dark_prismarine"
+   },
+   "W": {
+    "solids": 21,
+    "run": 0,
+    "mat": "prismarine_bricks"
+   }
+  }
+ },
+ {
+  "y": 94,
+  "walk": 95,
+  "i": -17,
+  "j": 11,
+  "k": 40,
+  "x": -136,
+  "z": 320,
+  "fmat": "prismarine",
+  "cmat": "prismarine",
+  "key": "prismarine|prismarine|prismarine_bricks",
+  "sides": {
+   "N": {
+    "solids": 0,
+    "run": 7,
+    "mat": "dark_prismarine"
+   },
+   "E": {
+    "solids": 21,
+    "run": 0,
+    "mat": "prismarine_bricks"
+   },
+   "S": {
+    "solids": 0,
+    "run": 7,
+    "mat": "dark_prismarine"
+   },
+   "W": {
+    "solids": 0,
+    "run": 7,
+    "mat": "dark_prismarine"
+   }
+  }
+ },
+ {
+  "y": 94,
+  "walk": 95,
+  "i": -18,
+  "j": 11,
+  "k": 41,
+  "x": -144,
+  "z": 328,
+  "fmat": "prismarine",
+  "cmat": "prismarine",
+  "key": "prismarine|prismarine|prismarine_bricks",
+  "sides": {
+   "N": {
+    "solids": 0,
+    "run": 7,
+    "mat": "dark_prismarine"
+   },
+   "E": {
+    "solids": 0,
+    "run": 7,
+    "mat": "dark_prismarine"
+   },
+   "S": {
+    "solids": 0,
+    "run": 7,
+    "mat": "dark_prismarine"
+   },
+   "W": {
+    "solids": 21,
+    "run": 0,
+    "mat": "prismarine_bricks"
+   }
+  }
+ },
+ {
+  "y": 94,
+  "walk": 95,
+  "i": -17,
+  "j": 11,
+  "k": 41,
+  "x": -136,
+  "z": 328,
+  "fmat": "prismarine",
+  "cmat": "prismarine",
+  "key": "prismarine|prismarine|prismarine_bricks",
+  "sides": {
+   "N": {
+    "solids": 0,
+    "run": 7,
+    "mat": "dark_prismarine"
+   },
+   "E": {
+    "solids": 21,
+    "run": 0,
+    "mat": "prismarine_bricks"
+   },
+   "S": {
+    "solids": 12,
+    "run": 3,
+    "mat": "prismarine_bricks"
+   },
+   "W": {
+    "solids": 0,
+    "run": 7,
+    "mat": "dark_prismarine"
+   }
+  }
+ },
+ {
+  "y": 94,
+  "walk": 95,
+  "i": -24,
+  "j": 11,
+  "k": 43,
+  "x": -192,
+  "z": 344,
+  "fmat": "deepslate_bricks",
+  "cmat": "deepslate_bricks",
+  "key": "deepslate_bricks|deepslate_bricks|deepslate_bricks",
+  "sides": {
+   "N": {
+    "solids": 18,
+    "run": 1,
+    "mat": "deepslate_bricks"
+   },
+   "E": {
+    "solids": 21,
+    "run": 0,
+    "mat": "deepslate_bricks"
+   },
+   "S": {
+    "solids": 0,
+    "run": 7,
+    "mat": "deepslate_bricks"
+   },
+   "W": {
+    "solids": 0,
+    "run": 7,
+    "mat": "lantern"
+   }
+  }
+ },
+ {
+  "y": 94,
+  "walk": 95,
+  "i": -24,
+  "j": 11,
+  "k": 44,
+  "x": -192,
+  "z": 352,
+  "fmat": "deepslate_bricks",
+  "cmat": "deepslate_bricks",
+  "key": "deepslate_bricks|deepslate_bricks|deepslate_bricks",
+  "sides": {
+   "N": {
+    "solids": 0,
+    "run": 7,
+    "mat": "deepslate_bricks"
+   },
+   "E": {
+    "solids": 21,
+    "run": 0,
+    "mat": "deepslate_bricks"
+   },
+   "S": {
+    "solids": 0,
+    "run": 7,
+    "mat": "deepslate_bricks"
+   },
+   "W": {
+    "solids": 0,
+    "run": 7,
+    "mat": null
+   }
+  }
+ },
+ {
+  "y": 94,
+  "walk": 95,
+  "i": -24,
+  "j": 11,
+  "k": 45,
+  "x": -192,
+  "z": 360,
+  "fmat": "rechiseled:stone_path_connecting",
+  "cmat": "rechiseled:stone_path_connecting",
+  "key": "rechiseled:stone_path_connecting|rechiseled:stone_path_connecting|deepslate_bricks|rechiseled:cobblestone_brick_paving",
+  "sides": {
+   "N": {
+    "solids": 0,
+    "run": 7,
+    "mat": "deepslate_bricks"
+   },
+   "E": {
+    "solids": 15,
+    "run": 2,
+    "mat": "deepslate_bricks"
+   },
+   "S": {
+    "solids": 18,
+    "run": 1,
+    "mat": "rechiseled:cobblestone_brick_paving"
+   },
+   "W": {
+    "solids": 0,
+    "run": 7,
+    "mat": "lantern"
+   }
+  }
+ },
+ {
+  "y": 102,
+  "walk": 103,
+  "i": -15,
+  "j": 12,
+  "k": 33,
+  "x": -120,
+  "z": 264,
+  "fmat": "rechiseled:stone_path_connecting",
+  "cmat": "white_concrete",
+  "key": "rechiseled:stone_path_connecting|white_concrete|gray_concrete",
+  "sides": {
+   "N": {
+    "solids": 0,
+    "run": 7,
+    "mat": null
+   },
+   "E": {
+    "solids": 0,
+    "run": 7,
+    "mat": null
+   },
+   "S": {
+    "solids": 21,
+    "run": 0,
+    "mat": "gray_concrete"
+   },
+   "W": {
+    "solids": 0,
+    "run": 7,
+    "mat": null
+   }
+  }
+ },
+ {
+  "y": 102,
+  "walk": 103,
+  "i": -14,
+  "j": 12,
+  "k": 33,
+  "x": -112,
+  "z": 264,
+  "fmat": "rechiseled:stone_path_connecting",
+  "cmat": "white_concrete",
+  "key": "rechiseled:stone_path_connecting|white_concrete|gray_concrete",
+  "sides": {
+   "N": {
+    "solids": 0,
+    "run": 7,
+    "mat": null
+   },
+   "E": {
+    "solids": 0,
+    "run": 7,
+    "mat": "createdeco:andesite_catwalk_stairs"
+   },
+   "S": {
+    "solids": 21,
+    "run": 0,
+    "mat": "gray_concrete"
+   },
+   "W": {
+    "solids": 0,
+    "run": 7,
+    "mat": null
+   }
+  }
+ },
+ {
+  "y": 102,
+  "walk": 103,
+  "i": -15,
+  "j": 12,
+  "k": 36,
+  "x": -120,
+  "z": 288,
+  "fmat": "rechiseled:stone_crushed_connecting",
+  "cmat": "rechiseled:stone_crushed_connecting",
+  "key": "rechiseled:stone_crushed_connecting|rechiseled:stone_crushed_connecting|rechiseled:stone_small_bricks",
+  "sides": {
+   "N": {
+    "solids": 21,
+    "run": 0,
+    "mat": "rechiseled:stone_small_bricks"
+   },
+   "E": {
+    "solids": 0,
+    "run": 7,
+    "mat": "smooth_stone"
+   },
+   "S": {
+    "solids": 0,
+    "run": 7,
+    "mat": "smooth_stone"
+   },
+   "W": {
+    "solids": 21,
+    "run": 0,
+    "mat": "rechiseled:stone_small_bricks"
+   }
+  }
+ },
+ {
+  "y": 102,
+  "walk": 103,
+  "i": -14,
+  "j": 12,
+  "k": 36,
+  "x": -112,
+  "z": 288,
+  "fmat": "rechiseled:stone_crushed_connecting",
+  "cmat": "rechiseled:stone_crushed_connecting",
+  "key": "rechiseled:stone_crushed_connecting|rechiseled:stone_crushed_connecting|rechiseled:stone_small_bricks",
+  "sides": {
+   "N": {
+    "solids": 21,
+    "run": 0,
+    "mat": "rechiseled:stone_small_bricks"
+   },
+   "E": {
+    "solids": 0,
+    "run": 7,
+    "mat": "smooth_stone"
+   },
+   "S": {
+    "solids": 0,
+    "run": 7,
+    "mat": "smooth_stone"
+   },
+   "W": {
+    "solids": 0,
+    "run": 7,
+    "mat": "smooth_stone"
+   }
+  }
+ },
+ {
+  "y": 102,
+  "walk": 103,
+  "i": -13,
+  "j": 12,
+  "k": 36,
+  "x": -104,
+  "z": 288,
+  "fmat": "rechiseled:stone_crushed_connecting",
+  "cmat": "rechiseled:stone_crushed_connecting",
+  "key": "rechiseled:stone_crushed_connecting|rechiseled:stone_crushed_connecting|rechiseled:stone_small_bricks",
+  "sides": {
+   "N": {
+    "solids": 21,
+    "run": 0,
+    "mat": "rechiseled:stone_small_bricks"
+   },
+   "E": {
+    "solids": 21,
+    "run": 0,
+    "mat": "rechiseled:stone_small_bricks"
+   },
+   "S": {
+    "solids": 0,
+    "run": 7,
+    "mat": "smooth_stone"
+   },
+   "W": {
+    "solids": 0,
+    "run": 7,
+    "mat": "smooth_stone"
+   }
+  }
+ },
+ {
+  "y": 102,
+  "walk": 103,
+  "i": -15,
+  "j": 12,
+  "k": 37,
+  "x": -120,
+  "z": 296,
+  "fmat": "rechiseled:stone_crushed_connecting",
+  "cmat": "rechiseled:stone_crushed_connecting",
+  "key": "rechiseled:stone_crushed_connecting|rechiseled:stone_crushed_connecting|rechiseled:stone_small_bricks",
+  "sides": {
+   "N": {
+    "solids": 0,
+    "run": 7,
+    "mat": "smooth_stone"
+   },
+   "E": {
+    "solids": 0,
+    "run": 7,
+    "mat": "smooth_stone"
+   },
+   "S": {
+    "solids": 21,
+    "run": 0,
+    "mat": "rechiseled:stone_small_bricks"
+   },
+   "W": {
+    "solids": 21,
+    "run": 0,
+    "mat": "rechiseled:stone_small_bricks"
+   }
+  }
+ },
+ {
+  "y": 102,
+  "walk": 103,
+  "i": -14,
+  "j": 12,
+  "k": 37,
+  "x": -112,
+  "z": 296,
+  "fmat": "rechiseled:stone_crushed_connecting",
+  "cmat": "rechiseled:stone_crushed_connecting",
+  "key": "rechiseled:stone_crushed_connecting|rechiseled:stone_crushed_connecting|rechiseled:stone_small_bricks",
+  "sides": {
+   "N": {
+    "solids": 0,
+    "run": 7,
+    "mat": "smooth_stone"
+   },
+   "E": {
+    "solids": 0,
+    "run": 7,
+    "mat": "smooth_stone"
+   },
+   "S": {
+    "solids": 21,
+    "run": 0,
+    "mat": "rechiseled:stone_small_bricks"
+   },
+   "W": {
+    "solids": 0,
+    "run": 7,
+    "mat": "smooth_stone"
+   }
+  }
+ },
+ {
+  "y": 102,
+  "walk": 103,
+  "i": -18,
+  "j": 12,
+  "k": 39,
+  "x": -144,
+  "z": 312,
+  "fmat": "prismarine",
+  "cmat": "prismarine",
+  "key": "prismarine|prismarine|prismarine_bricks",
+  "sides": {
+   "N": {
+    "solids": 2,
+    "run": 5,
+    "mat": "dark_prismarine"
+   },
+   "E": {
+    "solids": 0,
+    "run": 7,
+    "mat": "dark_prismarine"
+   },
+   "S": {
+    "solids": 0,
+    "run": 7,
+    "mat": "dark_prismarine"
+   },
+   "W": {
+    "solids": 21,
+    "run": 0,
+    "mat": "prismarine_bricks"
+   }
+  }
+ },
+ {
+  "y": 102,
+  "walk": 103,
+  "i": -17,
+  "j": 12,
+  "k": 39,
+  "x": -136,
+  "z": 312,
+  "fmat": "prismarine",
+  "cmat": "prismarine",
+  "key": "prismarine|prismarine|prismarine_bricks",
+  "sides": {
+   "N": {
+    "solids": 21,
+    "run": 0,
+    "mat": "prismarine_bricks"
+   },
+   "E": {
+    "solids": 21,
+    "run": 0,
+    "mat": "prismarine_bricks"
+   },
+   "S": {
+    "solids": 0,
+    "run": 7,
+    "mat": "dark_prismarine"
+   },
+   "W": {
+    "solids": 0,
+    "run": 7,
+    "mat": "dark_prismarine"
+   }
+  }
+ },
+ {
+  "y": 102,
+  "walk": 103,
+  "i": -18,
+  "j": 12,
+  "k": 40,
+  "x": -144,
+  "z": 320,
+  "fmat": "prismarine",
+  "cmat": "prismarine",
+  "key": "prismarine|prismarine|prismarine_bricks",
+  "sides": {
+   "N": {
+    "solids": 0,
+    "run": 7,
+    "mat": "dark_prismarine"
+   },
+   "E": {
+    "solids": 0,
+    "run": 7,
+    "mat": "dark_prismarine"
+   },
+   "S": {
+    "solids": 0,
+    "run": 7,
+    "mat": "dark_prismarine"
+   },
+   "W": {
+    "solids": 21,
+    "run": 0,
+    "mat": "prismarine_bricks"
+   }
+  }
+ },
+ {
+  "y": 102,
+  "walk": 103,
+  "i": -17,
+  "j": 12,
+  "k": 40,
+  "x": -136,
+  "z": 320,
+  "fmat": "prismarine",
+  "cmat": "prismarine",
+  "key": "prismarine|prismarine|prismarine_bricks",
+  "sides": {
+   "N": {
+    "solids": 0,
+    "run": 7,
+    "mat": "dark_prismarine"
+   },
+   "E": {
+    "solids": 21,
+    "run": 0,
+    "mat": "prismarine_bricks"
+   },
+   "S": {
+    "solids": 0,
+    "run": 7,
+    "mat": "dark_prismarine"
+   },
+   "W": {
+    "solids": 0,
+    "run": 7,
+    "mat": "dark_prismarine"
+   }
+  }
+ },
+ {
+  "y": 102,
+  "walk": 103,
+  "i": -15,
+  "j": 12,
+  "k": 40,
+  "x": -120,
+  "z": 320,
+  "fmat": "rechiseled:stone_path_connecting",
+  "cmat": "sandstone",
+  "key": "rechiseled:stone_path_connecting|sandstone",
+  "sides": {
+   "N": {
+    "solids": 1,
+    "run": 6,
+    "mat": "sandstone_stairs"
+   },
+   "E": {
+    "solids": 0,
+    "run": 7,
+    "mat": "sandstone_stairs"
+   },
+   "S": {
+    "solids": 0,
+    "run": 7,
+    "mat": "sandstone_stairs"
+   },
+   "W": {
+    "solids": 0,
+    "run": 7,
+    "mat": "sandstone_stairs"
+   }
+  }
+ },
+ {
+  "y": 102,
+  "walk": 103,
+  "i": -14,
+  "j": 12,
+  "k": 40,
+  "x": -112,
+  "z": 320,
+  "fmat": "rechiseled:stone_path_connecting",
+  "cmat": "sandstone",
+  "key": "rechiseled:stone_path_connecting|sandstone",
+  "sides": {
+   "N": {
+    "solids": 2,
+    "run": 5,
+    "mat": "createdeco:andesite_catwalk_railing"
+   },
+   "E": {
+    "solids": 0,
+    "run": 7,
+    "mat": "sandstone_stairs"
+   },
+   "S": {
+    "solids": 0,
+    "run": 7,
+    "mat": "sandstone_stairs"
+   },
+   "W": {
+    "solids": 0,
+    "run": 7,
+    "mat": "sandstone_stairs"
+   }
+  }
+ },
+ {
+  "y": 102,
+  "walk": 103,
+  "i": -18,
+  "j": 12,
+  "k": 41,
+  "x": -144,
+  "z": 328,
+  "fmat": "prismarine",
+  "cmat": "prismarine",
+  "key": "prismarine|prismarine|prismarine_bricks",
+  "sides": {
+   "N": {
+    "solids": 0,
+    "run": 7,
+    "mat": "dark_prismarine"
+   },
+   "E": {
+    "solids": 0,
+    "run": 7,
+    "mat": "dark_prismarine"
+   },
+   "S": {
+    "solids": 6,
+    "run": 5,
+    "mat": "prismarine_bricks"
+   },
+   "W": {
+    "solids": 21,
+    "run": 0,
+    "mat": "prismarine_bricks"
+   }
+  }
+ },
+ {
+  "y": 102,
+  "walk": 103,
+  "i": -17,
+  "j": 12,
+  "k": 41,
+  "x": -136,
+  "z": 328,
+  "fmat": "prismarine",
+  "cmat": "prismarine",
+  "key": "prismarine|prismarine|prismarine_bricks",
+  "sides": {
+   "N": {
+    "solids": 0,
+    "run": 7,
+    "mat": "dark_prismarine"
+   },
+   "E": {
+    "solids": 21,
+    "run": 0,
+    "mat": "prismarine_bricks"
+   },
+   "S": {
+    "solids": 12,
+    "run": 3,
+    "mat": "prismarine_bricks"
+   },
+   "W": {
+    "solids": 0,
+    "run": 7,
+    "mat": "dark_prismarine"
+   }
+  }
+ },
+ {
+  "y": 102,
+  "walk": 103,
+  "i": -15,
+  "j": 12,
+  "k": 41,
+  "x": -120,
+  "z": 328,
+  "fmat": "rechiseled:stone_path_connecting",
+  "cmat": "sandstone",
+  "key": "rechiseled:stone_path_connecting|sandstone",
+  "sides": {
+   "N": {
+    "solids": 0,
+    "run": 7,
+    "mat": "sandstone_stairs"
+   },
+   "E": {
+    "solids": 0,
+    "run": 7,
+    "mat": "sandstone_stairs"
+   },
+   "S": {
+    "solids": 0,
+    "run": 7,
+    "mat": "sandstone_stairs"
+   },
+   "W": {
+    "solids": 0,
+    "run": 7,
+    "mat": "sandstone_stairs"
+   }
+  }
+ },
+ {
+  "y": 102,
+  "walk": 103,
+  "i": -14,
+  "j": 12,
+  "k": 41,
+  "x": -112,
+  "z": 328,
+  "fmat": "rechiseled:stone_path_connecting",
+  "cmat": "sandstone",
+  "key": "rechiseled:stone_path_connecting|sandstone",
+  "sides": {
+   "N": {
+    "solids": 0,
+    "run": 7,
+    "mat": "sandstone_stairs"
+   },
+   "E": {
+    "solids": 0,
+    "run": 7,
+    "mat": "sandstone_stairs"
+   },
+   "S": {
+    "solids": 0,
+    "run": 7,
+    "mat": "sandstone_stairs"
+   },
+   "W": {
+    "solids": 0,
+    "run": 7,
+    "mat": "sandstone_stairs"
+   }
+  }
+ },
+ {
+  "y": 102,
+  "walk": 103,
+  "i": -15,
+  "j": 12,
+  "k": 42,
+  "x": -120,
+  "z": 336,
+  "fmat": "rechiseled:stone_path_connecting",
+  "cmat": "sandstone",
+  "key": "rechiseled:stone_path_connecting|sandstone",
+  "sides": {
+   "N": {
+    "solids": 0,
+    "run": 7,
+    "mat": "sandstone_stairs"
+   },
+   "E": {
+    "solids": 0,
+    "run": 7,
+    "mat": "sandstone_stairs"
+   },
+   "S": {
+    "solids": 7,
+    "run": 0,
+    "mat": "stone_brick_wall"
+   },
+   "W": {
+    "solids": 0,
+    "run": 7,
+    "mat": "sandstone_stairs"
+   }
+  }
+ },
+ {
+  "y": 102,
+  "walk": 103,
+  "i": -14,
+  "j": 12,
+  "k": 42,
+  "x": -112,
+  "z": 336,
+  "fmat": "rechiseled:stone_path_connecting",
+  "cmat": "sandstone",
+  "key": "rechiseled:stone_path_connecting|sandstone",
+  "sides": {
+   "N": {
+    "solids": 0,
+    "run": 7,
+    "mat": "sandstone_stairs"
+   },
+   "E": {
+    "solids": 0,
+    "run": 7,
+    "mat": "sandstone_stairs"
+   },
+   "S": {
+    "solids": 7,
+    "run": 0,
+    "mat": "stone_brick_wall"
+   },
+   "W": {
+    "solids": 0,
+    "run": 7,
+    "mat": "sandstone_stairs"
+   }
+  }
+ },
+ {
+  "y": 102,
+  "walk": 103,
+  "i": -24,
+  "j": 12,
+  "k": 43,
+  "x": -192,
+  "z": 344,
+  "fmat": "deepslate_bricks",
+  "cmat": "deepslate_bricks",
+  "key": "deepslate_bricks|deepslate_bricks|deepslate_bricks",
+  "sides": {
+   "N": {
+    "solids": 18,
+    "run": 1,
+    "mat": "deepslate_bricks"
+   },
+   "E": {
+    "solids": 21,
+    "run": 0,
+    "mat": "deepslate_bricks"
+   },
+   "S": {
+    "solids": 0,
+    "run": 7,
+    "mat": "deepslate_bricks"
+   },
+   "W": {
+    "solids": 0,
+    "run": 7,
+    "mat": "lantern"
+   }
+  }
+ },
+ {
+  "y": 102,
+  "walk": 103,
+  "i": -24,
+  "j": 12,
+  "k": 44,
+  "x": -192,
+  "z": 352,
+  "fmat": "deepslate_bricks",
+  "cmat": "deepslate_bricks",
+  "key": "deepslate_bricks|deepslate_bricks|deepslate_bricks",
+  "sides": {
+   "N": {
+    "solids": 0,
+    "run": 7,
+    "mat": "deepslate_bricks"
+   },
+   "E": {
+    "solids": 21,
+    "run": 0,
+    "mat": "deepslate_bricks"
+   },
+   "S": {
+    "solids": 0,
+    "run": 7,
+    "mat": "deepslate_bricks"
+   },
+   "W": {
+    "solids": 0,
+    "run": 7,
+    "mat": null
+   }
+  }
+ },
+ {
+  "y": 102,
+  "walk": 103,
+  "i": -11,
+  "j": 12,
+  "k": 44,
+  "x": -88,
+  "z": 352,
+  "fmat": "architects_palette:plating_block",
+  "cmat": "architects_palette:sheet_metal_block",
+  "key": "architects_palette:plating_block|architects_palette:sheet_metal_block|rechiseled:cobblestone_brick_paving",
+  "sides": {
+   "N": {
+    "solids": 0,
+    "run": 7,
+    "mat": "lantern"
+   },
+   "E": {
+    "solids": 18,
+    "run": 1,
+    "mat": "rechiseled:cobblestone_brick_paving"
+   },
+   "S": {
+    "solids": 0,
+    "run": 7,
+    "mat": null
+   },
+   "W": {
+    "solids": 0,
+    "run": 7,
+    "mat": null
+   }
+  }
+ },
+ {
+  "y": 102,
+  "walk": 103,
+  "i": -24,
+  "j": 12,
+  "k": 45,
+  "x": -192,
+  "z": 360,
+  "fmat": "rechiseled:stone_path_connecting",
+  "cmat": "rechiseled:stone_path_connecting",
+  "key": "rechiseled:stone_path_connecting|rechiseled:stone_path_connecting|deepslate_bricks|rechiseled:cobblestone_brick_paving",
+  "sides": {
+   "N": {
+    "solids": 0,
+    "run": 7,
+    "mat": "deepslate_bricks"
+   },
+   "E": {
+    "solids": 15,
+    "run": 2,
+    "mat": "deepslate_bricks"
+   },
+   "S": {
+    "solids": 18,
+    "run": 1,
+    "mat": "rechiseled:cobblestone_brick_paving"
+   },
+   "W": {
+    "solids": 0,
+    "run": 7,
+    "mat": "lantern"
+   }
+  }
+ },
+ {
+  "y": 110,
+  "walk": 111,
+  "i": -15,
+  "j": 13,
+  "k": 33,
+  "x": -120,
+  "z": 264,
+  "fmat": "white_concrete",
+  "cmat": "white_concrete",
+  "key": "white_concrete|white_concrete|white_concrete",
+  "sides": {
+   "N": {
+    "solids": 0,
+    "run": 7,
+    "mat": null
+   },
+   "E": {
+    "solids": 0,
+    "run": 7,
+    "mat": null
+   },
+   "S": {
+    "solids": 21,
+    "run": 0,
+    "mat": "white_concrete"
+   },
+   "W": {
+    "solids": 0,
+    "run": 7,
+    "mat": null
+   }
+  }
+ },
+ {
+  "y": 110,
+  "walk": 111,
+  "i": -15,
+  "j": 13,
+  "k": 36,
+  "x": -120,
+  "z": 288,
+  "fmat": "rechiseled:stone_crushed_connecting",
+  "cmat": "rechiseled:stone_crushed_connecting",
+  "key": "rechiseled:stone_crushed_connecting|rechiseled:stone_crushed_connecting|rechiseled:stone_small_bricks",
+  "sides": {
+   "N": {
+    "solids": 21,
+    "run": 0,
+    "mat": "rechiseled:stone_small_bricks"
+   },
+   "E": {
+    "solids": 0,
+    "run": 7,
+    "mat": "smooth_stone"
+   },
+   "S": {
+    "solids": 0,
+    "run": 7,
+    "mat": "smooth_stone"
+   },
+   "W": {
+    "solids": 12,
+    "run": 3,
+    "mat": "rechiseled:stone_small_bricks"
+   }
+  }
+ },
+ {
+  "y": 110,
+  "walk": 111,
+  "i": -14,
+  "j": 13,
+  "k": 36,
+  "x": -112,
+  "z": 288,
+  "fmat": "rechiseled:stone_crushed_connecting",
+  "cmat": "rechiseled:stone_crushed_connecting",
+  "key": "rechiseled:stone_crushed_connecting|rechiseled:stone_crushed_connecting|rechiseled:stone_small_bricks",
+  "sides": {
+   "N": {
+    "solids": 21,
+    "run": 0,
+    "mat": "rechiseled:stone_small_bricks"
+   },
+   "E": {
+    "solids": 0,
+    "run": 7,
+    "mat": "smooth_stone"
+   },
+   "S": {
+    "solids": 0,
+    "run": 7,
+    "mat": "smooth_stone"
+   },
+   "W": {
+    "solids": 0,
+    "run": 7,
+    "mat": "smooth_stone"
+   }
+  }
+ },
+ {
+  "y": 110,
+  "walk": 111,
+  "i": -13,
+  "j": 13,
+  "k": 36,
+  "x": -104,
+  "z": 288,
+  "fmat": "rechiseled:stone_crushed_connecting",
+  "cmat": "rechiseled:stone_crushed_connecting",
+  "key": "rechiseled:stone_crushed_connecting|rechiseled:stone_crushed_connecting|rechiseled:stone_small_bricks",
+  "sides": {
+   "N": {
+    "solids": 21,
+    "run": 0,
+    "mat": "rechiseled:stone_small_bricks"
+   },
+   "E": {
+    "solids": 21,
+    "run": 0,
+    "mat": "rechiseled:stone_small_bricks"
+   },
+   "S": {
+    "solids": 0,
+    "run": 7,
+    "mat": "smooth_stone"
+   },
+   "W": {
+    "solids": 0,
+    "run": 7,
+    "mat": "smooth_stone"
+   }
+  }
+ },
+ {
+  "y": 110,
+  "walk": 111,
+  "i": -15,
+  "j": 13,
+  "k": 37,
+  "x": -120,
+  "z": 296,
+  "fmat": "rechiseled:stone_crushed_connecting",
+  "cmat": "rechiseled:stone_crushed_connecting",
+  "key": "rechiseled:stone_crushed_connecting|rechiseled:stone_crushed_connecting|rechiseled:stone_small_bricks",
+  "sides": {
+   "N": {
+    "solids": 0,
+    "run": 7,
+    "mat": "smooth_stone"
+   },
+   "E": {
+    "solids": 0,
+    "run": 7,
+    "mat": "smooth_stone"
+   },
+   "S": {
+    "solids": 12,
+    "run": 3,
+    "mat": "rechiseled:stone_small_bricks"
+   },
+   "W": {
+    "solids": 21,
+    "run": 0,
+    "mat": "rechiseled:stone_small_bricks"
+   }
+  }
+ },
+ {
+  "y": 110,
+  "walk": 111,
+  "i": -14,
+  "j": 13,
+  "k": 37,
+  "x": -112,
+  "z": 296,
+  "fmat": "rechiseled:stone_crushed_connecting",
+  "cmat": "rechiseled:stone_crushed_connecting",
+  "key": "rechiseled:stone_crushed_connecting|rechiseled:stone_crushed_connecting|rechiseled:stone_small_bricks",
+  "sides": {
+   "N": {
+    "solids": 0,
+    "run": 7,
+    "mat": "smooth_stone"
+   },
+   "E": {
+    "solids": 0,
+    "run": 7,
+    "mat": "smooth_stone"
+   },
+   "S": {
+    "solids": 12,
+    "run": 3,
+    "mat": "rechiseled:stone_small_bricks"
+   },
+   "W": {
+    "solids": 0,
+    "run": 7,
+    "mat": "smooth_stone"
+   }
+  }
+ },
+ {
+  "y": 110,
+  "walk": 111,
+  "i": -24,
+  "j": 13,
+  "k": 43,
+  "x": -192,
+  "z": 344,
+  "fmat": "deepslate_bricks",
+  "cmat": "deepslate_bricks",
+  "key": "deepslate_bricks|deepslate_bricks|deepslate_bricks",
+  "sides": {
+   "N": {
+    "solids": 18,
+    "run": 1,
+    "mat": "deepslate_bricks"
+   },
+   "E": {
+    "solids": 0,
+    "run": 7,
+    "mat": "deepslate_bricks"
+   },
+   "S": {
+    "solids": 0,
+    "run": 7,
+    "mat": "deepslate_bricks"
+   },
+   "W": {
+    "solids": 0,
+    "run": 7,
+    "mat": "lantern"
+   }
+  }
+ },
+ {
+  "y": 110,
+  "walk": 111,
+  "i": -23,
+  "j": 13,
+  "k": 43,
+  "x": -184,
+  "z": 344,
+  "fmat": "deepslate_bricks",
+  "cmat": "deepslate_bricks",
+  "key": "deepslate_bricks|deepslate_bricks|deepslate_bricks",
+  "sides": {
+   "N": {
+    "solids": 21,
+    "run": 0,
+    "mat": "deepslate_bricks"
+   },
+   "E": {
+    "solids": 21,
+    "run": 0,
+    "mat": "deepslate_bricks"
+   },
+   "S": {
+    "solids": 0,
+    "run": 7,
+    "mat": "deepslate_bricks"
+   },
+   "W": {
+    "solids": 0,
+    "run": 7,
+    "mat": "deepslate_bricks"
+   }
+  }
+ },
+ {
+  "y": 110,
+  "walk": 111,
+  "i": -16,
+  "j": 13,
+  "k": 43,
+  "x": -128,
+  "z": 344,
+  "fmat": "sandstone",
+  "cmat": "sandstone",
+  "key": "sandstone|sandstone|sandstone",
+  "sides": {
+   "N": {
+    "solids": 13,
+    "run": 0,
+    "mat": "sandstone"
+   },
+   "E": {
+    "solids": 13,
+    "run": 0,
+    "mat": "sandstone"
+   },
+   "S": {
+    "solids": 6,
+    "run": 5,
+    "mat": "sandstone_wall"
+   },
+   "W": {
+    "solids": 12,
+    "run": 3,
+    "mat": "sandstone"
+   }
+  }
+ },
+ {
+  "y": 110,
+  "walk": 111,
+  "i": -24,
+  "j": 13,
+  "k": 44,
+  "x": -192,
+  "z": 352,
+  "fmat": "deepslate_bricks",
+  "cmat": "deepslate_bricks",
+  "key": "deepslate_bricks|deepslate_bricks",
+  "sides": {
+   "N": {
+    "solids": 0,
+    "run": 7,
+    "mat": "deepslate_bricks"
+   },
+   "E": {
+    "solids": 0,
+    "run": 7,
+    "mat": "deepslate_bricks"
+   },
+   "S": {
+    "solids": 0,
+    "run": 7,
+    "mat": "deepslate_bricks"
+   },
+   "W": {
+    "solids": 0,
+    "run": 7,
+    "mat": null
+   }
+  }
+ },
+ {
+  "y": 110,
+  "walk": 111,
+  "i": -23,
+  "j": 13,
+  "k": 44,
+  "x": -184,
+  "z": 352,
+  "fmat": "deepslate_bricks",
+  "cmat": "deepslate_bricks",
+  "key": "deepslate_bricks|deepslate_bricks|deepslate_bricks",
+  "sides": {
+   "N": {
+    "solids": 0,
+    "run": 7,
+    "mat": "deepslate_bricks"
+   },
+   "E": {
+    "solids": 21,
+    "run": 0,
+    "mat": "deepslate_bricks"
+   },
+   "S": {
+    "solids": 0,
+    "run": 7,
+    "mat": "deepslate_bricks"
+   },
+   "W": {
+    "solids": 0,
+    "run": 7,
+    "mat": "deepslate_bricks"
+   }
+  }
+ },
+ {
+  "y": 110,
+  "walk": 111,
+  "i": -16,
+  "j": 13,
+  "k": 44,
+  "x": -128,
+  "z": 352,
+  "fmat": "sandstone",
+  "cmat": "sandstone",
+  "key": "sandstone|sandstone|sandstone",
+  "sides": {
+   "N": {
+    "solids": 6,
+    "run": 5,
+    "mat": "sandstone_wall"
+   },
+   "E": {
+    "solids": 13,
+    "run": 0,
+    "mat": "sandstone"
+   },
+   "S": {
+    "solids": 6,
+    "run": 5,
+    "mat": "sandstone_wall"
+   },
+   "W": {
+    "solids": 13,
+    "run": 0,
+    "mat": "sandstone"
+   }
+  }
+ },
+ {
+  "y": 110,
+  "walk": 111,
+  "i": -24,
+  "j": 13,
+  "k": 45,
+  "x": -192,
+  "z": 360,
+  "fmat": "rechiseled:stone_path_connecting",
+  "cmat": "rechiseled:stone_path_connecting",
+  "key": "rechiseled:stone_path_connecting|rechiseled:stone_path_connecting|rechiseled:cobblestone_brick_paving",
+  "sides": {
+   "N": {
+    "solids": 0,
+    "run": 7,
+    "mat": "deepslate_bricks"
+   },
+   "E": {
+    "solids": 0,
+    "run": 7,
+    "mat": "deepslate_bricks"
+   },
+   "S": {
+    "solids": 18,
+    "run": 1,
+    "mat": "rechiseled:cobblestone_brick_paving"
+   },
+   "W": {
+    "solids": 0,
+    "run": 7,
+    "mat": "lantern"
+   }
+  }
+ },
+ {
+  "y": 110,
+  "walk": 111,
+  "i": -16,
+  "j": 13,
+  "k": 45,
+  "x": -128,
+  "z": 360,
+  "fmat": "sandstone",
+  "cmat": "sandstone",
+  "key": "sandstone|sandstone|rechiseled:cobblestone_brick_paving|sandstone",
+  "sides": {
+   "N": {
+    "solids": 6,
+    "run": 5,
+    "mat": "sandstone_wall"
+   },
+   "E": {
+    "solids": 3,
+    "run": 6,
+    "mat": "sandstone_wall"
+   },
+   "S": {
+    "solids": 18,
+    "run": 1,
+    "mat": "rechiseled:cobblestone_brick_paving"
+   },
+   "W": {
+    "solids": 11,
+    "run": 2,
+    "mat": "sandstone"
+   }
+  }
+ },
+ {
+  "y": 110,
+  "walk": 111,
+  "i": -14,
+  "j": 13,
+  "k": 45,
+  "x": -112,
+  "z": 360,
+  "fmat": "sandstone",
+  "cmat": "sandstone",
+  "key": "sandstone|sandstone|sandstone|rechiseled:cobblestone_brick_paving",
+  "sides": {
+   "N": {
+    "solids": 13,
+    "run": 0,
+    "mat": "sandstone"
+   },
+   "E": {
+    "solids": 3,
+    "run": 6,
+    "mat": "sandstone_wall"
+   },
+   "S": {
+    "solids": 18,
+    "run": 1,
+    "mat": "rechiseled:cobblestone_brick_paving"
+   },
+   "W": {
+    "solids": 3,
+    "run": 6,
+    "mat": "sandstone_wall"
+   }
+  }
+ },
+ {
+  "y": 110,
+  "walk": 111,
+  "i": -12,
+  "j": 13,
+  "k": 45,
+  "x": -96,
+  "z": 360,
+  "fmat": "architects_palette:sheet_metal_block",
+  "cmat": "sandstone",
+  "key": "architects_palette:sheet_metal_block|sandstone|sandstone|rechiseled:cobblestone_brick_paving",
+  "sides": {
+   "N": {
+    "solids": 6,
+    "run": 5,
+    "mat": "sandstone_wall"
+   },
+   "E": {
+    "solids": 11,
+    "run": 2,
+    "mat": "sandstone"
+   },
+   "S": {
+    "solids": 18,
+    "run": 1,
+    "mat": "rechiseled:cobblestone_brick_paving"
+   },
+   "W": {
+    "solids": 3,
+    "run": 6,
+    "mat": "sandstone_wall"
+   }
+  }
+ },
+ {
+  "y": 118,
+  "walk": 119,
+  "i": -15,
+  "j": 14,
+  "k": 33,
+  "x": -120,
+  "z": 264,
+  "fmat": "white_concrete",
+  "cmat": "white_concrete",
+  "key": "white_concrete|white_concrete|white_concrete",
+  "sides": {
+   "N": {
+    "solids": 0,
+    "run": 7,
+    "mat": null
+   },
+   "E": {
+    "solids": 0,
+    "run": 7,
+    "mat": null
+   },
+   "S": {
+    "solids": 21,
+    "run": 0,
+    "mat": "white_concrete"
+   },
+   "W": {
+    "solids": 0,
+    "run": 7,
+    "mat": null
+   }
+  }
+ },
+ {
+  "y": 118,
+  "walk": 119,
+  "i": -15,
+  "j": 14,
+  "k": 36,
+  "x": -120,
+  "z": 288,
+  "fmat": "rechiseled:stone_crushed_connecting",
+  "cmat": "rechiseled:stone_crushed_connecting",
+  "key": "rechiseled:stone_crushed_connecting|rechiseled:stone_crushed_connecting|rechiseled:stone_small_bricks",
+  "sides": {
+   "N": {
+    "solids": 21,
+    "run": 0,
+    "mat": "rechiseled:stone_small_bricks"
+   },
+   "E": {
+    "solids": 0,
+    "run": 7,
+    "mat": "smooth_stone"
+   },
+   "S": {
+    "solids": 0,
+    "run": 7,
+    "mat": "smooth_stone"
+   },
+   "W": {
+    "solids": 12,
+    "run": 3,
+    "mat": "rechiseled:stone_small_bricks"
+   }
+  }
+ },
+ {
+  "y": 118,
+  "walk": 119,
+  "i": -14,
+  "j": 14,
+  "k": 36,
+  "x": -112,
+  "z": 288,
+  "fmat": "rechiseled:stone_crushed_connecting",
+  "cmat": "rechiseled:stone_crushed_connecting",
+  "key": "rechiseled:stone_crushed_connecting|rechiseled:stone_crushed_connecting|rechiseled:stone_small_bricks",
+  "sides": {
+   "N": {
+    "solids": 21,
+    "run": 0,
+    "mat": "rechiseled:stone_small_bricks"
+   },
+   "E": {
+    "solids": 0,
+    "run": 7,
+    "mat": "smooth_stone"
+   },
+   "S": {
+    "solids": 0,
+    "run": 7,
+    "mat": "smooth_stone"
+   },
+   "W": {
+    "solids": 0,
+    "run": 7,
+    "mat": "smooth_stone"
+   }
+  }
+ },
+ {
+  "y": 118,
+  "walk": 119,
+  "i": -13,
+  "j": 14,
+  "k": 36,
+  "x": -104,
+  "z": 288,
+  "fmat": "rechiseled:stone_crushed_connecting",
+  "cmat": "rechiseled:stone_crushed_connecting",
+  "key": "rechiseled:stone_crushed_connecting|rechiseled:stone_crushed_connecting|rechiseled:stone_small_bricks",
+  "sides": {
+   "N": {
+    "solids": 21,
+    "run": 0,
+    "mat": "rechiseled:stone_small_bricks"
+   },
+   "E": {
+    "solids": 21,
+    "run": 0,
+    "mat": "rechiseled:stone_small_bricks"
+   },
+   "S": {
+    "solids": 0,
+    "run": 7,
+    "mat": "smooth_stone"
+   },
+   "W": {
+    "solids": 0,
+    "run": 7,
+    "mat": "smooth_stone"
+   }
+  }
+ },
+ {
+  "y": 118,
+  "walk": 119,
+  "i": -15,
+  "j": 14,
+  "k": 37,
+  "x": -120,
+  "z": 296,
+  "fmat": "rechiseled:stone_crushed_connecting",
+  "cmat": "rechiseled:stone_crushed_connecting",
+  "key": "rechiseled:stone_crushed_connecting|rechiseled:stone_crushed_connecting|rechiseled:stone_small_bricks",
+  "sides": {
+   "N": {
+    "solids": 0,
+    "run": 7,
+    "mat": "smooth_stone"
+   },
+   "E": {
+    "solids": 0,
+    "run": 7,
+    "mat": "smooth_stone"
+   },
+   "S": {
+    "solids": 21,
+    "run": 0,
+    "mat": "rechiseled:stone_small_bricks"
+   },
+   "W": {
+    "solids": 21,
+    "run": 0,
+    "mat": "rechiseled:stone_small_bricks"
+   }
+  }
+ },
+ {
+  "y": 118,
+  "walk": 119,
+  "i": -14,
+  "j": 14,
+  "k": 37,
+  "x": -112,
+  "z": 296,
+  "fmat": "rechiseled:stone_crushed_connecting",
+  "cmat": "rechiseled:stone_crushed_connecting",
+  "key": "rechiseled:stone_crushed_connecting|rechiseled:stone_crushed_connecting|rechiseled:stone_small_bricks",
+  "sides": {
+   "N": {
+    "solids": 0,
+    "run": 7,
+    "mat": "smooth_stone"
+   },
+   "E": {
+    "solids": 0,
+    "run": 7,
+    "mat": "smooth_stone"
+   },
+   "S": {
+    "solids": 21,
+    "run": 0,
+    "mat": "rechiseled:stone_small_bricks"
+   },
+   "W": {
+    "solids": 0,
+    "run": 7,
+    "mat": "smooth_stone"
+   }
+  }
+ },
+ {
+  "y": 118,
+  "walk": 119,
+  "i": -24,
+  "j": 14,
+  "k": 43,
+  "x": -192,
+  "z": 344,
+  "fmat": "deepslate_bricks",
+  "cmat": "deepslate_bricks",
+  "key": "deepslate_bricks|deepslate_bricks|deepslate_bricks",
+  "sides": {
+   "N": {
+    "solids": 18,
+    "run": 1,
+    "mat": "deepslate_bricks"
+   },
+   "E": {
+    "solids": 0,
+    "run": 7,
+    "mat": "deepslate_bricks"
+   },
+   "S": {
+    "solids": 0,
+    "run": 7,
+    "mat": "deepslate_bricks"
+   },
+   "W": {
+    "solids": 0,
+    "run": 7,
+    "mat": "lantern"
+   }
+  }
+ },
+ {
+  "y": 118,
+  "walk": 119,
+  "i": -23,
+  "j": 14,
+  "k": 43,
+  "x": -184,
+  "z": 344,
+  "fmat": "deepslate_bricks",
+  "cmat": "deepslate_bricks",
+  "key": "deepslate_bricks|deepslate_bricks|deepslate_bricks",
+  "sides": {
+   "N": {
+    "solids": 21,
+    "run": 0,
+    "mat": "deepslate_bricks"
+   },
+   "E": {
+    "solids": 21,
+    "run": 0,
+    "mat": "deepslate_bricks"
+   },
+   "S": {
+    "solids": 0,
+    "run": 7,
+    "mat": "deepslate_bricks"
+   },
+   "W": {
+    "solids": 0,
+    "run": 7,
+    "mat": "deepslate_bricks"
+   }
+  }
+ },
+ {
+  "y": 118,
+  "walk": 119,
+  "i": -24,
+  "j": 14,
+  "k": 44,
+  "x": -192,
+  "z": 352,
+  "fmat": "deepslate_bricks",
+  "cmat": "deepslate_bricks",
+  "key": "deepslate_bricks|deepslate_bricks",
+  "sides": {
+   "N": {
+    "solids": 0,
+    "run": 7,
+    "mat": "deepslate_bricks"
+   },
+   "E": {
+    "solids": 0,
+    "run": 7,
+    "mat": "deepslate_bricks"
+   },
+   "S": {
+    "solids": 0,
+    "run": 7,
+    "mat": "deepslate_bricks"
+   },
+   "W": {
+    "solids": 0,
+    "run": 7,
+    "mat": null
+   }
+  }
+ },
+ {
+  "y": 118,
+  "walk": 119,
+  "i": -23,
+  "j": 14,
+  "k": 44,
+  "x": -184,
+  "z": 352,
+  "fmat": "deepslate_bricks",
+  "cmat": "deepslate_bricks",
+  "key": "deepslate_bricks|deepslate_bricks|deepslate_bricks",
+  "sides": {
+   "N": {
+    "solids": 0,
+    "run": 7,
+    "mat": "deepslate_bricks"
+   },
+   "E": {
+    "solids": 21,
+    "run": 0,
+    "mat": "deepslate_bricks"
+   },
+   "S": {
+    "solids": 0,
+    "run": 7,
+    "mat": "deepslate_bricks"
+   },
+   "W": {
+    "solids": 0,
+    "run": 7,
+    "mat": "deepslate_bricks"
+   }
+  }
+ },
+ {
+  "y": 118,
+  "walk": 119,
+  "i": -24,
+  "j": 14,
+  "k": 45,
+  "x": -192,
+  "z": 360,
+  "fmat": "rechiseled:stone_path_connecting",
+  "cmat": "rechiseled:stone_path_connecting",
+  "key": "rechiseled:stone_path_connecting|rechiseled:stone_path_connecting|rechiseled:cobblestone_brick_paving",
+  "sides": {
+   "N": {
+    "solids": 0,
+    "run": 7,
+    "mat": "deepslate_bricks"
+   },
+   "E": {
+    "solids": 0,
+    "run": 7,
+    "mat": "deepslate_bricks"
+   },
+   "S": {
+    "solids": 18,
+    "run": 1,
+    "mat": "rechiseled:cobblestone_brick_paving"
+   },
+   "W": {
+    "solids": 0,
+    "run": 7,
+    "mat": "lantern"
+   }
+  }
+ }
+]
