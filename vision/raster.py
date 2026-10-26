@@ -83,6 +83,29 @@ DIFF_COLORS = {
 # that this view exists to show), and the design keeps its material textures —
 # the same picture as material, with two differences that make the split
 # readable: the world recedes, and the design carries an accent rim.
+# --paint walk: each standing spot's floor block, by what a player can do there
+# (walk.py). Everything that is not a floor under a standing spot is `other`, a
+# flat neutral, so the four findings are the only colour in the picture.
+WALK_COLORS = {
+    "unreachable": (235, 70, 70, 255),   # covered floor the entrance never reaches
+    "trapped": (255, 160, 40, 255),      # reachable, no way back out
+    "dark": (150, 90, 230, 255),         # covered, block light 0: mobs spawn
+    "reachable": (90, 190, 110, 255),    # a player can walk here
+    "other": (112, 114, 122, 255),
+}
+
+# --paint revision (`--against`): this design against an earlier revision of
+# itself. `unchanged` is muted so the edit is the only colour in the picture.
+REVISION_COLORS = {
+    "unchanged": (92, 96, 106, 255),
+    "changed": (255, 64, 200, 255),
+    "added": (90, 210, 120, 255),
+    "removed": (235, 70, 70, 255),
+}
+
+# every paint that draws one flat colour per kind rather than a material
+FLAT_PAINTS = ("verdict", "diff", "walk", "revision")
+
 REVIEW_HIGHLIGHT = (255, 210, 90, 255)
 REVIEW_COLORS = {"world": "#6a6e78", "design": "#ffd25a"}
 
@@ -99,7 +122,8 @@ def color_map(paint: str) -> dict:
     """
     if paint == "review":
         return REVIEW_COLORS
-    return DIFF_COLORS if paint == "diff" else VERDICT_COLORS
+    return {"diff": DIFF_COLORS, "walk": WALK_COLORS,
+            "revision": REVISION_COLORS}.get(paint, VERDICT_COLORS)
 
 
 def legend(paint: str = "verdict") -> dict:
@@ -121,7 +145,7 @@ def kind_color(paint: str, kind, default=None):
         return palette[kind]
     if default is not None:
         return default
-    return palette.get("ok", (128, 128, 128, 255))
+    return palette.get("ok", palette.get("other", (128, 128, 128, 255)))
 
 
 def _basis(yaw: str, pitch: float | None = None):
@@ -699,7 +723,8 @@ def _opaque_face(t, fc, face: str) -> bool:
 def render(scene, cam: Camera, paint: str = "material", ss: int = 1, scale: float = 1.0,
            only_y: int | None = None, arrows: bool = False, verdicts: dict | None = None,
            slice_y: int | None = None, caption: str = "", legend_key: dict | None = None,
-           center=None, span: float | None = None, edges: bool = False):
+           center=None, span: float | None = None, edges: bool = False,
+           grid: dict | None = None):
     """-> (PIL Image, meta dict).
 
     scene: Scene (blocks, stack, ghost set, origin offsets)
@@ -711,6 +736,10 @@ def render(scene, cam: Camera, paint: str = "material", ss: int = 1, scale: floa
     center/span: override the auto-fit with an explicit clip box, in blocks.
     edges: darken each face's own 1-px outline inside the face (volume readability);
            the CLI leaves it off for verdict/state diagrams and for plan view.
+    grid:  {"step": N, "offset": (x, y, z), "space": "world"|"design"} labels the
+           view's coordinates every N blocks in a margin around the map (see
+           `_draw_grid`); orthographic cameras only. Scene pixels are measured
+           before it is drawn.
     """
     blocks = scene.blocks
     if not blocks:
@@ -898,9 +927,9 @@ def render(scene, cam: Camera, paint: str = "material", ss: int = 1, scale: floa
             # diff view, an opaque one in the cell's own category colour (that
             # view draws every cell opaque and its key is read from the pixels)
             v = (verdicts or {}).get(cell)
-            if paint == "diff":
+            if paint in ("diff", "walk", "revision"):
                 _flat_ghost_voxel(canvas, cam, (gx, gy, gz),
-                                  kind_color("diff", v[0] if v else None),
+                                  kind_color(paint, v[0] if v else None),
                                   to_px, uv_of, crect, flat=True)
             elif review:
                 # review's promise is an opaque world and a live design: a cell
@@ -945,7 +974,7 @@ def render(scene, cam: Camera, paint: str = "material", ss: int = 1, scale: floa
                         continue
                 texn = fc.texture
                 uv = fc.uv or (0, 0, 16, 16)
-                if paint in ("verdict", "diff"):
+                if paint in FLAT_PAINTS:
                     v = (verdicts or {}).get(cell)
                     tile = _solid_tile(kind_color(paint, v[0] if v else None))
                     shade = 1.0
@@ -971,7 +1000,7 @@ def render(scene, cam: Camera, paint: str = "material", ss: int = 1, scale: floa
                 # carries an accent rim; every other mode keeps its old fill
                 review_world = review and is_ghost
                 _fill_face(cam, fname, corners3, tile, canvas, to_px, uv_of,
-                           shade=(1.0 if paint in ("verdict", "diff", "state")
+                           shade=(1.0 if paint in FLAT_PAINTS + ("state",)
                                   else shade * (0.55 if review_world else 1.0)),
                            alpha=1.0 if review else (0.45 if is_ghost else 1.0),
                            desat=(0.5 if review_world else
@@ -986,9 +1015,9 @@ def render(scene, cam: Camera, paint: str = "material", ss: int = 1, scale: floa
             # --paint verdict it carries the cell's own kind colour, so the picture
             # and the colour key agree.
             rgba = (70, 70, 90, 220)
-            if paint in ("verdict", "diff"):
+            if paint in FLAT_PAINTS:
                 v = (verdicts or {}).get(cell)
-                default = ((70, 70, 90, 220) if paint == "diff"
+                default = ((70, 70, 90, 220) if paint != "verdict"
                            else VERDICT_COLORS["placeholder"])
                 rgba = kind_color(paint, v[0] if v else None, default=default)
             elif review:
@@ -1020,6 +1049,16 @@ def render(scene, cam: Camera, paint: str = "material", ss: int = 1, scale: floa
     bg = np.array((24, 24, 28), np.uint8)
     painted = int(np.any(map_px[..., :3] != bg, axis=-1).sum())
     painted_fraction = painted / float(max(1, out.width * out.height))
+    grid_meta = None
+    if grid and grid.get("step") and not is_free:
+        fx, fy = out.width / float(W), out.height / float(H)
+
+        def to_final(p3):
+            px_, py_ = to_px(cam.project((p3[0] + origin[0], p3[1] + origin[1],
+                                          p3[2] + origin[2])))
+            return px_ * fx, py_ * fy
+
+        out, grid_meta = _draw_grid(out, cam, grid, visible, to_final)
     if caption or legend_key:
         out = annotate(out, caption, legend_key)
     meta = {"view_cells": len(cells), "w": out.width, "h": out.height,
@@ -1032,11 +1071,140 @@ def render(scene, cam: Camera, paint: str = "material", ss: int = 1, scale: floa
         meta.update({"eye": list(cam.eye), "look": list(cam.look), "fov": cam.fov,
                      "eye_cell": list(eye_cell) if eye_cell in blocks else None,
                      "frame_clipped": bool(clipped)})
+    if grid_meta:
+        meta["grid"] = grid_meta
     if caption:
         meta["caption"] = caption
     if legend_key:
         meta["legend"] = dict(legend_key)
     return out, meta
+
+
+def _draw_grid(img, cam, grid, cells, to_final):
+    """-> (img with coordinate labels in a margin, grid meta).
+
+    The labels say which block is where, so a cell seen in the picture can be
+    named without a second render: x and z ticks along the floor edges nearest the
+    bottom of the image (north and west edges in plan, with faint grid lines over
+    the map), and y ticks up the left-most vertical corner in the iso views. Each
+    label sits at its block's centre — `x=12` is written over the column x 12..13 —
+    and reads in `grid["space"]` (world = design + offset). The step grows when
+    the labels would overlap at this scale; `steps` records what was drawn.
+
+    `pixel_from_design` is the exact affine map from a design point to a pixel of
+    the returned image, so a pixel can be turned back into coordinates in plan
+    view (where it is invertible) without trusting the labels at all.
+    """
+    from PIL import ImageDraw
+    if not cells:
+        return img, None
+    step0 = max(1, int(grid["step"]))
+    off = tuple(grid.get("offset") or (0, 0, 0))
+    space = grid.get("space", "design")
+    lo = [min(c[i] for c in cells) for i in range(3)]
+    hi = [max(c[i] for c in cells) for i in range(3)]
+    plan = cam.yaw == "plan"
+    font = default_font(11)
+
+    def size(text):
+        b = font.getbbox(text)
+        return b[2] - b[0], b[3] - b[1]
+
+    def sub(a, b):
+        return (a[0] - b[0], a[1] - b[1])
+
+    def unit(v):
+        n = math.hypot(v[0], v[1]) or 1.0
+        return (v[0] / n, v[1] / n)
+
+    def step_for(axis, name):
+        """The smallest multiple of the asked step whose labels do not collide."""
+        e = [0, 0, 0]
+        e[axis] = 1
+        per = math.hypot(*sub(to_final(tuple(e)), to_final((0, 0, 0)))) or 1.0
+        wide = max(size(f"{name}={lo[axis] + off[axis]}")[0],
+                   size(f"{name}={hi[axis] + off[axis]}")[0])
+        need = (wide + 8 if name != "y" else size("y=0")[1] + 6) / per
+        return step0 * max(1, math.ceil(need / step0))
+
+    def ticks(axis, step):
+        first = lo[axis] + ((-(lo[axis] + off[axis])) % step)
+        return list(range(first, hi[axis] + 1, step))
+
+    labels, lines = [], []           # (centre, text) and (p0, p1, alpha)
+    steps = {}
+    y_floor = lo[1] if not plan else hi[1] + 1
+    for axis, name, edge_axis in ((0, "x", 2), (2, "z", 0)):
+        step = steps[name] = step_for(axis, name)
+        # the floor edge to write on: in plan the north (z) / west (x) one; in an
+        # iso view whichever of the two lies lower in the picture
+        e_lo, e_hi = lo[edge_axis], hi[edge_axis] + 1
+
+        def at(v, e):
+            p = [0.0, float(y_floor), 0.0]
+            p[axis], p[edge_axis] = v, e
+            return p
+
+        mid = (lo[axis] + hi[axis] + 1) / 2.0
+        if plan:
+            edge, outward = e_lo, -1
+        else:
+            low = to_final(at(mid, e_lo))[1] >= to_final(at(mid, e_hi))[1]
+            edge, outward = (e_lo, -1) if low else (e_hi, 1)
+        for v in ticks(axis, step):
+            anchor = to_final(at(v + 0.5, edge))
+            d = unit(sub(to_final(at(v + 0.5, edge + outward)), anchor))
+            text = f"{name}={v + off[axis]}"
+            w, h = size(text)
+            reach = 6 + abs(d[0]) * w / 2 + abs(d[1]) * h / 2
+            labels.append(((anchor[0] + d[0] * reach, anchor[1] + d[1] * reach), text))
+            lines.append((anchor, (anchor[0] + d[0] * 4, anchor[1] + d[1] * 4), 255))
+            if plan:
+                a = to_final(at(v, e_lo))
+                b = to_final(at(v, e_hi))
+                lines.append((a, b, 70))
+    if not plan:
+        step = steps["y"] = step_for(1, "y")
+        corners = [(x, z) for x in (lo[0], hi[0] + 1) for z in (lo[2], hi[2] + 1)]
+        cx, cz = min(corners, key=lambda c: to_final((c[0], lo[1], c[1]))[0])
+        for v in ticks(1, step):
+            anchor = to_final((cx, v + 0.5, cz))
+            text = f"y={v + off[1]}"
+            w, _h = size(text)
+            labels.append(((anchor[0] - 6 - w / 2, anchor[1]), text))
+            lines.append((anchor, (anchor[0] - 4, anchor[1]), 255))
+
+    # grow the canvas until every label fits, then draw at the shifted origin
+    boxes = []
+    for (cx_, cy_), text in labels:
+        w, h = size(text)
+        boxes.append((cx_ - w / 2, cy_ - h / 2, cx_ + w / 2, cy_ + h / 2))
+    left = int(math.ceil(max([0.0] + [-b[0] for b in boxes]))) + 3
+    top = int(math.ceil(max([0.0] + [-b[1] for b in boxes]))) + 3
+    right = int(math.ceil(max([0.0] + [b[2] - img.width for b in boxes]))) + 3
+    bottom = int(math.ceil(max([0.0] + [b[3] - img.height for b in boxes]))) + 3
+    out = Image.new("RGBA", (img.width + left + right, img.height + top + bottom),
+                    (24, 24, 28, 255))
+    out.paste(img, (left, top))
+    over = Image.new("RGBA", out.size, (0, 0, 0, 0))
+    dr = ImageDraw.Draw(over)
+    for a, b, alpha in lines:
+        dr.line([(a[0] + left, a[1] + top), (b[0] + left, b[1] + top)],
+                fill=(235, 235, 240, alpha), width=1)
+    for ((cx_, cy_), text), bx in zip(labels, boxes):
+        dr.rectangle([bx[0] + left - 2, bx[1] + top - 1, bx[2] + left + 1,
+                      bx[3] + top + 2], fill=(24, 24, 28, 200))
+        dr.text((bx[0] + left, bx[1] + top - font.getbbox(text)[1]), text,
+                fill=(235, 235, 240, 255), font=font)
+    out = Image.alpha_composite(out, over)
+    o = to_final((0, 0, 0))
+    cols = [sub(to_final(e), o) for e in ((1, 0, 0), (0, 1, 0), (0, 0, 1))]
+    affine = [[round(cols[0][r], 6), round(cols[1][r], 6), round(cols[2][r], 6),
+               round(o[r] + (left, top)[r], 6)] for r in (0, 1)]
+    return out, {"requested": step0, "steps": steps, "space": space,
+                 "offset": list(off), "margin": [left, top, right, bottom],
+                 "labels": len(labels), "pixel_from_design": affine,
+                 "label_rule": "a label names the block whose column it sits on"}
 
 
 def _wrap_text(text, width: int) -> list:

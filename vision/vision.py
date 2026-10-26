@@ -6,7 +6,8 @@
     vision build   (--schem F | --nbt F | --script M.py[:func] | --module M.py[:func])
                    [--site <region_dir> X Y Z | --site-snapshot FROZEN.json]
                    [--write-site-snapshot FROZEN.json]
-                   [--site-type origin] [--paint material|verdict|state|diff|review]
+                   [--site-type origin]
+                   [--paint material|verdict|state|diff|review|walk|revision]
                    [--compare world|design|diff|all]
                    [--ghost existing|off] [--arrows] [--only y=N] [--slice y=N]
                    [--yaw NE|NW|SE|SW|plan|all] [--pitch D] [--scale N]
@@ -14,12 +15,15 @@
                    [--px-per-block N] [--center x,y,z] [--span N] [--ss 1|2|4]
                    [--edges auto|on|off] [--zoom x0,y0,z0,x1,y1,z1]
                    [--focus x,y,z --span N]
-                   [--levels] [--json out/render.json] [--out out/x.png]
+                   [--levels] [--grid N] [--walk [--walk-from x,y,z]]
+                   [--against F.schem|F.nbt|M.py[:func]|git:REV:M.py[:func]]
+                   [--json out/render.json] [--out out/x.png]
 
     vision cells   (--schem F | --nbt F | --script M.py[:func] | --module M.py[:func])
                    [--site <region_dir> X Y Z | --site-snapshot FROZEN.json]
                    [--write-site-snapshot FROZEN.json]
-                   [--site-type origin] [--json out/cells.json]
+                   [--site-type origin] [--walk [--walk-from x,y,z]]
+                   [--against ...] [--json out/cells.json]
 
 Every parameter defaults from the artifact (PRD §5.2): a build script supplies its
 own dims, its X0/Y0/Z0 anchor and its REGION_DIR, so `build --script path.py` needs
@@ -44,6 +48,18 @@ level, honouring `--zoom`/`--focus`. `--only` and `--slice` take design y; their
 no-op/empty cases warn before the PNG (exit 0), their world y is in the sidecar,
 and the two are mutually exclusive — neither may be combined with `--levels`;
 those conflicts exit non-zero before anything is written.
+
+Checks beyond placement. `--walk` runs walk.py over the world after the paste:
+standing spots the entrance cannot reach, pockets you can enter but not leave,
+and covered spots dark enough for monsters (render.json `walk`; `--paint walk`
+paints each spot's floor; pockets touching the design are listed first). Wall
+mounts (torches, wall lanterns, ladders, signs, buttons) are judged by the
+block they hang from, not by what is below them. `--against` diffs this design
+against an earlier revision — a .schem/.nbt, a script, or `git:REV:M.py` — and
+names the findings the edit introduced or cleared (render.json `revision`;
+`--paint revision` is its default paint). `--grid N` labels coordinates every
+N blocks around each orthographic view, in world coordinates when there is a
+site; `meta.grid.pixel_from_design` maps a design point to a pixel exactly.
 
 The `--json` sidecar's `meta` carries the view facts (`yaw`, `yaws`, `warnings`,
 `only`/`slice` as design+world y, `legend`), the measured frame (`painted_px`,
@@ -77,6 +93,7 @@ import raster
 import scene as scene_mod
 import tex as tex_mod
 import verdict as verdict_mod
+import walk as walk_mod
 
 
 def _stack():
@@ -579,6 +596,209 @@ def _empty_frame_warning(args, anchor) -> str:
     return message
 
 
+# ------------------------------------------------------------------- checks
+
+def _module_anchor(mod):
+    """-> a build module's X0/Y0/Z0 (+ ORIGIN), or None: where design (0,0,0) is."""
+    if mod is None or not all(hasattr(mod, a) for a in ("X0", "Y0", "Z0")):
+        return None
+    origin = getattr(mod, "ORIGIN", (0, 0, 0)) or (0, 0, 0)
+    return (mod.X0 + origin[0], mod.Y0 + origin[1], mod.Z0 + origin[2])
+
+
+def _exec_script(path: str, source: str, func: str, tag: str):
+    """-> (blocks, module) from a build script's *text*, run as `path`.
+
+    `--against` often names the same script as the design (an earlier git
+    revision of it), so it cannot go through `import`: the module cache would
+    hand back the current one. The text runs under a private module name with
+    `__file__` = `path`, so data files the script reads resolve as usual — they
+    are the working tree's, not the revision's.
+    """
+    import types
+    for p in (_PARENT, os.path.dirname(os.path.abspath(path))):
+        if p not in sys.path:
+            sys.path.insert(0, p)
+    name = f"_vision_against_{abs(hash((path, tag))):x}"
+    mod = types.ModuleType(name)
+    mod.__file__ = path
+    sys.modules[name] = mod           # dataclasses look their module up here
+    exec(compile(source, path, "exec"), mod.__dict__)
+    fn = getattr(mod, func or "build", None)
+    if fn is None:
+        raise SystemExit(f"--against {path}: no function {func or 'build'}()")
+    return dict(fn().blocks), mod
+
+
+def _against(args, mod, anchor, stack):
+    """-> ({cell: state} of the earlier revision in THIS design's coordinates, label).
+
+    `--against` takes a .schem, a .nbt, a build script `M.py[:func]`, or
+    `git:REV:M.py[:func]` — that script as committed at REV. When both revisions
+    are build scripts that declare X0/Y0/Z0, the earlier one is shifted onto the
+    current one's anchor, so a revision that moved the anchor still compares
+    block for block in the world.
+    """
+    import subprocess
+    spec = args.against
+    old_anchor = None
+    if spec.startswith("git:"):
+        rev, _, rest = spec[4:].partition(":")
+        stem, _, func = rest.partition(":")
+        if not rev or not stem.endswith(".py"):
+            raise SystemExit("--against git:REV:path.py[:func] — a committed build "
+                             f"script: {spec}")
+        path = _resolve_script(stem)
+        here = os.path.dirname(os.path.abspath(path))
+        try:
+            top = subprocess.run(["git", "rev-parse", "--show-toplevel"], cwd=here,
+                                 capture_output=True, text=True, check=True).stdout.strip()
+            source = subprocess.run(["git", "show", f"{rev}:{os.path.relpath(path, top)}"],
+                                    cwd=top, capture_output=True, text=True,
+                                    check=True).stdout
+        except subprocess.CalledProcessError as exc:
+            raise SystemExit(f"--against {spec}: git could not read it: "
+                             f"{(exc.stderr or '').strip()}")
+        blocks, old_mod = _exec_script(path, source, func, rev)
+        old_anchor = _module_anchor(old_mod)
+        label = f"{os.path.basename(stem)} @ {rev}"
+    else:
+        stem, _, func = spec.partition(":") if spec.endswith(".py") or ".py:" in spec \
+            else (spec, "", "")
+        if stem.endswith(".schem"):
+            blocks, label = scene_mod.from_schem(stem, stack).blocks, os.path.basename(stem)
+        elif stem.endswith(".nbt"):
+            blocks, label = scene_mod.from_nbt(stem, stack).blocks, os.path.basename(stem)
+        elif stem.endswith(".py"):
+            path = _resolve_script(stem)
+            with open(path) as fh:
+                blocks, old_mod = _exec_script(path, fh.read(), func, "file")
+            old_anchor = _module_anchor(old_mod)
+            label = os.path.basename(stem)
+        else:
+            raise SystemExit(f"--against takes a .schem, .nbt, M.py[:func] or "
+                             f"git:REV:M.py[:func]: {spec}")
+    new_anchor = _module_anchor(mod) or anchor
+    if old_anchor and new_anchor and tuple(old_anchor) != tuple(new_anchor):
+        shift = tuple(o - n for o, n in zip(old_anchor, new_anchor))
+        blocks = {(c[0] + shift[0], c[1] + shift[1], c[2] + shift[2]): st
+                  for c, st in blocks.items()}
+        label += f" (anchor {tuple(old_anchor)}, shifted by {shift})"
+    return blocks, label
+
+
+def _revision(args, sc, existing, stack, mod, anchor, flagged):
+    """-> the sidecar's `revision` section and the per-cell kinds, or (None, None)."""
+    if not getattr(args, "against", None):
+        return None, None
+    old, label = _against(args, mod, anchor, stack)
+    rev = verdict_mod.revision_kinds(sc.blocks, old)
+    old_base = min((c[1] for c in old), default=0)
+    flagged_old = verdict_mod.verdicts(old, existing, stack=stack, base_y=old_base,
+                                       compare=bool(existing))
+    report = verdict_mod.revision_report(sc.blocks, old, rev, flagged, flagged_old)
+    report["against"] = label
+    report["old_cells"] = old
+    return report, rev
+
+
+def _walk(args, sc, existing, stack, anchor):
+    """-> walk.py's report for the world after the paste, or None when not asked."""
+    if not (getattr(args, "walk", False) or getattr(args, "paint", None) == "walk"):
+        return None
+    world = {**existing, **sc.blocks}
+    return walk_mod.analyse(world, stack, entry=getattr(args, "walk_from", None),
+                            anchor=anchor, design=set(sc.blocks))
+
+
+def _walk_lines(report, anchor) -> list:
+    """-> the stdout summary of a walk report: counts, then the worst pockets."""
+    if report is None:
+        return []
+    c = report["counts"]
+    if not c:
+        return ["walk: empty design, nothing to walk"]
+    lines = [f"walk: {c['nodes']} standing spots, {c['reachable']} reachable from "
+             f"{c['entries']} entry spots; unreachable {c['unreachable']} in "
+             f"{c['unreachable_pockets']} pockets, trapped {c['trapped']} in "
+             f"{c['trapped_pockets']}, dark (mob spawn) {c['dark']} in "
+             f"{c['dark_patches']} patches; {c['light_sources']} light sources, "
+             f"{c['lifts']} lifts",
+             f"    touching the design: unreachable {c['unreachable_design']}, "
+             f"trapped {c['trapped_design']}, dark {c['dark_design']} (the rest is "
+             f"the site's own)"]
+    for g in (report["pockets"] + report["dark"])[:8]:
+        f = g["first"]
+        where = f"design ({f['x']},{f['y']},{f['z']})"
+        if f.get("world"):
+            where += " world ({},{},{})".format(*f["world"])
+        mark = f"{g['design_cells']} design cells" if g["design_cells"] else "site only"
+        lines.append(f"    {g['kind']:<11} {g['size']:>4} spots ({mark}), e.g. {where}, "
+                     f"box {g['box']}")
+    if report.get("assumed_light"):
+        lines.append("    light assumed (modded, by name): "
+                     + ", ".join(f"{k}={v}" for k, v in report["assumed_light"].items()))
+    return lines
+
+
+def _revision_lines(report) -> list:
+    if report is None:
+        return []
+    c = report["counts"]
+    lines = [f"against {report['against']}: unchanged {c['unchanged']}, changed "
+             f"{c['changed']}, added {c['added']}, removed {c['removed']}; edit box "
+             f"{report['changed_box']}"]
+    before, after = report["findings_before"], report["findings_after"]
+    moved = ", ".join(f"{k} {before[k]}->{after[k]}" for k in before
+                      if before[k] or after[k]) or "none either side"
+    lines.append(f"    findings {moved}; introduced {report['introduced_total']}, "
+                 f"cleared {report['cleared_total']}")
+    for row in report["introduced"][:8]:
+        lines.append(f"    + ({row['x']},{row['y']},{row['z']}) {row['kind']}: "
+                     f"{row['reason']}")
+    return lines
+
+
+def _check_notes(walk_report, rev_report, grid) -> list:
+    """-> caption clauses for the checks this run made (the JSON has the detail)."""
+    notes = []
+    if walk_report is not None and walk_report["counts"]:
+        c = walk_report["counts"]
+        notes.append(f"walk from {walk_report['entry']}: {c['reachable']}/{c['nodes']} "
+                     f"spots reachable, unreachable={c['unreachable']} "
+                     f"trapped={c['trapped']} dark={c['dark']}, of which touching "
+                     f"the design {c['unreachable_design']}/{c['trapped_design']}/"
+                     f"{c['dark_design']} (approximate: render.json walk.assumptions)")
+    if rev_report is not None:
+        c = rev_report["counts"]
+        notes.append(f"against {rev_report['against']}: " + " ".join(
+            f"{k}={c[k]}" for k in verdict_mod.REVISION_KINDS)
+            + f", findings introduced={rev_report['introduced_total']} "
+              f"cleared={rev_report['cleared_total']}")
+    if grid:
+        notes.append(f"grid every {grid['step']} blocks, labels in {grid['space']} "
+                     f"coordinates" + (f" (world = design + {tuple(grid['offset'])})"
+                                       if grid["space"] == "world" else ""))
+    return notes
+
+
+def _grid(args, anchor):
+    """-> the render's grid request, or None (`--grid 0`, the default)."""
+    step = getattr(args, "grid", 0) or 0
+    if step <= 0:
+        return None
+    return {"step": step, "offset": tuple(anchor) if anchor else (0, 0, 0),
+            "space": "world" if anchor else "design"}
+
+
+def _add_checks(payload, walk_report, rev_report):
+    """Put the walk and revision sections in a render.json payload."""
+    if walk_report is not None:
+        payload["walk"] = walk_mod.public(walk_report)
+    if rev_report is not None:
+        payload["revision"] = {k: v for k, v in rev_report.items() if k != "old_cells"}
+
+
 def _camera(args, yaw: str, anchor):
     """-> the camera this render draws with (PRD §5.1: there are two cameras).
 
@@ -660,7 +880,8 @@ def _compare_frame(cam, blocks):
 
 
 def _compare(args, sc, existing, stack, anchor, label, flagged, diff, site_label,
-             site_full, zoom, edges, snapshot_info=None, warnings=()):
+             site_full, zoom, edges, snapshot_info=None, warnings=(), grid=None,
+             walk_report=None, rev_report=None):
     """`--compare`: one composite PNG of 2 or 3 panels, one camera and one scale.
 
     The panels are `world` (the site as it stands), `design` (the design, over the
@@ -717,7 +938,7 @@ def _compare(args, sc, existing, stack, anchor, label, flagged, diff, site_label
         p["img"], p["draw_meta"] = raster.render(
             p["scene"], cam, paint=paint, ss=args.ss, scale=args.scale,
             center=center, span=span, verdicts=kinds, edges=panel_edges,
-            only_y=args.only_, slice_y=args.slice_)
+            only_y=args.only_, slice_y=args.slice_, grid=grid)
 
     sheet = Image.new("RGBA",
                       (sum(p["img"].width for p in panels),
@@ -751,12 +972,14 @@ def _compare(args, sc, existing, stack, anchor, label, flagged, diff, site_label
         existing_drawn=len(describe["scene"].ghost),
         offered=describe["scene"].blocks,
         diff=diff if describe["name"] == "diff" else None)
+    _add_checks(payload, walk_report, rev_report)
     order = " then ".join(f"{i + 1} {p['name']} ({p['paint']})"
                           for i, p in enumerate(panels))
     caption = _caption(
         label, sc, args, payload["counts"], site_label, anchor,
         len(stack.source_names), cam.yaw, edges="on" if edges_used else "off",
-        zoom=zoom, notes=_camera_notes(meta) + _face_hole_notes(payload["cells"]),
+        zoom=zoom, notes=_camera_notes(meta) + _face_hole_notes(payload["cells"])
+        + _check_notes(walk_report, rev_report, grid),
         title=f"vision compare {args.compare} — panels left to right: {order}")
     if describe["name"] == "diff":
         legend = raster.legend("diff")
@@ -802,6 +1025,8 @@ def _compare(args, sc, existing, stack, anchor, label, flagged, diff, site_label
         print(args.json)
     print(f"compare {args.compare}: {len(panels)} panels, one camera and one "
           f"scale ({panels[0]['img'].width}x{panels[0]['img'].height} each)")
+    for line in _walk_lines(walk_report, anchor) + _revision_lines(rev_report):
+        print(line)
     print(out)
     return 0
 
@@ -853,6 +1078,22 @@ def cmd_build(args) -> int:
     compare = bool(existing)
     flagged = verdict_mod.verdicts(sc.blocks, existing, stack=stack, base_y=by0,
                                    compare=compare)
+    if args.paint == "revision" and not args.against:
+        raise SystemExit("--paint revision paints --against: name the earlier "
+                         "revision (a .schem/.nbt, M.py, or git:REV:M.py)")
+    if args.compare and args.paint in ("walk", "revision"):
+        raise SystemExit(f"--paint {args.paint} is its own view: drop --compare")
+    walk_report = _walk(args, sc, existing, stack, anchor)
+    rev_report, rev = _revision(args, sc, existing, stack, mod, anchor, flagged)
+    if rev is not None and args.paint == "material":
+        args.paint = "revision"       # what --against is for, unless told otherwise
+    grid = _grid(args, anchor)
+    if grid and args.eye is not None:
+        message = ("warning: --grid labels the orthographic views; the free "
+                   "camera draws no grid")
+        print(message)
+        warnings.append(message)
+        grid = None
     # --paint diff: the design against the world it is being built in. The view
     # paints the design *and* the world's own surplus inside the site box, and
     # paints every one of them opaque: ghosting would mute a category, and the
@@ -870,9 +1111,20 @@ def cmd_build(args) -> int:
             raise SystemExit("--compare is one composite: drop --yaw all")
         return _compare(args, sc, existing, stack, anchor, label, flagged, diff,
                         site_label, site_full, zoom, _edges_on(args, args.yaw),
-                        snapshot_info=snapshot_info, warnings=warnings)
+                        snapshot_info=snapshot_info, warnings=warnings,
+                        grid=grid, walk_report=walk_report, rev_report=rev_report)
 
-    if diff is not None:
+    if args.paint == "walk":
+        # the world after the paste, all opaque: a floor is a floor whoever
+        # placed it, and ghosting would mute the category it is painted in
+        composite = scene_mod.Scene({**existing, **sc.blocks}, sc.stack,
+                                    label=sc.label, box=sc.box)
+    elif args.paint == "revision":
+        removed = {c: rev_report["old_cells"][c] for c, (k, _r) in rev.items()
+                   if k == "removed"}
+        composite = scene_mod.Scene({**removed, **sc.blocks}, sc.stack,
+                                    label=sc.label, box=sc.box)
+    elif diff is not None:
         composite = scene_mod.Scene({**{c: s for c, s in existing.items()
                                         if c not in sc.blocks}, **sc.blocks},
                                     sc.stack, label=sc.label, box=sc.box)
@@ -900,6 +1152,10 @@ def cmd_build(args) -> int:
     # diff view speaks for the world's surplus as well as the design's cells
     if args.paint == "verdict":
         drawn = verdict_mod.drawn_kinds(composite.blocks, flagged, stack)
+    elif args.paint == "walk":
+        drawn = walk_mod.floor_kinds(walk_report, composite.blocks)
+    elif args.paint == "revision":
+        drawn = rev
     else:
         drawn = diff
 
@@ -914,20 +1170,23 @@ def cmd_build(args) -> int:
         if args.levels:
             img, meta = _levels_sheet(composite, args, stack, drawn, edges=edges,
                                       levels=level_selection, zoom=zoom,
-                                      anchor=anchor)
+                                      anchor=anchor, grid=grid)
         else:
             img, meta = raster.render(
                 composite, cam,
                 paint=args.paint, ss=args.ss, scale=args.scale,
                 only_y=args.only_, arrows=args.arrows, slice_y=args.slice_,
                 center=center_arg, span=span_arg,
-                verdicts=drawn, edges=edges)
+                verdicts=drawn, edges=edges, grid=grid)
         payload = verdict_mod.render_json(sc.blocks, existing, flagged, meta, stack=stack,
                                           compare=compare,
                                           existing_drawn=len(composite.ghost),
                                           offered=composite.blocks, diff=diff)
+        _add_checks(payload, walk_report, rev_report)
         legend_key = {}
-        if args.paint == "review":
+        if args.paint in ("walk", "revision"):
+            legend_key = raster.legend(args.paint)
+        elif args.paint == "review":
             legend_key = raster.legend("review")
         elif args.paint == "verdict":
             seen = {c["kind"] for c in payload["cells"]}
@@ -941,7 +1200,8 @@ def cmd_build(args) -> int:
         caption = _caption(label, sc, args, payload["counts"], site_label, anchor,
                            len(stack.source_names), meta.get("yaw", yaw),
                            edges="on" if edges else "off", zoom=zoom,
-                           notes=_camera_notes(meta) + _face_hole_notes(payload["cells"]))
+                           notes=_camera_notes(meta) + _face_hole_notes(payload["cells"])
+                           + _check_notes(walk_report, rev_report, grid))
         # the size of the map itself, before the caption panel is added — the only
         # size a caller can measure a --center/--span render against
         map_w, map_h = img.width, img.height
@@ -1009,6 +1269,8 @@ def cmd_build(args) -> int:
     print("approximations: "
           + ", ".join(f"{k}={payload['counts'][k]}"
                       for k in verdict_mod.SUMMARY_KINDS))
+    for line in _walk_lines(walk_report, anchor) + _revision_lines(rev_report):
+        print(line)
     for p in written:
         print(p)
     return 0
@@ -1028,7 +1290,7 @@ def _levels_for_zoom(sc, zoom):
 
 
 def _levels_sheet(scene, args, stack, drawn, levels=None, edges=False,
-                  zoom=None, anchor=None):
+                  zoom=None, anchor=None, grid=None):
     """-> (PIL Image, meta): every design level as a numbered plan tile in ONE
     image (PRD §5.3). All tiles share one framing — the scene box, or the
     `--zoom`/`--focus` box when one is given — so a cell sits at the same pixel
@@ -1062,7 +1324,7 @@ def _levels_sheet(scene, args, stack, drawn, levels=None, edges=False,
                               scene.stack, ghost=set(below))
         img, tile_meta = raster.render(lvl, cam, paint=args.paint, ss=args.ss,
                                        scale=args.scale, center=center, span=span,
-                                       verdicts=drawn, edges=edges)
+                                       verdicts=drawn, edges=edges, grid=grid)
         tiles.append((y, img))
         tile_painted.append(int(tile_meta.get("painted_px", 0)))
 
@@ -1133,6 +1395,9 @@ def cmd_cells(args) -> int:
     payload = verdict_mod.render_json(sc.blocks, existing, flagged, meta, stack=stack,
                                       compare=compare,
                                       offered={**existing, **sc.blocks})
+    walk_report = _walk(args, sc, existing, stack, anchor)
+    rev_report, _rev = _revision(args, sc, existing, stack, mod, anchor, flagged)
+    _add_checks(payload, walk_report, rev_report)
     counts = payload["counts"]
     print(f"{label}: {counts['cells']} cells, site {site_full}")
     print("counts: " + ", ".join(f"{k}={v}" for k, v in sorted(counts.items())))
@@ -1157,6 +1422,11 @@ def cmd_cells(args) -> int:
             print(f"{cell:>18} {c['kind']:<15} {c['state']}")
             if c.get("reason"):
                 print(f"{'':>34} {c['reason']}")
+    checks = _walk_lines(walk_report, anchor) + _revision_lines(rev_report)
+    if checks:
+        print()
+    for line in checks:
+        print(line)
     if args.json:
         os.makedirs(os.path.dirname(args.json) or ".", exist_ok=True)
         with open(args.json, "w") as fh:
@@ -1334,6 +1604,8 @@ def _caption(label, sc, args, counts, site_label, anchor, n_sources, yaw,
         ghost = "n/a (diff draws every cell opaque)"
     elif args.paint == "review":
         ghost = "n/a (review draws the world opaque)"
+    elif args.paint in ("walk", "revision"):
+        ghost = f"n/a ({args.paint} draws every cell opaque)"
     if args.eye is not None:
         # world coordinates, as given; the design's own frame is world − offset
         camera = (f"camera perspective eye={_vec(args.eye)} look={_vec(args.look)} "
@@ -1442,7 +1714,7 @@ def _add_eye_look(p):
 def _add_render(p):
     """Paint, camera and view flags (PRD §5.1, §5.3, §5.4)."""
     p.add_argument("--paint", choices=("material", "verdict", "state", "diff",
-                                       "review"),
+                                       "review", "walk", "revision"),
                    default="material",
                    help="material = the game's own textures (default); verdict = "
                         "one flat colour per verdict kind; state = one flat colour "
@@ -1451,7 +1723,16 @@ def _add_render(p):
                         "review = a fit-out inside the finished building: the "
                         "world opaque, dim and desaturated, the design in its "
                         "own textures with an accent rim that is always drawn "
-                        "(it overrides --edges off, with a warning)")
+                        "(it overrides --edges off, with a warning); walk = each "
+                        "standing spot's floor by reachable/unreachable/trapped/"
+                        "dark (implies --walk); revision = the design against "
+                        "--against (unchanged/changed/added/removed; the default "
+                        "paint when --against is given)")
+    p.add_argument("--grid", type=int, default=0, metavar="N",
+                   help="label coordinates every N blocks (grown when labels "
+                        "would collide) in a margin around each orthographic "
+                        "view, in world coordinates when the design has a site; "
+                        "meta.grid holds the exact design->pixel map")
     p.add_argument("--ghost", choices=("existing", "off"), default="existing",
                    help="draw the site's blocks behind the design, or not")
     p.add_argument("--compare", choices=tuple(COMPARE_PANELS), default=None,
@@ -1511,6 +1792,24 @@ def _add_detail(p):
                    help="detail view centred on a cell (with --span, default 8)")
 
 
+def _add_checks_flags(p):
+    """The playability checks and the revision diff (`build` and `cells`)."""
+    p.add_argument("--walk", action="store_true",
+                   help="walkability over the world after the paste: standing "
+                        "spots the entrance cannot reach, pockets you cannot "
+                        "leave, and covered spots dark enough for monsters to "
+                        "spawn (render.json `walk`, approximations listed there)")
+    p.add_argument("--walk-from", dest="walk_from", type=_xyz, default=None,
+                   metavar="x,y,z",
+                   help="the entrance, as a design cell a player stands in "
+                        "(default: the ground ring around the design)")
+    p.add_argument("--against", default=None,
+                   metavar="F.schem|F.nbt|M.py[:func]|git:REV:M.py[:func]",
+                   help="an earlier revision of this design: what changed, cell "
+                        "by cell, and which findings the edit introduced or "
+                        "cleared (render.json `revision`)")
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="vision", description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -1527,7 +1826,7 @@ def main(argv=None) -> int:
     t.set_defaults(fn=cmd_terrain)
 
     b = sub.add_parser("build", help="render a design")
-    _add_source(b); _add_site(b); _add_render(b)
+    _add_source(b); _add_site(b); _add_render(b); _add_checks_flags(b)
     b.add_argument("--levels", action="store_true",
                    help="one plan tile per level, tiled into one PNG; --zoom/"
                         "--focus select the levels it draws (and exclude --only/"
@@ -1542,6 +1841,7 @@ def main(argv=None) -> int:
 
     c = sub.add_parser("cells", help="the verdict table, no image")
     _add_source(c); _add_site(c); _add_eye_look(c); _add_detail(c)
+    _add_checks_flags(c)
     c.add_argument("--json", default=None)
     c.set_defaults(fn=cmd_cells)
 

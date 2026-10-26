@@ -200,3 +200,44 @@ The ten usability fixes in this series, and where each one now lives:
 Regression coverage lives in `tests/test_cli_flags.py`; the gates are
 `python3 -m unittest tests.test_cli_flags`, `python3 acceptance.py` and
 `python3 check_vision.py`.
+
+---
+
+## Added 2026-10-26 — checks beyond placement
+
+Three additions aimed at the question a picture cannot answer: does the build *work*.
+Tests: `tests/test_checks.py` (19 tests, ~4 s).
+
+1. **Wall mounts are judged by what they hang from.** Measured first on the live save
+   around Othplein: all 2,264 wall-mounted blocks (1,984 `amendments:wall_lantern`, 180
+   `wall_torch`, ladders, signs, buttons, levers) have a block on the side *opposite* their
+   `facing`. `verdict.attach_side()` encodes that (plus `face=floor|ceiling`), and a mount is
+   `unsupported` only when that one cell is empty in the design and the site read. On the
+   Othplein fit-out this moved 35 of 94 flagged cells, all wall lanterns: 26 false "no block
+   below" flags cleared (lanterns on a wall at head height), 9 new. Of the 77 lanterns now
+   flagged, most are `facing=south` with the only wall to their east or west — the design
+   wrote the wrong `facing`, which the old neighbour audit ("a solid block beside it") passed.
+2. **`--walk`** (`walk.py`) floods the world after the paste with the game's movement limits
+   (step 0.6, jump 1.25 with headroom, safe fall 3, ladders/vines/ropes/water climb, stairs
+   walk, doors open, fences 1.5 high, Create elevator contacts in one column link their
+   floors). It reports `unreachable` covered spots, `trapped` spots (in, but no way out) and
+   `dark` covered spots with block light 0 on an opaque floor. Light comes from a vanilla
+   table, a `light_level` state property (Amendments lanterns carry one), and a declared
+   by-name guess for other modded lights (`walk.assumed_light`).
+   ```sh
+   python3 vision/vision.py cells --script builds/othplein_fitout.py --walk      # ~5 s
+   python3 vision/vision.py build --script builds/X.py --paint walk --yaw plan --slice y=<floor> --grid 5
+   ```
+   **Read `design_cells`, not the totals.** The whole Othplein site has 6,617 unreachable spots,
+   most of them the site's own (one is a sealed 23x23 obsidian vault). Only pockets with
+   `design_cells` > 0 are the design's finding, and they are listed first. The default entrance
+   is the ground ring around the box; for a fit-out inside an existing building, pass
+   `--walk-from` a cell inside the door, or every storey reads unreachable.
+3. **`--against`** diffs two revisions block for block, shifting the earlier one onto the
+   current anchor when both are scripts with `X0/Y0/Z0`. `git:HEAD:builds/x.py` runs the
+   committed script text in place of the working file — the data files it reads are still
+   the working tree's. The useful output is `revision.introduced`: findings the edit created.
+4. **`--grid N`** writes `x=`/`z=` (and `y=` in iso views) labels around the map, in world
+   coordinates when there is a site. Labels sit on the column they name. In plan view,
+   `meta.grid.pixel_from_design` inverts exactly — read a pixel, get the block. The free
+   camera draws no grid (it warns).

@@ -64,6 +64,38 @@ def _needs_support(state: str) -> bool:
     return True
 
 
+# Blocks that hang on a wall by their back. Measured on the live save around the
+# Othplein site (2,264 cells: 1,984 amendments:wall_lantern, 180 wall_torch, 59
+# ladders, signs, buttons, levers): every one has a block on the side *opposite*
+# its `facing`, and the game pops the block when that neighbour goes.
+_WALL_MOUNT_TAILS = ("wall_torch", "wall_lantern", "ladder", "wall_sign",
+                     "wall_hanging_sign", "wall_banner", "wall_skull", "wall_head",
+                     "tripwire_hook", "wall_fan")
+_STEP = {"north": (0, 0, -1), "south": (0, 0, 1), "west": (-1, 0, 0),
+         "east": (1, 0, 0), "up": (0, 1, 0), "down": (0, -1, 0)}
+_BACK = {"north": "south", "south": "north", "west": "east", "east": "west"}
+
+
+def attach_side(state: str):
+    """-> the side ('north'..'down') a mounted block hangs from, or None.
+
+    `face=floor|ceiling|wall` (buttons, levers, grindstones) names it outright; a
+    wall mount without `face` hangs from the side opposite its `facing`.
+    """
+    p = _props(state)
+    face, facing = p.get("face"), p.get("facing")
+    if face == "floor":
+        return "down"
+    if face == "ceiling":
+        return "up"
+    if face == "wall" and facing in _BACK:
+        return _BACK[facing]
+    tail = _name(state).rsplit(":", 1)[-1]
+    if facing in _BACK and tail.endswith(_WALL_MOUNT_TAILS):
+        return _BACK[facing]
+    return None
+
+
 def _prop_diff(design_state: str, world_state: str):
     """-> [(key, design_value, world_value)] for every property that differs."""
     d, w = _props(design_state), _props(world_state)
@@ -135,6 +167,80 @@ def diff_kinds(design: dict, existing: dict) -> dict:
     return out
 
 
+REVISION_KINDS = ("unchanged", "changed", "added", "removed")
+# the kinds whose appearance or disappearance between two revisions is news
+FINDING_KINDS = ("unresolved", "collide", "unsupported", "state_mismatch", "mirror")
+
+
+def revision_kinds(new: dict, old: dict) -> dict:
+    """-> {cell: (kind, reason)} for `--against`: one design against an earlier one.
+
+    The same partition as `diff_kinds`, read between two revisions instead of
+    design and world: every cell of either revision lands in exactly one of
+    unchanged / changed / added / removed, so unchanged + changed + added is the
+    new revision's cell count and unchanged + changed + removed the old one's.
+    """
+    out: dict = {}
+    for cell, state in new.items():
+        before = old.get(cell)
+        if before is None:
+            out[cell] = ("added", f"new in this revision: {state}")
+        elif before == state:
+            out[cell] = ("unchanged", state)
+        else:
+            out[cell] = ("changed", f"was {before}, now {state}")
+    for cell, state in old.items():
+        if cell not in new:
+            out[cell] = ("removed", f"gone in this revision, was {state}")
+    return out
+
+
+def revision_report(new: dict, old: dict, rev: dict, flagged_new: dict,
+                    flagged_old: dict, limit: int = 50) -> dict:
+    """-> the sidecar's `revision` section: counts, where the edit landed, and
+    which findings the edit introduced or cleared, cell by cell.
+
+    A finding is "introduced" when a cell carries a FINDING_KINDS verdict now that
+    it did not carry (with that kind) before, and "cleared" the other way round —
+    so an edit that moves an unsupported lamp shows up as one of each.
+    """
+    counts = {k: 0 for k in REVISION_KINDS}
+    for kind, _reason in rev.values():
+        counts[kind] += 1
+    touched = [c for c, (k, _r) in rev.items() if k != "unchanged"]
+    box = None
+    if touched:
+        box = [min(c[0] for c in touched), min(c[1] for c in touched),
+               min(c[2] for c in touched), max(c[0] for c in touched),
+               max(c[1] for c in touched), max(c[2] for c in touched)]
+
+    def findings(flagged):
+        return {c: kr for c, kr in flagged.items() if kr[0] in FINDING_KINDS}
+
+    now, before = findings(flagged_new), findings(flagged_old)
+    introduced = sorted(c for c, kr in now.items()
+                        if before.get(c, (None,))[0] != kr[0])
+    cleared = sorted(c for c, kr in before.items()
+                     if now.get(c, (None,))[0] != kr[0])
+
+    def tally(found):
+        out = {k: 0 for k in FINDING_KINDS}
+        for kind, _r in found.values():
+            out[kind] += 1
+        return out
+
+    def rows(cells, source, states):
+        return [{"x": c[0], "y": c[1], "z": c[2], "state": states.get(c),
+                 "kind": source[c][0], "reason": source[c][1]}
+                for c in cells[:limit]]
+
+    return {"counts": counts, "changed_box": box,
+            "findings_before": tally(before), "findings_after": tally(now),
+            "introduced": rows(introduced, now, new),
+            "cleared": rows(cleared, before, old),
+            "introduced_total": len(introduced), "cleared_total": len(cleared)}
+
+
 def verdicts(design: dict, existing: dict, mirror_axis: int | None = None,
              stack=None, base_y: int | None = None,
              exempt_levels: tuple = (), compare: bool = False) -> dict:
@@ -175,6 +281,18 @@ def verdicts(design: dict, existing: dict, mirror_axis: int | None = None,
                 out[cell] = ("already_in_world", f"already in the world: {state}")
             else:
                 out[cell] = ("state_mismatch", _mismatch_reason(state, world_state))
+            continue
+        # a mounted block is held by the one side it hangs from — not by what is
+        # below it: a wall lantern over a floor still pops when its wall goes,
+        # and one on a bare wall at head height is fine
+        side = attach_side(state)
+        if side is not None:
+            d = _STEP[side]
+            held_by = (cell[0] + d[0], cell[1] + d[1], cell[2] + d[2])
+            if held_by not in design and held_by not in existing:
+                out[cell] = ("unsupported",
+                             f"mounted on its {side} side, and {held_by} is empty "
+                             f"in the design and the site read")
             continue
         # support: solid below, or hanging from above; the base level counts as
         # world-supported (sparse designs assume the paste surface)

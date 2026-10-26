@@ -270,6 +270,19 @@ being built in:
   caption for all panels**, panel rectangles declared in `meta.panels` ([{x,y,w,h,label}])
   so the alignment is checkable rather than assumed. Gate A12.
 
+**Checks beyond placement** (added 2026-10-26). A picture answers "does it look right";
+these answer "does it work", and all three are numbers in `render.json` first:
+
+| flag | section | what it answers |
+|---|---|---|
+| `--walk [--walk-from x,y,z]` | `walk` | standing spots the entrance cannot reach, pockets you can enter but not leave, covered spots at block light 0 where monsters spawn; `--paint walk` paints each spot's floor. Pockets touching the design are listed first. Approximate: `walk.assumptions` lists every simplification |
+| `--against F` | `revision` | this design against an earlier revision (`.schem`, `.nbt`, `M.py`, `git:REV:M.py`): unchanged/changed/added/removed and the findings the edit introduced or cleared; `--paint revision` |
+| `--grid N` | `meta.grid` | coordinate labels every N blocks around each orthographic view, world coordinates when there is a site; `pixel_from_design` is the exact design→pixel affine |
+
+The verdict pass also judges a wall mount (wall torch/lantern, ladder, wall sign, button,
+lever) by the block it hangs from — the side opposite its `facing`, or `face=floor|ceiling`
+— instead of by the block below it.
+
 ### 5.2 Workflow — the tool never asks a question
 
 Every parameter is a flag, and its default is **derived from the artifact**, because the

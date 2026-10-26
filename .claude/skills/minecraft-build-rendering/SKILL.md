@@ -68,6 +68,15 @@ read-only over the game tree, writes only to `vision/out/`, PRD.md is its spec).
   `facing=east` stairs put their tall half at `x 8..16`, and `facing=south` asks for `y: 90`, so
   `y: 90` carries east→south), then check an odd quarter turn. The anchors, the derivation and the
   corpus-diff recipe for pricing a whole build are in `references/blockstate-fidelity.md`.
+- **Ask the numbers whether the build works, not just whether it looks right.** `--walk` reports
+  standing spots the entrance cannot reach, pockets with no way out and covered spots dark enough
+  for monsters; only pockets with `design_cells` > 0 are the design's own finding (a whole site
+  carries thousands of its own). For a fit-out, pass `--walk-from` a cell inside the door. After
+  every edit, `--against git:HEAD:builds/<x>.py` (or the previous `.schem`) lists the findings the
+  edit *introduced* — read that list before re-rendering anything.
+- **A wall mount hangs from the side opposite its `facing`** — measured on 2,264 mounts in the
+  live save, no exceptions. A lantern with a wall beside it but on the wrong side is still a
+  floating lantern; the verdict pass now flags it as `unsupported` with "mounted on its <side>".
 - **A design generated programmatically must carry complete block states, not bare ids.**
   `minecraft:smooth_stone_slab` with no properties matches no variant key, so the resolver reports
   the cell unresolved and the palette entry the paste carries is one the game may read differently.
@@ -125,7 +134,10 @@ read-only over the game tree, writes only to `vision/out/`, PRD.md is its spec).
 5. Interiors: a free camera at roughly eye height above the floor looking down the room, cutting
    the ceiling only when it hides the subject. A camera left at mid-wall height reads as a
    bird's-eye cutaway, not as standing inside.
-6. Finish with the thing the render cannot do: hand the player the in-game check.
+6. Before handing over: `vision cells --script builds/<x>.py --walk` — is every room the design
+   furnishes reachable, and is none of it dark? Add `--grid 5` to any render you will reason about
+   cell by cell, so a defect seen in the picture can be named without another render.
+7. Finish with the thing the render cannot do: hand the player the in-game check.
 
 ## References
 
