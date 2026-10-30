@@ -11,7 +11,7 @@
                    [--compare world|design|diff|all]
                    [--ghost existing|off] [--arrows] [--only y=N] [--slice y=N]
                    [--yaw NE|NW|SE|SW|plan|all] [--pitch D] [--scale N]
-                   [--eye x,y,z --look x,y,z [--fov DEG]]
+                   [--eye x,y,z --look x,y,z [--fov DEG] [--eye-space world|design]]
                    [--px-per-block N] [--center x,y,z] [--span N] [--ss 1|2|4]
                    [--edges auto|on|off] [--zoom x0,y0,z0,x1,y1,z1]
                    [--focus x,y,z --span N]
@@ -32,7 +32,8 @@ the only writes are the PNG/JSON under the given --out/--json paths.
 
 There are two cameras (PRD §5.1). The five fixed yaw views are orthographic and
 stay the default; `--eye/--look/--fov` is a free perspective camera in world
-coordinates for looking *inside* a build. `--compare` puts 2 or 3 views of the
+coordinates for looking *inside* a build (`--eye-space design` takes them in the
+design's own frame instead, the one `--zoom`/`--only`/`--focus` use). `--compare` puts 2 or 3 views of the
 same camera side by side in one PNG.
 
 `--paint review` is the fit-out view: the site's world is drawn opaque, dimmed
@@ -430,6 +431,24 @@ def _site(args, sc, stack, mod):
     return None, {}, "none", "none"
 
 
+def _resolve_eye_space(args, anchor) -> None:
+    """Put `--eye`/`--look` in world coordinates, whatever frame they were given in.
+
+    `--eye-space design` takes the free camera in the design's own frame — the
+    one `--zoom`/`--only`/`--focus` use — so a whole command line can stay in one
+    space. The points are moved to world here, once, right after the anchor is
+    known, so every guard, the caption and the camera keep one convention; the
+    numbers as typed are kept in `args.eye_given`/`args.look_given` for the caption.
+    """
+    args.eye_given = getattr(args, "eye", None)
+    args.look_given = getattr(args, "look", None)
+    if getattr(args, "eye_space", "world") != "design" or args.eye_given is None:
+        return
+    off = tuple(anchor) if anchor else (0, 0, 0)
+    args.eye = tuple(float(v) + o for v, o in zip(args.eye_given, off))
+    args.look = tuple(float(v) + o for v, o in zip(args.look_given, off))
+
+
 def _coordinate_space_warnings(args, sc, anchor) -> list:
     """-> one warning when the free camera stands outside the design's world box.
 
@@ -458,11 +477,18 @@ def _coordinate_space_warnings(args, sc, anchor) -> list:
     verb = "is" if len(bad) == 1 else "are"
     box_text = (f"x {lo[0]}..{hi[0]}, y {lo[1]}..{hi[1]}, z {lo[2]}..{hi[2]}")
     anchor_text = f"({ax}, {ay}, {az})" if anchor else "none (the design has no site)"
-    hint = (f"; if you passed design coordinates, add {anchor_text}"
-            if anchor else "")
+    if getattr(args, "eye_space", "world") == "design":
+        given = " and ".join(
+            f"{name} {_vec(getattr(args, 'eye_given' if name == '--eye' else 'look_given'))}"
+            for name in bad)
+        tail = (f"--eye-space design: given as {given} in design coordinates "
+                f"(design bounds {_vec(sc.bounds()[0])}..{_vec(sc.bounds()[1])})")
+    else:
+        hint = (f"; if you passed design coordinates, add {anchor_text} or pass "
+                f"--eye-space design" if anchor else "")
+        tail = f"--eye/--look are WORLD coordinates (world = design + anchor){hint}"
     return [f"warning: {who} {verb} outside the design's world box {box_text} "
-            f"(design bounds + anchor {anchor_text}, expanded by 2 blocks); "
-            f"--eye/--look are WORLD coordinates (world = design + anchor){hint}"]
+            f"(design bounds + anchor {anchor_text}, expanded by 2 blocks); {tail}"]
 
 
 def _detail_frame_warnings(args, zoom, anchor) -> list:
@@ -580,8 +606,11 @@ def _empty_frame_warning(args, anchor) -> str:
     every cell, the detail frame may point elsewhere, or the design may be
     empty. The chosen camera values are printed so the mistake is checkable.
     """
+    space = ("design coordinates (--eye-space design)"
+             if getattr(args, "eye_space", "world") == "design"
+             else "world coordinates (world = design + anchor)")
     message = ("warning: the render painted no scene pixels (empty frame) — check "
-               "--eye/--look are world coordinates (world = design + anchor), the "
+               f"--eye/--look are {space}, the "
                "--only/--slice level, the --zoom/--focus frame, or whether the "
                "design is empty")
     detail = []
@@ -1067,6 +1096,7 @@ def cmd_build(args) -> int:
     stack = _stack()
     sc, label, mod = _load_design(args, stack)
     anchor, existing, site_label, site_full = _site(args, sc, stack, mod)
+    _resolve_eye_space(args, anchor)
     snapshot_info = _write_snapshot_if_requested(args, sc, mod, anchor, existing)
     warnings = _coordinate_space_warnings(args, sc, anchor)
     warnings += _detail_frame_warnings(args, zoom, anchor)
@@ -1378,6 +1408,7 @@ def cmd_cells(args) -> int:
     zoom = _zoom_box(args)
     sc, label, mod = _load_design(args, stack)
     anchor, existing, _site_short, site_full = _site(args, sc, stack, mod)
+    _resolve_eye_space(args, anchor)
     snapshot_info = _write_snapshot_if_requested(args, sc, mod, anchor, existing)
     warnings = _coordinate_space_warnings(args, sc, anchor)
     warnings += _detail_frame_warnings(args, zoom, anchor)
@@ -1624,6 +1655,9 @@ def _caption(label, sc, args, counts, site_label, anchor, n_sources, yaw,
         camera,
         f"view {_view(args, zoom, anchor)}",
     ]
+    if args.eye is not None and getattr(args, "eye_space", "world") == "design":
+        bits.append(f"--eye-space design: given as eye={_vec(args.eye_given)} "
+                    f"look={_vec(args.look_given)} in design coordinates")
     if args.eye is not None:
         frame = (f" (world = design + {tuple(anchor)})" if anchor else
                  " (no site given: the design stands at its own coordinates — "
@@ -1709,6 +1743,10 @@ def _add_eye_look(p):
     p.add_argument("--look", type=_xyz, default=None, metavar="x,y,z",
                    help="free perspective camera: the point to aim at, in world "
                         "coordinates (with --eye)")
+    p.add_argument("--eye-space", choices=("world", "design"), default="world",
+                   help="the frame --eye/--look are given in: world (default) or "
+                        "design, the frame --zoom/--only/--focus use "
+                        "(world = design + anchor)")
 
 
 def _add_render(p):

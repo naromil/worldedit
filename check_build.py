@@ -93,7 +93,9 @@ def main() -> int:
 
     if prefixes:
         twin_path, swap = twin(mod, prefixes)
-        out = subprocess.run([CLI, "-f", twin_path], capture_output=True, text=True, timeout=300)
+        # stdin closed: the CLI ends at an interactive prompt and waits forever on an open pipe
+        out = subprocess.run([CLI, "-f", twin_path], capture_output=True, text=True, timeout=300,
+                             stdin=subprocess.DEVNULL)
         log = out.stdout + out.stderr
         errs = [l for l in log.splitlines() if "Exception" in l or re.search(r"\berror\b", l, re.I)]
         loaded = f"Loaded '{twin_path}'" in log

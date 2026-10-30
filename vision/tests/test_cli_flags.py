@@ -330,6 +330,69 @@ class EyeCoordinateGuardTests(unittest.TestCase):
                 self.assertEqual(json.load(fh)["meta"]["warnings"], [])
 
 
+class EyeSpaceDesignTests(unittest.TestCase):
+    """`--eye-space design` takes the free camera in the design's own frame."""
+
+    BOUNDS = EyeCoordinateGuardTests.BOUNDS
+    ANCHOR = EyeCoordinateGuardTests.ANCHOR
+
+    def _args(self, eye, look, space="design"):
+        return SimpleNamespace(eye=eye, look=look, eye_space=space)
+
+    def test_design_points_move_to_world(self):
+        args = self._args((9, 8, 7), (11, 8, 11))
+        vision._resolve_eye_space(args, self.ANCHOR)
+        self.assertEqual(args.eye, (-110.0, 127.0, 320.0))
+        self.assertEqual(args.look, (-108.0, 127.0, 324.0))
+        self.assertEqual(args.eye_given, (9, 8, 7))
+        self.assertEqual(vision._coordinate_space_warnings(
+            args, _Scene(self.BOUNDS), self.ANCHOR), [])
+
+    def test_world_space_is_untouched(self):
+        args = self._args((-110, 127, 320), (-104, 127, 324), space="world")
+        vision._resolve_eye_space(args, self.ANCHOR)
+        self.assertEqual(args.eye, (-110, 127, 320))
+
+    def test_no_anchor_means_design_is_world(self):
+        args = self._args((1, 2, 3), (4, 5, 6))
+        vision._resolve_eye_space(args, None)
+        self.assertEqual(args.eye, (1.0, 2.0, 3.0))
+
+    def test_outside_warning_names_the_design_points(self):
+        args = self._args((200, 8, 7), (11, 8, 11))
+        vision._resolve_eye_space(args, self.ANCHOR)
+        warnings = vision._coordinate_space_warnings(args, _Scene(self.BOUNDS), self.ANCHOR)
+        self.assertEqual(len(warnings), 1)
+        self.assertIn("--eye-space design: given as --eye (200, 8, 7)", warnings[0])
+        self.assertNotIn("if you passed design coordinates", warnings[0])
+
+    def test_world_warning_suggests_the_flag(self):
+        args = self._args((74, 17.6, 25), (91, 16.5, 27), space="world")
+        vision._resolve_eye_space(args, self.ANCHOR)
+        msg = vision._coordinate_space_warnings(args, _Scene(self.BOUNDS), self.ANCHOR)[0]
+        self.assertIn("or pass --eye-space design", msg)
+
+    @unittest.skipUnless(os.path.isdir(REGION) and os.path.exists(MODULE)
+                         and os.path.exists(str(HERE / "room_ab_library_gallery.json")),
+                         "the game tree / gallery module is not available")
+    def test_design_eye_renders_like_the_world_eye(self):
+        snapshot = str(HERE / "room_ab_library_gallery.json")
+        with tempfile.TemporaryDirectory() as td:
+            metas = []
+            for name, cam in (("w", ("--eye", "-110,127,320", "--look", "-104,127,324")),
+                              ("d", ("--eye-space", "design", "--eye", "9,8,7",
+                                     "--look", "15,8,11"))):
+                run = cli("build", "--script", MODULE, "--site-snapshot", snapshot, *cam,
+                          "--json", os.path.join(td, f"{name}.json"),
+                          "--out", os.path.join(td, f"{name}.png"))
+                self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+                self.assertNotIn("warning:", run.stdout)
+                with open(os.path.join(td, f"{name}.json")) as fh:
+                    metas.append(json.load(fh)["meta"])
+            self.assertEqual(metas[0]["eye"], metas[1]["eye"])
+            self.assertEqual(metas[0]["look"], metas[1]["look"])
+
+
 class DetailFrameGuardTests(unittest.TestCase):
     """Item 4: an eye inside the framed detail box is called out once."""
 

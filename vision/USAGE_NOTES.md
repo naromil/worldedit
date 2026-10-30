@@ -38,6 +38,15 @@ Cost: 3 renders. **Fix:** take design coordinates for the eye as well, or print 
 stdout line when the eye lands outside the design's own box — that catches all three cases
 immediately instead of after the render.
 
+**Status:** both done. The outside-the-box warning prints before the render, and
+`--eye-space design` takes `--eye`/`--look` in design coordinates, so the whole command
+line can stay in one space:
+
+```sh
+vision.py build --script builds/othplein_fitout.py --eye-space design \
+  --eye 74,17.6,25 --look 91,16.5,27 --fov 70 --out vision/out/oth_state_inside.png
+```
+
 ## 2. The free camera is close to useless inside a room
 
 The frame is a window out to the scene's silhouette, not a fit, so at a room-sized standoff

@@ -113,3 +113,27 @@ missed the structure. Cheap checks that actually caught bugs:
 * print the plan back at cell resolution from the plan data structure, so the map in
   the doc and the geometry in the schematic cannot drift apart;
 * dump the built palette and compare it with the existing build's palette.
+
+## Filling a marker plan with QC complexes (Cape Haven, `builds/cape_haven_qc_town.py`)
+
+* **Read footprints per lattice edge, not per cell.** Count `smooth_stone` on each 7-block edge
+  (end posts excluded) at the floor plane; >= 6 = drawn. A footprint = cells joined by undrawn
+  edges; drawn edges *between* footprint cells are party walls, undrawn ones open hall bays.
+  Count a rail pier on the edge as drawn. A player's line can sit one block inside the plane
+  (z4119 for 4120) when it would otherwise overlap another storey's top plane — accept it.
+* **A footprint can step across tiers**: lower-tier cells under upper-tier cells at the lip are
+  one stacked complex (y63 unit, its ceiling = the y71 unit's floor). A lower hall's flat roof at
+  the upper floor plane makes a terrace the upper units can open onto.
+* **Road cells include stair cells** (>= 6 stair blocks in the storey above the plane). Doors need
+  a standable cell outside (floor under, feet + head free); a railing fence there becomes a fence
+  gate, declared as an outside change.
+* **Ship one closed box per complex for a plain `//paste`.** `-a` cannot clear the grass out of a
+  room. Copy every non-owned box cell from the *finished town* (save + all other complexes), not
+  the raw save, or two overlapping boxes revert each other's walls depending on paste order; assert
+  no two complexes claim a cell differently, and refuse to copy block-entity blocks.
+* **Existing man-made blocks inside the volume (a stair flight landing through a plane) are kept**,
+  never overwritten or cleared; open the face round them instead.
+* **Cap roofs per column from what is built overhead** (one air gap under the rail deck), not with
+  a global y limit — a tower away from the viaduct can rise freely.
+* The render twin must include design blocks above the clip used to hide the rail deck, or a tower
+  reads as open-topped.
