@@ -5,7 +5,7 @@ interior plus the *mouth* of each arm — the shared plane the floor crosses to 
 road cell — and nothing else: a closed side's plane is a building's wall line, and the four
 corner posts are the buildings' corners.  That is the contract of `builds/qcroads_system.py`
 (and QCSYSTEM.md), unchanged; this module generalises its look into lanes so any measured
-cross-section (styles.ROAD_STYLES) drops onto any network.
+cross-section (its chosen blocks, styles.py roles) drops onto any network.
 
 Coordinates are plan-local: cell (cx, cz) spans x 8cx..8cx+8, z 8cz..8cz+8, and y 0 is the
 floor plane the road is laid in.  The road is a surface at y 0; furniture stands at y >= 1

@@ -100,11 +100,21 @@ plain is what makes a big QC building look cheap.
 ## Templates first: `qckit`
 
 For any new QC building or road network, start from `~/Tools/worldedit/quarterchunk/qckit/`:
-draw the layout as a character map, pick a road style per road character and a template +
-style per building character, override blocks/keywords, `build().report()`, `save()`. It
+draw the layout as a character map, choose the blocks for each road character and a template +
+the blocks for each building character, set keywords, `build().report()`, `save()`. It
 places the nine components in the house style, keeps roads to the 7-wide contract and runs
 the width / ownership / door / reachability checks. Full reference:
-`references/templates.md`; worked example `builds/qckit_demo.py`.
+`references/templates.md` (with the call shape; there is no stock example district).
+
+**No default blocks.** The defaults are the *house style* (where frames, lights, cornices,
+sills, doors and road lanes go — `references/conventions.md`), never the block ids. For every
+build, choose the most suitable block for each role (building and road) for that build's
+function, site and neighbours, and pass the choices with `blocks={...}` — `qckit` has no
+preset palettes and raises on a role nobody chose. There are no semi-finished stock buildings
+to pick from either: the old stone-brick/deepslate palettes, the dark-prismarine `kerb_lane`
+and the `qckit_demo`/`qckit_sample` districts were removed (the user found them not
+beautiful) — never rebuild them as a starting point. Say in the handover which block you
+picked for each role and why.
 
 ## Workflow for a build request
 
@@ -116,7 +126,8 @@ Never place blocks one by one. Work in these stages, and say which stage you are
    mostly blocked, a gate when it has a floor-level passage (windows do not count as passages).
 2. **Design the components.** Pick the entity type (room, hall, tower, road, plaza, farm, station…)
    and give each of the nine QC roles a block id plus the per-type choices: wall/gate per side,
-   door, window, light block, interior motif. Take the ids from step 1 — never invent a family.
+   door, window, light block, interior motif. Choose each id for this build (no default blocks,
+   see above), informed by the palette step 1 found — never invent a family.
    House defaults: interior void **7x7** (local 1..7) with walls **1 thick on the shared boundary
    plane** and all decoration growing outward, a **wall-mounted light at walk+6 centred on each wall
    face**, and a glazed curtain wall of `create:framed_glass[_pane]`. The White Palace's 2-deep

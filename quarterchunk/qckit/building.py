@@ -29,8 +29,8 @@ from __future__ import annotations
 
 import collections
 
-from .blocks import (DIRS, FACING, LANTERN, LANTERN_HANG, OPP, SIDES, base, cornice, door,
-                     oriented, slab, stair, wall_light)
+from .blocks import (DIRS, FACING, LANTERN, LANTERN_HANG, OPP, SIDES, base, cornice,
+                     cornice_corner, door, oriented, slab, stair, wall_light)
 
 CCW = {"N": "W", "W": "S", "S": "E", "E": "N"}
 
@@ -114,7 +114,8 @@ class Building:
                      for x in range(9) for z in range(9)}
         self.b = {}
         self.outward = set()        # positions outside our columns (cornice, sill, eave…)
-        self.pier_cols = set()      # outward pier columns — dropped whole if they hit a road
+        self.pier = {}              # outward pier block -> what it overwrote (None: nothing);
+                                    # a pier over a road is dropped whole, uncovering that
         self.doors = []             # (unit, side)
         self.flights = []           # (unit, side)
         self.openings = set()       # plan (x, z) in front of a door: road keeps it free
@@ -189,6 +190,8 @@ class Building:
     def put_if_absent(self, p, s):
         if p not in self.b:
             self.put(p, s)
+        elif s and self.pier.get(p, s) is None:
+            self.pier[p] = s                    # stands here once the pier is dropped
 
     # -- the build ------------------------------------------------------------------------
     def build(self):
@@ -206,7 +209,7 @@ class Building:
         if self.t["lights"] != "none":
             for u in sorted(self.units):
                 self.lights(u)
-        if self.t["row"]:
+        if self.t["row"] and self.m["row"]:
             self.rows()
         if self.t["piers"] in ("dense", "2x2"):
             self.piers()
@@ -420,7 +423,7 @@ class Building:
         if walled < 2 or self.t["lights"] == "centre":
             p = self.L(u, 4, 7, 4)
             if p not in self.b:
-                h = self.m.get("hang", "minecraft:lantern")
+                h = self.m["hang"]
                 self.b[p] = LANTERN_HANG if base(h) == "minecraft:lantern" else h
 
     # -- skin -----------------------------------------------------------------------------
@@ -437,6 +440,14 @@ class Building:
                     continue
                 for a in range(0, 9):
                     self.put_if_absent(self.out(u, side, a, 8), cornice(self.m["row"], side))
+        # a convex corner turns the row: the diagonal block outside it, where both runs meet
+        for s in range(max(u[1] for u in self.units)):
+            for (x, z, sx, sz) in self.corners(s):
+                dx, dz = DIRS[sx][0], DIRS[sz][1]
+                y = s * 8 + 8
+                if self.b.get((x + dx, y, z)) == cornice(self.m["row"], sx) and \
+                        self.b.get((x, y, z + dz)) == cornice(self.m["row"], sz):
+                    self.put_if_absent((x + dx, y, z + dz), cornice_corner(self.m["row"], sx, sz))
 
     def corners(self, s):
         """Convex corners of storey s's footprint -> [(x, z, (sx, sz))] with the outward
@@ -473,8 +484,8 @@ class Building:
                                and cx * 8 <= x <= cx * 8 + 8 and cz * 8 <= z <= cz * 8 + 8)
                     y1 = s * 8 + 7 if last else s * 8 + 8
                     for y in range(y0, y1 + 1):
+                        self.pier.setdefault((px, y, pz), self.b.get((px, y, pz)))
                         self.put((px, y, pz), oriented(self.m["quoin"], "y"))
-                    self.pier_cols.add((px, pz))
 
     def plinth(self):
         for u in self.units:
@@ -530,7 +541,9 @@ class Building:
 
     @staticmethod
     def ring(F):
-        return {(x, z) for (x, z) in F if any((x + dx, z + dz) not in F for dx, dz in DIRS.values())}
+        """The edge of F, inside corners included (a diagonal gap counts as an edge)."""
+        return {(x, z) for (x, z) in F if any((x + dx, z + dz) not in F
+                                              for dx in (-1, 0, 1) for dz in (-1, 0, 1))}
 
     def hip(self, reg, Y):
         F = self.footprint(reg)
@@ -541,6 +554,9 @@ class Building:
                 continue
             self.put((x, Y, z), stair(self.m["coping"], lower[0]))
         E = {(x + dx, z + dz) for (x, z) in F for dx in (-1, 0, 1) for dz in (-1, 0, 1)} - T
+        # no eave against a taller unit's wall: it would stand there as a lone stub
+        E = {(x, z) for (x, z) in E
+             if (x, z) in F or not any((x + dx, z + dz) in T for dx, dz in DIRS.values())}
         d, frontier = {}, [c for c in E if any((c[0] + dx, c[1] + dz) not in E
                                                for dx in (-1, 0, 1) for dz in (-1, 0, 1))]
         for c in frontier:

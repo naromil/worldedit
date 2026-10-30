@@ -10,18 +10,19 @@
         #AA#BB#C#
         #########
     ''')
-    p.road("#", "kerb_lane")
-    p.building("A", "hall", "othplein_stone", storeys=2)
-    p.building("B", "house", "academy", storeys=3, roof="garden")
-    p.building("C", "tower", "othplein_stone", storeys={(7, 1): 4, (7, 2): 2})
+    p.road("#", blocks=STREET)                         # role -> block dicts, chosen per build
+    p.building("A", "hall", blocks=HALL, storeys=2)
+    p.building("B", "house", blocks=HOUSES, storeys=3, roof="garden")
+    p.building("C", "tower", blocks=HOUSES, storeys={(7, 1): 4, (7, 2): 2})
     p.build().report()
     p.save()                                            # .schem (+ .nbt), checked
 
 One character is one QC cell on the 8-pitch; " " and "." are empty.  A road character gives
-those cells a road style (road.py), a building character makes *all* its cells one building
-(building.py) — so the map is the layout, and the template + style + a few keywords are the
-design.  Every keyword a template takes can be passed to `building()`; `blocks=` overrides
-style roles; `party={(cx, cz, side): "open"|"wall"|"gate"}` overrides single partitions.
+those cells a road (road.py), a building character makes *all* its cells one building
+(building.py) — so the map is the layout, and the template + the chosen blocks + a few
+keywords are the design.  There are no preset palettes: `blocks=` names a block for every
+role the template reaches (styles.py lists the roles).  Every keyword a template takes can
+be passed to `building()`; `party={(cx, cz, side): "open"|"wall"|"gate"}` overrides single partitions.
 """
 from __future__ import annotations
 
@@ -71,7 +72,7 @@ class Plan:
         self.name = name
         self.origin = tuple(origin)
         self.grid = {}            # (cx, cz) -> char
-        self.roads = {}           # char -> style dict
+        self.roads = {}           # char -> road Palette
         self.buildings = {}       # char -> spec
         self.blocks = None
         self.problems, self.notes = [], []
@@ -92,12 +93,11 @@ class Plan:
     def cells_of(self, ch):
         return sorted(c for c, v in self.grid.items() if v == ch)
 
-    def road(self, ch, style="kerb_lane", blocks=None):
-        self.roads[ch] = road_style(style, blocks)
+    def road(self, ch, blocks):
+        self.roads[ch] = road_style(blocks)
         return self
 
-    def building(self, ch, template="house", style="othplein_stone", storeys=1,
-                 blocks=None, **overrides):
+    def building(self, ch, template="house", *, blocks, storeys=1, **overrides):
         cells = self.cells_of(ch)
         if not cells:
             raise ValueError(f"no cell carries {ch!r} on the map")
@@ -113,8 +113,8 @@ class Plan:
         else:
             n = {c: storeys.get(c, 1) for c in cells}
         self.buildings[ch] = dict(template=B.template(template, overrides),
-                                  style=building_style(style, blocks), storeys=n,
-                                  label=f"{ch}:{template}/{style}")
+                                  style=building_style(blocks), storeys=n,
+                                  label=f"{ch}:{template}")
         return self
 
     # -- generation -------------------------------------------------------------------------
@@ -141,9 +141,14 @@ class Plan:
                     if col in others:
                         dropped += 1
                         continue
-                    if col in self.area and (p[1] < 4 or col in b.pier_cols):
+                    if col in self.area and p[1] < 4:
                         dropped += 1
                         continue
+                    if col in self.area and p in b.pier:
+                        dropped += 1              # the pier goes, what it stood in front of stays
+                        s = b.pier[p]
+                        if s is None:
+                            continue
                 if p in out and owner[p] != ch:
                     continue                      # a shared plane: the first building keeps it
                 out[p] = s

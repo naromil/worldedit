@@ -88,6 +88,16 @@ def cornice(sid: str, out_side: str) -> str:
     return sid
 
 
+def cornice_corner(sid: str, sx: str, sz: str) -> str:
+    """The row block on the diagonal outside a convex corner whose outward sides are sx
+    (W/E) and sz (N/S): an upside-down outer-corner stair joining both runs."""
+    if base(sid).endswith("_stairs"):
+        fac = OPP[sx]
+        left = {"N": "W", "W": "S", "S": "E", "E": "N"}[fac]       # a stair's left, facing fac
+        return stair(sid, fac, "top", "outer_left" if OPP[sz] == left else "outer_right")
+    return cornice(sid, sx)
+
+
 def complete(s: str) -> str:
     """Give a bare id the state the game would choose by default, so no palette entry is
     left for the game to guess (a bare `*_slab` matches no blockstate variant)."""
