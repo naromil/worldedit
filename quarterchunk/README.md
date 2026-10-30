@@ -78,6 +78,14 @@ python3 qcanalyse.py storeys|layout|edges|lights|windows|skin|roads|slice|sectio
 Findings from the user's Othplein world, and the house-style rules they imply, are written up
 in the `quarterchunk-buildings` skill under `references/conventions.md`.
 
+## qckit — templates and a layout planner
+
+`qckit/` builds QC districts from a character map: `Plan(...).map(...)`, `road(ch, style)`,
+`building(ch, template, style, storeys=..., **choices)`, `build().report()`, `save()`.
+Templates: house, shop, hall, office, warehouse, tower, academy, qc_raw. Road styles:
+kerb_lane, promenade, garden_walk, plaza, catwalk. Example: `../builds/qckit_demo.py`;
+reference: the quarterchunk-buildings skill, `references/templates.md`.
+
 ## Not implemented yet
 
 * Writing `.schem` / `.nbt`. When that is needed, feed the block map into

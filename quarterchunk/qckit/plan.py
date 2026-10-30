@@ -1,0 +1,313 @@
+"""plan.py — lay out a QC district as a map of cells, then generate it from the templates.
+
+    import sys; sys.path.insert(0, "/home/naromil/Tools/worldedit/quarterchunk")
+    from qckit import Plan
+
+    p = Plan("my_quarter", origin=(-200, 126, 248))     # world corner of cell (0,0), floor y
+    p.map('''
+        #########
+        #AA#BB#C#
+        #AA#BB#C#
+        #########
+    ''')
+    p.road("#", "kerb_lane")
+    p.building("A", "hall", "othplein_stone", storeys=2)
+    p.building("B", "house", "academy", storeys=3, roof="garden")
+    p.building("C", "tower", "othplein_stone", storeys={(7, 1): 4, (7, 2): 2})
+    p.build().report()
+    p.save()                                            # .schem (+ .nbt), checked
+
+One character is one QC cell on the 8-pitch; " " and "." are empty.  A road character gives
+those cells a road style (road.py), a building character makes *all* its cells one building
+(building.py) — so the map is the layout, and the template + style + a few keywords are the
+design.  Every keyword a template takes can be passed to `building()`; `blocks=` overrides
+style roles; `party={(cx, cz, side): "open"|"wall"|"gate"}` overrides single partitions.
+"""
+from __future__ import annotations
+
+import os
+import sys
+import textwrap
+
+from . import building as B
+from . import road as R
+from .blocks import DIRS, base, complete, connect
+from .styles import building_style, road_style
+
+TREE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+# render-only stand-ins: the offline renderer cannot draw Rechiseled's connecting models
+RENDER_SUB = {
+    "rechiseled:stone_path_connecting": "minecraft:polished_andesite",
+    "rechiseled:stone_squares_connecting": "minecraft:polished_diorite",
+    "rechiseled:stone_waves_connecting": "minecraft:stone_bricks",
+    "rechiseled:stone_small_bricks": "minecraft:stone_bricks",
+    "rechiseled:glowstone_small_tiles_connecting": "minecraft:glowstone",
+    "rechiseled:glowstone_small_tiles": "minecraft:glowstone",
+    "rechiseled:obsidian_pillars_connecting": "minecraft:polished_blackstone",
+}
+
+
+class _Ctx:
+    def __init__(self, plan):
+        self.p = plan
+
+    def kind(self, cell):
+        ch = self.p.grid.get(cell)
+        if ch in self.p.roads:
+            return "road"
+        if ch in self.p.buildings:
+            return "building"
+        return None
+
+    def storeys(self, cell):
+        ch = self.p.grid.get(cell)
+        spec = self.p.buildings.get(ch)
+        return spec["storeys"].get(cell, 0) if spec else 0
+
+
+class Plan:
+    def __init__(self, name, origin=(0, 0, 0)):
+        self.name = name
+        self.origin = tuple(origin)
+        self.grid = {}            # (cx, cz) -> char
+        self.roads = {}           # char -> style dict
+        self.buildings = {}       # char -> spec
+        self.blocks = None
+        self.problems, self.notes = [], []
+
+    # -- the layout -------------------------------------------------------------------------
+    @staticmethod
+    def _rows(text):
+        return [r.rstrip() for r in textwrap.dedent(text).strip("\n").splitlines()]
+
+    def map(self, text):
+        self.grid = {}
+        for cz, row in enumerate(self._rows(text)):
+            for cx, ch in enumerate(row):
+                if ch not in " .":
+                    self.grid[(cx, cz)] = ch
+        return self
+
+    def cells_of(self, ch):
+        return sorted(c for c, v in self.grid.items() if v == ch)
+
+    def road(self, ch, style="kerb_lane", blocks=None):
+        self.roads[ch] = road_style(style, blocks)
+        return self
+
+    def building(self, ch, template="house", style="othplein_stone", storeys=1,
+                 blocks=None, **overrides):
+        cells = self.cells_of(ch)
+        if not cells:
+            raise ValueError(f"no cell carries {ch!r} on the map")
+        if isinstance(storeys, int):
+            n = {c: storeys for c in cells}
+        elif isinstance(storeys, str):                    # a digit map, same shape as map()
+            n = {}
+            for cz, row in enumerate(self._rows(storeys)):
+                for cx, d in enumerate(row):
+                    if (cx, cz) in cells and d.isdigit():
+                        n[(cx, cz)] = int(d)
+            n = {c: n.get(c, 1) for c in cells}
+        else:
+            n = {c: storeys.get(c, 1) for c in cells}
+        self.buildings[ch] = dict(template=B.template(template, overrides),
+                                  style=building_style(style, blocks), storeys=n,
+                                  label=f"{ch}:{template}/{style}")
+        return self
+
+    # -- generation -------------------------------------------------------------------------
+    def build(self):
+        ctx = _Ctx(self)
+        unknown = sorted({v for v in self.grid.values()} - set(self.roads) - set(self.buildings))
+        if unknown:
+            raise ValueError(f"map characters with no road() / building(): {unknown}")
+        self.made = {}
+        for ch, spec in self.buildings.items():
+            self.made[ch] = B.Building(spec["label"], spec["storeys"], spec["template"],
+                                       spec["style"], ctx).build()
+        openings = set().union(*(b.openings for b in self.made.values())) if self.made else set()
+        road_cells = {c: self.roads[v] for c, v in self.grid.items() if v in self.roads}
+        rblocks, self.area, self.lane = R.build(road_cells, openings)
+        self.road_cells = road_cells
+
+        out, owner, dropped = {}, {}, 0
+        for ch, b in self.made.items():
+            others = set().union(*(o.cols for k, o in self.made.items() if k != ch))
+            for p, s in b.b.items():
+                col = (p[0], p[2])
+                if p in b.outward:
+                    if col in others:
+                        dropped += 1
+                        continue
+                    if col in self.area and (p[1] < 4 or col in b.pier_cols):
+                        dropped += 1
+                        continue
+                if p in out and owner[p] != ch:
+                    continue                      # a shared plane: the first building keeps it
+                out[p] = s
+                owner[p] = ch
+        for p, s in rblocks.items():
+            if p in out:
+                self.problems.append(f"road block {p} collides with {owner[p]}'s {out[p]}")
+                continue
+            out[p] = s
+            owner[p] = "road"
+        self.fixed = connect(out)
+        for p, s in out.items():
+            out[p] = complete(s)
+        self.dropped = dropped
+        self.owner = owner
+        self.blocks = out
+        self.rblocks = rblocks
+        self.check()
+        return self
+
+    # -- checks -----------------------------------------------------------------------------
+    def check(self):
+        bad = self.problems
+        bcols = set().union(*(b.cols for b in self.made.values())) if self.made else set()
+        bad += R.check(self.road_cells, self.rblocks, self.area, bcols)
+        blk = self.blocks
+        for ch, b in self.made.items():
+            for (u, side) in b.doors:
+                p = b.out(u, side, 4, 1)
+                under = (p[0], p[1] - 1, p[2])
+                if under not in blk:
+                    bad.append(f"{b.name}: door {u} {side} opens onto nothing at {p}")
+                for q in (p, (p[0], p[1] + 1, p[2])):
+                    if q in blk:
+                        bad.append(f"{b.name}: door {u} {side} blocked at {q} by {blk[q]}")
+            lost = self.unreachable(b)
+            if lost:
+                bad.append(f"{b.name}: {len(lost)} unit(s) not reachable from a door: {lost[:4]}")
+            self.notes += [f"{b.name}: {n}" for n in b.notes]
+        for s in set(blk.values()):
+            if ":" not in base(s):
+                bad.append(f"bare id {s}")
+        cells = set(self.road_cells)
+        for (cx, cz) in cells:
+            if {(cx + 1, cz), (cx, cz + 1), (cx + 1, cz + 1)} <= cells:
+                self.notes.append(f"road cells {(cx, cz)}..{(cx + 1, cz + 1)} form a 2x2 plaza "
+                                  "(a QC road is 7 wide; wider is a plaza)")
+        return bad
+
+    def unreachable(self, b):
+        """Units no walk reaches from a door: through open sides / gates, up the flights."""
+        seen = set()
+        todo = [u for (u, side) in b.doors]
+        seen.update(todo)
+        flights = {u: (u[0], u[1] + 1, u[2]) for (u, side) in b.flights}
+        while todo:
+            u = todo.pop()
+            nxt = [b.nb(u, s) for s in DIRS if b.nb(u, s) and b.party_kind(u, s) != "wall"]
+            if u in flights:
+                nxt.append(flights[u])
+            for (f, up) in flights.items():          # walking down a flight
+                if up == u:
+                    nxt.append(f)
+            for v in nxt:
+                if v not in seen:
+                    seen.add(v)
+                    todo.append(v)
+        return sorted(b.units - seen)
+
+    # -- output -----------------------------------------------------------------------------
+    def world(self, p):
+        return (p[0] + self.origin[0], p[1] + self.origin[1], p[2] + self.origin[2])
+
+    def anchor(self):
+        """A standable road column at walk level, as near the map's NW as possible."""
+        blk = self.blocks
+        for c in sorted(self.road_cells, key=lambda c: (c[1], c[0])):
+            for (x, z) in ((4, 4), (4, 2), (2, 4), (4, 6), (6, 4)):
+                p = (c[0] * 8 + x, 1, c[1] * 8 + z)
+                if (p[0], 0, p[2]) in blk and p not in blk and (p[0], 2, p[2]) not in blk:
+                    return p
+        b = next(iter(self.made.values()))
+        u, side = b.doors[0]
+        return b.out(u, side, 4, 1)
+
+    def schem_build(self, render=False):
+        sys.path.insert(0, TREE)
+        import schemgen
+        sb = schemgen.Build()
+        for p, s in self.blocks.items():
+            sb.set(*self.world(p), RENDER_SUB.get(s, s) if render else s)
+        return sb
+
+    def save(self, name=None, nbt=True, directory=None):
+        """Write the .schem (and .nbt), decode it back and compare.  -> path."""
+        if self.problems:
+            raise SystemExit(f"{len(self.problems)} problem(s); fix them before saving:\n  "
+                             + "\n  ".join(self.problems[:12]))
+        sys.path.insert(0, TREE)
+        import schemgen
+        import verify
+        name = name or self.name
+        sb = self.schem_build()
+        anchor = self.world(self.anchor())
+        kw = dict(directory=directory) if directory else {}
+        path = schemgen.save(sb, name, origin_at=anchor, **kw)
+        dec = verify.decode(path)
+        mn, _, _ = sb.bounds()
+        got = {p: s for p, s in dec["blocks"].items() if s != "minecraft:air"}
+        want = {(x - mn[0], y - mn[1], z - mn[2]): s for (x, y, z), s in sb.blocks.items()}
+        self.decode_ok = got == want
+        print("decode", "OK" if self.decode_ok else "MISMATCH", f"{len(got)}/{len(want)}")
+        if nbt and not directory:
+            n = schemgen.save_structure(sb, name, origin_at=anchor)
+            d = verify.decode_structure(n)
+            k = len([s for s in d["blocks"].values() if s != "minecraft:air"])
+            print("nbt   ", "OK" if k == len(sb.blocks) else "MISMATCH", f"{k}/{len(sb.blocks)}")
+        print(f"handover: /tp @s {anchor[0]} {anchor[1]} {anchor[2]}   //schem load {name}   "
+              "//paste -a")
+        self.anchor_world = anchor
+        return path
+
+    def render_twin(self, name=None):
+        """A render-only .schem in vision/out/ with the Rechiseled ids swapped (declared)."""
+        sys.path.insert(0, TREE)
+        import schemgen
+        name = (name or self.name) + "_RENDERONLY"
+        out = os.path.join(TREE, "vision", "out")
+        return schemgen.save(self.schem_build(render=True), name, directory=out,
+                             origin_at=self.world(self.anchor()))
+
+    # -- reading ----------------------------------------------------------------------------
+    def report(self):
+        n_units = sum(len(b.units) for b in self.made.values())
+        print(f"{self.name}: {len(self.grid)} cells — {len(self.road_cells)} road, "
+              f"{len(self.made)} buildings ({n_units} units); {len(self.blocks)} blocks, "
+              f"{len(set(self.blocks.values()))} states; origin {self.origin}")
+        for ch, b in self.made.items():
+            mine = sum(1 for o in self.owner.values() if o == ch)
+            hs = sorted(set(self.buildings[ch]["storeys"].values()))
+            print(f"  {b.name:<28} {len(b.cells):>3} cells  storeys {hs}  {mine:>6} blocks  "
+                  f"doors {[(u[0], u[2], s) for u, s in b.doors]}  flights {len(b.flights)}")
+        from collections import Counter
+        pieces = Counter(R.piece(R.arms_of(c, self.road_cells)) for c in self.road_cells)
+        print(f"  roads: {sum(1 for o in self.owner.values() if o == 'road')} blocks, "
+              f"{dict(pieces)}")
+        print(f"  outward decoration dropped over roads/neighbours: {self.dropped};  "
+              f"connections spelled out: {self.fixed}")
+        for n in self.notes:
+            print("  note:", n)
+        for p in self.problems[:20]:
+            print("  !", p)
+        print("  checks:", "OK" if not self.problems else f"FAIL ({len(self.problems)})")
+        return self
+
+    def ascii(self, y=1):
+        """A plan slice at plan-local y: road '=', building blocks by owner letter."""
+        xs = [p[0] for p in self.blocks]
+        zs = [p[2] for p in self.blocks]
+        lines = []
+        for z in range(min(zs), max(zs) + 1):
+            row = []
+            for x in range(min(xs), max(xs) + 1):
+                o = self.owner.get((x, y, z))
+                row.append("." if o is None else ("=" if o == "road" else o))
+            lines.append("".join(row))
+        return "\n".join(lines)

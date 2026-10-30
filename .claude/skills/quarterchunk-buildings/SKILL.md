@@ -97,6 +97,15 @@ plain is what makes a big QC building look cheap.
 - Recorded smoke test: one isolated unit = **13x13x13, 750 blocks, 6 palette entries**. Use it
   as a sanity number for palette/style experiments.
 
+## Templates first: `qckit`
+
+For any new QC building or road network, start from `~/Tools/worldedit/quarterchunk/qckit/`:
+draw the layout as a character map, pick a road style per road character and a template +
+style per building character, override blocks/keywords, `build().report()`, `save()`. It
+places the nine components in the house style, keeps roads to the 7-wide contract and runs
+the width / ownership / door / reachability checks. Full reference:
+`references/templates.md`; worked example `builds/qckit_demo.py`.
+
 ## Workflow for a build request
 
 Never place blocks one by one. Work in these stages, and say which stage you are in.
