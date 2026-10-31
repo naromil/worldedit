@@ -33,6 +33,12 @@ from __future__ import annotations
 # deck       flat-roof surface (default floor);  bed / plant: the roof-garden bed + its plant
 # flight     stairs id for the interior stair flights                      default row/coping
 # plinth     the QC "wall" ring one under the lowest floor (None = off)
+# crown      piers="thick", every roof kind: the block the column converges in above the
+#            cornice — the palace's quartz_block head (2 out and the diagonal stop flush at
+#            the roof plane, 1 out one higher, the axis post two higher; a hip roof flows
+#            round it)                                                       default quoin
+# finial     optional light on each 1-out crown block, two above the roof plane (the
+#            palace's end_rod, a lantern); unset or None = none
 
 # --- road roles --------------------------------------------------------------------------
 #
@@ -70,9 +76,11 @@ def building_style(blocks: dict) -> Palette:
     st = dict(blocks or {})
     # role-to-role: an unset role repeats a block that *was* chosen, never a preset id
     for role, src in (("wall_upper", "wall"), ("party", "wall"), ("quoin", "frame"),
-                      ("beam", "frame"), ("deck", "floor")):
+                      ("beam", "frame"), ("deck", "floor"), ("crown", "quoin")):
         if role not in st and src in st:
             st[role] = st[src]
+    if "crown" not in st and "quoin" in st:
+        st["crown"] = st["quoin"]
     if "flight" not in st and str(st.get("coping") or "").endswith("_stairs"):
         st["flight"] = st["coping"]
     return Palette("building", st)

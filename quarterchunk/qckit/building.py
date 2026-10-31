@@ -13,8 +13,10 @@ template places the nine QC components in the shape measured on Othplein
     inner wall     a party wall on the shared plane                 (partition "walls")
     gate           the same with a 3x3 passage at floor level      (partition "rooms")
     inner column   a plus-shaped `capital` at y1 and y7 round an open-hall crossing
-    row            `row` one block outside every intermediate storey plane
-    column         piers "dense"/"2x2": the outward quoin at the convex corners
+    row            `row` one block outside every storey plane of an exposed face, the roof
+                   plane included: there it runs directly under the eave / parapet
+    column         piers "dense"/"2x2": the outward quoin at the convex corners;
+                   piers "thick": QCSimple's 2-out column at every exposed vertical edge
     wall           `plinth` ring one under the lowest floor (off unless asked)
 
 plus what the review rules add: one light per walled face at walk+6 (centre light in an open
@@ -30,7 +32,7 @@ from __future__ import annotations
 import collections
 
 from .blocks import (DIRS, FACING, LANTERN, LANTERN_HANG, OPP, SIDES, base, cornice,
-                     cornice_corner, door, oriented, slab, stair, wall_light)
+                     cornice_corner, cornice_inner, door, oriented, slab, stair, wall_light)
 
 CCW = {"N": "W", "W": "S", "S": "E", "E": "N"}
 
@@ -52,6 +54,9 @@ FACADES = {
 # facade / facade_ground / facade_top   the window pattern of exterior faces
 # roof       "hip" | "flat" (parapet) | "garden" (flat + moss bed + plant) | "none"
 # piers      "normal" (in the plane) | "dense" (+1 out along each edge) | "2x2" (+ diagonal)
+#            | "thick" (QCSimple's column: +2 out from every exposed face at every vertical
+#            edge, bay joints included, + the diagonal at convex corners; it is kept over a
+#            road and the road gives way under it)
 # doors      "one" | "every" (every ground unit on a road) | [(cx, cz, side), ...]
 # door_width 1 (a real door) | 3 (an archway, also used when the style has door=None)
 # lights     "wall" (walk+6 per walled face, centre light in open bays) | "centre" | "none"
@@ -116,10 +121,12 @@ class Building:
         self.outward = set()        # positions outside our columns (cornice, sill, eave…)
         self.pier = {}              # outward pier block -> what it overwrote (None: nothing);
                                     # a pier over a road is dropped whole, uncovering that
+        self.thick = set()          # plan (x, z) of piers="thick" columns: kept over roads
         self.doors = []             # (unit, side)
         self.flights = []           # (unit, side)
         self.openings = set()       # plan (x, z) in front of a door: road keeps it free
         self.notes = []
+        self.crowned = set()        # (x, z, y1) of thick_runs whose top was crowned
 
     # -- topology -------------------------------------------------------------------------
     def has(self, u):
@@ -213,9 +220,13 @@ class Building:
             self.rows()
         if self.t["piers"] in ("dense", "2x2"):
             self.piers()
+        elif self.t["piers"] == "thick":
+            self.thick_piers()
         if self.t["plinth"] and self.m.get("plinth"):
             self.plinth()
         self.roofs()
+        if self.t["piers"] == "thick":
+            self.crown()
         return self
 
     def floor(self, u):
@@ -428,7 +439,8 @@ class Building:
 
     # -- skin -----------------------------------------------------------------------------
     def rows(self):
-        """The row: one block out on every intermediate storey plane of an exposed face."""
+        """The row: one block out on every intermediate storey plane of an exposed face (the
+        roof plane's cornice is laid by the roof itself, see `roof_cornice`)."""
         for u in self.units:
             if (u[0], u[1] + 1, u[2]) not in self.units:
                 continue
@@ -487,6 +499,67 @@ class Building:
                         self.pier.setdefault((px, y, pz), self.b.get((px, y, pz)))
                         self.put((px, y, pz), oriented(self.m["quoin"], "y"))
 
+    def thick_arms(self, s):
+        """Plan (x, z) -> (kind, (ox, oz), depth) of QCSimple's column at storey s
+        (UnitBlockConverter 1.3/1.4): at each vertical edge, 2 blocks out along every axis
+        whose two cells beyond are not ours ("arm", depth 1-2, outward (ox, oz)), and the
+        diagonal block where the edge is a convex corner ("diag", outward on both axes)."""
+        foot = {(cx, cz) for (cx, ss, cz) in self.units if ss == s}
+        pts = {((cx + i) * 8, (cz + k) * 8) for (cx, cz) in foot for i in (0, 1) for k in (0, 1)}
+        out = {}
+        for (X, Z) in pts:
+            gx, gz = X // 8, Z // 8
+            q = {(dx, dz): (gx + (dx - 1) // 2, gz + (dz - 1) // 2) in foot
+                 for dx in (-1, 1) for dz in (-1, 1)}
+            for d in (-1, 1):
+                if not q[(d, -1)] and not q[(d, 1)]:          # x side d is free
+                    out[(X + d, Z)] = ("arm", (d, 0), 1)
+                    out[(X + 2 * d, Z)] = ("arm", (d, 0), 2)
+                if not q[(-1, d)] and not q[(1, d)]:          # z side d is free
+                    out[(X, Z + d)] = ("arm", (0, d), 1)
+                    out[(X, Z + 2 * d)] = ("arm", (0, d), 2)
+            mine = [k for k, v in q.items() if v]
+            if len(mine) == 1:
+                (dx, dz), = mine
+                out[(X - dx, Z - dz)] = ("diag", (-dx, -dz), 1)
+        return out
+
+    def thick_piers(self):
+        """Place the thick columns.  A column block outside our own columns must stand on the
+        same column one storey down: an upper storey's setback corner would otherwise hang
+        its diagonal over the street (the road then had a hole under it).  The runs are
+        kept in `thick_runs` for a build script to shape their ends piece by piece."""
+        top = max(u[1] for u in self.units)
+        arms = {s: self.thick_arms(s) for s in range(top + 2)}
+        for s in range(1, top + 1):                       # drop what would hang in the air
+            for c in list(arms[s]):
+                if c not in self.cols and c not in arms[s - 1]:
+                    del arms[s][c]
+        ys = collections.defaultdict(list)
+        info = {}
+        self.thick_tops = []            # (x, z, storey, kind, (ox, oz), depth): a run ends here
+        for s in range(top + 1):
+            for (px, pz), k in sorted(arms[s].items()):
+                y0 = 0 if s == 0 else s * 8 + 1
+                y1 = s * 8 + 8 if (px, pz) in arms[s + 1] else s * 8 + 7
+                if (px, pz) not in arms[s + 1]:
+                    self.thick_tops.append((px, pz, s) + k)
+                for y in range(y0, y1 + 1):
+                    self.pier.setdefault((px, y, pz), self.b.get((px, y, pz)))
+                    self.put((px, y, pz), oriented(self.m["quoin"], "y"))
+                    ys[(px, pz)].append(y)
+                self.thick.add((px, pz))
+                info.setdefault((px, pz), k)
+        self.thick_runs = []            # (x, z, y0, y1, kind, (ox, oz), depth), bottom-up
+        for (px, pz), yy in sorted(ys.items()):
+            yy = sorted(set(yy))
+            start = yy[0]
+            for i, y in enumerate(yy):
+                if i + 1 == len(yy) or yy[i + 1] != y + 1:
+                    self.thick_runs.append((px, pz, start, y) + info[(px, pz)])
+                    if i + 1 < len(yy):
+                        start = yy[i + 1]
+
     def plinth(self):
         for u in self.units:
             if u[1] != 0:
@@ -521,15 +594,20 @@ class Building:
                     self.hip(reg, Y)
                 elif kind in ("flat", "garden"):
                     self.flat(reg, Y, kind == "garden")
+                else:                                       # no roof: the cornice still runs
+                    F = self.footprint(reg)
+                    self.roof_cornice(F, self.skirt(F, self.blocked(F, Y)) - F, Y)
 
     @staticmethod
     def footprint(units):
         return {(u[0] * 8 + x, u[2] * 8 + z) for u in units for x in range(9) for z in range(9)}
 
-    def blocked(self, F, Y):
-        """Columns a roof at plane Y must not touch: our taller units, a neighbour building."""
+    def blocked(self, F, Y, reach=1):
+        """Columns a roof at plane Y must not touch: our taller units, a neighbour building
+        (looked for up to `reach` blocks outside F)."""
         T = self.footprint([u for u in self.units if u[1] * 8 >= Y]) - F
-        for (x, z) in {(x + dx, z + dz) for (x, z) in F for dx in (-1, 0, 1) for dz in (-1, 0, 1)}:
+        r = range(-reach, reach + 1)
+        for (x, z) in {(x + dx, z + dz) for (x, z) in F for dx in r for dz in r}:
             if (x, z) in F or (x, z) in self.cols:
                 continue
             for c in {((x - e) // 8, (z - f) // 8) for e in (0, 1) for f in (0, 1)}:
@@ -547,16 +625,16 @@ class Building:
 
     def hip(self, reg, Y):
         F = self.footprint(reg)
-        T = self.blocked(F, Y)
+        T = self.blocked(F, Y, reach=2)
         for (x, z) in self.ring(F) - T:              # coping in the wall plane
             lower = [s for s, (dx, dz) in DIRS.items() if (x + dx, z + dz) not in F]
             if not lower or any((x + DIRS[s][0], z + DIRS[s][1]) in T for s in lower):
                 continue
             self.put((x, Y, z), stair(self.m["coping"], lower[0]))
-        E = {(x + dx, z + dz) for (x, z) in F for dx in (-1, 0, 1) for dz in (-1, 0, 1)} - T
-        # no eave against a taller unit's wall: it would stand there as a lone stub
-        E = {(x, z) for (x, z) in E
-             if (x, z) in F or not any((x + dx, z + dz) in T for dx, dz in DIRS.values())}
+        # the eave starts 2 out at Y+1 and every row rises one: a continuous slope, no flat
+        # slab tread between the eave and the roof above it
+        self.roof_cornice(F, self.skirt(F, T) - F, Y)
+        E = self.skirt(F, T, 2)
         d, frontier = {}, [c for c in E if any((c[0] + dx, c[1] + dz) not in E
                                                for dx in (-1, 0, 1) for dz in (-1, 0, 1))]
         for c in frontier:
@@ -580,7 +658,11 @@ class Building:
             if len(low) == 1:
                 s = stair(self.m["roof"], OPP[low[0]])
             elif len(low) == 2 and DIRS[low[0]][0] != DIRS[low[1]][0] and \
-                    DIRS[low[0]][1] != DIRS[low[1]][1]:
+                    DIRS[low[0]][1] != DIRS[low[1]][1] and \
+                    h.get((x - DIRS[low[0]][0] - DIRS[low[1]][0],
+                           z - DIRS[low[0]][1] - DIRS[low[1]][1]), Y) > y:
+                # an outer corner has the roof rising behind it on the inner diagonal; where
+                # it does not (two ridges meeting at the top) it is the ridge: a slab
                 a, b = low
                 fac = OPP[a]
                 shape = "outer_left" if OPP[b] == CCW[fac] else "outer_right"
@@ -592,9 +674,87 @@ class Building:
                 s = slab(self.m["roof_slab"])
             self.put_if_absent((x, y, z), s)
 
+    def skirt(self, F, T, n=1):
+        """F plus the n rings outside it, minus blocked columns.  No ring block against a
+        taller unit's wall: it would stand there as a lone stub."""
+        E = set(F)
+        for _ in range(n):
+            E = {(x + dx, z + dz) for (x, z) in E for dx in (-1, 0, 1) for dz in (-1, 0, 1)} - T
+            E = {(x, z) for (x, z) in E
+                 if (x, z) in F or not any((x + dx, z + dz) in T for dx, dz in DIRS.values())}
+        return E
+
+    def roof_cornice(self, F, ring, Y):
+        """The compulsory roof-level cornice: the row one block outside the wall at the roof
+        plane Y, on every column of `ring` (the eave's outer ring), so each lowest eave block
+        at Y+1 stands on it.  Runs turn convex corners on the diagonal and close concave ones
+        with an inner-corner stair.  Uses `row`, or `coping` where a style has no row."""
+        sid = self.m["row"] or self.m["coping"]
+        if not sid:
+            return
+        for (x, z) in sorted(ring):
+            out = [s for s, (dx, dz) in DIRS.items() if (x - dx, z - dz) in F]
+            if len(out) == 1:
+                blk = cornice(sid, out[0])
+            elif len(out) == 2 and DIRS[out[0]][0] != DIRS[out[1]][0]:
+                blk = cornice_inner(sid, *out)
+            elif not out:
+                d = [(dx, dz) for dx in (-1, 1) for dz in (-1, 1) if (x - dx, z - dz) in F]
+                if len(d) != 1:
+                    continue
+                (dx, dz), = d
+                blk = cornice_corner(sid, "E" if dx > 0 else "W", "S" if dz > 0 else "N")
+            else:
+                continue
+            self.put_if_absent((x, Y, z), blk)
+
+    def crown(self):
+        """Every thick column ends the way the White Palace's do (measured on its top,
+        y -9..-6, x -114..-84, z 262..264), under any roof: the column's outer layer (2 out, and the corner diagonal) runs up to the roof plane and stops
+        flush with the cornice, the 1-out layer rises one more, the axis on the wall plane
+        one more again — a stepped head in `crown` — and a `finial` stands on each 1-out
+        top.  A crown block replaces the cornice where they meet: the column is solid
+        through it.  It runs after the roof, so a hip roof coexists with it: the crown takes
+        the eave / coping / roof blocks it stands in, and the roof flows round the joint.
+        The finial (a light: lantern, end_rod...) is optional; unset = none."""
+        fin = self.m["finial"] if "finial" in self.m else None
+        axes = set()
+        # under a hip the whole head rises two levels, one above the slope at every layer: the
+        # roof then meets the sides of the head instead of resting on it
+        lift = 2 if self.t["roof"] == "hip" else 0
+        for (px, pz, s, kind, (ox, oz), depth) in self.thick_tops:
+            if any((u[0], s + 1, u[2]) in self.units for u in self.units if u[1] == s
+                   and u[0] * 8 <= px - ox * depth <= u[0] * 8 + 8
+                   and u[2] * 8 <= pz - oz * depth <= u[2] * 8 + 8):
+                continue                       # a storey above stands on this axis: no top
+            Y = s * 8 + 8
+            top = (Y if (kind == "diag" or depth == 2) else Y + 1) + lift
+            for y in range(Y, top + 1):
+                self.put((px, y, pz), oriented(self.m["crown"], "y"))
+            self.crowned.add((px, pz, Y - 1))
+            if kind == "diag":                 # the notch above the corner head is never roof
+                self.b.pop((px, top + 1, pz), None)
+                self.outward.discard((px, top + 1, pz))
+                # the eave stops at the column on both faces: nothing wraps round the
+                # front of the corner (it would float there, on no cornice)
+                for q in ((px + ox, Y + 1, pz), (px, Y + 1, pz + oz), (px + ox, Y + 1, pz + oz)):
+                    if lift and q in self.b and (q[0], q[2]) not in self.thick:
+                        self.b.pop(q)
+                        self.outward.discard(q)
+            if kind == "arm" and depth == 1:
+                axes.add((px - ox, Y, pz - oz))
+                if fin:
+                    self.put((px, top + 1, pz), fin)
+        for (x, Y, z) in axes:
+            if (x, Y, z) not in self.b:
+                continue
+            for y in range(Y, Y + 3 + lift):     # solid through the coping line
+                self.put((x, y, z), oriented(self.m["crown"], "y"))
+
     def flat(self, reg, Y, garden):
         F = self.footprint(reg)
         T = self.blocked(F, Y)
+        self.roof_cornice(F, self.skirt(F, T) - F, Y)
         for u in reg:
             for x in range(1, 8):
                 for z in range(1, 8):

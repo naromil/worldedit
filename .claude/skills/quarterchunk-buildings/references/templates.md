@@ -43,8 +43,8 @@ p.build().report()      # checks; then p.save()  /  QC_RENDER=1 -> p.render_twin
 | outer wall | exterior faces 1 thick **on the plane**, glazed by a facade pattern |
 | inner wall / gate | `party` on the shared plane; gate = 3x3 passage at floor level |
 | inner column | `capital` plus at y1 and y7 round an open-hall crossing |
-| row | `row` one outside every intermediate storey plane (stairs go `half=top`) |
-| column | piers `dense` / `2x2`: outward quoin at convex corners, stops under the coping |
+| row | `row` one outside every storey plane of an exposed face (stairs go `half=top`) — **compulsory at the roof plane too**: the roof lays it on the eave's outer ring at Y, so every lowest eave block (Y+1) stands on it; falls back to `coping` when a style has `row=None` |
+| column | piers `dense` / `2x2`: outward quoin at convex corners, stops under the coping; `thick`: QCSimple's column, see below |
 | wall | `plinth` ring under the lowest floor (only `qc_raw`) |
 
 Plus the review rules: wall light at walk+6 centred on each walled face (centre light in open
@@ -57,6 +57,40 @@ Templates (`building.TEMPLATES`): `house` `shop` `hall` `office` `warehouse` `to
 blind/punched/tall/band/curtain/shopfront/clerestory, `roof` hip/flat/garden/none, `piers`,
 `doors` one/every/[(cx,cz,side)], `door_width` 1/3, `lights`, `stairs`, `row`, `sills`,
 `plinth`, `roof_rise`, `party={(cx,cz[,storey],side): "open"|"wall"|"gate"}`.
+
+`finish=callable(Building)` on `p.building(...)` runs after the template has placed the
+building and before the plan merges it: the place for piece-by-piece touches that belong to
+one build, not to a template (write through `b.put` / `b.b`; `b.pier` holds what each pier
+block overwrote, so restore from it when you take one away).
+
+### The thick column (`piers="thick"`)
+
+QCSimple's column (`UnitBlockConverter` 1.3/1.4), in the `quoin` block: at **every** exposed
+vertical edge, 2 blocks out along each axis whose two cells beyond are not the building's,
+so a straight facade gets a 2-deep pilaster at every bay joint, and a convex corner gets the
+L of 2 + 2 + 1 (the diagonal). Runs go y0..7 at the ground, s8+1..s8+7 on upper storeys,
+and through the storey plane where the same column continues.
+
+- **It stands on the road, and the road gives way**: the planner keeps thick-column blocks over
+  road cells, and the road writes nothing in those plan columns (paving, joint lamps, hedge),
+  so street rows narrow to 5 at a column joint, or **3 where buildings on both sides
+  have a joint on the same plane** (`qc_brickworks`: 268 rows at 7, 48 at 5, 30 at 3).
+  The 7-wide check still measures the road's area, and the report prints how many road columns
+  went to columns. A lamp lost under a column is acceptable (the user's call, not strict).
+- **An upper-storey column block outside the building must stand on the same column one storey
+  down.** A setback corner (a 3-storey bay beside a 2-storey one) would otherwise hang its
+  diagonal over the street, and the road, told to give way there, left a hole in the paving.
+  `thick_piers()` drops those blocks. Check: no road column without a y0 block, and no thick
+  run outside `b.cols` starting above y0 with air under it.
+- **The template's columns start and stop square; soften the ends per building with
+  `finish`**, using `b.thick_runs` = `(x, z, y0, y1, kind, (ox, oz), depth)` bottom-up
+  (`kind` `arm`/`diag`, `depth` 1-2, `(ox, oz)` outward). `builds/qc_brickworks.py`
+  `soften(cap=, base=)` is the worked example: a **plinth course** (2 blocks at street level,
+  1 on a terrace/lower roof) in a stone that fits the wall, and a **stepped cap**, where the
+  outer layer (depth 2 and the diagonal) drops its top block and the one under becomes a stair
+  sloping outward (back to the wall; the diagonal an outer-corner stair), so the column weathers
+  back to the 1-deep layer running up under the eave. Choose the cap/base blocks per
+  building, like every other block.
 
 Blocks: `blocks={...}`, chosen per build (above). What the user's world actually uses, level
 by level, is surveyed in `references/conventions.md` — information for the choice, not a
@@ -88,6 +122,18 @@ The world's crossing also carries a 5x5 fountain; on a 9x9 QC crossing it would 
   only the pier's own blocks: the cornice / eave it stood in front of comes back (it used
   to take the whole column, leaving cornices short of the corner and roof eaves open at
   every corner of a `dense`/`2x2` building).
+- Every thick column ends in the White Palace's crown, under any roof (`crown()`, run after
+  the roof so a hip flows round it; roles `crown` = head block, default quoin, and `finial`,
+  an optional light, unset = none): 2-out + diagonal flush
+  with the roof cornice, 1-out to Y+1 with the finial on it, wall-plane axis to Y+2. Crowned
+  runs are listed in `b.crowned` as (x, z, y1) so a `finish=` cap (e.g. `soften()`) leaves them alone.
+  The hip starts 2 out (`skirt(F, T, 2)`, `blocked(..., reach=2)`) and rises one per row
+  (`Y + d`); the roof cornice stays on the 1-out ring. Under a hip the crown is lifted two
+  levels (`lift`), one above the slope everywhere, so the roof meets its sides; it clears the notch
+  above each corner diagonal head and the three eave blocks in front of the corner. A hip cell
+  lower on two perpendicular sides is an outer-corner stair only when the inner diagonal is
+  higher; otherwise it is where two ridges meet (an L's top) and gets the slab.
+- The roof-level cornice (hip, flat/garden and none) uses the same ring as the eave, so it stops where the eave stops (taller unit, neighbour) and never hangs alone; concave corners get an upside-down inner-corner stair. Check: every roof block outside the walls has a `half=top` cornice under it.
 - Rows turn convex corners with an upside-down outer-corner stair on the diagonal; flat-roof
   parapets close inside corners of an L; a hip eave never stands against a taller unit's wall
   (it was a lone slab stub). Scan for stair runs that end in air to catch a regression.
@@ -96,6 +142,8 @@ The world's crossing also carries a 5x5 fountain; on a 9x9 QC crossing it would 
   neighbour are blind; hip roofs stop at taller neighbours.
 - Panes / bars / fences / walls get their connections spelled out; bare slabs, axis blocks,
   leaves and lanterns get complete states (the renderer reports 0 unresolved).
+- Thick columns (`piers="thick"`) are the exception to "outward pier over a road is dropped":
+  they are kept, and the road leaves their plan columns out (see the thick column above).
 - Checks (`report()` fails on any): every straight road row 7 wide; no road block off the road
   or on a building column; every door opens onto a floor with feet + head free; every unit
   reachable from a door through gates/open sides and flights; no bare ids. A 2x2 of road cells

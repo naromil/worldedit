@@ -97,7 +97,10 @@ class Plan:
         self.roads[ch] = road_style(blocks)
         return self
 
-    def building(self, ch, template="house", *, blocks, storeys=1, **overrides):
+    def building(self, ch, template="house", *, blocks, storeys=1, finish=None, **overrides):
+        """finish: optional callable(Building), run after the template has placed everything
+        and before the plan merges it — the place for piece-by-piece touches (e.g. shaping
+        the ends of thick columns from `b.thick_runs`).  Write with b.put / b.b."""
         cells = self.cells_of(ch)
         if not cells:
             raise ValueError(f"no cell carries {ch!r} on the map")
@@ -114,7 +117,7 @@ class Plan:
             n = {c: storeys.get(c, 1) for c in cells}
         self.buildings[ch] = dict(template=B.template(template, overrides),
                                   style=building_style(blocks), storeys=n,
-                                  label=f"{ch}:{template}")
+                                  label=f"{ch}:{template}", finish=finish)
         return self
 
     # -- generation -------------------------------------------------------------------------
@@ -127,9 +130,16 @@ class Plan:
         for ch, spec in self.buildings.items():
             self.made[ch] = B.Building(spec["label"], spec["storeys"], spec["template"],
                                        spec["style"], ctx).build()
+            if spec.get("finish"):
+                spec["finish"](self.made[ch])
         openings = set().union(*(b.openings for b in self.made.values())) if self.made else set()
         road_cells = {c: self.roads[v] for c, v in self.grid.items() if v in self.roads}
-        rblocks, self.area, self.lane = R.build(road_cells, openings)
+        # thick columns (piers="thick") stand on the road: the road leaves those columns out
+        self.columns = set()
+        for ch, b in self.made.items():
+            others = set().union(*(o.cols for k, o in self.made.items() if k != ch))
+            self.columns |= {c for c in b.thick if c not in others}
+        rblocks, self.area, self.lane = R.build(road_cells, openings, self.columns)
         self.road_cells = road_cells
 
         out, owner, dropped = {}, {}, 0
@@ -141,10 +151,12 @@ class Plan:
                     if col in others:
                         dropped += 1
                         continue
-                    if col in self.area and p[1] < 4:
+                    if col in b.thick and p in b.pier:
+                        pass                      # a thick column: the road gives way
+                    elif col in self.area and p[1] < 4:
                         dropped += 1
                         continue
-                    if col in self.area and p in b.pier:
+                    elif col in self.area and p in b.pier:
                         dropped += 1              # the pier goes, what it stood in front of stays
                         s = b.pier[p]
                         if s is None:
@@ -173,7 +185,7 @@ class Plan:
     def check(self):
         bad = self.problems
         bcols = set().union(*(b.cols for b in self.made.values())) if self.made else set()
-        bad += R.check(self.road_cells, self.rblocks, self.area, bcols)
+        bad += R.check(self.road_cells, self.rblocks, self.area, bcols | self.columns)
         blk = self.blocks
         for ch, b in self.made.items():
             for (u, side) in b.doors:
@@ -295,6 +307,10 @@ class Plan:
         pieces = Counter(R.piece(R.arms_of(c, self.road_cells)) for c in self.road_cells)
         print(f"  roads: {sum(1 for o in self.owner.values() if o == 'road')} blocks, "
               f"{dict(pieces)}")
+        if self.columns:
+            n = len(self.columns & set(self.area))
+            print(f"  thick columns: {len(self.columns)} plan columns, {n} of them taken out "
+                  "of the road (paving and lamps there removed)")
         print(f"  outward decoration dropped over roads/neighbours: {self.dropped};  "
               f"connections spelled out: {self.fixed}")
         for n in self.notes:

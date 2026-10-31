@@ -8,10 +8,20 @@ middle.  Every block below was chosen for this quarter (qckit has no defaults):
   houses / shops  bricks on spruce — the warm everyday fabric; shroomlight lamps, spruce doors
   market hall     mud bricks on dark oak, a cut-copper roof that will weather in game
   tower           the house blocks, granite quoins so it reads as the landmark
-  academy         polished granite + birch — paler and more formal than the houses
+  academy         polished granite + birch — paler and more formal than the houses, with a
+                  lantern finial on its column heads (the others go without)
+
+Every thick column ends as on the White Palace's top: the head rises through the cornice and
+steps back (2 out flush with the roof cornice, 1 out one higher, the axis two higher), and the
+hip roofs flow round it.
   workshop        polished andesite on stripped birch, framed glass clerestory, froglight lamps
   high street     granite edge course, packed-mud lanes, mud-brick axis, shroomlight joints
   garden walk     moss edge under an azalea hedge, mud-brick paving, ochre froglight joints
+
+Every building wears QCSimple's thick column (piers="thick"): 2 blocks out from each exposed
+face at every vertical edge, plus the diagonal at convex corners.  The roads give way under it
+(paving and joint lamps there are left out), so a street row is narrower at each column joint.
+Each building softens its columns' ends itself (COLUMNS: a plinth course, a stepped-back cap).
 
     python3 builds/qc_brickworks.py               # build, check, report, write .schem + .nbt
     QC_RENDER=1 python3 builds/qc_brickworks.py   # render-only twin -> vision/out/
@@ -25,6 +35,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), "quarterchunk"))
 
 from qckit import Plan                                          # noqa: E402
+from qckit.blocks import OPP, oriented, stair                   # noqa: E402
 
 sys.path.insert(0, os.path.dirname(HERE))
 import schemgen                                                 # noqa: E402
@@ -91,7 +102,7 @@ ACADEMY = dict(
     row="minecraft:granite_stairs", coping="minecraft:granite_stairs",
     quoin="minecraft:bricks", sill="minecraft:birch_slab", capital="minecraft:birch_planks",
     door="minecraft:birch_door", parapet="minecraft:granite_wall",
-    flight="minecraft:birch_stairs")
+    flight="minecraft:birch_stairs", finial="minecraft:lantern")   # crown = the brick quoin
 
 WORKSHOP = dict(
     HOUSE, frame="minecraft:stripped_birch_log", beam="minecraft:stripped_birch_log",
@@ -103,17 +114,73 @@ WORKSHOP = dict(
     parapet="minecraft:andesite_wall", flight="minecraft:andesite_stairs")
 
 
+# --- thick columns, finished piece by piece -------------------------------------------------
+#
+# The template places QCSimple's column as a plain mass that starts and stops square.  Each
+# building here softens its own ends:
+#   base  a plinth course where a column starts: two blocks at street level (floor + walk),
+#         one where it stands on a terrace or a lower roof
+#   cap   where a column ends, the outer layer (2 out, and the corner diagonal) steps back:
+#         its top block goes and the one under it becomes a stair sloping outward, so the
+#         column weathers back to the 1-deep layer that runs on up under the eave
+_SIDE = {(-1, 0): "W", (1, 0): "E", (0, -1): "N", (0, 1): "S"}
+
+
+def _cap_stair(sid, kind, out):
+    ox, oz = out
+    if kind == "arm":
+        return stair(sid, OPP[_SIDE[out]])             # back to the wall, sloping outward
+    sx, sz = _SIDE[(ox, 0)], _SIDE[(0, oz)]
+    fac = OPP[sx]
+    left = {"N": "W", "W": "S", "S": "E", "E": "N"}[fac]
+    return stair(sid, fac, "bottom", "outer_left" if OPP[sz] == left else "outer_right")
+
+
+def soften(cap=None, base=None):
+    """-> a Plan.building(finish=...) hook shaping where each thick column starts and ends."""
+    def finish(b):
+        for (x, z, y0, y1, kind, out, depth) in b.thick_runs:
+            if base:
+                for y in range(y0, y0 + (2 if y0 == 0 else 1)):
+                    b.put((x, y, z), oriented(base, "y"))
+            if cap and (kind == "diag" or depth == 2) and y1 - y0 >= 4 \
+                    and (x, z, y1) not in b.crowned:          # a crowned top goes on up
+                top = (x, y1, z)
+                if b.pier.get(top) is None:
+                    b.b.pop(top, None)
+                else:
+                    b.b[top] = b.pier[top]
+                b.put((x, y1 - 1, z), _cap_stair(cap, kind, out))
+    return finish
+
+
+COLUMNS = {
+    "H": soften(cap="minecraft:spruce_stairs", base="minecraft:bricks"),
+    "S": soften(cap="minecraft:spruce_stairs", base="minecraft:bricks"),
+    "M": soften(cap="minecraft:dark_oak_stairs", base="minecraft:mud_bricks"),
+    "T": soften(cap="minecraft:granite_stairs"),
+    "A": soften(cap="minecraft:brick_stairs", base="minecraft:polished_granite"),
+    "W": soften(cap="minecraft:birch_stairs", base="minecraft:polished_andesite"),
+}
+
+
 def plan() -> Plan:
     p = Plan(NAME, origin=(0, 62, 0))         # x, z on the 8-lattice, floor y % 8 == 6
     p.map(LAYOUT)
     p.road("#", blocks=HIGH_STREET)
     p.road("~", blocks=GARDEN_WALK)
-    p.building("H", "house", blocks=HOUSE, storeys=HEIGHTS)
-    p.building("S", "shop", blocks=HOUSE, storeys=HEIGHTS)
-    p.building("M", "hall", blocks=MARKET, storeys=HEIGHTS)
-    p.building("T", "tower", blocks=TOWER, storeys=HEIGHTS)
-    p.building("A", "academy", blocks=ACADEMY, storeys=HEIGHTS)
-    p.building("W", "warehouse", blocks=WORKSHOP, storeys=HEIGHTS)
+    p.building("H", "house", blocks=HOUSE, storeys=HEIGHTS, piers="thick",
+               finish=COLUMNS["H"])
+    p.building("S", "shop", blocks=HOUSE, storeys=HEIGHTS, piers="thick",
+               finish=COLUMNS["S"])
+    p.building("M", "hall", blocks=MARKET, storeys=HEIGHTS, piers="thick",
+               finish=COLUMNS["M"])
+    p.building("T", "tower", blocks=TOWER, storeys=HEIGHTS, piers="thick",
+               finish=COLUMNS["T"])
+    p.building("A", "academy", blocks=ACADEMY, storeys=HEIGHTS, piers="thick",
+               finish=COLUMNS["A"])
+    p.building("W", "warehouse", blocks=WORKSHOP, storeys=HEIGHTS, piers="thick",
+               finish=COLUMNS["W"])
     return p.build()
 
 

@@ -106,6 +106,12 @@ places the nine components in the house style, keeps roads to the 7-wide contrac
 the width / ownership / door / reachability checks. Full reference:
 `references/templates.md` (with the call shape; there is no stock example district).
 
+**Thick column**: `piers="thick"` reproduces QCSimple's column (2 out at every exposed vertical
+edge, bay joints included, + the corner diagonal). The road gives way under it, so street rows
+narrow at the joints, and an upper storey's setback never hangs a column over the street. Soften
+where columns start and end **per building with `finish=`**, not in a template (plinth course +
+stepped stair cap: `soften()` in `builds/qc_brickworks.py`). Details in `references/templates.md`.
+
 **No default blocks.** The defaults are the *house style* (where frames, lights, cornices,
 sills, doors and road lanes go — `references/conventions.md`), never the block ids. For every
 build, choose the most suitable block for each role (building and road) for that build's

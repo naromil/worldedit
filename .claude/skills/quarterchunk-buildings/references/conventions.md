@@ -279,6 +279,25 @@ These came from ranking ten single-cell buildings and are house law, not taste:
 - **The pier must read as a pier.** A corner the same block as the wall is invisible at render
   scale: give it a contrasting block (the academy answers red sandstone against sandstone, the
   forge basalt against blackstone bricks).
+- **No designated roof: the column and the cornice converge in a stepped head** (measured on
+  the White Palace's top, y -9..-6, x -114..-84, z 262..264, a thick column at every bay
+  joint). At the roof plane the cornice runs one out, continuous; the column's 2-out layer and
+  corner diagonal stop **flush with it** in a plain head block (`quartz_block` over
+  `quartz_pillar`), and the column is solid through the cornice line. The 1-out layer rises
+  **one more** (y+1), the axis on the wall plane **one more again** (y+1..y+2, standing in the
+  parapet ring), and an `end_rod` finial stands on each 1-out top (y+2). So every joint ends
+  as a three-step pyramid; nothing stops square. **This is the normal top of every thick
+  column, roof or no roof**: an artistic roof (a hip) coexists with the joint — the head rises
+  through the cornice and the eave and the roof flows round it (the user's sketch on the
+  brickworks market hall). The finial light is optional. qckit: `crown()`, roles `crown`,
+  `finial`.
+  Under a hip, the eave starts **two out** at y+1 and **every row rises one** — a continuous
+  slope, no flat slab tread between the eave and the roof above it — and **the roof never
+  rests on the column**: the whole head stands one above the slope at every layer (2-out +
+  diagonal to y+2, 1-out to y+3, axis to y+4), so the roof meets the column's sides.
+  Nothing of the eave wraps round the front of a corner column, and the spot above the corner
+  diagonal head is never roof — empty, or a decoration (user, on the brickworks tower and
+  market hall).
 - **Roof one block proud of the coping.** Wall → stair coping *in* the wall plane at y8 → roof
   eave at y9 one block further out. Three separate planes; a roof flush with the cornice reads as
   one thick edge and is marked down. Any roof level (a lighthouse cap included) overhangs the

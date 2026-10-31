@@ -84,14 +84,17 @@ def is_joint(x, z) -> bool:
     return x % PITCH == 0 or z % PITCH == 0
 
 
-def build(cells: dict, openings=frozenset()):
+def build(cells: dict, openings=frozenset(), columns=frozenset()):
     """cells: {(cx, cz): road style dict}.  openings: plan (x, z) columns kept free of
-    furniture (door approaches).  -> (blocks {(x, y, z): state}, area {(x, z): cell},
+    furniture (door approaches).  columns: plan (x, z) a building's thick column stands on;
+    the road writes nothing there (paving, joint lamps and furniture all give way).  -> (blocks {(x, y, z): state}, area {(x, z): cell},
     lane map)."""
     area = network_area(cells)
     lane = lanes(area)
     blocks = {}
     for (x, z), c in area.items():
+        if (x, z) in columns:
+            continue
         st = cells[c]
         ln = lane[(x, z)]
         joint = is_joint(x, z)
@@ -114,8 +117,9 @@ def build(cells: dict, openings=frozenset()):
         ox, oz = c[0] * PITCH, c[1] * PITCH
         for x in range(3, 6):
             for z in range(3, 6):
-                blocks[(ox + x, 0, oz + z)] = oriented(st["medallion"])
-        if st.get("centre"):
+                if (ox + x, oz + z) not in columns:
+                    blocks[(ox + x, 0, oz + z)] = oriented(st["medallion"])
+        if st.get("centre") and (ox + 4, oz + 4) not in columns:
             blocks[(ox + 4, 0, oz + 4)] = oriented(st["centre"])
     return blocks, area, lane
 

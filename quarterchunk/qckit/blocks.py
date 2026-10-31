@@ -98,6 +98,17 @@ def cornice_corner(sid: str, sx: str, sz: str) -> str:
     return cornice(sid, sx)
 
 
+def cornice_inner(sid: str, s1: str, s2: str) -> str:
+    """The row block in a concave (inside) corner, walls on its sides s1 and s2 seen from the
+    wall, i.e. it stands outside the s1 face and the s2 face: an upside-down inner-corner stair
+    with its back against both walls."""
+    if base(sid).endswith("_stairs"):
+        fac = OPP[s1]
+        left = {"N": "W", "W": "S", "S": "E", "E": "N"}[fac]
+        return stair(sid, fac, "top", "inner_left" if OPP[s2] == left else "inner_right")
+    return cornice(sid, s1)
+
+
 def complete(s: str) -> str:
     """Give a bare id the state the game would choose by default, so no palette entry is
     left for the game to guess (a bare `*_slab` matches no blockstate variant)."""
