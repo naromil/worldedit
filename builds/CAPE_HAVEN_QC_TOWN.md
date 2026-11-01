@@ -46,9 +46,40 @@ every storey plane, walls 1 thick on the boundary plane, party walls where the p
 divider (3×3 gate where a dwelling has no road door of its own), open bays with framework
 pillar + `chiseled_stone_bricks` capitals where they did not, `amendments:wall_lantern` at
 walk+6 centred on each walled face (a hanging lantern in bays with fewer than two walls),
-`create:framed_glass` glazing in the plane, `stone_brick_stairs` coping, roof one proud.
+`create:framed_glass` glazing in the plane, `stone_brick_stairs` coping and cornice.
 Doors open onto the road cell beside them; a 7-step flight inside connects each storey.
-**Nothing grows outward below the eaves** — the band outside the plane is the road's.
+
+### Thick column and cornice (2026-10-31, the lesson from `qc_brickworks`)
+
+Every building wears QCSimple's thick column — 2 out from each exposed face at every vertical
+edge, bay joints included, plus the corner diagonal — with a stone-brick row (`half=top`) one
+out at every storey plane and a continuous cornice at the roof plane. Hip eaves start **two
+out** and rise one per row. Each column top is the White Palace's stepped head: the 2-out layer
+and the diagonal flush with the cornice, the 1-out layer one higher, the wall-plane axis one
+higher again, the whole head lifted two under a hip so the roof meets its sides. Columns that
+end under a storey (the east tower's south face under the y71 houses) step back with a stair
+cap instead; every column starts on a plinth course (2 at street level, 1 on a roof/terrace).
+
+| district | column | crown (head) | plinth | cap stair |
+|---|---|---|---|---|
+| west (birch) | `deepslate_bricks` | `polished_deepslate` | `cobbled_deepslate` | `deepslate_brick_stairs` |
+| central (oak) | `polished_andesite` | `chiseled_stone_bricks` | `mossy_stone_bricks` | `polished_andesite_stairs` |
+| east (dark oak) | `polished_basalt` | `polished_blackstone` | `blackstone` | `polished_blackstone_stairs` |
+| harbour | `polished_diorite` | `calcite` | `mossy_cobblestone` | `polished_diorite_stairs` |
+
+Why: each column contrasts the wall it stands on (the pier must read as a pier); the west's
+dark stone picks up its deepslate roof, the east's basalt is never mistaken for the viaduct's
+smooth-stone piers, the harbour's pale diorite reads sea-washed. The town hall alone carries a
+`lantern` finial on each 1-out head (landmark). The row/cornice is `stone_brick_stairs` town-wide,
+matching the coping.
+
+**The road gives way** (as in qckit): 191 road blocks in the save are replaced by column feet —
+93 `chiseled_stone_bricks` kerbs, 69 slabs of paving, 20 `smooth_stone` marker blocks and
+9 `oak_fence` railing posts; no glowstone joint light is lost. A street narrows to 5 at a
+joint, 3 where both sides have one. Columns are left out where they would hang over a drop,
+stand in the harbour water, or hit a viaduct pier, a stair flight or another complex
+(e.g. the quay's water-side corners). Where an upper-tier road block itself overhangs the lip,
+a column stands on it as the road does (market_row, x695 z4081).
 
 Roofs under the viaduct are capped one block of air below it (truncated hips); the town-hall
 tower is not under the rail and goes to y109.
@@ -92,3 +123,17 @@ contains a block-entity block (checked). Stand on the anchor, then load and past
 2. Storeys: 2 everywhere on the upper tier, 3 for the east tower (its roof meets the y87
    plane), 1 for the quay hall (its roof is the upper tier's terrace).
 3. Interiors are finished empty shells (floor, light, stair, doors) — fit-out is a separate pass.
+
+## Merged into three files
+
+`builds/cape_haven_qc_merged.py` writes the same town as three plain-`//paste` files
+(`cape_haven_qc_merged_<group>`, `.schem` + full-box `.nbt`). Each box is the union of its
+members' boxes, filled from the finished town, so ground between the buildings is rewritten too.
+Grouping is the smallest total volume with no block entity or rail track (y95) in any box; no
+two-file grouping exists. Build from a copy of `region/` taken before the town is pasted.
+
+| group | complexes | `/tp @s` | `.nbt` corner | size |
+|---|---|---|---|---|
+| `westgate` | hall, house | 673 72 4068 | 630 64 4054 | 45 × 47 × 29 |
+| `midtown` | market row, terrace, inn | 700 72 4071 | 654 62 4070 | 69 × 33 × 37 |
+| `east_harbour` | harbour, east quarter, both stores | 732 72 4121 | 719 50 4030 | 52 × 42 × 100 |

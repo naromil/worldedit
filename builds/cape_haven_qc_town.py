@@ -20,11 +20,24 @@ capitals at the crossing) wherever they did not.  Components, house style (`conv
     inner wall a party wall on the plane where the marker drew one (gate = 3x3 passage)
     inner col  plus-shaped capital/base round each open hall crossing
     light      amendments:wall_lantern at walk+6, centred on every walled face
-    coping     stone_brick_stairs in the wall plane on the top plane; roof one block proud
-    roof       hip over the top units (truncated under the rail deck), or a roof garden
+    row        stone_brick_stairs (half=top) one out on every intermediate storey plane
+    column     QCSimple's thick column: 2 out at every exposed vertical edge (bay joints too)
+               plus the corner diagonal, in the district's column block
+    coping     stone_brick_stairs in the wall plane on the top plane
+    cornice    the row again, one out at the roof plane, continuous under the eave / parapet
+    roof       hip over the top units (truncated under the rail deck), or a roof garden; the
+               hip eave starts two out at Y+1 and rises one per row
 
-Nothing grows outward below the eaves: the band outside a building is the road's (its kerb is
-one block outside the plane), so the eave at roof level is the only overhang.
+The column and the cornice converge as on the White Palace's top: the 2-out layer and the
+diagonal stop flush with the cornice, the 1-out layer rises one more, the wall-plane axis one
+more again, in the district's crown block — under a hip the head is lifted two so the roof
+meets its sides.  A column that ends under a storey instead steps its outer layer back with a
+stair; every column starts on a plinth course (2 at street level, 1 on a roof).
+
+The road gives way under the columns: where a column stands, the save's paving, kerb or
+railing block is replaced, so a street narrows at each joint.  A column is left out wherever
+it would hang over a drop, stand in water, a tree, a stair flight, a viaduct pier or another
+complex.
 
 Each complex is its own `.schem` (`cape_haven_qc_<name>`) whose box is *closed*: every cell of
 the box the building does not own is copied verbatim from the save, so a **plain `//paste`**
@@ -61,18 +74,38 @@ CCW = {N: W, W: S, S: E, E: N}
 
 # --- district palettes: the wood is the wood of the road the buildings stand on --------
 
+#
+# The thick column (QCSimple's, `conventions.md`) gets its own blocks per district — the pier
+# must read as a pier against the wall it stands on:
+#   column  the 2-out column at every exposed vertical edge
+#   crown   the head it converges in above the cornice (palace: quartz_block on quartz_pillar)
+#   base    the plinth course where a column starts (2 at street level, 1 on a roof/terrace)
+#   cap     the stair the outer layer steps back with where a column ends under a storey
 DISTRICTS = {
+    # birch + stone bricks under deepslate: a dark column picks up the roof
     "west":    dict(wood="birch", wall0="minecraft:stone_bricks", wall1="minecraft:stone_bricks",
-                    roof="deepslate_tile", roof_full="minecraft:deepslate_tiles"),
+                    roof="deepslate_tile", roof_full="minecraft:deepslate_tiles",
+                    column="minecraft:deepslate_bricks", crown="minecraft:polished_deepslate",
+                    base="minecraft:cobbled_deepslate", cap="minecraft:deepslate_brick_stairs"),
+    # stone bricks below, oak planks above: grey andesite stands out against both
     "central": dict(wood="oak", wall0="minecraft:stone_bricks", wall1="minecraft:oak_planks",
-                    roof="dark_oak", roof_full="minecraft:dark_oak_planks"),
+                    roof="dark_oak", roof_full="minecraft:dark_oak_planks",
+                    column="minecraft:polished_andesite", crown="minecraft:chiseled_stone_bricks",
+                    base="minecraft:mossy_stone_bricks", cap="minecraft:polished_andesite_stairs"),
+    # smooth stone by the rail: black basalt, never mistaken for the viaduct's smooth piers
     "east":    dict(wood="dark_oak", wall0="minecraft:smooth_stone", wall1="minecraft:smooth_stone",
-                    roof="stone_brick", roof_full="minecraft:stone_bricks"),
+                    roof="stone_brick", roof_full="minecraft:stone_bricks",
+                    column="minecraft:polished_basalt", crown="minecraft:polished_blackstone",
+                    base="minecraft:blackstone", cap="minecraft:polished_blackstone_stairs"),
+    # the quay: pale, sea-washed diorite with a calcite head and a weedy cobble foot
     "harbour": dict(wood="oak", wall0="minecraft:stone_bricks", wall1="minecraft:stone_bricks",
-                    roof="dark_oak", roof_full="minecraft:dark_oak_planks"),
+                    roof="dark_oak", roof_full="minecraft:dark_oak_planks",
+                    column="minecraft:polished_diorite", crown="minecraft:calcite",
+                    base="minecraft:mossy_cobblestone", cap="minecraft:polished_diorite_stairs"),
 }
 GLASS = "create:framed_glass"
 COPING = "stone_brick"
+ROW = "minecraft:stone_brick_stairs"              # the row / roof cornice, one out, half=top
 CAPITAL = "minecraft:chiseled_stone_bricks"
 FOUND = "minecraft:stone_bricks"
 DECK = "minecraft:smooth_stone"
@@ -105,6 +138,32 @@ LANTERN_HANG = "minecraft:lantern[hanging=true,waterlogged=false]"
 LANTERN_POST = "minecraft:lantern[hanging=false,waterlogged=false]"
 
 
+def axis_y(sid):
+    b = sid.split("[")[0]
+    return f"{sid}[axis=y]" if "[" not in sid and (b.endswith(("_log", "basalt", "_pillar"))) else sid
+
+
+def stair_id(sid, facing, half="bottom", shape="straight"):
+    return f"{sid}[facing={facing},half={half},shape={shape},waterlogged=false]"
+
+
+def cornice(sid, out):
+    """The row block one outside the plane on side `out`: upside-down, back to the wall."""
+    return stair_id(sid, OPP[out], "top")
+
+
+def cornice_corner(sid, sx, sz):
+    """On the diagonal outside a convex corner (outward sides sx, sz): outer-corner stair."""
+    fac = OPP[sx]
+    return stair_id(sid, fac, "top", "outer_left" if OPP[sz] == CCW[fac] else "outer_right")
+
+
+def cornice_inner(sid, s1, s2):
+    """In a concave corner, outside both the s1 and the s2 face: inner-corner stair."""
+    fac = OPP[s1]
+    return stair_id(sid, fac, "top", "inner_left" if OPP[s2] == CCW[fac] else "inner_right")
+
+
 def wall_post(conn):
     """stone_brick_wall with its connections spelled out (a paste does not update shapes)."""
     p = {d: ("low" if d in conn else "none") for d in (N, E, S, W)}
@@ -133,6 +192,7 @@ COMPLEXES = {
         units=stack([(632, 4056)], 71, 2, "house")),
     "westgate_hall": dict(                     # the town hall: 3x3 hall + clock tower
         district="west", roof="hip", doors=(E, S, N, W),
+        finial=LANTERN_POST,                   # the landmark: a lantern on every column head
         units={**stack(rect(648, 4056, 3, 3), 71, 2, "hall"),
                **stack([(656, 4064)], 87, 2, "tower")}),
     "westgate_terrace": dict(
@@ -269,6 +329,15 @@ class Complex:
         self.notes = []
         self.piers = pier_columns()
         self.doors = []             # (unit, side, outside walk cell)
+        self.soft = set()           # skin a thick column may stand in (row, cornice, eave, deck)
+        self.replaced = set()       # save blocks (paving, kerb, marker) a column stands in
+        self.pier = {}              # column block -> the design block it overwrote (None)
+        self.thick = set()          # plan (x, z) of the thick columns
+        self.crowned = set()        # (x, z, y1) of runs whose top became a crown
+        self.lost_lights = 0
+        cols = {(u[0] + x, u[2] + z) for u in self.units for x in range(9) for z in range(9)}
+        self.foreign = {(c[0] + x, c[2] + z) for n, sp in COMPLEXES.items() if n != name
+                        for c in sp["units"] for x in range(9) for z in range(9)} - cols
         self.build()
 
     # -- topology ---------------------------------------------------------------------------
@@ -381,7 +450,11 @@ class Complex:
         self.stairs()
         for u in self.units:
             self.lights(u)
+        self.rows()
         self.roofs()
+        self.thick_piers()
+        self.crown()
+        self.soften()
         self.foundation()
         for p in self.keep():
             self.b.pop(p, None)
@@ -583,7 +656,7 @@ class Complex:
         w = world()
         return {p for p in self.owned | set(self.b)
                 if w.get(p) and not is_natural(w[p]) and bid(w[p]) != "smooth_stone"
-                and p not in self.railing_gates}
+                and p not in self.railing_gates and p not in self.replaced}
 
     # -- circulation -----------------------------------------------------------------------
     def stairs(self):
@@ -697,8 +770,11 @@ class Complex:
             if not lower or any((x + DIRS[s][0], z + DIRS[s][1]) in T for s in lower):
                 continue
             self.put((x, Y, z), stair(COPING, lower[0]))
+        T = T | self.foreign | self.piers
+        self.roof_cornice(F, self.skirt(F, T) - F, Y)
+        # the eave starts two out at Y+1 and every row rises one: one continuous slope
         step = 2 if kind == "hip2" else 1
-        Ecol = {(x + dx, z + dz) for (x, z) in F for dx in (-1, 0, 1) for dz in (-1, 0, 1)} - T
+        Ecol = self.skirt(F, T, 2)
         # Chebyshev distance to the nearest column outside the eave (or under a taller unit)
         d = {}
         frontier = [c for c in Ecol
@@ -733,7 +809,11 @@ class Complex:
             if len(low) == 1:
                 s = stair(mat, OPP[low[0]])
             elif len(low) == 2 and DIRS[low[0]][0] != DIRS[low[1]][0] and \
-                    DIRS[low[0]][1] != DIRS[low[1]][1]:
+                    DIRS[low[0]][1] != DIRS[low[1]][1] and \
+                    h.get((x - DIRS[low[0]][0] - DIRS[low[1]][0],
+                           z - DIRS[low[0]][1] - DIRS[low[1]][1]), Y) > y:
+                # an outer corner has the roof rising behind it on the inner diagonal; two
+                # ridges meeting at the top (an L) do not: that cell is the ridge, a slab
                 a, b = low
                 fac = OPP[a]
                 shape = "outer_left" if OPP[b] == CCW[fac] else "outer_right"
@@ -745,6 +825,7 @@ class Complex:
                 s = slab(mat)
             self.put(p, s)
             self.owned.add(p)
+            self.soft.add(p)
             for yy in range(Y + 1, y):           # the attic under the roof is the building's
                 if c in F:
                     self.owned.add((x, yy, z))
@@ -764,11 +845,14 @@ class Complex:
         return lim
 
     def flat_roof(self, reg, F, T, edge, Y):
-        """Roof garden: smooth-stone deck, moss bed + flowering azalea per unit, wall parapet."""
+        """Roof garden: smooth-stone deck, moss bed + flowering azalea per unit, wall parapet,
+        and the roof cornice one out under the parapet line."""
+        self.roof_cornice(F, self.skirt(F, T | self.foreign | self.piers) - F, Y)
         for u in reg:
             for x in range(1, 8):
                 for z in range(1, 8):
                     self.put(self.L(u, x, 8, z), DECK)
+                    self.soft.add(self.L(u, x, 8, z))
             if self.units[u] != "quay":
                 for x in range(3, 6):
                     for z in range(3, 6):
@@ -781,9 +865,11 @@ class Complex:
             corner = len(conn) == 2 and set(conn) not in ({N, S}, {E, W})
             self.put((x, Y + 1, z), wall_post(conn))
             self.owned.add((x, Y + 1, z))
+            self.soft.add((x, Y + 1, z))
             if corner:
                 self.put((x, Y + 2, z), LANTERN_POST)
                 self.owned.add((x, Y + 2, z))
+                self.soft.add((x, Y + 2, z))
         # the terrace is walked on where an upper unit opens a door onto it
         for (u, s) in self.doors:
             if u[1] == Y:
@@ -793,6 +879,267 @@ class Complex:
                         q = (p[0], Y + 1, p[2])
                         self.b.pop(q, None)
                         self.b.pop((p[0], Y + 2, p[2]), None)
+
+    # -- the row, the cornice and the thick column (QCSimple's; `conventions.md`) -------------
+    def free_outside(self, p):
+        """May the skin (row, cornice, eave) take this cell outside the plane?  Only air or
+        a plant in the save, never a viaduct pier or another complex's cells."""
+        if (p[0], p[2]) in self.piers or (p[0], p[2]) in self.foreign:
+            return False
+        ws = world().get(p)
+        return ws is None or is_plant(ws)
+
+    def rows(self):
+        """The row one block out on every intermediate storey plane of an exposed face."""
+        for u in self.units:
+            up = self.above(u)
+            if not up:
+                continue
+            for s in DIRS:
+                if self.nb(u, s) or self.nb(up, s) or self.blind(u, s):
+                    continue
+                for a in range(9):
+                    p = self.outside(u, s, a, 8)
+                    if self.free_outside(p):
+                        self.put(p, cornice(ROW, s))
+                        self.owned.add(p)
+                        self.soft.add(p)
+            for sx in (W, E):                    # a convex corner turns the row on the diagonal
+                for sz in (N, S):
+                    if self.nb(u, sx) or self.nb(u, sz) or self.nb(up, sx) or self.nb(up, sz):
+                        continue
+                    x = u[0] + (0 if sx == W else 8) + DIRS[sx][0]
+                    z = u[2] + (0 if sz == N else 8) + DIRS[sz][1]
+                    p = (x, u[1] + 8, z)
+                    if self.b.get((x, p[1], z - DIRS[sz][1])) == cornice(ROW, sx) and \
+                            self.b.get((x - DIRS[sx][0], p[1], z)) == cornice(ROW, sz) and \
+                            self.free_outside(p):
+                        self.put(p, cornice_corner(ROW, sx, sz))
+                        self.owned.add(p)
+                        self.soft.add(p)
+
+    def skirt(self, F, T, n=1):
+        """F plus the n rings outside it, minus blocked columns, and no ring block against a
+        taller unit's wall (it would stand there as a lone stub)."""
+        E = set(F)
+        for _ in range(n):
+            E = {(x + dx, z + dz) for (x, z) in E for dx in (-1, 0, 1) for dz in (-1, 0, 1)} - T
+            E = {(x, z) for (x, z) in E
+                 if (x, z) in F or not any((x + dx, z + dz) in T for dx, dz in DIRS.values())}
+        return E
+
+    def roof_cornice(self, F, ring, Y):
+        """The compulsory roof-level cornice, one out at the roof plane Y: every lowest eave
+        block (Y+1) stands on it.  Turns convex corners on the diagonal, closes concave ones."""
+        for (x, z) in sorted(ring):
+            p = (x, Y, z)
+            if not self.free_outside(p):
+                continue
+            out = [s for s, (dx, dz) in DIRS.items() if (x - dx, z - dz) in F]
+            if len(out) == 1:
+                blk = cornice(ROW, out[0])
+            elif len(out) == 2 and DIRS[out[0]][0] != DIRS[out[1]][0]:
+                blk = cornice_inner(ROW, *out)
+            elif not out:
+                d = [(dx, dz) for dx in (-1, 1) for dz in (-1, 1) if (x - dx, z - dz) in F]
+                if len(d) != 1:
+                    continue
+                (dx, dz), = d
+                blk = cornice_corner(ROW, E if dx > 0 else W, S if dz > 0 else N)
+            else:
+                continue
+            self.put(p, blk)
+            self.owned.add(p)
+            self.soft.add(p)
+
+    def column_ok(self, p):
+        """May a thick column block stand here?  Air, a plant, plain ground, or the road's
+        own paving / kerb / railing / marker (the road gives way under the column); our own
+        skin (row, cornice, eave, roof deck).  Never water, a tree, a stair flight, a viaduct
+        pier, another complex, or anything else the player built."""
+        x, y, z = p
+        if (x, z) in self.piers or (x, z) in self.foreign or p in self.railing_gates:
+            return False
+        if p in self.b:
+            return p in self.soft
+        ws = world().get(p)
+        if ws is None or is_plant(ws):
+            return True
+        b = bid(ws)
+        if b in LIQUID or "log" in b or "leaves" in b:
+            return False
+        if is_natural(ws):
+            return True
+        return (b.endswith(("_slab", "stone_bricks", "glowstone", "_fence"))
+                or b == "smooth_stone")
+
+    def solid(self, p):
+        if p in self.b:
+            return not self.b[p].startswith(("minecraft:air", "minecraft:lantern"))
+        ws = world().get(p)
+        return ws is not None and not is_plant(ws) and bid(ws) not in LIQUID
+
+    def thick_arms(self, fy):
+        """Plan (x, z) -> (kind, (ox, oz), depth) of QCSimple's column on storey fy: at every
+        vertical edge, 2 out along each axis whose two cells beyond are not ours ("arm"), and
+        the diagonal where the edge is a convex corner ("diag")."""
+        foot = {(cx, cz) for (cx, f, cz) in self.units if f == fy}
+        pts = {(cx + i, cz + k) for (cx, cz) in foot for i in (0, 8) for k in (0, 8)}
+        out = {}
+        for (X, Z) in pts:
+            q = {(dx, dz): (X + 8 * ((dx - 1) // 2), Z + 8 * ((dz - 1) // 2)) in foot
+                 for dx in (-1, 1) for dz in (-1, 1)}
+            for d in (-1, 1):
+                if not q[(d, -1)] and not q[(d, 1)]:
+                    out[(X + d, Z)] = ("arm", (d, 0), 1)
+                    out[(X + 2 * d, Z)] = ("arm", (d, 0), 2)
+                if not q[(-1, d)] and not q[(1, d)]:
+                    out[(X, Z + d)] = ("arm", (0, d), 1)
+                    out[(X, Z + 2 * d)] = ("arm", (0, d), 2)
+            mine = [k for k, v in q.items() if v]
+            if len(mine) == 1:
+                (dx, dz), = mine
+                out[(X - dx, Z - dz)] = ("diag", (-dx, -dz), 1)
+        return out
+
+    def thick_piers(self):
+        """The thick column, storey by storey bottom-up.  A column starts on solid ground (or
+        on the column one storey down, or on our own lower roof) and every block of its run
+        must be free for it (`column_ok`), else that column is left out for that storey —
+        never a column hanging over the street.  Runs are kept in `thick_runs`."""
+        levels = sorted({u[1] for u in self.units})
+        arms = {}
+        for fy in levels:
+            arms[fy] = {}
+            # our own lower storey's top plane: a column stands on it (and replaces the
+            # ceiling block there — the tower on the hall roof, the houses on the quay terrace)
+            lower = {(u[0] + x, u[2] + z) for u in self.units if u[1] == fy - 8
+                     for x in range(9) for z in range(9)}
+            for c, k in sorted(self.thick_arms(fy).items()):
+                cont = c in arms.get(fy - 8, {})
+                y0 = fy + 1 if cont else fy
+                on_roof = c in lower and (c[0], fy, c[1]) in self.b
+                # on the road block (paving / kerb) or on the ground under it
+                if not cont and not (on_roof or self.solid((c[0], fy, c[1]))
+                                     or self.solid((c[0], fy - 1, c[1]))):
+                    continue
+                if all(self.column_ok((c[0], y, c[1])) or (on_roof and y == fy)
+                       for y in range(y0, fy + 8)):
+                    arms[fy][c] = k
+        self.thick_tops, self.thick_runs = [], []
+        spans = collections.defaultdict(list)       # (x, z) -> [[y0, y1, ground]]
+        w = world()
+        for fy in levels:
+            for (px, pz), k in arms[fy].items():
+                cont = (px, pz) in arms.get(fy - 8, {})
+                up = (px, pz) in arms.get(fy + 8, {}) and self.column_ok((px, fy + 8, pz))
+                y0 = fy + 1 if cont else fy
+                y1 = fy + 8 if up else fy + 7
+                if not up:
+                    self.thick_tops.append((px, pz, fy) + k)
+                for y in range(y0, y1 + 1):
+                    p = (px, y, pz)
+                    if p not in self.b and w.get(p) and not is_plant(w[p]):
+                        self.replaced.add(p)
+                        if bid(w[p]) == "glowstone":
+                            self.lost_lights += 1
+                    self.pier.setdefault(p, self.b.get(p))
+                    self.put(p, axis_y(self.pal["column"]))
+                    self.owned.add(p)
+                self.thick.add((px, pz))
+                if cont and spans[(px, pz)] and spans[(px, pz)][-1][1] == y0 - 1:
+                    spans[(px, pz)][-1][1] = y1
+                else:
+                    street = (px, y0, pz) not in self.pier or self.pier[(px, y0, pz)] is None
+                    spans[(px, pz)].append([y0, y1, street, k])
+        for (px, pz), runs in sorted(spans.items()):
+            for (y0, y1, street, k) in runs:
+                self.thick_runs.append((px, pz, y0, y1, street) + k)
+
+    def roof_kind(self, Y):
+        if Y in self.spec.get("flat_regions", ()) or self.spec["roof"] == "flat":
+            return "flat"
+        return "hip"
+
+    def crown_ok(self, p):
+        if (p[0], p[2]) in self.piers or (p[0], p[2]) in self.foreign:
+            return False
+        if p in self.b:
+            return True
+        ws = world().get(p)
+        return ws is None or is_plant(ws)
+
+    def crown(self):
+        """Every thick column ends as on the White Palace's top, under any roof: the outer
+        layer (2 out, the corner diagonal) stops flush with the roof cornice, the 1-out layer
+        rises one more, the axis on the wall plane one more again — a stepped head in the
+        district's `crown` block.  Under a hip the whole head is lifted two, one above the
+        slope at every layer, so the roof meets its sides; nothing of the eave wraps round
+        the front of a corner, and the notch over the corner head is never roof."""
+        fin = self.spec.get("finial")
+        head = axis_y(self.pal["crown"])
+        axes = set()
+        for (px, pz, fy, kind, (ox, oz), depth) in self.thick_tops:
+            ax, az = px - ox * depth, pz - oz * depth
+            if any(f == fy + 8 and cx <= ax <= cx + 8 and cz <= az <= cz + 8
+                   for (cx, f, cz) in self.units):
+                continue                       # a storey stands on this axis: no top here
+            Y = fy + 8
+            lift = 2 if self.roof_kind(Y) == "hip" else 0
+            top = (Y if (kind == "diag" or depth == 2) else Y + 1) + lift
+            for y in range(Y, top + 1):
+                if not self.crown_ok((px, y, pz)):
+                    break
+                self.put((px, y, pz), head)
+                self.owned.add((px, y, pz))
+            self.crowned.add((px, pz, Y - 1))
+            if kind == "diag":
+                n = (px, top + 1, pz)
+                if n in self.b and n in self.soft:
+                    del self.b[n]
+                if lift:
+                    for q in ((px + ox, Y + 1, pz), (px, Y + 1, pz + oz),
+                              (px + ox, Y + 1, pz + oz)):
+                        if q in self.b and q in self.soft and (q[0], q[2]) not in self.thick:
+                            del self.b[q]
+            if kind == "arm" and depth == 1:
+                axes.add((px - ox, Y, pz - oz, lift))
+                if fin and self.crown_ok((px, top + 1, pz)):
+                    self.put((px, top + 1, pz), fin)
+                    self.owned.add((px, top + 1, pz))
+        for (x, Y, z, lift) in axes:
+            if (x, Y, z) not in self.b:
+                continue
+            for y in range(Y, Y + 3 + lift):      # solid through the coping line
+                if not self.crown_ok((x, y, z)):
+                    break
+                self.put((x, y, z), head)
+                self.owned.add((x, y, z))
+
+    def soften(self):
+        """Where each column starts, a plinth course (2 at street level, 1 on a roof or a
+        terrace); where it ends under a storey without a crown, the outer layer steps back:
+        its top block goes and the one under becomes a stair sloping outward."""
+        base, cap = self.pal["base"], self.pal["cap"]
+        for (x, z, y0, y1, street, kind, out, depth) in self.thick_runs:
+            for y in range(y0, y0 + (2 if street else 1)):
+                self.put((x, y, z), axis_y(base))
+            if (kind == "diag" or depth == 2) and y1 - y0 >= 4 and (x, z, y1) not in self.crowned:
+                top = (x, y1, z)
+                if self.pier.get(top) is None:
+                    self.b.pop(top, None)
+                else:
+                    self.b[top] = self.pier[top]
+                ox, oz = out
+                if kind == "arm":
+                    side = {(-1, 0): W, (1, 0): E, (0, -1): N, (0, 1): S}[out]
+                    blk = stair_id(cap, OPP[side])
+                else:
+                    sx, sz = (E if ox > 0 else W), (S if oz > 0 else N)
+                    fac = OPP[sx]
+                    blk = stair_id(cap, fac, "bottom",
+                                   "outer_left" if OPP[sz] == CCW[fac] else "outer_right")
+                self.put((x, y1 - 1, z), blk)
 
     # -- the ground -------------------------------------------------------------------------
     def foundation(self):
