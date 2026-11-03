@@ -21,6 +21,7 @@ Detailed, field-tested procedure lives in `.claude/skills/` (ported from Hermes 
 | Anything Quarterchunk (QC): "N QC spaces", Othplein, roads, QC units, `quarterchunk/` | `quarterchunk-buildings` |
 | Rendering a build/world box with `vision/` and reviewing the picture | `minecraft-build-rendering` |
 | A render disagrees with the game; changing `vision/` resolver/raster/culling code | `minecraft-render-fidelity` |
+| Beauty render or construction film of a QC building in Blender (`blender/qcfilm.py`) | `qc-build-film` |
 | Pruning renders, schematics, scratch; "disk is full" | `minecraft-build-workspace-hygiene` |
 
 Tasks often span two (e.g. an interior fit-out = interior-design + schematic-builder +
@@ -73,6 +74,7 @@ python3 verify_suite.py                                  # schemgen / verify / C
 (cd vision && python3 check_vision.py)                   # renderer acceptance A1–A6, after touching assets.py/raster.py
 (cd vision && python3 -m unittest discover -s tests -v)  # vision CLI flag tests
 (cd quarterchunk && python3 verify_golden.py)            # qcmodel vs QCSimple golden: 7254/7254
+(cd blender && python3 -m unittest discover -s tests)    # QC splitter, mesh baker, camera
 cd cli && gradle installDist                             # rebuild the WorldEdit CLI
 ```
 

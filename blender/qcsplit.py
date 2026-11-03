@@ -1,0 +1,260 @@
+"""qcsplit.py — cut a finished QC build back into the units it is made of, in build order.
+
+A .schem carries no unit boundaries, so they are recovered from geometry:
+
+  lattice    the residue (a, b, c) per axis on which the boundary planes sit (units pitch 8).
+  floor      >= 40 of the 81 blocks of the plane AND >= 5 of its central 3x3. The centre test is
+             what separates a floor from decoration: in a one-cell gap between two buildings the
+             cornices growing in from both sides easily make 40 blocks, but they stop 2 out.
+  enclosed   a cell with a built floor and a built ceiling. These are the QC units proper.
+  road       a cell that is not enclosed but owns a floor no enclosed cell owns.
+  shell      decoration outside a unit (columns, cornice, plinth, 2 blocks out) belongs to the
+             nearest enclosed unit, so it appears with the face it decorates.
+  misc       what is left (roof cells, yards, walls with no ceiling), one unit per lattice cell;
+             a group smaller than `min_unit` blocks is merged into the nearest unit.
+
+Every block ends up in exactly one unit. A boundary plane shared by two units belongs to the
+earlier one, which is how the game places it: the second unit finds the plane already there.
+"""
+from __future__ import annotations
+
+import collections
+from dataclasses import dataclass, field
+
+PITCH = 8
+FLOOR_MIN = 40                # of the 81 blocks of a cell's floor plane
+CENTRE_MIN = 5                # of the 9 at local x,z 3..5, which decoration never reaches
+SHELL = 2                     # the QC shell: how far decoration grows outward
+YAW_SIGNS = {"SE": (1, 1), "NE": (1, -1), "SW": (-1, 1), "NW": (-1, -1)}
+
+
+@dataclass
+class Unit:
+    cell: tuple                       # (i, j, k) lattice indices
+    kind: str                         # enclosed | road | misc
+    blocks: list = field(default_factory=list)
+    storey: int = 0                   # 1-based over the build's lowest cell
+    index: int = 0                    # build order, 0-based
+
+
+@dataclass
+class Split:
+    lattice: tuple
+    plane_share: tuple                # per axis, the share of blocks on the winning residue
+    units: list
+
+    def counts(self):
+        return dict(collections.Counter(u.kind for u in self.units))
+
+
+def detect_lattice(cells) -> tuple:
+    """-> (residues, shares): per axis the coordinate residue mod 8 holding the most blocks.
+
+    Walls, frames and floors all sit on boundary planes, so the plane residue wins on each axis.
+    """
+    residues, shares = [], []
+    n = max(1, len(cells))
+    for axis in range(3):
+        hist = collections.Counter(c[axis] % PITCH for c in cells)
+        r, count = max(sorted(hist.items()), key=lambda kv: kv[1])
+        residues.append(r)
+        shares.append(round(count / n, 3))
+    return tuple(residues), tuple(shares)
+
+
+def _axis_cells(v, r):
+    """The lattice indices whose 9-wide span contains coordinate v on this axis."""
+    q = (v - r) // PITCH
+    return (q, q - 1) if (v - r) % PITCH == 0 else (q,)
+
+
+def _home(p, lat):
+    return tuple((p[i] - lat[i]) // PITCH for i in range(3))
+
+
+def _box_distance(p, cell, lat):
+    """Chebyshev distance from block p to the cell's 9x9x9 box (0 inside)."""
+    d = 0
+    for i in range(3):
+        lo = lat[i] + cell[i] * PITCH
+        d = max(d, lo - p[i], p[i] - (lo + PITCH))
+    return d
+
+
+def _snake(cells, yaw):
+    """Far row first, so a unit placed later is never hidden by one placed earlier."""
+    sx, sz = YAW_SIGNS[yaw]
+    rows = collections.defaultdict(list)
+    for c in cells:
+        rows[c[2]].append(c)
+    out = []
+    for n, k in enumerate(sorted(rows, key=lambda z: sz * z)):
+        row = sorted(rows[k], key=lambda c: sx * c[0])
+        out += row[::-1] if n % 2 else row
+    return out
+
+
+def _components(cells):
+    cells = set(cells)
+    seen, comps = set(), []
+    for start in sorted(cells):
+        if start in seen:
+            continue
+        stack, comp = [start], []
+        seen.add(start)
+        while stack:
+            c = stack.pop()
+            comp.append(c)
+            for d in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)):
+                n = (c[0] + d[0], c[1] + d[1], c[2] + d[2])
+                if n in cells and n not in seen:
+                    seen.add(n)
+                    stack.append(n)
+        comps.append(comp)
+    return comps
+
+
+def _by_storey(cells, yaw):
+    storeys = collections.defaultdict(list)
+    for c in cells:
+        storeys[c[1]].append(c)
+    out = []
+    for j in sorted(storeys):
+        out += _snake(storeys[j], yaw)
+    return out
+
+
+def _order(enclosed, roads, misc, order, yaw):
+    sx, sz = YAW_SIGNS[yaw]
+    if order == "storey":
+        out = []
+        storeys = collections.defaultdict(lambda: ([], []))
+        for c in roads:
+            storeys[c[1]][0].append(c)
+        for c in set(enclosed) | set(misc):
+            storeys[c[1]][1].append(c)
+        for j in sorted(storeys):
+            r, b = storeys[j]
+            out += _snake(r, yaw) + _snake(b, yaw)
+        return out
+    if order != "building":
+        raise ValueError(f"unknown order {order!r}: use building or storey")
+    comps = _components(set(enclosed) | set(misc))
+    # far building first, by the mean of its plan position along the view
+    comps.sort(key=lambda comp: sum(sx * c[0] + sz * c[2] for c in comp) / len(comp))
+    out = _by_storey(roads, yaw)
+    for comp in comps:
+        out += _by_storey(comp, yaw)
+    return out
+
+
+def split(cells, lattice=None, order="building", yaw="SE", min_unit=12) -> Split:
+    """Partition an iterable of non-air block positions into ordered QC units."""
+    cells = list(cells)
+    if not cells:
+        raise ValueError("nothing to split: the build has no blocks")
+    if yaw not in YAW_SIGNS:
+        raise ValueError(f"unknown yaw {yaw!r}: use one of {sorted(YAW_SIGNS)}")
+    shares = None
+    if lattice is None:
+        lattice, shares = detect_lattice(cells)
+    else:
+        lattice = tuple(v % PITCH for v in lattice)
+        shares = tuple(round(sum(1 for c in cells if c[i] % PITCH == lattice[i]) / len(cells), 3)
+                       for i in range(3))
+    ax, ay, az = lattice
+
+    def floors_of(points):
+        """The cells whose plane at y0 holds a real floor among these points."""
+        total, centre = collections.Counter(), collections.Counter()
+        for x, y, z in points:
+            if (y - ay) % PITCH == 0:
+                j = (y - ay) // PITCH
+                for i in _axis_cells(x, ax):
+                    for k in _axis_cells(z, az):
+                        total[(i, j, k)] += 1
+                        if 3 <= x - ax - i * PITCH <= 5 and 3 <= z - az - k * PITCH <= 5:
+                            centre[(i, j, k)] += 1
+        return {c for c, n in total.items() if n >= FLOOR_MIN and centre[c] >= CENTRE_MIN}
+
+    floors = floors_of(cells)
+    enclosed = {c for c in floors if (c[0], c[1] + 1, c[2]) in floors}
+
+    def cells_of(p):
+        return [(i, j, k) for i in _axis_cells(p[0], ax) for j in _axis_cells(p[1], ay)
+                for k in _axis_cells(p[2], az)]
+
+    inside, rest = [], []
+    for p in cells:
+        (inside if any(c in enclosed for c in cells_of(p)) else rest).append(p)
+
+    # roads: a floor no enclosed cell owns
+    roads = floors_of(rest)
+
+    owner = {}
+    leftover = []
+    road_floor = []
+    for p in rest:
+        if (p[1] - ay) % PITCH == 0 and any(
+                (i, (p[1] - ay) // PITCH, k) in roads
+                for i in _axis_cells(p[0], ax) for k in _axis_cells(p[2], az)):
+            road_floor.append(p)
+        else:
+            leftover.append(p)
+
+    # the shell: decoration within 2 blocks of an enclosed cell comes with that cell
+    remainder = []
+    for p in leftover:
+        h = _home(p, lattice)
+        best = None
+        for dx in (-1, 0, 1):
+            for dy in (-1, 0, 1):
+                for dz in (-1, 0, 1):
+                    c = (h[0] + dx, h[1] + dy, h[2] + dz)
+                    if c in enclosed:
+                        key = (_box_distance(p, c, lattice), c[1], c)
+                        if best is None or key < best:
+                            best = key
+        if best is not None and best[0] <= SHELL:
+            owner[p] = best[2]
+        else:
+            remainder.append(p)
+
+    groups = collections.defaultdict(list)
+    for p in remainder:
+        groups[_home(p, lattice)].append(p)
+    # a road cell's own lamps and hedges stay with the road: a cell is one step, never two
+    misc = {c for c, g in groups.items() if len(g) >= min_unit and c not in roads}
+    if not (enclosed or roads or misc):      # a sliver of a build: keep every group
+        misc = set(groups)
+    if roads & enclosed or roads & misc or enclosed & misc:
+        raise AssertionError("a cell was classified twice")
+
+    sequence = _order(enclosed, roads, misc, order, yaw)
+    rank = {c: n for n, c in enumerate(sequence)}
+
+    # a shared plane belongs to the earliest unit containing it
+    for p in inside:
+        owner[p] = min((c for c in cells_of(p) if c in enclosed), key=rank.__getitem__)
+    for p in road_floor:
+        j = (p[1] - ay) // PITCH
+        owner[p] = min(((i, j, k) for i in _axis_cells(p[0], ax) for k in _axis_cells(p[2], az)
+                        if (i, j, k) in roads), key=rank.__getitem__)
+    for c, g in groups.items():
+        if c in misc or c in roads:
+            for p in g:
+                owner[p] = c
+        else:                                # too small to be a step: join the nearest unit
+            for p in g:
+                owner[p] = min(sequence, key=lambda u: (_box_distance(p, u, lattice), rank[u]))
+
+    j0 = min(c[1] for c in sequence)
+    units = {c: Unit(c, "enclosed" if c in enclosed else "road" if c in roads else "misc",
+                     storey=c[1] - j0 + 1, index=rank[c]) for c in sequence}
+    for p in cells:
+        units[owner[p]].blocks.append(p)
+    # a cell whose blocks all went to its neighbours is not a step of the build
+    kept = [units[c] for c in sequence if units[c].blocks]
+    for n, u in enumerate(kept):
+        u.index = n
+    return Split(lattice, shares, kept)
