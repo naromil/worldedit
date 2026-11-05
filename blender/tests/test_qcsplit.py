@@ -96,6 +96,15 @@ class SplitTest(unittest.TestCase):
         self.assertEqual(s.units[-1].kind, "misc")
         self.assertTrue(roof <= set(s.units[-1].blocks))
 
+    def test_a_detached_piece_up_high_waits_for_the_building(self):
+        # East Quarter: a rooftop beam in a cell of its own, on the far side, was placed first
+        cells = tower(2, 2, 2, (16, 0, 16))
+        top = max(c[1] for c in cells)
+        beam = {(x, top + 10, 4) for x in range(1, 8)} | {(4, top + 10, z) for z in range(1, 8)}
+        s = qcsplit.split(cells | beam, lattice=(0, 0, 0))
+        self.assertTrue(beam <= set(s.units[-1].blocks))
+        self.assertEqual(s.units[0].kind, "enclosed")
+
     def test_a_sliver_too_small_for_a_step_joins_a_unit(self):
         cells = tower(1, 1, 1)
         top = max(c[1] for c in cells)

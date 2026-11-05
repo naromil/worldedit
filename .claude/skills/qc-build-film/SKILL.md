@@ -23,6 +23,32 @@ a new `frames/<hash>/`, so old looks pile up: trash them when done.
 Cost on the RTX 2060, 28k faces: draft about 1.2 s/frame, good about 7 s/frame. Frames =
 steps x `--step-frames` + 1 + `--turntable`. Always read the frame count from `--dry-run` first.
 
+## Shorts (`qcshorts.py`)
+
+A portrait 1080x1920 cut for YouTube Shorts, with its own soundtrack. Output: `out/shorts/<name>/<name>.mp4`.
+
+```sh
+python3 blender/qcshorts.py <name> --title "Market Row" --ground grass --dry-run
+python3 blender/qcshorts.py <name> --title "Market Row" --ground grass --preview 6    # sheet, about a minute
+python3 blender/qcshorts.py <name> --title "Market Row" --ground grass                # 5-6 s/frame on the 2060
+```
+
+- One full turn over the video, light fixed to the camera, so the last frame runs into the first
+  and the short loops. Opens on the finished building, dissolves to the empty plot, then builds.
+- Every frame is a unique render (no holds), so a short costs its full length: about 2.6 s a frame at
+  the default 24 samples (64 looked the same at 4.5 s). 26 s of video is about 30 min,
+  42 s about 45 min, 2-3 GB of frames each. Overlay and sound are applied after rendering: re-running
+  with the same look reuses the frames and re-cuts in a minute or two.
+- The only number on screen is blocks placed, with a bar. `--title` is what the audience reads; never
+  a file name. Text and building keep out of the zones Shorts covers (`SAFE_BUILD`).
+- Pitch: 16 for one building (horizon behind the text); 24-28 for a wide quarter.
+- Sound is one soft wooden tok per landing piece and nothing else, as the user asked (no sea,
+  birds, pad or chime). Every tok is the same; the pitch only climbs evenly, a fifth over the whole
+  build. Same level in every video, no loudness normalising. `qcaudio.py` synthesizes it, no samples:
+  Minecraft's sounds are Mojang's and can draw a claim. `--sound-only` re-makes just the soundtrack of
+  a finished video in seconds (the picture is copied). Check sound by numbers; a person must listen.
+- Portrait needs `sensor_fit = HORIZONTAL`: on AUTO, Blender puts the 36 mm on the longer side.
+
 ## How a build becomes steps (`qcsplit.py`)
 
 A `.schem` has no unit boundaries, so they are recovered: lattice residue per axis, then a cell is

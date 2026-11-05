@@ -140,8 +140,10 @@ def _order(enclosed, roads, misc, order, yaw):
     if order != "building":
         raise ValueError(f"unknown order {order!r}: use building or storey")
     comps = _components(set(enclosed) | set(misc))
-    # far building first, by the mean of its plan position along the view
-    comps.sort(key=lambda comp: sum(sx * c[0] + sz * c[2] for c in comp) / len(comp))
+    # lowest first, so a detached piece up on a roof never floats before what carries it; then far
+    # building first, by the mean of its plan position along the view
+    comps.sort(key=lambda comp: (min(c[1] for c in comp),
+                                 sum(sx * c[0] + sz * c[2] for c in comp) / len(comp)))
     out = _by_storey(roads, yaw)
     for comp in comps:
         out += _by_storey(comp, yaw)

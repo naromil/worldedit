@@ -238,7 +238,14 @@ def make_cage(accent):
     return obj
 
 
-def make_ground(z, radius):
+GROUND = {  # low and high albedo of the ground's mottling, per channel
+    "paving": ((0.30, 0.258, 0.198), (0.42, 0.361, 0.277)),   # warm, so it hands no blue back
+    "grass": ((0.075, 0.135, 0.040), (0.135, 0.215, 0.060)),
+    "sand": ((0.47, 0.38, 0.25), (0.60, 0.50, 0.34)),
+}
+
+
+def make_ground(z, radius, near, sky, sky_strength, kind="paving"):
     mesh = bpy.data.meshes.new("ground")
     r = radius
     mesh.from_pydata([(-r, -r, z), (r, -r, z), (r, r, z), (-r, r, z)], [], [(0, 1, 2, 3)])
@@ -249,26 +256,50 @@ def make_ground(z, radius):
     bsdf = nodes.new("ShaderNodeBsdfPrincipled")
     bsdf.inputs["Roughness"].default_value = 0.72
     noise = add(nodes, "ShaderNodeTexNoise", Scale=0.11, Detail=6.0, Roughness=0.55)
-    ramp = nodes.new("ShaderNodeMapRange")
-    ramp.inputs["To Min"].default_value = 0.30
-    ramp.inputs["To Max"].default_value = 0.42
-    links.new(noise.outputs["Fac"], ramp.inputs["Value"])
     hsv = nodes.new("ShaderNodeCombineColor")
-    # a warm pale paving: the ground should not hand the sky's blue back to the building
-    warm = {0: 1.0, 1: 0.86, 2: 0.66}
-    for i, k in warm.items():
-        ch = nodes.new("ShaderNodeMath")
-        ch.operation = "MULTIPLY"
-        ch.inputs[1].default_value = k
-        links.new(ramp.outputs["Result"], ch.inputs[0])
-        links.new(ch.outputs["Value"], hsv.inputs[i])
+    low, high = GROUND[kind]
+    for i in range(3):
+        ch = nodes.new("ShaderNodeMapRange")
+        ch.inputs["To Min"].default_value = low[i]
+        ch.inputs["To Max"].default_value = high[i]
+        links.new(noise.outputs["Fac"], ch.inputs["Value"])
+        links.new(ch.outputs["Result"], hsv.inputs[i])
     links.new(hsv.outputs[0], bsdf.inputs["Base Color"])
     out = nodes.new("ShaderNodeOutputMaterial")
-    links.new(bsdf.outputs[0], out.inputs["Surface"])
+    # the far ground melts into the sky at the horizon, sampled from the same sky model
+    haze = nodes.new("ShaderNodeTexSky")
+    haze.sky_type = sky.sky_type
+    haze.sun_disc = False
+    haze.sun_elevation = sky.sun_elevation
+    haze.sun_rotation = sky.sun_rotation
+    geo = nodes.new("ShaderNodeNewGeometry")
+    flip = nodes.new("ShaderNodeVectorMath")
+    flip.operation = "MULTIPLY"
+    flip.inputs[1].default_value = (-1, -1, 0)
+    lift = nodes.new("ShaderNodeVectorMath")
+    lift.operation = "ADD"
+    lift.inputs[1].default_value = (0, 0, 0.012)
+    links.new(geo.outputs["Incoming"], flip.inputs[0])
+    links.new(flip.outputs[0], lift.inputs[0])
+    links.new(lift.outputs[0], haze.inputs["Vector"])
+    glow = nodes.new("ShaderNodeEmission")
+    glow.inputs["Strength"].default_value = sky_strength
+    links.new(haze.outputs[0], glow.inputs["Color"])
+    cam = nodes.new("ShaderNodeCameraData")
+    fade = nodes.new("ShaderNodeMapRange")
+    fade.interpolation_type = "SMOOTHSTEP"
+    fade.inputs["From Min"].default_value = near
+    fade.inputs["From Max"].default_value = near * 14
+    links.new(cam.outputs["View Distance"], fade.inputs["Value"])
+    blend = nodes.new("ShaderNodeMixShader")
+    links.new(fade.outputs["Result"], blend.inputs[0])
+    links.new(bsdf.outputs[0], blend.inputs[1])
+    links.new(glow.outputs[0], blend.inputs[2])
+    links.new(blend.outputs[0], out.inputs["Surface"])
     mesh.materials.append(mat)
     obj = bpy.data.objects.new("ground", mesh)
     bpy.context.scene.collection.objects.link(obj)
-    return obj
+    return obj, haze
 
 
 # ---------------------------------------------------------------------- world
@@ -283,8 +314,6 @@ def set_world(scene, preset, cam_azimuth):
     sky.sky_type = "MULTIPLE_SCATTERING"
     sky.sun_disc = False
     sky.sun_elevation = math.radians(max(p["elev"], 1.0))
-    az = cam_azimuth + math.radians(p["az"])   # measured like the camera: from +x toward -y
-    sky.sun_rotation = (math.pi / 2 + az) % (2 * math.pi)   # the sky measures clockwise from +y
     bg = nodes.new("ShaderNodeBackground")
     bg.inputs["Strength"].default_value = p["sky"]
     out = nodes.new("ShaderNodeOutputWorld")
@@ -297,10 +326,18 @@ def set_world(scene, preset, cam_azimuth):
     lamp.angle = math.radians(2.2)
     obj = bpy.data.objects.new("sun", lamp)
     scene.collection.objects.link(obj)
+    aim_sun(sky, obj, preset, cam_azimuth)
+    return sky, obj
+
+
+def aim_sun(sky, lamp, preset, cam_azimuth):
+    """Put sun and sky at the preset's angle from this camera; they must share an azimuth."""
+    p = SUN[preset]
+    az = cam_azimuth + math.radians(p["az"])   # measured like the camera: from +x toward -y
+    sky.sun_rotation = (math.pi / 2 + az) % (2 * math.pi)   # the sky measures clockwise from +y
     e = math.radians(p["elev"])
     toward_sun = (math.cos(e) * math.cos(az), -math.cos(e) * math.sin(az), math.sin(e))
-    look_at(obj, toward_sun, (0, 0, 0))
-    return obj
+    look_at(lamp, toward_sun, (0, 0, 0))
 
 
 def setup_cycles(scene, plan):
@@ -397,13 +434,15 @@ def main():
                                geo["mat"][sel], materials)
     say(f"{len(objects)} unit meshes, {len(geo['mat'])} faces, {time.time() - t0:.1f}s")
 
-    make_ground(info["ground_z"], plan["camera_radius"] * 8)
-    set_world(scene, plan["time"], plan["camera_azimuth"])
+    sky, sun = set_world(scene, plan["time"], plan["camera_azimuth"])
+    _, haze = make_ground(info["ground_z"], plan["camera_radius"] * 400, plan["camera_radius"] * 2.5, sky,
+                          SUN[plan["time"]]["sky"], plan.get("ground", "paving"))
     cage = make_cage((0.25, 0.75, 1.0))
     cam_data = bpy.data.cameras.new("cam")
     cam_data.lens = plan["lens"]
+    cam_data.sensor_fit = "HORIZONTAL"   # AUTO would put the 36 mm on a portrait frame's height
     cam_data.sensor_width = 36
-    cam_data.clip_end = plan["camera_radius"] * 50
+    cam_data.clip_end = plan["camera_radius"] * 1000
     cam = bpy.data.objects.new("cam", cam_data)
     scene.collection.objects.link(cam)
     scene.camera = cam
@@ -425,6 +464,9 @@ def main():
         else:
             cage.hide_render = True
         look_at(cam, fr["eye"], fr["look"])
+        if fr.get("sun_az") is not None:      # light fixed to the camera: a turntable
+            aim_sun(sky, sun, plan["time"], fr["sun_az"])
+            haze.sun_rotation = sky.sun_rotation
         scene.cycles.samples = fr["samples"]
         os.makedirs(os.path.dirname(fr["path"]), exist_ok=True)
         tmp = fr["path"] + ".part.png"
