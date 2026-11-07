@@ -227,9 +227,14 @@ def assemble_frame(frames, plan, mapping_item, overlay, total_blocks):
     return im.convert("RGB")
 
 
+DONE_DELAY = 0.3    # seconds after the last piece lands before the completion chime
+
+
 def write_sound(landings, total, fps, wav):
-    """One tok as each piece lands: the same sound every time, its pitch rising gently."""
-    qcaudio.write_wav(wav, qcaudio.score(total / fps + 0.05, [land["frame"] / fps for land in landings]))
+    """One tok as each piece lands, its pitch rising gently; a short chime once the build is done."""
+    times = [land["frame"] / fps for land in landings]
+    done = times[-1] + DONE_DELAY if times else None
+    qcaudio.write_wav(wav, qcaudio.score(total / fps + 0.05, times, done))
 
 
 def swap_sound(mp4, wav):

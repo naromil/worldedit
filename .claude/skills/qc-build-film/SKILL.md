@@ -42,9 +42,10 @@ python3 blender/qcshorts.py <name> --title "Market Row" --ground grass          
 - The only number on screen is blocks placed, with a bar. `--title` is what the audience reads; never
   a file name. Text and building keep out of the zones Shorts covers (`SAFE_BUILD`).
 - Pitch: 16 for one building (horizon behind the text); 24-28 for a wide quarter.
-- Sound is one soft wooden tok per landing piece and nothing else, as the user asked (no sea,
-  birds, pad or chime). Every tok is the same; the pitch only climbs evenly, a fifth over the whole
-  build. Same level in every video, no loudness normalising. `qcaudio.py` synthesizes it, no samples:
+- Sound is one soft wooden tok per landing piece (no sea, birds or pad, as the user asked). Every
+  tok is the same; the pitch only climbs evenly, a fifth over the whole build. 0.3 s after the last
+  piece lands, the same tok plays a quick C-E-G-C arpeggio (`qcaudio.CHIME`), the last note ringing:
+  the user asked for one simple rewarding sound at completion, nothing more elaborate. Same level in every video, no loudness normalising. `qcaudio.py` synthesizes it, no samples:
   Minecraft's sounds are Mojang's and can draw a claim. `--sound-only` re-makes just the soundtrack of
   a finished video in seconds (the picture is copied). Check sound by numbers; a person must listen.
 - Portrait needs `sensor_fit = HORIZONTAL`: on AUTO, Blender puts the 36 mm on the longer side.
