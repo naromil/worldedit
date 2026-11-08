@@ -61,6 +61,12 @@ class Tex:
         if img is None:
             return None
         u0, v0, u1, v1 = uv_rect
+        # a model may mirror a face by giving its uv backwards ([0, 16, 16, 0]: the
+        # spruce trapdoor's panel): sample the sorted rect, then mirror the texels —
+        # slicing it as given came back empty and drew the placeholder checker
+        flip_u, flip_v = u1 < u0, v1 < v0
+        u0, u1 = sorted((u0, u1))
+        v0, v1 = sorted((v0, v1))
         th, tw = img.shape[:2]
         # texture-units -> texel space (one unit = one 16th of a vanilla texture)
         sx, sy = tw / 16.0, th / 16.0
@@ -69,6 +75,10 @@ class Tex:
         tile = img[y0:y1, x0:x1]
         if tile.size == 0:
             return None
+        if flip_u:
+            tile = tile[:, ::-1]
+        if flip_v:
+            tile = tile[::-1]
         if size is not None and tuple(tile.shape[:2]) != tuple(size):
             from PIL import Image as _I
             tile = np.asarray(_I.fromarray(tile).resize((size[1], size[0]),
