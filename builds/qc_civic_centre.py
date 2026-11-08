@@ -1,0 +1,137 @@
+"""qc_civic_centre.py — a monumental civic quarter in quartz and glass, from qckit templates
+(Shorts batch 2).
+
+The layout is the design: one axis, symmetric about it — a civic square closed on three
+sides by the town hall and on the fourth by a bridge in the sky.
+
+    #############
+    #HHHHHHHHHHH#     town hall: a U of quartz, its clock tower on the axis
+    #HH#######HH#
+    #HH#######HH#     the square: 7 cells wide, 4 deep, open to the sky, with an
+    #HH###M###HH#     obelisk (M) on the axis
+    #AA=======CC#     twin glass towers at the square's outer corners, and the sky bridge
+    #AA#######CC#     (=): two storeys of glass, 7 cells (57 blocks) long, on storeys 6-7,
+    #############     the gateway every street into the square passes under
+
+  town hall       smooth quartz, tall windows, quartz-pillar frame, a roof garden on the
+                  wings and the clock tower rising on the axis from the middle of the back range
+  obelisk         a one-cell quartz-brick tower, four storeys, blackstone quoins and a
+                  sea-lantern finial: the focus of the square, on the town hall's axis
+  twin towers     nine storeys of framed-glass curtain on polished-blackstone quoins, flat
+                  roofs with sea-lantern finials; the west tower owns the sky bridge, which
+                  stands on its frames and lands on the east tower's face
+  plaza/avenues   polished-andesite edge course, smooth-stone pavement, grey-concrete
+                  carriageway, a white-concrete centre line, sea-lantern joints; in the plaza
+                  the same lanes pave the square and the medallions mark its grid
+
+Every building wears QCSimple's thick column (piers="thick"), its ends softened per building
+(`soften` from qc_brickworks: a plinth course and a stepped cap).
+
+    python3 builds/qc_civic_centre.py               # build, check, report, write .schem + .nbt
+    QC_RENDER=1 python3 builds/qc_civic_centre.py   # render-only twin -> vision/out/
+"""
+from __future__ import annotations
+
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(os.path.dirname(HERE), "quarterchunk"))
+sys.path.insert(0, os.path.dirname(HERE))
+sys.path.insert(0, HERE)
+
+from qckit import Plan                                          # noqa: E402
+from qc_brickworks import soften                                # noqa: E402
+
+NAME = "qc_civic_centre"
+
+LAYOUT = """
+    #############
+    #HHHHHHHHHHH#
+    #HH#######HH#
+    #HH#######HH#
+    #HH###M###HH#
+    #AA#######CC#
+    #AA#######CC#
+    #############
+"""
+
+HEIGHTS = """
+    .............
+    .33333733333.
+    .22.......22.
+    .22.......22.
+    .22...4...22.
+    .99.......99.
+    .99.......99.
+    .............
+"""
+
+SKY_BRIDGE = {(cx, 5): (6, 8) for cx in range(3, 10)}   # across the square's open side
+
+AVENUE = dict(
+    floor={1: "minecraft:polished_andesite", 2: "minecraft:smooth_stone",
+           3: "minecraft:gray_concrete", 4: "minecraft:white_concrete"},
+    joint={1: "minecraft:sea_lantern"}, over=None, post=None,
+    medallion="minecraft:light_gray_concrete", centre="minecraft:sea_lantern")
+
+OFFICE = dict(
+    frame="minecraft:quartz_pillar", beam="minecraft:quartz_pillar",
+    quoin="minecraft:smooth_quartz",
+    floor="minecraft:smooth_stone", wall="minecraft:smooth_quartz",
+    glass="create:framed_glass",
+    row="minecraft:smooth_quartz_stairs", coping="minecraft:quartz_stairs",
+    roof="minecraft:quartz_stairs", roof_slab="minecraft:quartz_slab",
+    roof_full="minecraft:quartz_block", sill="minecraft:smooth_quartz_slab",
+    capital="minecraft:quartz_block", light="minecraft:sea_lantern",
+    hang="minecraft:lantern", door="minecraft:birch_door", parapet="minecraft:diorite_wall",
+    deck="minecraft:smooth_quartz", flight="minecraft:quartz_stairs", plinth=None,
+    bed="minecraft:moss_block", plant="minecraft:azalea")
+
+TOWER = dict(OFFICE, quoin="minecraft:polished_blackstone",
+             parapet="minecraft:polished_blackstone_wall", finial="minecraft:sea_lantern")
+
+HALL = dict(OFFICE, finial="minecraft:lantern")
+
+OBELISK = dict(OFFICE, wall="minecraft:quartz_bricks", quoin="minecraft:polished_blackstone",
+               glass="minecraft:quartz_bricks", finial="minecraft:sea_lantern")
+
+COLUMNS = {
+    "H": soften(cap="minecraft:quartz_stairs", base="minecraft:polished_andesite"),
+    "A": soften(cap="minecraft:polished_blackstone_stairs"),
+    "C": soften(cap="minecraft:polished_blackstone_stairs"),
+    "M": soften(cap="minecraft:polished_blackstone_stairs", base="minecraft:polished_andesite"),
+}
+
+
+def plan() -> Plan:
+    p = Plan(NAME, origin=(0, 62, 0))         # x, z on the 8-lattice, floor y % 8 == 6
+    p.map(LAYOUT)
+    p.road("#", blocks=AVENUE)
+    common = dict(storeys=HEIGHTS, piers="thick")
+    p.building("H", "academy", blocks=HALL, facade="tall", doors=[(6, 1, "S")],
+               finish=COLUMNS["H"], **common)
+    p.building("A", "office", blocks=TOWER, span=SKY_BRIDGE, finish=COLUMNS["A"], **common)
+    p.building("C", "office", blocks=TOWER, finish=COLUMNS["C"], **common)
+    p.building("M", "tower", blocks=OBELISK, finish=COLUMNS["M"], **common)
+    return p.build()
+
+
+def build():
+    """check_build.py / vision entry point: a schemgen.Build in world coordinates."""
+    return plan().schem_build(render=os.environ.get("QC_RENDER") == "1")
+
+
+def main():
+    p = plan().report()
+    if p.problems:
+        return 1
+    if os.environ.get("QC_RENDER") == "1":
+        print("render twin:", p.render_twin())
+        return 0
+    p.save()
+    return 0 if p.decode_ok else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

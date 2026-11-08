@@ -58,6 +58,28 @@ blind/punched/tall/band/curtain/shopfront/clerestory, `roof` hip/flat/garden/non
 `doors` one/every/[(cx,cz,side)], `door_width` 1/3, `lights`, `stairs`, `row`, `sills`,
 `plinth`, `roof_rise`, `party={(cx,cz[,storey],side): "open"|"wall"|"gate"}`.
 
+### Spans: units over a road (bridges, gatehouses, sky bridges)
+
+`span={(cx, cz): (lo, hi)}` on `p.building(...)` gives the building units on storeys
+`lo..hi-1` (lo >= 1) of cells that are **not its own** on the map — a road or an empty cell.
+The road below stays the road's (`b.cols` is the building's ground only; `b.allcols` has every
+cell), the span stands on the frames of the cells either side, and only thick columns that reach
+the ground displace paving. A span may land on **another** building's face: that face sees the
+span as a neighbour wall (`_Ctx.spanned`) instead of drawing windows into it. Give a span a
+neighbour of its own building on every storey it has, or nothing reaches it. Worked examples:
+a gatehouse over a courtyard gate (`qc_sandstone_bazaar`, `qc_cherry_gardens`), gantries across
+a two-cell yard (`qc_deepslate_foundry`), a two-storey market bridge over a canal
+(`qc_canal_harbour`), a 7-cell, 57-block sky bridge between towers (`qc_civic_centre`).
+
+- `qcsplit` counts the road cell under a low span (lo = 1) as an enclosed unit, so in a film
+  it is built with its building rather than as a road step.
+- Stairs: a storey gets a flight for every group above it that would otherwise be unreached (a
+  ring with four corner towers needs four). A unit with rooms on all four sides still has no
+  wall to climb: give it one with `party={(cx, cz, storey, side): "wall"}` (the ziggurat, the
+  pagoda).
+- `vision` draws water with no faces; render a canal's twin with water swapped for a solid
+  block (`qc_canal_harbour.build()`, blue ice) and check the water in the plan view.
+
 `finish=callable(Building)` on `p.building(...)` runs after the template has placed the
 building and before the plan merges it: the place for piece-by-piece touches that belong to
 one build, not to a template (write through `b.put` / `b.b`; `b.pier` holds what each pier

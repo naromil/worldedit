@@ -106,17 +106,26 @@ class Building:
 
         ctx.kind(cell)    -> "road" | "building" | None
         ctx.storeys(cell) -> how many storeys stand there (0 for road / empty)
+
+    `base` {(cx, cz): lowest storey} lifts a cell's units off the ground: a *span* — a bridge,
+    an arch or a cantilever over a road or an empty cell, its units standing on its neighbours'
+    frames.  `cols` (the building's own ground) leaves span cells out, so the road under a
+    span stays the road's; `allcols` has every cell.
     """
 
-    def __init__(self, name, units, tpl, style, ctx):
+    def __init__(self, name, units, tpl, style, ctx, base=None):
         self.name = name
         self.cells = dict(units)
+        self.base = dict(base or {})
         self.t = tpl
         self.m = style
         self.ctx = ctx
-        self.units = {(cx, s, cz) for (cx, cz), n in self.cells.items() for s in range(n)}
+        self.units = {(cx, s, cz) for (cx, cz), n in self.cells.items()
+                      for s in range(self.base.get((cx, cz), 0), n)}
+        self.allcols = {(cx * 8 + x, cz * 8 + z) for (cx, cz) in self.cells
+                        for x in range(9) for z in range(9)}
         self.cols = {(cx * 8 + x, cz * 8 + z) for (cx, cz) in self.cells
-                     for x in range(9) for z in range(9)}
+                     if not self.base.get((cx, cz)) for x in range(9) for z in range(9)}
         self.b = {}
         self.outward = set()        # positions outside our columns (cornice, sill, eave…)
         self.pier = {}              # outward pier block -> what it overwrote (None: nothing);
@@ -145,8 +154,10 @@ class Building:
         cx, s, cz = u
         dx, dz = DIRS[side]
         c = (cx + dx, cz + dz)
-        if c in self.cells:
+        if c in self.cells and s >= self.base.get(c, 0):
             return "roof"
+        if getattr(self.ctx, "spanned", None) and self.ctx.spanned(c, s):
+            return "blind"                          # another building's span lands here
         k = self.ctx.kind(c)
         if k == "building":
             return "blind" if self.ctx.storeys(c) > s else "open"
@@ -359,14 +370,18 @@ class Building:
         return gid
 
     def stairs(self):
+        """One flight per storey change per connected group — and one more for every group of
+        the storey above that the first did not reach (a ring with four corner towers needs
+        a flight into each tower, not one for the whole ring)."""
         doors = set(self.doors)
         top = max(u[1] for u in self.units)
         for s in range(top):
             gid = self.groups(s)
-            done = set()
+            gup = self.groups(s + 1)
+            done, reached = set(), set()
             for u in sorted(gid, key=lambda q: (q[0], q[2])):
                 v = (u[0], s + 1, u[2])
-                if v not in self.units or gid[u] in done:
+                if v not in self.units or (gid[u] in done and gup[v] in reached):
                     continue
                 faces = []
                 for side in ("W", "N", "E", "S"):
@@ -383,6 +398,7 @@ class Building:
                 faces.sort()
                 self.flight(u, faces[0][1])
                 done.add(gid[u])
+                reached.add(gup[v])
             if len(done) < len(set(gid.values())):
                 self.notes.append(f"storey {s}: {len(set(gid.values())) - len(done)} group(s) "
                                   "with no stair up")
@@ -533,7 +549,7 @@ class Building:
         arms = {s: self.thick_arms(s) for s in range(top + 2)}
         for s in range(1, top + 1):                       # drop what would hang in the air
             for c in list(arms[s]):
-                if c not in self.cols and c not in arms[s - 1]:
+                if c not in self.allcols and c not in arms[s - 1]:
                     del arms[s][c]
         ys = collections.defaultdict(list)
         info = {}

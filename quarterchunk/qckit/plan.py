@@ -66,6 +66,11 @@ class _Ctx:
         spec = self.p.buildings.get(ch)
         return spec["storeys"].get(cell, 0) if spec else 0
 
+    def spanned(self, cell, s):
+        """Does some building's span stand on `cell` at storey s?"""
+        return any(spec["base"].get(cell, s + 1) <= s < spec["storeys"][cell]
+                   for spec in self.p.buildings.values() if cell in spec["base"])
+
 
 class Plan:
     def __init__(self, name, origin=(0, 0, 0)):
@@ -97,10 +102,17 @@ class Plan:
         self.roads[ch] = road_style(blocks)
         return self
 
-    def building(self, ch, template="house", *, blocks, storeys=1, finish=None, **overrides):
+    def building(self, ch, template="house", *, blocks, storeys=1, finish=None, span=None,
+                 **overrides):
         """finish: optional callable(Building), run after the template has placed everything
         and before the plan merges it — the place for piece-by-piece touches (e.g. shaping
-        the ends of thick columns from `b.thick_runs`).  Write with b.put / b.b."""
+        the ends of thick columns from `b.thick_runs`).  Write with b.put / b.b.
+
+        span: {(cx, cz): (lo, hi)} — units of this building over cells that are *not* its
+        own on the map (a road, or empty), storeys lo..hi-1 (lo >= 1): a bridge over a street
+        or a canal, a gateway arch, a cantilever.  The cell keeps its road below; the span
+        stands on this building's frames on either side, so give it a neighbour cell of the
+        same building at every storey it has."""
         cells = self.cells_of(ch)
         if not cells:
             raise ValueError(f"no cell carries {ch!r} on the map")
@@ -115,8 +127,14 @@ class Plan:
             n = {c: n.get(c, 1) for c in cells}
         else:
             n = {c: storeys.get(c, 1) for c in cells}
+        base = {}
+        for c, (lo, hi) in (span or {}).items():
+            if c in cells or lo < 1 or hi <= lo:
+                raise ValueError(f"span {c} {(lo, hi)}: must be off the building's own cells, "
+                                 "1 <= lo < hi")
+            n[c], base[c] = hi, lo
         self.buildings[ch] = dict(template=B.template(template, overrides),
-                                  style=building_style(blocks), storeys=n,
+                                  style=building_style(blocks), storeys=n, base=base,
                                   label=f"{ch}:{template}", finish=finish)
         return self
 
@@ -129,7 +147,7 @@ class Plan:
         self.made = {}
         for ch, spec in self.buildings.items():
             self.made[ch] = B.Building(spec["label"], spec["storeys"], spec["template"],
-                                       spec["style"], ctx).build()
+                                       spec["style"], ctx, base=spec["base"]).build()
             if spec.get("finish"):
                 spec["finish"](self.made[ch])
         openings = set().union(*(b.openings for b in self.made.values())) if self.made else set()
@@ -138,7 +156,10 @@ class Plan:
         self.columns = set()
         for ch, b in self.made.items():
             others = set().union(*(o.cols for k, o in self.made.items() if k != ch))
-            self.columns |= {c for c in b.thick if c not in others}
+            # only a column that reaches the ground displaces the road: one standing on a
+            # span's roof is above the street, not in it
+            ground = {(r[0], r[1]) for r in getattr(b, "thick_runs", ()) if r[2] == 0}
+            self.columns |= {c for c in b.thick if c not in others and c in ground}
         rblocks, self.area, self.lane = R.build(road_cells, openings, self.columns)
         self.road_cells = road_cells
 
