@@ -31,6 +31,7 @@ from __future__ import annotations
 
 import collections
 
+from . import facades as FP
 from .blocks import (DIRS, FACING, LANTERN, LANTERN_HANG, OPP, SIDES, base, cornice,
                      cornice_corner, cornice_inner, door, oriented, slab, stair, wall_light)
 
@@ -84,6 +85,48 @@ TEMPLATES = {
     "academy": dict(partition="rooms", facade="punched", roof="garden", piers="2x2",
                     doors="one", door_width=1, lights="wall", stairs=True, row=True,
                     sills=True, plinth=False, roof_rise=6),
+    # --- piece templates (facades.py): faces designed in depth, rhythms along a run ---
+    # a narrow town house: framed ground floor round a portal, oriels and balconies
+    # alternating above, paired lights under the eaves
+    "townhouse": dict(partition="rooms", facade_ground="framed", facade=["bay", "balcony"],
+                      facade_top="twin", roof="hip", piers="2x2", doors="one", door_width=1,
+                      lights="wall", stairs=True, row=True, sills=False, plinth=False,
+                      roof_rise=6, portal=True),
+    # a villa: an arcaded ground floor, balconies between round-headed windows, a roof garden
+    "villa": dict(partition="rooms", facade_ground="arcade", facade=["arched", "balcony"],
+                  facade_top="arched", roof="garden", piers="dense", doors="one",
+                  door_width=1, lights="wall", stairs=True, row=True, sills=False,
+                  plinth=False, roof_rise=6, portal=True),
+    # a chapel / hall of worship: lancet triplets, round windows in the end bays
+    "chapel": dict(partition="open", facade="lancet", facade_end="oculus", roof="hip",
+                   piers="2x2", doors="one", door_width=3, lights="wall", stairs=True,
+                   row=True, sills=False, plinth=False, roof_rise=8, portal=True),
+    # a manor: pilastered ground floor, framed / twin / framed rhythm, oriels at the ends,
+    # arched windows under the cornice
+    "manor": dict(partition="rooms", facade_ground="pilastered",
+                  facade=["framed", "twin"], facade_end="bay", facade_top="arched",
+                  roof="hip", piers="2x2", doors="one", door_width=1, lights="wall",
+                  stairs=True, row=True, sills=False, plinth=False, roof_rise=6,
+                  portal=True),
+    # a cottage: framed (shuttered, if a shutter is chosen) ground floor, timbered above
+    "cottage": dict(partition="rooms", facade_ground="framed", facade="timber",
+                    roof="hip", piers="normal", doors="one", door_width=1, lights="wall",
+                    stairs=True, row=True, sills=False, plinth=False, roof_rise=5,
+                    portal=True),
+    # a workshop / mill: framed ground floor, louvred clerestories, diaper on blind faces
+    "workshop": dict(partition="open", facade_ground="framed", facade="louvred",
+                     facade_blind="diaper", roof="hip", piers="dense", doors="one",
+                     door_width=3, lights="wall", stairs=True, row=True, sills=False,
+                     plinth=False, roof_rise=4, portal=True),
+    # a library / museum: arcaded ground floor, arched reading rooms, round windows on top
+    "library": dict(partition="open", facade_ground="arcade", facade="arched",
+                    facade_top="oculus", roof="flat", piers="2x2", doors="one",
+                    door_width=3, lights="wall", stairs=True, row=True, sills=False,
+                    plinth=False, roof_rise=6, portal=True),
+    # a loft / modern block: curtain glass on accent mullions, framed end bays
+    "loft": dict(partition="open", facade="mullioned", facade_end="framed", roof="flat",
+                 piers="normal", doors="one", door_width=1, lights="wall", stairs=True,
+                 row=True, sills=False, plinth=False, roof_rise=6, portal=True),
     # QCSimple's look: solid outer walls, gates, plinth ring, nothing on top
     "qc_raw": dict(partition="rooms", facade="blind", roof="none", piers="dense",
                    doors="one", door_width=3, lights="none", stairs=False, row=True,
@@ -98,6 +141,14 @@ def template(name: str, overrides: dict | None = None) -> dict:
     t.setdefault("facade_top", t["facade"])
     t.setdefault("door_sides", ("S", "E", "W", "N"))
     t.setdefault("party", {})
+    t.setdefault("facade_end", None)      # the end units of a run of >= 3 (a piece name)
+    t.setdefault("facade_blind", "blind")  # faces against a taller neighbour
+    t.setdefault("portal", False)          # dress every door bay (facades.portal)
+    for key in ("facade", "facade_ground", "facade_top", "facade_end", "facade_blind"):
+        for f in (t[key] if isinstance(t[key], (list, tuple)) else [t[key]]):
+            if f is not None and f not in FACADES and f not in FP.PIECES:
+                raise KeyError(f"{key}={f!r}: not a facade ({sorted(FACADES)}) "
+                               f"or a piece ({sorted(FP.PIECES)})")
     return t
 
 
@@ -136,6 +187,8 @@ class Building:
         self.openings = set()       # plan (x, z) in front of a door: road keeps it free
         self.notes = []
         self.crowned = set()        # (x, z, y1) of thick_runs whose top was crowned
+        self.relief = []            # sets of relief positions the planner drops together
+        self.piece_faces = set()    # (unit, side) drawn by a facade piece (facades.py)
 
     # -- topology -------------------------------------------------------------------------
     def has(self, u):
@@ -222,6 +275,10 @@ class Building:
             self.framework(u)
         self.capitals()
         self.place_doors()
+        if self.t["portal"]:
+            width = 3 if (self.t["door_width"] == 3 or not self.m.get("door")) else 1
+            for (u, side) in self.doors:
+                FP.portal(self, u, side, width)
         if self.t["stairs"]:
             self.stairs()
         if self.t["lights"] != "none":
@@ -252,6 +309,21 @@ class Building:
             return self.t["facade_ground"]
         return self.t["facade_top"] if top else self.t["facade"]
 
+    def facade_name(self, u, side, k):
+        """The facade / piece for this face: blind faces their own, then the end units of
+        a run of three or more, then the storey's facade — a list is a rhythm, mirrored
+        about the run's middle (["A", "B"] over five units reads A B A B A)."""
+        if k == "blind":
+            return self.t["facade_blind"]
+        f = self.facade(u, side)
+        if isinstance(f, (list, tuple)) or self.t["facade_end"]:
+            i, n = FP.run_position(self, u, side)
+            if self.t["facade_end"] and n >= 3 and i in (0, n - 1):
+                return self.t["facade_end"]
+            if isinstance(f, (list, tuple)):
+                f = f[min(i, n - 1 - i) % len(f)]
+        return f
+
     def side(self, u, side):
         k = self.face_kind(u, side)
         if k == "inner":
@@ -266,8 +338,13 @@ class Building:
                         continue
                     self.put(self.face(u, side, a, y), self.m["party"])
             return
+        name = self.facade_name(u, side, k)
+        if name in FP.PIECES:
+            FP.place(self, u, side, k, name)
+            self.piece_faces.add((u, side))
+            return
         wall = self.m["wall"] if u[1] == 0 else self.m["wall_upper"]
-        pattern = FACADES["blind" if k == "blind" else self.facade(u, side)]
+        pattern = FACADES[name]
         for a in range(1, 8):
             for y in range(1, 8):
                 self.put(self.face(u, side, a, y), self.m["glass"] if pattern(a, y) else wall)
@@ -445,6 +522,15 @@ class Building:
                 p = self.inside(u, side, 4, 7)
                 if p not in self.b:
                     self.b[p] = LANTERN_HANG
+            elif (u, side) in self.piece_faces:          # set into plain wall, never glass
+                walls = {base(self.m["wall"]), base(self.m["wall_upper"])}
+                walls |= {base(w) for w in (self.m["wall_mix"] if "wall_mix" in self.m
+                                            else None) or ()}
+                for y in (6, 7):
+                    q = self.face(u, side, 4, y)
+                    if q in self.b and base(self.b[q]) in walls:
+                        self.b[q] = light
+                        break
             else:                                         # a light block set into the wall
                 self.b[self.face(u, side, 4, 6)] = light
         if walled < 2 or self.t["lights"] == "centre":
@@ -631,6 +717,8 @@ class Building:
                     continue
                 if self.ctx.kind(c) == "building" and self.ctx.storeys(c) * 8 >= Y:
                     T.add((x, z))
+                elif getattr(self.ctx, "spanned", None) and self.ctx.spanned(c, Y // 8):
+                    T.add((x, z))               # another building's span stands there
         return T
 
     @staticmethod

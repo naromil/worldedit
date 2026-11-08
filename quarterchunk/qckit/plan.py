@@ -164,12 +164,38 @@ class Plan:
         self.road_cells = road_cells
 
         out, owner, dropped = {}, {}, 0
+        # how high each building stands in each of its own columns: outward decoration
+        # yields to a neighbour only up to there — above it (a sky bridge's wall over a
+        # four-storey obelisk, a tower's columns and cornices above a lower hall) there is
+        # nothing to yield to, and the decoration stands on the neighbour's roof
+        tops = {}
+        for ch, b in self.made.items():
+            t = {}
+            for (x, y, z) in b.b:
+                if (x, z) in b.cols and y > t.get((x, z), -99):
+                    t[(x, z)] = y
+            tops[ch] = t
         for ch, b in self.made.items():
             others = set().union(*(o.cols for k, o in self.made.items() if k != ch))
+
+            def yields(p):
+                col = (p[0], p[2])
+                if col in others and p[1] <= max(
+                        tops[k].get(col, -99) for k in self.made if k != ch):
+                    return True
+                return col in self.area and p[1] < 4 and not (col in b.thick and p in b.pier)
+            # a facade piece's relief goes whole or not at all: no half pilaster, no
+            # balcony railing without its floor (facades.py)
+            doomed = set().union(*(g for g in getattr(b, "relief", ()) if any(
+                q in b.b and q in b.outward and yields(q) for q in g)), set())
             for p, s in b.b.items():
                 col = (p[0], p[2])
+                if p in doomed:
+                    dropped += 1
+                    continue
                 if p in b.outward:
-                    if col in others:
+                    if col in others and p[1] <= max(
+                            tops[k].get(col, -99) for k in self.made if k != ch):
                         dropped += 1
                         continue
                     if col in b.thick and p in b.pier:
@@ -340,6 +366,12 @@ class Plan:
             print("  !", p)
         print("  checks:", "OK" if not self.problems else f"FAIL ({len(self.problems)})")
         return self
+
+    def probe(self, n=12, seed=None, **kw):
+        """Seam probes: data checks + n close-up renders of the error-prone joints, from
+        seeded-random angles (probe.py).  -> the record; prints a report."""
+        from . import probe
+        return probe.report(probe.run(self, n=n, seed=seed, **kw))
 
     def ascii(self, y=1):
         """A plan slice at plan-local y: road '=', building blocks by owner letter."""

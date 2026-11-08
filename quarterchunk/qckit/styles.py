@@ -39,6 +39,14 @@ from __future__ import annotations
 #            round it)                                                       default quoin
 # finial     optional light on each 1-out crown block, two above the roof plane (the
 #            palace's end_rod, a lantern); unset or None = none
+#
+# facade pieces (facades.py) — only reached by a template / keyword that uses a piece:
+# accent     jambs, keystones, mullions, timber, pilasters                  default quoin
+# trim       stairs for hoods, arch shoulders, canopies, corbels   default row / coping
+# shutter    a trapdoor id: open shutters beside framed windows      unset or None = none
+# rail       fence / wall / bars: the balcony railing                 needed by "balcony"
+# balcony    slab: the balcony floor                                         default sill
+# wall_mix   {block: share} weathered blocks scattered through piece walls  (optional)
 
 # --- road roles --------------------------------------------------------------------------
 #
@@ -81,6 +89,16 @@ def building_style(blocks: dict) -> Palette:
             st[role] = st[src]
     if "crown" not in st and "quoin" in st:
         st["crown"] = st["quoin"]
+    # facade pieces (facades.py): accent / trim / balcony repeat chosen roles when unset
+    if "accent" not in st and "quoin" in st:
+        st["accent"] = st["quoin"]
+    if "trim" not in st:
+        for src in ("row", "coping"):
+            if str(st.get(src) or "").endswith("_stairs"):
+                st["trim"] = st[src]
+                break
+    if "balcony" not in st and st.get("sill"):
+        st["balcony"] = st["sill"]
     if "flight" not in st and str(st.get("coping") or "").endswith("_stairs"):
         st["flight"] = st["coping"]
     return Palette("building", st)
