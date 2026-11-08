@@ -141,6 +141,8 @@ read-only over the game tree, writes only to `vision/out/`, PRD.md is its spec).
 
 ## References
 
+- QC (qckit) plans: `p.probe()` renders close-ups of every error-prone joint from random,
+  unobstructed angles — run it before the district render (quarterchunk-buildings skill, step 6).
 - `~/Tools/worldedit/vision/USAGE_NOTES.md` — field report from the first end-to-end pre-flight
   through this tool: the exact invocations that wasted renders, the workarounds that worked, what
   this pack cannot draw, and a ranked list of what the tool should change.

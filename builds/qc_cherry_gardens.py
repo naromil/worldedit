@@ -25,6 +25,13 @@ Every block was chosen for this quarter (qckit has no defaults):
                   pearlescent froglight joints
   outer paths     mossy stone-brick edge course, stone bricks, a polished-andesite axis
 
+Facades (qckit facade pieces):
+  cloister        shoji-like timbering, dark cherry bark on white terracotta; a round moon
+                  window (oculus) in every corner pavilion
+  pagoda          shuttered hall, timbered storeys, a moon window under the top eave
+  tea houses      shuttered ground floor, balconies on cherry rails between timbered bays
+  academy         twin lights either side of a moon window, in stripped cherry on calcite
+
 Every building wears QCSimple's thick column (piers="thick"), its ends softened per building
 (`soften` from qc_brickworks: a plinth course and a stepped cap).
 
@@ -100,13 +107,17 @@ TEA_HOUSE = dict(
     capital="minecraft:cherry_planks", light="minecraft:pearlescent_froglight",
     hang="minecraft:lantern", door="minecraft:cherry_door",
     parapet="minecraft:polished_blackstone_brick_wall", flight="minecraft:cherry_stairs",
-    plinth=None, bed="minecraft:moss_block", plant="minecraft:flowering_azalea")
+    plinth=None, bed="minecraft:moss_block", plant="minecraft:flowering_azalea",
+    # facade pieces: a shoji grid of dark cherry bark on the white terracotta, cherry
+    # shutters and balcony rails, cherry hoods
+    accent="minecraft:cherry_log", trim="minecraft:cherry_stairs",
+    shutter="minecraft:cherry_trapdoor", rail="minecraft:cherry_fence")
 
 PAGODA = dict(TEA_HOUSE, quoin="minecraft:polished_blackstone", finial="minecraft:lantern")
 
 ACADEMY = dict(TEA_HOUSE, wall="minecraft:calcite", parapet="minecraft:diorite_wall",
                row="minecraft:polished_diorite_stairs", coping="minecraft:polished_diorite_stairs",
-               quoin="minecraft:stripped_cherry_log")
+               quoin="minecraft:stripped_cherry_log", accent="minecraft:stripped_cherry_log")
 
 
 def pagoda_eaves(cell, eave, corner, then=None):
@@ -159,13 +170,22 @@ def plan() -> Plan:
     p.road("#", blocks=PATHS)
     p.road("~", blocks=GARDEN)
     common = dict(storeys=HEIGHTS, piers="thick")
-    p.building("C", "house", blocks=TEA_HOUSE, facade="tall", span=GATEHOUSE,
-               door_sides=("W", "N", "S", "E"), finish=COLUMNS["C"], **common)
+    # cloister: shoji-timbered walks, a round moon window in each corner pavilion
+    p.building("C", "house", blocks=TEA_HOUSE, facade="timber", facade_end="oculus",
+               span=GATEHOUSE, door_sides=("W", "N", "S", "E"), portal=True,
+               finish=COLUMNS["C"], **common)
+    # pagoda: shuttered hall, timbered storeys, a moon window under the top eave
     p.building("P", "tower", blocks=PAGODA, doors=[(4, 5, "S")], party=FLIGHT_WALL["P"],
+               facade_ground="framed", facade="timber", facade_top="oculus", portal=True,
                finish=COLUMNS["P"], **common)
-    p.building("H", "house", blocks=TEA_HOUSE, party=FLIGHT_WALL["H"], finish=COLUMNS["H"],
-               **common)
-    p.building("T", "academy", blocks=ACADEMY, facade="tall", finish=COLUMNS["T"], **common)
+    # tea houses: shuttered ground floor, balconies between timbered bays
+    p.building("H", "house", blocks=TEA_HOUSE, party=FLIGHT_WALL["H"],
+               facade_ground="framed", facade=["timber", "balcony"], facade_top="timber",
+               portal=True, finish=COLUMNS["H"], **common)
+    # academy: framed ground floor, paired lights either side of a moon window above
+    p.building("T", "academy", blocks=ACADEMY, facade_ground="framed",
+               facade=["twin", "oculus"], facade_top=["twin", "oculus"], portal=True,
+               finish=COLUMNS["T"], **common)
     return p.build()
 
 

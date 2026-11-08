@@ -250,3 +250,15 @@ Tests: `tests/test_checks.py` (19 tests, ~4 s).
    coordinates when there is a site. Labels sit on the column they name. In plan view,
    `meta.grid.pixel_from_design` inverts exactly — read a pixel, get the block. The free
    camera draws no grid (it warns).
+
+## Close-up seam probes and a mirrored-UV fix (2026-11-08)
+
+- For a qckit plan, `p.probe(n=16)` (quarterchunk `qckit/probe.py`) renders cropped
+  perspective close-ups of the joints in-process with `raster.PerspectiveCamera` on a
+  `scene.Scene` of the crop (~0.3 s each, no CLI): the crop removes occluders, and a camera
+  whose sight line still crosses a cropped block is redrawn. Use it before any whole-district
+  render — the district view hides joint defects (a missing span wall, lost hoods).
+- `Tex.sample` now honours mirrored face UVs (`[0, 16, 16, 0]`). This pack's spruce
+  trapdoor panel uses one; it used to come back empty and draw the red/grey placeholder
+  checker, so open spruce shutters rendered as red boxes. A red/grey checker on a block
+  with a real model means the sampling failed, not the model.

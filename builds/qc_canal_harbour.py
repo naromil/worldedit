@@ -33,6 +33,15 @@ Every block was chosen for this quarter (qckit has no defaults):
 The canal water is ordinary source water at street level (design y 0), 3 blocks in from every
 edge of the canal's cells, so it is held by towpath on all four sides and by the bridge decks.
 
+Facades (qckit facade pieces; polished-diorite dressings, as Istrian stone):
+  canal houses    arcaded water floors, balconies with diorite balustrades between arched
+                  windows, twin lights under the eaves (across the water: shuttered, the
+                  rhythm the other way round, round windows on top)
+  fish market     a quay arcade, arched windows on the market bridge, birch jambs
+  merchant row    arcaded shops, twin lights, lancet triplets on top
+  warehouse       mossy and cracked stone bricks, a louvred loft, a diapered blind wall
+  signal tower    lancets up the shaft, an oculus light at the top
+
 Every building wears QCSimple's thick column (piers="thick"), its ends softened per building
 (`soften` from qc_brickworks: a plinth course and a stepped cap).
 
@@ -109,7 +118,12 @@ HOUSE = dict(
     capital="minecraft:spruce_planks", light="minecraft:sea_lantern",
     hang="minecraft:lantern", door="minecraft:spruce_door", parapet="minecraft:diorite_wall",
     flight="minecraft:spruce_stairs", plinth=None,
-    bed="minecraft:moss_block", plant="minecraft:azalea")
+    bed="minecraft:moss_block", plant="minecraft:azalea",
+    # facade pieces: diorite dressings on the calcite, as Istrian stone on a palazzo;
+    # diorite balustrades on the canal balconies, spruce shutters
+    accent="minecraft:polished_diorite", trim="minecraft:polished_diorite_stairs",
+    rail="minecraft:diorite_wall", balcony="minecraft:polished_diorite_slab",
+    shutter="minecraft:spruce_trapdoor")
 
 MERCHANT = dict(HOUSE, roof="minecraft:dark_oak_stairs", roof_slab="minecraft:dark_oak_slab",
                 roof_full="minecraft:dark_oak_planks")
@@ -120,14 +134,19 @@ MARKET = dict(
     capital="minecraft:birch_planks", sill="minecraft:birch_slab",
     roof="minecraft:dark_oak_stairs", roof_slab="minecraft:dark_oak_slab",
     roof_full="minecraft:dark_oak_planks", door=None, flight="minecraft:birch_stairs",
-    finial="minecraft:lantern")
+    finial="minecraft:lantern", accent="minecraft:stripped_birch_log",
+    trim="minecraft:birch_stairs")
 
 WAREHOUSE = dict(
     HOUSE, wall="minecraft:stone_bricks", quoin="minecraft:spruce_planks",
     floor="minecraft:spruce_planks", coping="minecraft:stone_brick_stairs",
-    parapet="minecraft:stone_brick_wall", door=None)
+    parapet="minecraft:stone_brick_wall", door=None,
+    accent="minecraft:stripped_spruce_log", trim="minecraft:spruce_stairs",
+    # damp at the water's edge
+    wall_mix={"minecraft:mossy_stone_bricks": 0.10, "minecraft:cracked_stone_bricks": 0.05})
 
-TOWER = dict(HOUSE, quoin="minecraft:polished_deepslate", finial="minecraft:sea_lantern")
+TOWER = dict(HOUSE, quoin="minecraft:polished_deepslate", finial="minecraft:sea_lantern",
+             accent="minecraft:polished_deepslate", trim="minecraft:polished_deepslate_stairs")
 
 HOUSES = soften(cap="minecraft:spruce_stairs", base="minecraft:stone_bricks")
 COLUMNS = {
@@ -213,13 +232,30 @@ def plan() -> Plan:
     p.road("#", blocks=QUAY)
     p.road("~", blocks=TOWPATH)
     common = dict(storeys=HEIGHTS, piers="thick")
-    p.building("A", "house", blocks=HOUSE, facade="tall", finish=COLUMNS["A"], **common)
+    # canal houses: arcaded water floors, balconies between round-headed windows,
+    # paired lights under the eaves
+    p.building("A", "house", blocks=HOUSE, facade_ground="arcade",
+               facade=["balcony", "arched"], facade_top="twin", portal=True,
+               finish=COLUMNS["A"], **common)
+    # fish market and its bridge: an arcade on the quay, round-headed windows over the water
     p.building("M", "hall", blocks=MARKET, span=MARKET_BRIDGE, door_sides=("N",),
+               facade_ground="arcade", facade="arched", portal=True,
                finish=COLUMNS["M"], **common)
-    p.building("T", "tower", blocks=TOWER, finish=COLUMNS["T"], **common)
-    p.building("B", "shop", blocks=MERCHANT, finish=COLUMNS["B"], **common)
-    p.building("W", "warehouse", blocks=WAREHOUSE, finish=COLUMNS["W"], **common)
-    p.building("C", "house", blocks=HOUSE, finish=COLUMNS["C"], **common)
+    # signal tower: lancets up the shaft, a round light at the top
+    p.building("T", "tower", blocks=TOWER, facade_ground="framed", facade="lancet",
+               facade_top="oculus", portal=True, finish=COLUMNS["T"], **common)
+    # merchant row: arcaded shops, paired lights, gothic triplets on top
+    p.building("B", "shop", blocks=MERCHANT, facade_ground="arcade", facade="twin",
+               facade_top="lancet", portal=True, finish=COLUMNS["B"], **common)
+    # warehouse: mossy stone, a louvred loft, a diapered blind wall
+    p.building("W", "warehouse", blocks=WAREHOUSE, facade_ground="framed",
+               facade="louvred", facade_blind="diaper", portal=True,
+               finish=COLUMNS["W"], **common)
+    # canal houses across the water: shuttered, balconies the other way round, round
+    # windows on top
+    p.building("C", "house", blocks=HOUSE, facade_ground="framed",
+               facade=["arched", "balcony"], facade_top="oculus", portal=True,
+               finish=COLUMNS["C"], **common)
     p.build()
     p.canal = canal(p)
     return p

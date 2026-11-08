@@ -112,6 +112,16 @@ narrow at the joints, and an upper storey's setback never hangs a column over th
 where columns start and end **per building with `finish=`**, not in a template (plinth course +
 stepped stair cap: `soften()` in `builds/qc_brickworks.py`). Details in `references/templates.md`.
 
+**Design the outer walls, do not just glaze them.** The skin is what the player sees; a
+facade is a *piece* designed in depth (`qckit/facades.py`): arched, twin, lancet, oculus,
+bay, balcony, timber, arcade, pilastered, louvred, diaper, mullioned, framed, french, plus a
+`portal` round each door. Vary it per storey (`facade_ground` / `facade` / `facade_top`),
+along a run (a list is a mirrored rhythm: `["bay", "timber", "timber"]`), at the ends
+(`facade_end`), on blind faces (`facade_blind`) and per unit (`facade_at`). Pick the pieces
+for the building's character and give the dressings (`accent`, `trim`) a block that
+contrasts with the wall — a dressing in the wall's own colour disappears. Check the pieces in
+close-up with the probe, not only in the district view.
+
 **No default blocks.** The defaults are the *house style* (where frames, lights, cornices,
 sills, doors and road lanes go — `references/conventions.md`), never the block ids. For every
 build, choose the most suitable block for each role (building and road) for that build's
@@ -147,6 +157,20 @@ Never place blocks one by one. Work in these stages, and say which stage you are
    and detail are scripted on top of the generated shell, as all of `~/Tools/worldedit/builds/*.py` do.
 5. **Refine for the site.** Do not clear what is already there: re-anchor to the site's residue, keep
    existing geometry, and respect the 2-block shell of every exposed face (`//paste -a`).
+6. **Probe the seams — every qckit build, before any whole-district render.** `p.probe(n=16)`
+   (qckit `probe.py`) finds the joints where pieces of the system meet — party planes between
+   two buildings, setbacks, convex/concave roof corners, unit joints along a face (where the
+   facade piece changes), eaves, doors, street-junction corners, thick-column feet and crowns,
+   span landings — runs the data checks (floating / edge-only fragments, wall-plane and
+   roof-plane holes, cornice runs ending in air) and renders cropped close-ups from
+   seeded-random cameras on the open side (angles whose sight line is blocked are redrawn).
+   Anomalies are probed first. **Read the contact sheet and judge every tile**; re-run with a
+   new seed (or `kinds={"joint", "eave"}`, or `at=[(plan_pos, [(dx, dz)], "label")]` aimed at
+   a suspect spot) until a run shows nothing new. A district render hides these: the first
+   probe runs found a sky bridge missing a whole wall, a hip roof running into a span, and
+   ground-floor hoods lost with their sills — none visible at district scale.
+   `edge-only` on a hip apex / ridge slab is benign (the roof is a hollow shell); on anything
+   else it is usually a diagonal-only block — look at it.
 
 ## Tooling
 

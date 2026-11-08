@@ -24,6 +24,13 @@ sides by the town hall and on the fourth by a bridge in the sky.
                   carriageway, a white-concrete centre line, sea-lantern joints; in the plaza
                   the same lanes pave the square and the medallions mark its grid
 
+Facades (qckit facade pieces):
+  town hall       a quartz arcade round the square, pilastered / arched rhythm above in
+                  quartz-brick dressings, and the clock face (an oculus, `facade_at`) at the
+                  top of the tower on the axis
+  twin towers     polished-blackstone mullions and transoms on the curtain glass
+  obelisk         a polished-blackstone diaper over the quartz bricks, oculus at the top
+
 Every building wears QCSimple's thick column (piers="thick"), its ends softened per building
 (`soften` from qc_brickworks: a plinth course and a stepped cap).
 
@@ -88,13 +95,19 @@ OFFICE = dict(
     deck="minecraft:smooth_quartz", flight="minecraft:quartz_stairs", plinth=None,
     bed="minecraft:moss_block", plant="minecraft:azalea")
 
+# glass towers: dark mullions and transoms on the curtain wall
 TOWER = dict(OFFICE, quoin="minecraft:polished_blackstone",
-             parapet="minecraft:polished_blackstone_wall", finial="minecraft:sea_lantern")
+             parapet="minecraft:polished_blackstone_wall", finial="minecraft:sea_lantern",
+             accent="minecraft:polished_blackstone", trim="minecraft:polished_blackstone_stairs")
 
-HALL = dict(OFFICE, finial="minecraft:lantern")
+# town hall: quartz-brick dressings on the smooth quartz
+HALL = dict(OFFICE, finial="minecraft:lantern", accent="minecraft:quartz_bricks",
+            trim="minecraft:quartz_stairs")
 
+# obelisk: a blackstone diaper over the quartz bricks
 OBELISK = dict(OFFICE, wall="minecraft:quartz_bricks", quoin="minecraft:polished_blackstone",
-               glass="minecraft:quartz_bricks", finial="minecraft:sea_lantern")
+               glass="minecraft:quartz_bricks", finial="minecraft:sea_lantern",
+               accent="minecraft:polished_blackstone", trim="minecraft:polished_blackstone_stairs")
 
 COLUMNS = {
     "H": soften(cap="minecraft:quartz_stairs", base="minecraft:polished_andesite"),
@@ -109,11 +122,17 @@ def plan() -> Plan:
     p.map(LAYOUT)
     p.road("#", blocks=AVENUE)
     common = dict(storeys=HEIGHTS, piers="thick")
-    p.building("H", "academy", blocks=HALL, facade="tall", doors=[(6, 1, "S")],
-               finish=COLUMNS["H"], **common)
-    p.building("A", "office", blocks=TOWER, span=SKY_BRIDGE, finish=COLUMNS["A"], **common)
-    p.building("C", "office", blocks=TOWER, finish=COLUMNS["C"], **common)
-    p.building("M", "tower", blocks=OBELISK, finish=COLUMNS["M"], **common)
+    # town hall: an arcade round the square, pilasters and round-headed windows above,
+    # and the clock face (an oculus) at the top of the tower on the axis
+    p.building("H", "academy", blocks=HALL, doors=[(6, 1, "S")], facade_ground="arcade",
+               facade=["pilastered", "arched"], facade_top="arched",
+               facade_at={(6, 1, 6): "oculus"}, portal=True, finish=COLUMNS["H"], **common)
+    p.building("A", "office", blocks=TOWER, span=SKY_BRIDGE, facade="mullioned",
+               portal=True, finish=COLUMNS["A"], **common)
+    p.building("C", "office", blocks=TOWER, facade="mullioned", portal=True,
+               finish=COLUMNS["C"], **common)
+    p.building("M", "tower", blocks=OBELISK, facade="diaper", facade_top="oculus",
+               portal=True, finish=COLUMNS["M"], **common)
     return p.build()
 
 

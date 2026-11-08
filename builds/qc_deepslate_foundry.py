@@ -24,10 +24,20 @@ Every block was chosen for this quarter (qckit has no defaults):
   chimney         deepslate bricks, polished-blackstone quoins, a flat top with a lantern
                   finial on each crown
   forge           cobbled deepslate, blind, a clerestory roof light
-  workers' row    deepslate bricks below, stripped-spruce upper storeys, a tile hip,
+  workers' row    deepslate bricks below, timbered upper storeys (dark oak on packed mud)
+                  with an oriel every third house, a tile hip,
                   shroomlight lamps
   works street    smooth-stone edge course, deepslate bricks / cobbled deepslate lanes, a
                   deepslate-tile axis, glowstone joints, polished deepslate medallions
+
+Facades (qckit facade pieces; polished-andesite dressings on the dark walls):
+  casting hall    arcade glazing on the yard floor, arched windows above, a louvred
+                  clerestory under the hip, pilastered end bays, a dressed archway
+  pattern shop    copper-dressed twin / arched rhythm under the copper hip
+  chimney         lancet triplets up the shaft, oculus vents at the top
+  forge           a nether-brick diaper on cobbled deepslate, a louvred vent band
+  workers' row    shuttered brick ground floor, timbering (dark oak on packed mud) with an
+                  oriel every third house
 
 Every building wears QCSimple's thick column (piers="thick"), its ends softened per building
 (`soften` from qc_brickworks: a plinth course and a stepped cap).
@@ -94,33 +104,48 @@ CASTING = dict(
     capital="minecraft:polished_deepslate", light="minecraft:glowstone",
     hang="minecraft:lantern", door=None, parapet="minecraft:polished_deepslate_wall",
     flight="minecraft:polished_deepslate_stairs", plinth=None,
-    bed="minecraft:moss_block", plant="minecraft:azalea")
+    bed="minecraft:moss_block", plant="minecraft:azalea",
+    # facade pieces: pale andesite dressings on the dark walls, as stone on Victorian
+    # engineering brick; the deepslate weathered with brick and cracked patches
+    accent="minecraft:polished_andesite", trim="minecraft:polished_andesite_stairs",
+    wall_mix={"minecraft:deepslate_bricks": 0.10, "minecraft:cracked_deepslate_bricks": 0.05})
 
 PATTERN = dict(
     CASTING, roof="minecraft:waxed_weathered_cut_copper_stairs",
     roof_slab="minecraft:waxed_weathered_cut_copper_slab",
-    roof_full="minecraft:waxed_weathered_cut_copper")
+    roof_full="minecraft:waxed_weathered_cut_copper",
+    # the pattern shop dresses its windows in the roof's copper
+    accent="minecraft:waxed_weathered_cut_copper",
+    trim="minecraft:waxed_weathered_cut_copper_stairs",
+    sill="minecraft:waxed_weathered_cut_copper_slab")
 
 CHIMNEY = dict(
     CASTING, wall="minecraft:deepslate_bricks", quoin="minecraft:polished_blackstone_bricks",
     floor="minecraft:dark_oak_planks", sill="minecraft:polished_deepslate_slab",
     door="minecraft:dark_oak_door", flight="minecraft:dark_oak_stairs",
     parapet="minecraft:polished_blackstone_brick_wall", deck="minecraft:polished_blackstone",
-    finial="minecraft:lantern")
+    finial="minecraft:lantern", wall_mix={"minecraft:cracked_deepslate_bricks": 0.08})
 
 FORGE = dict(CASTING, wall="minecraft:cobbled_deepslate", quoin="minecraft:polished_deepslate",
              row=None, coping="minecraft:cobbled_deepslate_stairs",
-             parapet="minecraft:cobbled_deepslate_wall")
+             parapet="minecraft:cobbled_deepslate_wall",
+             # the forge's walls carry a diaper of nether brick: the heat shows through
+             accent="minecraft:nether_bricks", trim="minecraft:nether_brick_stairs",
+             wall_mix={"minecraft:deepslate": 0.12})
 
 HOUSES = dict(
     CASTING, frame="minecraft:stripped_spruce_log", beam="minecraft:spruce_log",
     floor="minecraft:spruce_planks", wall="minecraft:deepslate_bricks",
-    wall_upper="minecraft:stripped_spruce_wood", party="minecraft:deepslate_bricks",
+    wall_upper="minecraft:packed_mud", party="minecraft:deepslate_bricks",
     quoin="minecraft:deepslate_bricks",
     row="minecraft:deepslate_brick_stairs", coping="minecraft:deepslate_brick_stairs",
     sill="minecraft:spruce_slab", capital="minecraft:spruce_planks",
     light="minecraft:shroomlight", door="minecraft:spruce_door",
-    parapet="minecraft:deepslate_brick_wall", flight="minecraft:spruce_stairs")
+    parapet="minecraft:deepslate_brick_wall", flight="minecraft:spruce_stairs",
+    # timbered upper storeys: dark oak framing on packed-mud infill, spruce shutters
+    accent="minecraft:dark_oak_log", trim="minecraft:spruce_stairs",
+    shutter="minecraft:spruce_trapdoor",
+    wall_mix={"minecraft:cracked_deepslate_bricks": 0.08})
 
 COLUMNS = {
     "F": soften(cap="minecraft:deepslate_brick_stairs", base="minecraft:polished_blackstone"),
@@ -136,12 +161,28 @@ def plan() -> Plan:
     p.map(LAYOUT)
     p.road("#", blocks=STREET)
     common = dict(storeys=HEIGHTS, piers="thick")
+    # casting hall: tall arched glazing on the yard floor, round-headed windows above,
+    # a louvred clerestory under the hip, pilastered end bays, a dressed archway
     p.building("F", "warehouse", blocks=CASTING, span=GANTRIES, door_sides=("N",),
+               facade_ground="arcade", facade="arched", facade_top="louvred",
+               facade_end="pilastered", facade_blind="diaper", portal=True,
                finish=COLUMNS["F"], **common)
-    p.building("P", "warehouse", blocks=PATTERN, finish=COLUMNS["P"], **common)
-    p.building("C", "tower", blocks=CHIMNEY, roof="flat", finish=COLUMNS["C"], **common)
-    p.building("W", "warehouse", blocks=FORGE, facade="blind", finish=COLUMNS["W"], **common)
-    p.building("H", "house", blocks=HOUSES, finish=COLUMNS["H"], **common)
+    # pattern shop: copper-dressed paired lights between round-headed windows
+    p.building("P", "warehouse", blocks=PATTERN, facade_ground="framed",
+               facade=["twin", "arched"], facade_top=["arched", "twin"],
+               facade_blind="diaper", portal=True, finish=COLUMNS["P"], **common)
+    # boiler house and chimney: lancet triplets up the shaft, round vents at the top
+    p.building("C", "tower", blocks=CHIMNEY, roof="flat", facade_ground="framed",
+               facade="lancet", facade_top="oculus", portal=True,
+               finish=COLUMNS["C"], **common)
+    # forge: blind walls in a nether-brick diaper, a louvred vent band on top
+    p.building("W", "warehouse", blocks=FORGE, facade="diaper", facade_top="louvred",
+               facade_blind="diaper", portal=True, finish=COLUMNS["W"], **common)
+    # workers' terrace: shuttered brick ground floor, timbered storeys with an oriel
+    # every third house
+    p.building("H", "house", blocks=HOUSES, facade_ground="framed",
+               facade=["timber", "bay", "timber"], facade_top=["timber", "bay", "timber"],
+               portal=True, finish=COLUMNS["H"], **common)
     return p.build()
 
 

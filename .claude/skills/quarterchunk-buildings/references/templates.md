@@ -58,6 +58,63 @@ blind/punched/tall/band/curtain/shopfront/clerestory, `roof` hip/flat/garden/non
 `doors` one/every/[(cx,cz,side)], `door_width` 1/3, `lights`, `stairs`, `row`, `sills`,
 `plinth`, `roof_rise`, `party={(cx,cz[,storey],side): "open"|"wall"|"gate"}`.
 
+### Facade pieces (`qckit/facades.py`) — the outer wall designed in depth
+
+A piece writes one exterior face of one unit: the wall plane (d = 0) and up to two layers of
+relief outside it (d = 1, 2). Face coordinates `a` 1..7 along the face (4 = centre), `y` 1..7
+up the storey; the corner posts (a 0/8) and storey planes (y 0/8) stay the framework's.
+
+| piece | what it is | reads best on |
+|---|---|---|
+| `framed` | 3x3 window, sill, hood mould, accent jambs — or open shutters if `shutter` is set | houses, any storey |
+| `arched` | round-headed window: in-plane stair shoulders, keystone, jambs, sill | upper storeys, halls |
+| `twin` | two 2x4 lights and an accent mullion under one hood | manors, towers, Venetian bifora |
+| `lancet` | three lights, the middle one tallest, each capped | chapels, towers |
+| `oculus` | a round (cross) window in a diamond of accent | top storeys, end bays, clock faces, moon windows |
+| `bay` | an oriel one out: glazed, accent cheeks and apron, a little stair roof | upper storeys (ground on a road → `framed`) |
+| `balcony` | French window onto a balcony two deep, `rail` railing, corbels | upper storeys (ground → `french`) |
+| `french` | French window under a hood | any |
+| `timber` | close-studded half-timbering: centre post, mid rail, studs, two windows | cottages, upper storeys (accent = a dark log, wall = a pale infill) |
+| `arcade` | a wide round-arched glazed opening to the floor | ground storeys, markets, quays |
+| `mullioned` | curtain glass on an accent cross | offices, glass towers |
+| `pilastered` | `framed` between two full-height relief pilasters | civic, manors |
+| `louvred` | a clerestory band with slats, accent band, hood | works, warehouses |
+| `diaper` | blind wall in a diamond lattice of accent | blind faces, forges, obelisks |
+| `portal` | (pass, `portal=True`) jambs, transom, lintel, canopy round a door; round head and keystone on a 3-wide archway | every door |
+
+Keywords: `facade` / `facade_ground` / `facade_top` take a piece or an old mask name, or a
+**list** = a rhythm mirrored about the run's middle (`["A", "B"]` over five units: A B A B A);
+`facade_end` (the end units of a run of >= 3), `facade_blind` (faces against a taller
+neighbour, default `blind`), `facade_at={(cx, cz, storey[, side]): piece}` (one unit: the
+civic centre's clock-face oculus), `portal=True`.
+
+Roles (chosen per build; unset ones repeat a chosen role): `accent` (default quoin), `trim`
+(stairs; default row / coping), `shutter` (trapdoor; unset = none), `rail` (needed by
+`balcony`), `balcony` (slab; default sill), `wall_mix` / `wall_upper_mix`
+(`{block: share}`, deterministic weathering of `wall` / a different `wall_upper`).
+
+- **Relief is dropped per element, whole**: a sill, a hood, a pair of shutters, a pilaster
+  pair, a bay, a balcony. Over a road, relief below y 4 is the road's airspace, so a
+  ground floor on a street keeps its hood (y 5) and loses its sill (y 1) and shutters. One
+  group per piece used to take the hood down with the sill — every street-front hood and
+  door canopy vanished; the probe's door tiles showed it.
+- **Give the dressings contrast.** Accent in the wall's own colour vanishes at Shorts scale;
+  a near-black accent on a pale wall (cherry bark on terracotta) is heavy — keep the dark
+  ones to grids that are mostly plaster (`timber`), use a mid tone for `oculus` / `diaper`.
+- **Timber on timber does not read**: dark-oak framing on stripped-spruce infill looked like
+  panelling; packed mud / terracotta / calcite infill makes it timbering.
+- A full light block (sea lantern, glowstone) on a piece face is set into plain wall at
+  walk+5 or walk+6, never into glass or an accent; wall lanterns hang inside as before.
+- Piece templates: `townhouse`, `villa`, `chapel`, `manor`, `cottage`, `workshop`,
+  `library`, `loft` (geometry + pieces only; blocks are still chosen per build). The old
+  templates and mask facades (`blind punched tall band curtain shopfront clerestory`) are
+  unchanged, so older builds regenerate identically.
+- The four Shorts batch-2 quarters are the worked examples: foundry (industrial: andesite
+  dressings on deepslate, arcade/arched/louvred casting hall, nether-brick diaper forge,
+  timber-and-oriel terrace), cherry gardens (shoji `timber`, moon-window `oculus`), canal
+  harbour (Venetian arcades, balconies, bifora, mossy warehouse), civic centre (arcaded
+  pilastered quartz hall, `facade_at` clock face, mullioned towers, diapered obelisk).
+
 ### Spans: units over a road (bridges, gatehouses, sky bridges)
 
 `span={(cx, cz): (lo, hi)}` on `p.building(...)` gives the building units on storeys
@@ -166,6 +223,10 @@ The world's crossing also carries a 5x5 fountain; on a 9x9 QC crossing it would 
   leaves and lanterns get complete states (the renderer reports 0 unresolved).
 - Thick columns (`piers="thick"`) are the exception to "outward pier over a road is dropped":
   they are kept, and the road leaves their plan columns out (see the thick column above).
+- Outward decoration standing in another building's column yields only up to that
+  building's own height: above it (a tower's cornices and thick columns above a lower hall,
+  a sky bridge's wall above an obelisk) it is kept and stands on the neighbour's roof. A
+  roof stops at another building's span as at a taller neighbour (`blocked()`).
 - Checks (`report()` fails on any): every straight road row 7 wide; no road block off the road
   or on a building column; every door opens onto a floor with feet + head free; every unit
   reachable from a door through gates/open sides and flights; no bare ids. A 2x2 of road cells
