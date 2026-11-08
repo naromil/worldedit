@@ -144,8 +144,12 @@ def template(name: str, overrides: dict | None = None) -> dict:
     t.setdefault("facade_end", None)      # the end units of a run of >= 3 (a piece name)
     t.setdefault("facade_blind", "blind")  # faces against a taller neighbour
     t.setdefault("portal", False)          # dress every door bay (facades.portal)
-    for key in ("facade", "facade_ground", "facade_top", "facade_end", "facade_blind"):
-        for f in (t[key] if isinstance(t[key], (list, tuple)) else [t[key]]):
+    t.setdefault("facade_at", {})          # {(cx, cz, storey[, side]): name} per unit
+    for key in ("facade", "facade_ground", "facade_top", "facade_end", "facade_blind",
+                "facade_at"):
+        v = t[key]
+        for f in (v.values() if isinstance(v, dict) else v if isinstance(v, (list, tuple))
+                  else [v]):
             if f is not None and f not in FACADES and f not in FP.PIECES:
                 raise KeyError(f"{key}={f!r}: not a facade ({sorted(FACADES)}) "
                                f"or a piece ({sorted(FP.PIECES)})")
@@ -315,6 +319,10 @@ class Building:
         about the run's middle (["A", "B"] over five units reads A B A B A)."""
         if k == "blind":
             return self.t["facade_blind"]
+        at = self.t.get("facade_at") or {}
+        for key in ((u[0], u[2], u[1], side), (u[0], u[2], u[1])):
+            if key in at:
+                return at[key]
         f = self.facade(u, side)
         if isinstance(f, (list, tuple)) or self.t["facade_end"]:
             i, n = FP.run_position(self, u, side)
@@ -524,8 +532,8 @@ class Building:
                     self.b[p] = LANTERN_HANG
             elif (u, side) in self.piece_faces:          # set into plain wall, never glass
                 walls = {base(self.m["wall"]), base(self.m["wall_upper"])}
-                walls |= {base(w) for w in (self.m["wall_mix"] if "wall_mix" in self.m
-                                            else None) or ()}
+                for mk in ("wall_mix", "wall_upper_mix"):
+                    walls |= {base(w) for w in (self.m[mk] if mk in self.m else None) or ()}
                 for y in (6, 7):
                     q = self.face(u, side, 4, y)
                     if q in self.b and base(self.b[q]) in walls:

@@ -91,6 +91,7 @@ def checks(p):
             else:
                 out.append(("floating", comp[0], f"{len(comp)} block(s) touching nothing: "
                                                  f"{', '.join(names)}"))
+    faceset = set()                # every exterior wall-plane position (pieces put stairs there)
     for ch, b in p.made.items():
         door_cells = set()
         for (u, side) in b.doors:
@@ -104,6 +105,7 @@ def checks(p):
                 for a in range(1, 8):
                     for y in range(1, 8):
                         q = b.face(u, side, a, y)
+                        faceset.add(q)
                         if q not in blk and q not in door_cells:
                             out.append(("face-hole", q, f"{b.name} unit {u} {side} face a{a} "
                                                         f"y{y} is empty"))
@@ -121,8 +123,8 @@ def checks(p):
     for (x, y, z), s in blk.items():
         if "_stairs[" not in s or "half=top" not in s or "shape=straight" not in s:
             continue
-        if (x, z) in bcols or p.owner.get((x, y, z)) == "road":
-            continue
+        if (x, z) in bcols or p.owner.get((x, y, z)) == "road" or (x, y, z) in faceset:
+            continue                   # an arch shoulder in the wall plane is no cornice
         fac = s.split("facing=")[1].split(",")[0]
         ax, az = axis_of[fac]
         bx, bz = back[fac]

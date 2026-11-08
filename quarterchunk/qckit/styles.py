@@ -47,6 +47,7 @@ from __future__ import annotations
 # rail       fence / wall / bars: the balcony railing                 needed by "balcony"
 # balcony    slab: the balcony floor                                         default sill
 # wall_mix   {block: share} weathered blocks scattered through piece walls  (optional)
+# wall_upper_mix  the same for a wall_upper that is not the wall block      (optional)
 
 # --- road roles --------------------------------------------------------------------------
 #

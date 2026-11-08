@@ -58,6 +58,13 @@ _AXIS_SUFFIX = ("_log", "_wood", "_stem", "_hyphae", "basalt", "quartz_pillar", 
                 "hay_block", "bone_block", "froglight", "_pillar")
 
 
+# axis blocks whose id has no telling suffix ("cobbled_deepslate" has no axis, "deepslate" has)
+_AXIS_IDS = {"minecraft:deepslate", "minecraft:infested_deepslate", "minecraft:bamboo_block",
+             "minecraft:stripped_bamboo_block", "minecraft:muddy_mangrove_roots",
+             "minecraft:ochre_froglight", "minecraft:verdant_froglight",
+             "minecraft:pearlescent_froglight"}
+
+
 def oriented(sid: str, axis: str = "y") -> str:
     """Give an axis block its axis; anything else passes through unchanged."""
     if has_state(sid):
@@ -67,7 +74,7 @@ def oriented(sid: str, axis: str = "y") -> str:
         return sid                              # connecting textures, no axis property
     if b.startswith("create:") and b.endswith("_pillar"):
         return f"{sid}[axis={axis},east=false,north=false,south=false,west=false]"
-    if b.endswith(_AXIS_SUFFIX):
+    if b.endswith(_AXIS_SUFFIX) or b in _AXIS_IDS:
         return f"{sid}[axis={axis}]"
     return sid
 

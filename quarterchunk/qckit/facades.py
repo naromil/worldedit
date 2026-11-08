@@ -26,6 +26,7 @@ Roles (blocks chosen per build, like every other role — styles.py):
     balcony  a slab id: the balcony floor                          default sill
     wall_mix {block: share}: weathered blocks scattered through the wall (e.g. cracked and
              mossy bricks), deterministic per position            optional, unset = none
+    wall_upper_mix  the same for a wall_upper that differs from wall      optional
 
 Pieces (`PIECES`), and where they read best:
     framed      3x3 window, sill, hood mould, jambs (or open shutters)    houses, any storey
@@ -88,7 +89,12 @@ class Face:
 
     def wall(self, a, y):
         s = self.wall_id
-        mix = self.m["wall_mix"] if "wall_mix" in self.m else None
+        # wall_mix weathers `wall` (and `wall_upper` only when it is the same block);
+        # wall_upper_mix weathers a different upper wall
+        if self.wall_id == self.m["wall"]:
+            mix = self.m["wall_mix"] if "wall_mix" in self.m else None
+        else:
+            mix = self.m["wall_upper_mix"] if "wall_upper_mix" in self.m else None
         if mix:
             p = self.pos(a, y)
             h = (zlib.crc32(repr(p).encode()) % 10000) / 10000.0
@@ -265,13 +271,16 @@ def balcony(F):
 
 
 def timber(F):
-    rows = ["AAAAAAA",          # y7  head plate
-            "AWWAWWA",          # y6
-            "AGGAGGA",          # y5
-            "AGGAGGA",          # y4
-            "AAAAAAA",          # y3  mid rail
-            "AWWAWWA",          # y2
-            "AAAAAAA"]          # y1  sole plate
+    """Close-studded half-timbering: a centre post, a mid rail, short studs below it and
+    two windows above — about half plaster, so the frame reads as lines on the wall (the
+    corner posts are the framework's own; the piece never doubles them)."""
+    rows = ["WWWAWWW",          # y7
+            "WGGAGGW",          # y6
+            "WGGAGGW",          # y5
+            "AAAAAAA",          # y4  mid rail
+            "WAWAWAW",          # y3  studs
+            "WAWAWAW",          # y2
+            "WWWAWWW"]          # y1
     for i, row in enumerate(rows):
         y = 7 - i
         for a, ch in enumerate(row, start=1):
@@ -280,9 +289,9 @@ def timber(F):
             elif ch == "W":
                 F.wall(a, y)
             else:
-                F.accent(a, y, axis="y" if a in (1, 4, 7) else "a")
-    F.sill(2, 3, 3)
-    F.sill(5, 6, 3)
+                F.accent(a, y, axis="a" if y == 4 else "y")
+    F.sill(2, 3, 4)
+    F.sill(5, 6, 4)
 
 
 def arcade(F):
