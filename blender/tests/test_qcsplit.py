@@ -80,6 +80,16 @@ class SplitTest(unittest.TestCase):
         self.assertTrue(road <= set(roads[0].blocks))
         self.assertEqual(s.units[0].kind, "road")        # the street is laid first
 
+    def test_weave_lays_each_road_just_before_the_unit_it_touches(self):
+        cells = tower(1, 1, 1) | tower(1, 1, 1, (32, 0, 0))
+        near = {(x, 0, z) for x in range(9, 16) for z in range(1, 8)}     # beside the first tower
+        far = {(x, 0, z) for x in range(41, 48) for z in range(1, 8)}     # beside the second
+        s = qcsplit.split(cells | near | far, lattice=(0, 0, 0), order="weave")
+        self.assertEqual([u.kind for u in s.units], ["road", "enclosed", "road", "enclosed"])
+        self.assertEqual(sum(len(u.blocks) for u in s.units), len(cells | near | far))
+        b = qcsplit.split(cells | near | far, lattice=(0, 0, 0), order="building")
+        self.assertEqual(sorted(u.cell for u in s.units), sorted(u.cell for u in b.units))
+
     def test_a_road_cell_with_a_hedge_is_still_one_step(self):
         road = {(x, 0, z) for x in range(1, 8) for z in range(1, 8)}
         hedge = {(x, 1, 1) for x in range(1, 8)} | {(x, 1, 7) for x in range(1, 8)}

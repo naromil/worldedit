@@ -7,7 +7,8 @@
 
 A full turn of the camera over the whole video, light fixed to the camera (a turntable), so the
 last frame runs into the first and the short loops. Opens on the finished building, dissolves to
-the empty plot, builds one QC unit per step. The only numbers on screen are the blocks placed.
+the empty plot, builds one QC unit per step, each road cell just before the first unit it touches.
+The title stays 2 s into the build, then crossfades to the only number: the blocks placed.
 
 Output, in out/shorts/<name>/: <name>.mp4, audio.wav, preview.png, frames/, bundle/, report.json.
 Finished frames are reused; change anything that affects them and they go in a new frames folder.
@@ -130,7 +131,7 @@ def output_map(n_rendered, hook, dissolve):
     return out
 
 
-def build_plan(split, frames, total, args, frames_dir):
+def build_plan(split, frames, total, args, frames_dir, scale=1.0):
     b = np.asarray([qcfilm.to_blender(p) for u in split.units for p in u.blocks])
     hull = np.concatenate([b + (0, -1, 0), b + (1, 0, 1)])
     mid = (hull.min(axis=0) + hull.max(axis=0)) / 2
@@ -156,7 +157,8 @@ def build_plan(split, frames, total, args, frames_dir):
                                 drop=drop * f["drop"], cage=m if f.get("cage") and not args.no_cage else None,
                                 eye=eye.tolist(), look=target.tolist(), samples=args.samples,
                                 sun_az=a))
-    return dict(frames=plan_frames, resolution=[W, H], noise=args.noise, lens=args.lens,
+    return dict(frames=plan_frames, resolution=[round(W * scale), round(H * scale)], noise=args.noise,
+                lens=args.lens,
                 time=args.time, lamp=args.lamp, exposure=args.exposure, ground=args.ground,
                 look="AgX - Medium High Contrast", camera_radius=radius,
                 camera_azimuth=math.radians(az0))
@@ -189,23 +191,39 @@ class Overlay:
                 line = word
         return lines + [line] if line else lines
 
-    def layer(self, placed, total, alpha=1.0):
-        im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    def _title(self, im):
+        y = 250
+        for line in self._wrap(self.title, self.ftitle, W - 160):
+            self._text(im, y, line, self.ftitle)
+            y += 108
+        self._text(im, y + 12, "watch it build", self.fsub)
+
+    def _counter(self, im, placed, total):
         d = ImageDraw.Draw(im)
+        self._text(im, 235, f"{int(round(placed)):,}", self.fnum)
+        self._text(im, 385, "blocks", self.fword)
+        x0, x1, y0 = 240, W - 240, 462
+        d.rounded_rectangle((x0, y0, x1, y0 + 12), 6, fill=(255, 255, 255, 70))
+        done = x0 + (x1 - x0) * min(1.0, placed / total)
+        if done > x0 + 12:
+            d.rounded_rectangle((x0, y0, done, y0 + 12), 6, fill=(255, 255, 255, 240))
+
+    def layer(self, placed, total, alpha=1.0, title=0.0):
+        """title: the title's share while it crossfades into the counter (1 = title only)."""
         if placed is None:
-            y = 250
-            for line in self._wrap(self.title, self.ftitle, W - 160):
-                self._text(im, y, line, self.ftitle)
-                y += 108
-            self._text(im, y + 12, "watch it build", self.fsub)
+            title = 1.0
+        im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        if title >= 1.0:
+            self._title(im)
+        elif title <= 0.0:
+            self._counter(im, placed, total)
         else:
-            self._text(im, 235, f"{int(round(placed)):,}", self.fnum)
-            self._text(im, 385, "blocks", self.fword)
-            x0, x1, y0 = 240, W - 240, 462
-            d.rounded_rectangle((x0, y0, x1, y0 + 12), 6, fill=(255, 255, 255, 70))
-            done = x0 + (x1 - x0) * min(1.0, placed / total)
-            if done > x0 + 12:
-                d.rounded_rectangle((x0, y0, done, y0 + 12), 6, fill=(255, 255, 255, 240))
+            a, b = Image.new("RGBA", (W, H), (0, 0, 0, 0)), Image.new("RGBA", (W, H), (0, 0, 0, 0))
+            self._title(a)
+            self._counter(b, placed, total)
+            a.putalpha(a.getchannel("A").point(lambda v: int(v * title)))
+            b.putalpha(b.getchannel("A").point(lambda v: int(v * (1 - title))))
+            im = Image.alpha_composite(a, b)
         shadow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         shadow.putalpha(im.getchannel("A"))
         tight = shadow.filter(ImageFilter.GaussianBlur(3))     # pale sky: a close edge and a soft halo
@@ -216,14 +234,25 @@ class Overlay:
         return out
 
 
-def assemble_frame(frames, plan, mapping_item, overlay, total_blocks):
+def title_share(i, hook, hold, fade):
+    """Output frame i -> how much of the title shows (the counter shows the rest)."""
+    if i < hook:
+        return 1.0
+    if fade <= 0:
+        return 1.0 if i < hook + hold else 0.0
+    return min(1.0, max(0.0, (hook + hold + fade - i) / fade))
+
+
+def assemble_frame(frames, plan, mapping_item, overlay, total_blocks, title=0.0):
     a, b, share = mapping_item
     im = Image.open(plan["frames"][a]["path"]).convert("RGB")
     if b is not None:
         im = Image.blend(im, Image.open(plan["frames"][b]["path"]).convert("RGB"), share)
+    if im.size != (W, H):                         # a low-res preview: overlay stays full size
+        im = im.resize((W, H), Image.BILINEAR)
     f = frames[b if b is not None and share > 0.5 else a]
     im = im.convert("RGBA")
-    im.alpha_composite(overlay.layer(f["placed"], total_blocks))
+    im.alpha_composite(overlay.layer(f["placed"], total_blocks, title=title))
     return im.convert("RGB")
 
 
@@ -273,7 +302,9 @@ def main(argv=None):
     ap.add_argument("--name")
     ap.add_argument("--lattice")
     ap.add_argument("--func", default="build")
-    ap.add_argument("--order", choices=("building", "storey"), default="building")
+    ap.add_argument("--order", choices=("weave", "building", "storey"), default="weave",
+                    help="weave (default): each road cell just before the first unit it touches; "
+                         "building: every road first (batches 1-2)")
     ap.add_argument("--time", choices=("golden", "noon", "dusk"), default="golden")
     ap.add_argument("--ground", choices=("paving", "grass", "sand"), default="paving")
     ap.add_argument("--yaw", choices=sorted(qcfilm.YAW_AZIMUTH), default="SE")
@@ -292,6 +323,10 @@ def main(argv=None):
     ap.add_argument("--finale", type=float, default=6.0)
     ap.add_argument("--fall", type=int, default=8, help="frames a unit takes to land")
     ap.add_argument("--no-cage", action="store_true")
+    ap.add_argument("--title-hold", type=float, default=2.0,
+                    help="seconds the title stays into the build before crossfading to the counter")
+    ap.add_argument("--clip", help="A:B seconds: render only this part as a low-res review clip")
+    ap.add_argument("--scale", type=float, default=1.0, help="render resolution share (clips: default 0.4)")
     ap.add_argument("--preview", type=int, help="render this many evenly spaced frames, make a sheet, stop")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--sound-only", action="store_true",
@@ -327,13 +362,18 @@ def main(argv=None):
     digest = hashlib.sha1(json.dumps(dict(
         blocks=sorted((list(p), s) for p, s in blocks.items()),
         units=[(u.index, u.cell) for u in split.units]), sort_keys=True).encode()).hexdigest()[:10]
+    if args.clip and args.scale == 1.0:
+        args.scale = 0.4
+    extra = {}                      # keys only when not default, so earlier renders keep their frames
+    if args.scale != 1.0:
+        extra.update(scale=args.scale)
     look = hashlib.sha1(json.dumps(dict(
         digest=digest, **{k: getattr(args, k) for k in (
             "time", "ground", "yaw", "start_turn", "turn", "pitch", "lens", "lamp", "exposure", "samples",
-            "noise", "fps", "hook", "dissolve", "build", "finale", "fall", "no_cage")}, version=1),
+            "noise", "fps", "hook", "dissolve", "build", "finale", "fall", "no_cage")}, **extra, version=1),
         sort_keys=True).encode()).hexdigest()[:8]
     frames_dir = os.path.join(out, "frames", look)
-    plan = build_plan(split, frames, total, args, frames_dir)
+    plan = build_plan(split, frames, total, args, frames_dir, scale=args.scale)
 
     bundle = os.path.join(out, "bundle")
     if os.path.exists(bundle):
@@ -352,6 +392,13 @@ def main(argv=None):
 
     work = dict(plan)
     mapping = output_map(len(frames), hook, dissolve)
+    hold, fade = round(args.title_hold * args.fps), round(0.4 * args.fps)
+    clip = None
+    if args.clip:
+        a0, b0 = (float(v) for v in args.clip.split(":"))
+        clip = range(max(0, round(a0 * args.fps)), min(len(mapping), round(b0 * args.fps)))
+        keep = {m for i in clip for m in mapping[i][:2] if m is not None}
+        work["frames"] = [plan["frames"][i] for i in sorted(keep)]
     if args.preview:
         picks = np.linspace(0, len(mapping) - 1, args.preview).round().astype(int)
         keep = set()
@@ -368,7 +415,8 @@ def main(argv=None):
         tiles = []
         for i in picks:
             a, _, _ = mapping[i]
-            tiles.append(assemble_frame(frames, plan, (a, None, 0.0), overlay, total_blocks))
+            tiles.append(assemble_frame(frames, plan, (a, None, 0.0), overlay, total_blocks,
+                                        title=title_share(i, hook, hold, fade)))
         cols = min(6, len(tiles))
         rows = math.ceil(len(tiles) / cols)
         tw, th = 330, 586
@@ -384,6 +432,25 @@ def main(argv=None):
     wav = os.path.join(out, "audio.wav")
     write_sound(landings, total, fps, wav)
 
+    if clip is not None:
+        tag = args.clip.replace(":", "-")
+        mp4 = os.path.join(out, f"clip_{tag}.mp4")
+        cw, ch = round(W * 0.5) // 2 * 2, round(H * 0.5) // 2 * 2
+        ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
+                               "-s", f"{cw}x{ch}", "-r", str(fps), "-i", "-",
+                               "-ss", f"{clip.start / fps:.3f}", "-t", f"{len(clip) / fps:.3f}", "-i", wav,
+                               "-c:v", "libx264", "-preset", "medium", "-crf", "22", "-pix_fmt", "yuv420p",
+                               "-c:a", "aac", "-b:a", "128k", "-shortest", "-movflags", "+faststart", mp4],
+                              stdin=subprocess.PIPE)
+        for i in clip:
+            im = assemble_frame(frames, plan, mapping[i], overlay, total_blocks, title=title_share(i, hook, hold, fade))
+            ff.stdin.write(im.resize((cw, ch), Image.LANCZOS).tobytes())
+        ff.stdin.close()
+        if ff.wait():
+            sys.exit("qcshorts: ffmpeg failed")
+        print(f"  clip {mp4}")
+        return 0
+
     # picture + sound
     mp4 = os.path.join(out, f"{name}.mp4")
     ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
@@ -392,8 +459,9 @@ def main(argv=None):
                            "-c:v", "libx264", "-preset", "medium", "-crf", "16", "-pix_fmt", "yuv420p",
                            "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", mp4],
                           stdin=subprocess.PIPE)
-    for item in mapping:
-        ff.stdin.write(assemble_frame(frames, plan, item, overlay, total_blocks).tobytes())
+    for i, item in enumerate(mapping):
+        ff.stdin.write(assemble_frame(frames, plan, item, overlay, total_blocks,
+                                      title=title_share(i, hook, hold, fade)).tobytes())
     ff.stdin.close()
     if ff.wait():
         sys.exit("qcshorts: ffmpeg failed")

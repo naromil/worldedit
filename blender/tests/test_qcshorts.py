@@ -62,6 +62,15 @@ class Timeline(unittest.TestCase):
             self.assertGreater(self.frames[rendered - 1]["drop"], 0.0)
 
 
+class TitleHold(unittest.TestCase):
+    def test_title_through_the_hook_then_a_crossfade_to_the_counter(self):
+        share = [qcshorts.title_share(i, 38, 48, 10) for i in range(120)]
+        self.assertTrue(all(v == 1.0 for v in share[:38 + 48]))
+        self.assertTrue(all(v == 0.0 for v in share[38 + 48 + 10:]))
+        self.assertEqual(share, sorted(share, reverse=True))
+        self.assertEqual(qcshorts.title_share(50, 38, 0, 0), 0.0)     # default: counter at once
+
+
 class Sound(unittest.TestCase):
     def test_score_is_finite_unclipped_and_the_right_length(self):
         a = qcaudio.score(5.0, [0.5 + i * 0.1 for i in range(30)])

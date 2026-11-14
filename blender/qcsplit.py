@@ -137,13 +137,27 @@ def _order(enclosed, roads, misc, order, yaw):
             r, b = storeys[j]
             out += _snake(r, yaw) + _snake(b, yaw)
         return out
-    if order != "building":
-        raise ValueError(f"unknown order {order!r}: use building or storey")
+    if order not in ("building", "weave"):
+        raise ValueError(f"unknown order {order!r}: use building, weave or storey")
     comps = _components(set(enclosed) | set(misc))
     # lowest first, so a detached piece up on a roof never floats before what carries it; then far
     # building first, by the mean of its plan position along the view
     comps.sort(key=lambda comp: (min(c[1] for c in comp),
                                  sum(sx * c[0] + sz * c[2] for c in comp) / len(comp)))
+    if order == "weave" and comps:
+        # each road cell goes down just before the first unit it touches in plan (the nearest,
+        # if it touches none), so rooms rise in the first seconds and the street grows around
+        # them instead of every road going first; still one cell a step
+        body = [c for comp in comps for c in _by_storey(comp, yaw)]
+        served = collections.defaultdict(list)
+        for r in roads:
+            n = min(range(len(body)), key=lambda b: (
+                max(1, max(abs(r[0] - body[b][0]), abs(r[2] - body[b][2]))), b))
+            served[n].append(r)
+        out = []
+        for n, c in enumerate(body):
+            out += _snake(served[n], yaw) + [c]
+        return out
     out = _by_storey(roads, yaw)
     for comp in comps:
         out += _by_storey(comp, yaw)

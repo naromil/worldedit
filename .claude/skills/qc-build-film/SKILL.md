@@ -33,6 +33,17 @@ python3 blender/qcshorts.py <name> --title "Market Row" --ground grass --preview
 python3 blender/qcshorts.py <name> --title "Market Row" --ground grass                # 5-6 s/frame on the 2060
 ```
 
+- Cheap review clip: `--clip A:B` renders only those seconds at `--scale 0.4` with overlay and
+  sound into `clip_A-B.mp4` (half-res). With `--samples 8` it is about 0.55 s a frame, about 10 min
+  for a whole 44 s short. Use `--out out/shorts/_loop/<name>` so the published folder's bundle and
+  plan are not overwritten.
+- Opening (user-confirmed 2026-11-14, from Shorts analytics: viewers left during a small
+  building then seconds of bare road): the title stays `--title-hold 2` s into the build and
+  crossfades to the counter, so the first build seconds never read "0 blocks".
+- Camera stays the fixed orbit. A follow camera (close hook pulling back, framing the active area,
+  easing out, pushing back in for the loop) was tried 2026-11-14 and **rejected**: "too much
+  unpredictable movement and there are more time where I can't see the placement site". Any new
+  camera idea must keep the placement site in view the whole time and move predictably.
 - One full turn over the video, light fixed to the camera, so the last frame runs into the first
   and the short loops. Opens on the finished building, dissolves to the empty plot, then builds.
 - Every frame is a unique render (no holds), so a short costs its full length: about 2.6 s a frame at
@@ -59,9 +70,13 @@ because cornices growing in from both sides make 40 blocks on their own. Then **
 enclosed cell owns), **shell** (decoration within 2 blocks joins its unit) and **misc** (roof
 cells, yards, one step per lattice cell, under 12 blocks merges into the nearest unit).
 
-Order: roads, then each building bottom-up, far row first so a later unit is never hidden by an
-earlier one. `--order storey` builds the whole site storey by storey. Each road cell is its own
-step, at the user's request: do not group roads, even when they delay the first building.
+Order (`qcshorts` default `--order weave`, user-confirmed 2026-11-14): each building bottom-up,
+far row first so a later unit is never hidden by an earlier one, and each road cell goes down just
+before the first unit it touches in plan (the nearest if none), so a room rises within the first
+steps instead of after every road. `--order building` lays every road first (batches 1-2 and
+`qcfilm.py`'s default; pass it to `--sound-only` on those old videos or the toks mistime).
+`--order storey` builds the whole site storey by storey. Each road cell is its own step, at the
+user's request: do not group roads.
 
 A build that mixes grids (merged Cape Haven quarters, terraced towns) or is not QC at all gets the
 under-a-third-rooms warning: its steps are a coarse cut into 8-block chunks. Expect that, say so.
