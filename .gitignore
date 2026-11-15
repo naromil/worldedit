@@ -9,6 +9,7 @@ run/
 # render scratch (regenerable from builds/ + vision/)
 out/
 builds/**/*.png
+out
 
 # world data copied out of a save (large, re-read from the save when needed)
 *.mca
