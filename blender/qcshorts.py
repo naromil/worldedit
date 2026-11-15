@@ -7,8 +7,13 @@
 
 A full turn of the camera over the whole video, light fixed to the camera (a turntable), so the
 last frame runs into the first and the short loops. Opens on the finished building, dissolves to
-the empty plot, builds one QC unit per step, each road cell just before the first unit it touches.
-The title stays 2 s into the build, then crossfades to the only number: the blocks placed.
+the empty plot, builds one QC unit per step in a builder's order (qcsemantic.py: one structure at
+a time, bottom-up, bridges once both ends stand, each road cell just before the unit it serves).
+While it builds, the orbit's centre glides to each placement site and the view holds closer
+(`--camera site`), widening only to keep the falling piece in frame; it returns to the whole
+build for the finale, so the loop still closes. The title stays 2 s into the build, then
+crossfades to the blocks placed, under which a small label names what is going up. Every piece
+sounds its material (qcsfx.py).
 
 Output, in out/shorts/<name>/: <name>.mp4, audio.wav, preview.png, frames/, bundle/, report.json.
 Finished frames are reused; change anything that affects them and they go in a new frames folder.
@@ -16,6 +21,7 @@ Finished frames are reused; change anything that affects them and they go in a n
 from __future__ import annotations
 
 import argparse
+import collections
 import hashlib
 import json
 import math
@@ -33,13 +39,19 @@ sys.path.insert(0, HERE)
 import qcaudio                                                      # noqa: E402
 import qcfilm                                                       # noqa: E402
 import qcmesh                                                       # noqa: E402
+import qcsemantic                                                   # noqa: E402
+import qcsfx                                                        # noqa: E402
 import qcsplit                                                      # noqa: E402
+from scipy.ndimage import gaussian_filter1d, maximum_filter1d      # noqa: E402
 
 W, H = 1080, 1920
 ROAD_WEIGHT, MISC_WEIGHT = 0.45, 0.7     # roads and roof pieces go by faster than rooms
 BOLD = "/usr/share/fonts/TTF/DejaVuSans-Bold.ttf"
 # Shorts covers the bottom with its title and the top with its search bar: keep clear of them
 SAFE_BUILD = (0.25, 0.80)               # the building stays in this share of the frame's height
+LABEL_MIN = 0.9                         # seconds a label stays at least; shorter runs join the last
+LABEL_FADE = 5                          # frames out, then frames in, when the label changes
+EASE_IN, EASE_OUT = 1.2, 1.6            # seconds the camera takes to close in / to pull back out
 
 
 def font(size, bold=True):
@@ -79,6 +91,96 @@ def orbit_radius(points, target, azimuths, pitch_deg, lens, margin=1.06):
         need = np.maximum(np.abs(d @ right) * margin / half_w, np.abs(d @ up) * margin / half_h)
         radius = max(radius, float((need + d @ back).max()))
     return radius
+
+
+def _smooth(x):
+    x = min(1.0, max(0.0, x))
+    return x * x * (3 - 2 * x)
+
+
+def _back(az_deg, pitch_deg):
+    a, p = math.radians(az_deg), math.radians(pitch_deg)
+    return np.array([math.cos(p) * math.cos(a), -math.cos(p) * math.sin(a), math.sin(p)])
+
+
+def unit_box(u):
+    """A unit's blocks as a Blender box (lo, hi)."""
+    b = np.asarray([qcfilm.to_blender(p) for p in u.blocks])
+    return (b + (0, -1, 0)).min(axis=0), (b + (1, 0, 1)).max(axis=0)
+
+
+def _corners(lo, hi):
+    return np.array([[x, y, z] for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])])
+
+
+def camera_path(frames, total, args, boxes, mid, radius, hull, drop):
+    """-> (azimuths, targets, radii) per rendered frame.
+
+    orbit: the fixed turntable, centred on the build. site: the same turn at the same speed, but
+    the centre glides (a Gaussian over the coming and past sites, so it moves early and never
+    jerks) to where pieces land, and the distance holds at `--zoom` of the whole-build distance,
+    widening only where the falling piece or the camera's clearance needs it. Eases in after the
+    empty plot, back out at the finale: the last frame is the first, so the short still loops.
+    Closing in, the camera holds the whole-build view's height and tilts down (a crane pushing
+    in), up to `--site-pitch`: lower, it would look at the work through the buildings in front."""
+    n = len(frames)
+    hook = sum(1 for f in frames if f["phase"] == "hook")
+    dissolve = n - total
+    fps = args.fps
+    t_out = np.array([i if i < hook else i - dissolve for i in range(n)])
+    az = qcfilm.YAW_AZIMUTH[args.yaw] - args.start_turn + args.turn * t_out / total
+    if args.camera == "orbit":
+        return az, np.tile(mid, (n, 1)), np.full(n, radius), np.full(n, args.pitch)
+    centres = np.array([(lo + hi) / 2 for lo, hi in boxes])
+    # the site over output time: the moving unit, held between steps
+    raw = np.zeros((total, 3))
+    first_build = min((t_out[i] for i, f in enumerate(frames) if f["phase"] == "build"), default=0)
+    finale = min((t_out[i] for i, f in enumerate(frames) if f["phase"] == "finale"), default=total)
+    cur = centres[0]
+    for i, f in enumerate(frames):
+        if f["moving"] is not None:
+            raw[t_out[i]] = cur = centres[f["moving"]]
+        elif t_out[i] >= first_build:
+            raw[t_out[i]] = cur
+        else:
+            raw[t_out[i]] = centres[0]
+    site = gaussian_filter1d(raw, args.follow * fps, axis=0, mode="nearest")
+    w = np.array([_smooth((t - hook) / (EASE_IN * fps)) * (1 - _smooth((t - finale - 0.3 * fps) / (EASE_OUT * fps)))
+                  for t in range(total)])
+    tgt_t = mid + w[:, None] * (site - mid)
+    base_t = radius * (1 + w * (args.zoom - 1))
+    eye_z = mid[2] + radius * math.sin(math.radians(args.pitch))
+    lo_s, hi_s = math.sin(math.radians(args.pitch)), math.sin(math.radians(max(args.pitch, args.site_pitch)))
+    pitch_t = np.degrees(np.arcsin(np.clip((eye_z - tgt_t[:, 2]) / base_t, lo_s, hi_s)))
+    # what each output time must show: the moving unit at rest and where it falls from
+    need_t = np.zeros(total)
+    for i, f in enumerate(frames):
+        t = t_out[i]
+        if f["moving"] is None or w[t] <= 0:
+            continue
+        lo, hi = boxes[f["moving"]]
+        pts = np.concatenate([_corners(lo, hi), _corners(lo, hi) + (0, 0, drop * f["drop"])])
+        need_t[t] = max(need_t[t], orbit_radius(pts, tgt_t[t], [az[i]], pitch_t[t], args.lens))
+    # clearance: the camera never inside the build's box (6 blocks of air around it)
+    pad = 6.0
+    for t in range(total):
+        i = t if t < hook else t + dissolve
+        back = _back(az[i], pitch_t[t])
+        r = max(base_t[t], need_t[t])
+        for _ in range(200):
+            eye = tgt_t[t] + r * back
+            inside = (hull[0][0] - pad < eye[0] < hull[1][0] + pad and hull[0][1] - pad < eye[1] < hull[1][1] + pad
+                      and eye[2] < hull[1][2] + pad)
+            if not inside:
+                break
+            r += 2.0
+        need_t[t] = max(need_t[t], r if r > base_t[t] else 0.0)
+    r_t = np.maximum(base_t, need_t)
+    r_t = gaussian_filter1d(maximum_filter1d(r_t, size=fps + 1, mode="nearest"), 0.4 * fps, mode="nearest")
+    r_t = np.maximum(r_t, np.maximum(base_t, need_t))
+    targets = np.array([tgt_t[t] for t in t_out])
+    radii = np.array([r_t[t] for t in t_out])
+    return az, targets, radii, np.array([pitch_t[t] for t in t_out])
 
 
 def timeline(split, args):
@@ -138,30 +240,80 @@ def build_plan(split, frames, total, args, frames_dir, scale=1.0):
     target = np.array([mid[0], mid[1], mid[2]])
     az0 = qcfilm.YAW_AZIMUTH[args.yaw] - args.start_turn
     radius = orbit_radius(hull, target, range(0, 360, 10), args.pitch, args.lens)
-    pi_ = math.radians(args.pitch)
     span_z = hull[:, 2].max() - hull[:, 2].min()
-    drop = max(9.0, span_z * 0.35)
-    hook = sum(1 for f in frames if f["phase"] == "hook")
-    dissolve = len(frames) - total
+    # close in, a tall drop would leave the frame: the site camera drops one cell
+    drop = 9.0 if args.camera == "site" else max(9.0, span_z * 0.35)
+    boxes = [unit_box(u) for u in split.units]
+    azs, targets, radii, pitches = camera_path(frames, total, args, boxes, target, radius,
+                                      (hull.min(axis=0), hull.max(axis=0)), drop)
     plan_frames = []
     for i, f in enumerate(frames):
-        # output time: frames after the hook run `dissolve` frames earlier than their list index
-        t = i if i < hook else i - dissolve
-        az = az0 + args.turn * t / total
-        a = math.radians(az)
-        eye = target + radius * np.array([math.cos(pi_) * math.cos(a), -math.cos(pi_) * math.sin(a),
-                                          math.sin(pi_)])
+        a = math.radians(azs[i])
+        eye = targets[i] + radii[i] * _back(azs[i], pitches[i])
         m = f["moving"]
         plan_frames.append(dict(path=os.path.join(frames_dir, f"f{i:05d}.png"),
                                 visible=list(range(f["visible"])), moving=m,
                                 drop=drop * f["drop"], cage=m if f.get("cage") and not args.no_cage else None,
-                                eye=eye.tolist(), look=target.tolist(), samples=args.samples,
+                                eye=eye.tolist(), look=targets[i].tolist(), samples=args.samples,
                                 sun_az=a))
     return dict(frames=plan_frames, resolution=[round(W * scale), round(H * scale)], noise=args.noise,
                 lens=args.lens,
                 time=args.time, lamp=args.lamp, exposure=args.exposure, ground=args.ground,
                 look="AgX - Medium High Contrast", camera_radius=radius,
-                camera_azimuth=math.radians(az0))
+                camera_azimuth=math.radians(az0), drop=drop)
+
+
+def label_track(frames, total, shown, fps):
+    """-> per output frame [(text, alpha)]: what is going up, held at least LABEL_MIN seconds,
+    the old label fading out before the new one fades in. shown: per step, the qcsemantic Tag
+    the audience reads (None: no label)."""
+    hook = sum(1 for f in frames if f["phase"] == "hook")
+    dissolve = len(frames) - total
+    text = [None] * total
+    last = None
+    for i, f in enumerate(frames):
+        t = i if i < hook else i - dissolve
+        if f["phase"] == "build":
+            tag = shown[f["moving"]] if shown else None
+            last = tag.label() if tag else None
+            text[t] = last or None
+        elif f["phase"] == "finale" and t < total:
+            text[t] = None
+    runs = []                                   # [start, end, text]
+    for t, x in enumerate(text):
+        if runs and runs[-1][2] == x:
+            runs[-1][1] = t + 1
+        else:
+            runs.append([t, t + 1, x])
+    least = round(LABEL_MIN * fps)
+    merged = []
+    for r in runs:
+        if merged and r[2] is not None and merged[-1][2] is not None and r[1] - r[0] < least:
+            merged[-1][1] = r[1]                # too short to read: the last label holds
+        elif merged and merged[-1][2] == r[2]:
+            merged[-1][1] = r[1]
+        else:
+            merged.append(list(r))
+    out = [[] for _ in range(total)]
+    for n, (a, b, x) in enumerate(merged):
+        if x is None:
+            continue
+        fade_in = n > 0 and merged[n - 1][2] is not None
+        for t in range(a, b):
+            alpha = 1.0
+            if fade_in:
+                alpha = min(1.0, max(0.0, (t - a - LABEL_FADE + 1) / LABEL_FADE))
+            else:
+                alpha = min(1.0, (t - a + 1) / LABEL_FADE)
+            nxt = merged[n + 1][2] if n + 1 < len(merged) else None
+            if nxt is None:                     # the end of the build: fade out
+                alpha = min(alpha, (b - t) / LABEL_FADE)
+            out[t].append((x, alpha))
+        if fade_in:                             # the previous label fades over this one's start
+            prev = merged[n - 1][2]
+            for t in range(a, min(b, a + LABEL_FADE)):
+                out[t].append((prev, 1 - (t - a + 1) / LABEL_FADE))
+    return out
 
 
 class Overlay:
@@ -173,6 +325,7 @@ class Overlay:
         self.fword = font(46)
         self.ftitle = font(92)
         self.fsub = font(50)
+        self.flabel = font(44, bold=False)
 
     def _text(self, layer, y, text, fnt, fill=(255, 255, 255, 255)):
         d = ImageDraw.Draw(layer)
@@ -208,8 +361,19 @@ class Overlay:
         if done > x0 + 12:
             d.rounded_rectangle((x0, y0, done, y0 + 12), 6, fill=(255, 255, 255, 240))
 
-    def layer(self, placed, total, alpha=1.0, title=0.0):
-        """title: the title's share while it crossfades into the counter (1 = title only)."""
+    def _label(self, im, labels, share):
+        for text, alpha in labels:
+            a = alpha * share
+            if a <= 0.01:
+                continue
+            layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+            self._text(layer, 500, text, self.flabel, fill=(255, 255, 255, 235))
+            layer.putalpha(layer.getchannel("A").point(lambda v: int(v * a)))
+            im.alpha_composite(layer)
+
+    def layer(self, placed, total, alpha=1.0, title=0.0, labels=()):
+        """title: the title's share while it crossfades into the counter (1 = title only).
+        labels: [(text, alpha)] under the counter's bar, shown as the counter is."""
         if placed is None:
             title = 1.0
         im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
@@ -217,10 +381,12 @@ class Overlay:
             self._title(im)
         elif title <= 0.0:
             self._counter(im, placed, total)
+            self._label(im, labels, 1.0)
         else:
             a, b = Image.new("RGBA", (W, H), (0, 0, 0, 0)), Image.new("RGBA", (W, H), (0, 0, 0, 0))
             self._title(a)
             self._counter(b, placed, total)
+            self._label(b, labels, 1.0)
             a.putalpha(a.getchannel("A").point(lambda v: int(v * title)))
             b.putalpha(b.getchannel("A").point(lambda v: int(v * (1 - title))))
             im = Image.alpha_composite(a, b)
@@ -243,7 +409,7 @@ def title_share(i, hook, hold, fade):
     return min(1.0, max(0.0, (hook + hold + fade - i) / fade))
 
 
-def assemble_frame(frames, plan, mapping_item, overlay, total_blocks, title=0.0):
+def assemble_frame(frames, plan, mapping_item, overlay, total_blocks, title=0.0, labels=()):
     a, b, share = mapping_item
     im = Image.open(plan["frames"][a]["path"]).convert("RGB")
     if b is not None:
@@ -252,18 +418,81 @@ def assemble_frame(frames, plan, mapping_item, overlay, total_blocks, title=0.0)
         im = im.resize((W, H), Image.BILINEAR)
     f = frames[b if b is not None and share > 0.5 else a]
     im = im.convert("RGBA")
-    im.alpha_composite(overlay.layer(f["placed"], total_blocks, title=title))
+    im.alpha_composite(overlay.layer(f["placed"], total_blocks, title=title, labels=labels))
     return im.convert("RGB")
 
 
-DONE_DELAY = 0.3    # seconds after the last piece lands before the completion chime
+DONE_DELAY = qcaudio.DONE_DELAY
 
 
-def write_sound(landings, total, fps, wav):
-    """One tok as each piece lands, its pitch rising gently; a short chime once the build is done."""
+def write_sound(landings, total, fps, wav, voices=None):
+    """One note as each piece lands, voiced by its material (voices: per landing, one qcsfx
+    voice; None = the wooden tok), its pitch rising gently; a short chime once the build is done."""
     times = [land["frame"] / fps for land in landings]
     done = times[-1] + DONE_DELAY if times else None
-    qcaudio.write_wav(wav, qcaudio.score(total / fps + 0.05, times, done))
+    qcaudio.write_wav(wav, qcaudio.score(total / fps + 0.05, times, done, voices=voices))
+
+
+def view_report(split, plan, frames, args):
+    """How well the camera shows each placement, measured on the plan (no render):
+    in frame: the unit's box, at rest and while it falls, inside the safe frame;
+    visible: the share of its sampled blocks with a clear line to the eye past earlier units."""
+    pf = plan["frames"]
+    half_w = 18.0 / args.lens
+    half_h = half_w * H / W * (SAFE_BUILD[1] - SAFE_BUILD[0])
+    boxes = [unit_box(u) for u in split.units]
+
+    def fits(pts, eye, look):
+        fwd = np.asarray(look) - eye
+        fwd /= np.linalg.norm(fwd)
+        right = np.cross(fwd, (0, 0, 1))
+        right /= np.linalg.norm(right)
+        up = np.cross(right, fwd)
+        d = pts - eye
+        depth = d @ fwd
+        return bool(np.all(depth > 0) and np.all(np.abs(d @ right) / depth <= half_w * 1.001)
+                    and np.all(np.abs(d @ up) / depth <= half_h * 1.001))
+
+    in_frame = [True] * len(split.units)
+    landing = {}
+    for i, f in enumerate(frames):
+        m = f["moving"]
+        if m is None:
+            continue
+        eye = np.asarray(pf[i]["eye"])
+        lo, hi = boxes[m]
+        pts = _corners(lo, hi) + (0, 0, pf[i]["drop"])
+        if not fits(pts, eye, pf[i]["look"]):
+            in_frame[m] = False
+        if f["drop"] == 0.0 and m not in landing:
+            landing[m] = i
+    # occlusion, in Minecraft coordinates, on an occupancy grid filled unit by unit
+    allb = np.asarray([p for u in split.units for p in u.blocks])
+    lo = allb.min(axis=0) - 1
+    shape = allb.max(axis=0) - lo + 2
+    grid = np.zeros(shape, bool)
+    rng = np.random.default_rng(3)
+    vis = []
+    for s, u in enumerate(split.units):
+        b = np.asarray(u.blocks)
+        i = landing.get(s)
+        if i is not None:
+            e = np.asarray(pf[i]["eye"])
+            eye = np.array([e[0], e[2], -e[1]])                    # Blender -> Minecraft
+            pick = b[rng.choice(len(b), min(24, len(b)), replace=False)] + 0.5
+            d = eye - pick
+            d /= np.linalg.norm(d, axis=1)[:, None]
+            steps = np.arange(1.2, float(np.linalg.norm(shape)), 0.35)
+            pts = np.floor(pick[:, None, :] + d[:, None, :] * steps[None, :, None]).astype(int) - lo
+            ok = np.all((pts >= 0) & (pts < shape), axis=2)
+            pts = np.where(ok[..., None], pts, 0)
+            hit = grid[pts[..., 0], pts[..., 1], pts[..., 2]] & ok
+            vis.append(float((~hit.any(axis=1)).mean()))
+        grid[tuple((b - lo).T)] = True
+    vis = np.array(vis)
+    return dict(in_frame=sum(in_frame) / len(in_frame), out_of_frame=[s for s, ok in enumerate(in_frame) if not ok],
+                visible_mean=float(vis.mean()) if len(vis) else 1.0,
+                hidden_steps=int((vis < 0.5).sum()), steps=len(split.units))
 
 
 def swap_sound(mp4, wav):
@@ -302,9 +531,21 @@ def main(argv=None):
     ap.add_argument("--name")
     ap.add_argument("--lattice")
     ap.add_argument("--func", default="build")
-    ap.add_argument("--order", choices=("weave", "building", "storey"), default="weave",
-                    help="weave (default): each road cell just before the first unit it touches; "
-                         "building: every road first (batches 1-2)")
+    ap.add_argument("--order", choices=("semantic", "weave", "building", "storey"), default="semantic",
+                    help="semantic (default): a builder's order, one structure at a time (qcsemantic.py); "
+                         "weave: round 1's; building: every road first (batches 1-2)")
+    ap.add_argument("--camera", choices=("site", "orbit"), default="site",
+                    help="site (default): the orbit's centre glides to each placement and holds closer; "
+                         "orbit: the fixed turntable of batches 1-2")
+    ap.add_argument("--zoom", type=float, default=0.6, help="site camera: distance share of the whole-build view")
+    ap.add_argument("--site-pitch", type=float, default=50.0,
+                    help="site camera: the steepest it tilts while holding its height")
+    ap.add_argument("--follow", type=float, default=0.5,
+                    help="site camera: seconds of smoothing on the glide between sites")
+    ap.add_argument("--no-labels", action="store_true", help="no label of what is going up")
+    ap.add_argument("--sound", choices=("materials", "tok"), default="materials",
+                    help="materials (default): each piece sounds what it is made of (qcsfx.py); "
+                         "tok: the one wooden tok of batches 1-2")
     ap.add_argument("--time", choices=("golden", "noon", "dusk"), default="golden")
     ap.add_argument("--ground", choices=("paving", "grass", "sand"), default="paving")
     ap.add_argument("--yaw", choices=sorted(qcfilm.YAW_AZIMUTH), default="SE")
@@ -329,6 +570,8 @@ def main(argv=None):
     ap.add_argument("--scale", type=float, default=1.0, help="render resolution share (clips: default 0.4)")
     ap.add_argument("--preview", type=int, help="render this many evenly spaced frames, make a sheet, stop")
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--audio-only", action="store_true",
+                    help="write only the soundtrack, audio.wav in --out, to listen to; no render, no video")
     ap.add_argument("--sound-only", action="store_true",
                     help="re-make only the soundtrack of the finished video, no render")
     ap.add_argument("--out")
@@ -338,18 +581,56 @@ def main(argv=None):
     name = args.name or stem
     out = os.path.abspath(args.out or os.path.join(qcfilm.ROOT, "out", "shorts", name))
     lattice = tuple(int(v) for v in args.lattice.split(",")) if args.lattice else None
-    split = qcsplit.split(blocks, lattice=lattice, order=args.order, yaw=args.yaw)
+    meaning = qcsemantic.plan_owners(args.source, blocks)
+    first = qcsplit.split(blocks, lattice=lattice, yaw=args.yaw,
+                          order="weave" if args.order == "semantic" else args.order)
+    tags = qcsemantic.tag_units(first, blocks, meaning)
+    if args.order == "semantic":
+        # the order looks from where the camera will be: the same timeline, the same steps
+        f0, hook0, dis0, total0, _, _ = timeline(first, args)
+        build0 = sum(1 for f in f0 if f["phase"] == "build")
+        az0 = qcfilm.YAW_AZIMUTH[args.yaw] - args.start_turn
+
+        def view(progress):
+            t = hook0 + round(0.25 * args.fps) + progress * build0    # output time
+            return qcsemantic.view_dir(az0 + args.turn * t / total0)
+        split = qcsplit.split(blocks, lattice=lattice, yaw=args.yaw,
+                              order=qcsemantic.semantic_order(tags, view))
+        tags = qcsemantic.tag_units(split, blocks, meaning)
+    else:
+        split = first
+    shown = qcsemantic.serving(split.units, tags)
+    whole = qcsfx.mix(blocks.values())
+    voices = ([qcsfx.pick(tags[u.cell].shares, u.kind, whole) for u in split.units]
+              if args.sound == "materials" else None)
     frames, hook, dissolve, total, landings, total_blocks = timeline(split, args)
     print(f"{name}: {total_blocks:,} blocks, {len(split.units)} steps {split.counts()}, "
           f"{len(frames)} frames to render, {total / args.fps:.1f} s")
+    print(f"  meaning: {'plan of ' + os.path.basename(meaning['script']) if meaning else 'geometry only'}; "
+          f"structures: {', '.join(dict.fromkeys(t.label().split(' · ')[0] for t in shown if t and t.name))}")
+    if voices:
+        mains = collections.Counter(v[0] for v in voices)
+        changes = sum(1 for a, b in zip(voices, voices[1:]) if a[0] != b[0])
+        print(f"  sound: {dict(mains.most_common())}, voice changes {changes} of {len(voices) - 1}")
     if args.dry_run:
+        plan = build_plan(split, frames, total, args, "/nonexistent")
+        rep_ = view_report(split, plan, frames, args)
+        print(f"  camera {args.camera}: {rep_['in_frame']:.0%} of steps in frame throughout"
+              f" (out: {rep_['out_of_frame'][:8]}), mean visible {rep_['visible_mean']:.0%}, "
+              f"{rep_['hidden_steps']} of {rep_['steps']} steps mostly hidden at landing")
+        return 0
+    if args.audio_only:
+        os.makedirs(out, exist_ok=True)
+        wav = os.path.join(out, "audio.wav")
+        write_sound(landings, total, args.fps, wav, voices)
+        print(f"  audio {wav}")
         return 0
     if args.sound_only:
         mp4 = os.path.join(out, f"{name}.mp4")
         if not os.path.exists(mp4):
             sys.exit(f"qcshorts: no {mp4} to put a soundtrack on")
         wav = os.path.join(out, "audio.wav")
-        write_sound(landings, total, args.fps, wav)
+        write_sound(landings, total, args.fps, wav, voices)
         swap_sound(mp4, wav)
         print(f"  video {mp4} (new sound)")
         return 0
@@ -367,6 +648,8 @@ def main(argv=None):
     extra = {}                      # keys only when not default, so earlier renders keep their frames
     if args.scale != 1.0:
         extra.update(scale=args.scale)
+    if args.camera != "orbit":
+        extra.update(camera=args.camera, zoom=args.zoom, follow=args.follow, site_pitch=args.site_pitch)
     look = hashlib.sha1(json.dumps(dict(
         digest=digest, **{k: getattr(args, k) for k in (
             "time", "ground", "yaw", "start_turn", "turn", "pitch", "lens", "lamp", "exposure", "samples",
@@ -388,7 +671,13 @@ def main(argv=None):
     with open(os.path.join(out, "report.json"), "w") as f:
         json.dump(dict(name=name, title=args.title, blocks=total_blocks, steps=len(split.units),
                        counts=split.counts(), standins=standins, frames=len(frames),
-                       seconds=total / args.fps, frames_dir=frames_dir), f, indent=1)
+                       seconds=total / args.fps, frames_dir=frames_dir, order=args.order,
+                       camera=args.camera, view=view_report(split, plan, frames, args),
+                       units=[dict(cell=list(u.cell), kind=u.kind, blocks=len(u.blocks),
+                                   group=tags[u.cell].group, role=tags[u.cell].role,
+                                   shown=shown[n].label() if shown[n] else "",
+                                   voice=voices[n][0] if voices else "wood")
+                              for n, u in enumerate(split.units)]), f, indent=1)
 
     work = dict(plan)
     mapping = output_map(len(frames), hook, dissolve)
@@ -410,13 +699,14 @@ def main(argv=None):
         json.dump(work, f)
     run_blender(bundle, plan_path, os.path.join(out, "blender.log"))
     overlay = Overlay(args.title)
+    labels = [[] for _ in range(total)] if args.no_labels else label_track(frames, total, shown, args.fps)
 
     if args.preview:
         tiles = []
         for i in picks:
             a, _, _ = mapping[i]
             tiles.append(assemble_frame(frames, plan, (a, None, 0.0), overlay, total_blocks,
-                                        title=title_share(i, hook, hold, fade)))
+                                        title=title_share(i, hook, hold, fade), labels=labels[i]))
         cols = min(6, len(tiles))
         rows = math.ceil(len(tiles) / cols)
         tw, th = 330, 586
@@ -430,7 +720,7 @@ def main(argv=None):
     # sound
     fps = args.fps
     wav = os.path.join(out, "audio.wav")
-    write_sound(landings, total, fps, wav)
+    write_sound(landings, total, fps, wav, voices)
 
     if clip is not None:
         tag = args.clip.replace(":", "-")
@@ -443,7 +733,8 @@ def main(argv=None):
                                "-c:a", "aac", "-b:a", "128k", "-shortest", "-movflags", "+faststart", mp4],
                               stdin=subprocess.PIPE)
         for i in clip:
-            im = assemble_frame(frames, plan, mapping[i], overlay, total_blocks, title=title_share(i, hook, hold, fade))
+            im = assemble_frame(frames, plan, mapping[i], overlay, total_blocks, title=title_share(i, hook, hold, fade),
+                                labels=labels[i])
             ff.stdin.write(im.resize((cw, ch), Image.LANCZOS).tobytes())
         ff.stdin.close()
         if ff.wait():
@@ -461,7 +752,7 @@ def main(argv=None):
                           stdin=subprocess.PIPE)
     for i, item in enumerate(mapping):
         ff.stdin.write(assemble_frame(frames, plan, item, overlay, total_blocks,
-                                      title=title_share(i, hook, hold, fade)).tobytes())
+                                      title=title_share(i, hook, hold, fade), labels=labels[i]).tobytes())
     ff.stdin.close()
     if ff.wait():
         sys.exit("qcshorts: ffmpeg failed")

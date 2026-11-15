@@ -53,6 +53,9 @@ from qckit.blocks import OPP, SIDES, stair                      # noqa: E402
 from qc_brickworks import soften                                # noqa: E402
 
 NAME = "qc_cherry_gardens"
+# what the audience reads for each map character (qcshorts labels, blender/qcsemantic.py)
+NAMES = {"C": "Cloister", "P": "Pagoda", "H": "Tea houses", "T": "Academy",
+         "#": "Outer path", "~": "Temple garden"}
 
 LAYOUT = """
     #############

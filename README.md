@@ -18,7 +18,7 @@ Create's schematicannon and Litematica.
 | `worldscan.py` | read-only Anvil region scanner (measure a room from a save) |
 | `vision/` | offline block-state renderer + pre-flight PNG/verdict view — see below |
 | `quarterchunk/` | the Quarterchunk toolchain: `qcmodel.py` (the QC Unit rules, verified against QCSimple's golden baseline) + the surveyors `qcsurvey.py` / `qcanalyse.py` / `cityscan.py` — see its own `README.md` |
-| `blender/` | `qcfilm.py`: Cycles beauty render + one-QC-at-a-time construction film of a QC build; `qcshorts.py`: portrait YouTube Shorts cut with a synthesized tok per piece (skill: `qc-build-film`) |
+| `blender/` | `qcfilm.py`: Cycles beauty render + one-QC-at-a-time construction film of a QC build; `qcshorts.py`: portrait YouTube Shorts cut; `qcsemantic.py`: what each unit is and the builder's order; `qcsfx.py`: the synthesized sound library, one voice per material (skill: `qc-build-film`) |
 | `builds/` | one script per build, e.g. `library_above_and_beyond.py` |
 | `cli/` | the gradle project that builds the WorldEdit CLI |
 | `bin/wecli` | the wrapper to invoke — see below |

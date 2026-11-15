@@ -1,10 +1,17 @@
-"""qcaudio.py — the sound of a build short: one soft wooden tok per placed piece, then a short
-rising chime when the build is complete.
+"""qcaudio.py — the sound of a build short: one soft note per placed piece, voiced by what the
+piece is made of (qcsfx.py, the library), then a short rising chime when the build is complete.
 
 Synthesized here, no samples, so nothing in it can draw a copyright claim (Minecraft's own sounds
-are Mojang's). Every tok is the same sound; only its pitch rises a little from one to the next, so
-the build climbs gently from the first piece to the last. At completion the same tok plays a quick
-C-major arpeggio (C E G C, an octave above the start), resolving the climb; its last note rings.
+are Mojang's).
+
+Clean (the user, 2026-11-14: "don't mix two sound effect together"): one note at a time. A
+note's tail fades out over TAIL_FADE as the next one lands, so two sounds never ring together
+(only the room's short reverb carries over). Not dull through tone colour, not pitch (the user,
+same day: "I only mean repetitive in terms of the same tone color. the pitch now is varying too
+much"): each piece sounds its material (qcsfx.pick), while the pitch only climbs evenly, a fifth
+over the whole build. At completion the wooden tok plays a quick C-major arpeggio (C E G C),
+resolving the climb; its last note rings. `voices=None` is batches 1-2: the same wooden tok
+every time, notes overlapping.
 """
 from __future__ import annotations
 
@@ -13,11 +20,15 @@ import wave
 import numpy as np
 from scipy.signal import butter, fftconvolve, sosfilt
 
+import qcsfx
+
 SR = 48000
 START, RISE = 60.0, 7.0     # the first tok is middle C; the last a fifth higher (MIDI semitones)
 LEVEL = 0.6                 # peak of one tok: the same in every video, however fast it builds
 CHIME = (72, 76, 79, 84)    # the reward at completion: C E G C, resolving the build's C->G climb
 CHIME_GAP = 0.09            # seconds between its notes
+DONE_DELAY = 0.8            # seconds from the last piece to the chime: the last note rings out first
+TAIL_FADE = 0.06            # seconds a note takes to fade once the next one lands
 
 
 def hz(midi):
@@ -58,12 +69,33 @@ def _add(out, s, t):
         out[i:i + m] += s[:m]
 
 
-def score(duration, times, done=None):
-    """-> mono float: a tok at each time (seconds), pitch rising evenly over them; at `done`
-    (seconds, optional) the completion chime."""
+def _until(s, seconds):
+    """A note cut clean at `seconds`: a short fade, nothing after."""
+    i = int(seconds * SR)
+    if i >= len(s):
+        return s
+    f = int(TAIL_FADE * SR)
+    s = s[:i + f].copy()
+    s[i:] *= np.linspace(1, 0, len(s) - i)
+    return s
+
+
+def score(duration, times, done=None, voices=None):
+    """-> mono float: a note at each time (seconds), pitch rising evenly over them; at `done`
+    (seconds, optional) the completion chime. voices: per time, one qcsfx voice (name, gain,
+    semitones), each note cut as the next lands; None: the wooden tok every time, overlapping
+    (batches 1-2)."""
     out = np.zeros(int(duration * SR))
-    for t, midi in zip(times, pitches(len(times))):
-        _add(out, tok(midi) * LEVEL, t)
+    midis = pitches(len(times))
+    if voices is None:
+        for t, midi in zip(times, midis):
+            _add(out, tok(midi) * LEVEL, t)
+    else:
+        for n, t in enumerate(times):
+            name, gain, semis = voices[n]
+            nxt = times[n + 1] if n + 1 < len(times) else done
+            s = qcsfx.voice(name, midis[n] + semis) * LEVEL * gain
+            _add(out, s if nxt is None else _until(s, nxt - t), t)
     if done is not None:
         for k, midi in enumerate(CHIME):
             last = k == len(CHIME) - 1

@@ -40,10 +40,21 @@ python3 blender/qcshorts.py <name> --title "Market Row" --ground grass          
 - Opening (user-confirmed 2026-11-14, from Shorts analytics: viewers left during a small
   building then seconds of bare road): the title stays `--title-hold 2` s into the build and
   crossfades to the counter, so the first build seconds never read "0 blocks".
-- Camera stays the fixed orbit. A follow camera (close hook pulling back, framing the active area,
-  easing out, pushing back in for the loop) was tried 2026-11-14 and **rejected**: "too much
-  unpredictable movement and there are more time where I can't see the placement site". Any new
-  camera idea must keep the placement site in view the whole time and move predictably.
+- A follow camera (close hook pulling back, framing the active area, easing out, pushing back in
+  for the loop) was tried 2026-11-14 and **rejected**: "too much unpredictable movement and there
+  are more time where I can't see the placement site". Any camera idea must keep the placement
+  site in view the whole time and move predictably.
+- **Round 2 (user-confirmed 2026-11-14; `--camera orbit --order weave --sound tok
+  --no-labels` is round 1):** `--camera site` keeps the orbit's constant turn but glides its
+  centre to each placement (Gaussian over past and coming sites, `--follow 0.5` s), holds at
+  `--zoom 0.6` of the whole-build distance, holds the camera's height and tilts down to
+  `--site-pitch 50` (lower, front buildings hid the work), widens only to keep the falling piece
+  in frame, and eases back to the whole build for the finale so the loop closes. `--dry-run`
+  prints the check: share of steps in frame throughout, and steps mostly hidden at landing
+  (ray-marched past earlier units). Batch 2: 100% in frame everywhere; mostly hidden fell from
+  33/28/24/56/47 (canal/cherry/civic/bazaar/foundry) to 6/0/22/32/26. A small label under the
+  counter names what is going up ("Casting hall · floor 2"), held >= 0.9 s, roads shown as
+  part of what they serve.
 - One full turn over the video, light fixed to the camera, so the last frame runs into the first
   and the short loops. Opens on the finished building, dissolves to the empty plot, then builds.
 - Every frame is a unique render (no holds), so a short costs its full length: about 2.6 s a frame at
@@ -53,9 +64,24 @@ python3 blender/qcshorts.py <name> --title "Market Row" --ground grass          
 - The only number on screen is blocks placed, with a bar. `--title` is what the audience reads; never
   a file name. Text and building keep out of the zones Shorts covers (`SAFE_BUILD`).
 - Pitch: 16 for one building (horizon behind the text); 24-28 for a wide quarter.
-- Sound is one soft wooden tok per landing piece (no sea, birds or pad, as the user asked). Every
-  tok is the same; the pitch only climbs evenly, a fifth over the whole build. 0.3 s after the last
-  piece lands, the same tok plays a quick C-E-G-C arpeggio (`qcaudio.CHIME`), the last note ringing:
+- Sound is one soft note per landing piece (no sea, birds or pad, as the user asked). Batches 1-2
+  (`--sound tok`): every note the same wooden tok on an even microtonal climb. Default
+  `--sound materials`: the voice is the piece's material from the `qcsfx.py` library (wood,
+  stone, brick, glass, metal, plant, water, earth, cloth, light; `classify()` sorts block ids).
+  User, 2026-11-14: "every sound currently in sfx works. this style of sound effects is good. but
+  don't mix two sound effect together. make sure it is orderly, clean but not repetitive or
+  dull." Then: "I only mean repetitive in terms of the same tone color. the pitch now is varying
+  too much" (a phrased pentatonic melody was tried and rejected). So: **one voice per piece,
+  never layered**; **one note at a time** (a note fades out over 60 ms as the next lands);
+  **variety in tone colour only**: `qcsfx.pick` scores share x `SALIENCE` x prominence (the
+  unit's share over the whole build's), so in a deepslate quarter the timbered bays knock like
+  wood, copper roofs chime, glazed gantries tink; **pitch stays the even climb**, a fifth over
+  the build. Roads play an octave down and softer. Check sound with `--audio-only --out
+  out/shorts/_loop/sound/<name>` (audio.wav, seconds, no render): the user does not need a
+  re-rendered video for sound changes. `python3 blender/qcsfx.py --audition
+  out/sfx/library.wav` plays every voice, then a short build in a stone quarter. `qcaudio.DONE_DELAY` (0.8 s;
+  0.3 s until the user asked for it "delayed shortly after the last placement sound", 2026-11-14)
+  after the last piece lands, the wooden tok plays a quick C-E-G-C arpeggio (`qcaudio.CHIME`), the last note ringing:
   the user asked for one simple rewarding sound at completion, nothing more elaborate. Same level in every video, no loudness normalising. `qcaudio.py` synthesizes it, no samples:
   Minecraft's sounds are Mojang's and can draw a claim. `--sound-only` re-makes just the soundtrack of
   a finished video in seconds (the picture is copied). Check sound by numbers; a person must listen.
@@ -70,7 +96,18 @@ because cornices growing in from both sides make 40 blocks on their own. Then **
 enclosed cell owns), **shell** (decoration within 2 blocks joins its unit) and **misc** (roof
 cells, yards, one step per lattice cell, under 12 blocks merges into the nearest unit).
 
-Order (`qcshorts` default `--order weave`, user-confirmed 2026-11-14): each building bottom-up,
+Meaning and order (`qcsemantic.py`, `--order semantic`, round 2, user-confirmed 2026-11-14): each unit is
+tagged with its structure, role and material. The structure comes from the build script's qckit
+`Plan` (`builds/<stem>.py`, its block owners aligned onto the schematic by the min corner; a
+script's `NAMES = {"F": "Casting hall", "#": "Works street"}` names them, else the template
+does); a bare `.schem` falls back to connected rooms, unnamed and unlabelled. One structure at a
+time, bottom-up, each storey one continuous walk (far row first from where the camera will be,
+entered from the end nearest the last piece); next structure = the nearest one on the far side;
+spans (gantries, gatehouses, sky bridges: rooms over cells that are not their building's, plus
+what stands on them) wait until what they stand on and land on is built; road, canal and garden
+cells still weave in just before the unit they touch. `qcsplit.split(order=callable)` takes it.
+
+Round 1 order (`--order weave`, user-confirmed 2026-11-14): each building bottom-up,
 far row first so a later unit is never hidden by an earlier one, and each road cell goes down just
 before the first unit it touches in plan (the nearest if none), so a room rises within the first
 steps instead of after every road. `--order building` lays every road first (batches 1-2 and

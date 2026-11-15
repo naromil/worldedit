@@ -51,6 +51,9 @@ from qckit import Plan                                          # noqa: E402
 from qc_brickworks import soften                                # noqa: E402
 
 NAME = "qc_civic_centre"
+# what the audience reads for each map character (qcshorts labels, blender/qcsemantic.py)
+NAMES = {"H": "Town hall", "A": "West tower", "C": "East tower", "M": "Obelisk",
+         "#": "Civic square"}
 
 LAYOUT = """
     #############

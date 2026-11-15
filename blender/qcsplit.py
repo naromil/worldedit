@@ -125,6 +125,11 @@ def _by_storey(cells, yaw):
 
 
 def _order(enclosed, roads, misc, order, yaw):
+    if callable(order):                      # e.g. qcsemantic.semantic_order: knows what cells are
+        seq = list(order(enclosed, roads, misc, yaw))
+        if sorted(seq) != sorted(set(enclosed) | set(roads) | set(misc)):
+            raise AssertionError("the order callable must return every cell exactly once")
+        return seq
     sx, sz = YAW_SIGNS[yaw]
     if order == "storey":
         out = []
@@ -165,7 +170,10 @@ def _order(enclosed, roads, misc, order, yaw):
 
 
 def split(cells, lattice=None, order="building", yaw="SE", min_unit=12) -> Split:
-    """Partition an iterable of non-air block positions into ordered QC units."""
+    """Partition an iterable of non-air block positions into ordered QC units.
+
+    order: building | weave | storey, or callable(enclosed, roads, misc, yaw) -> every cell once,
+    in build order (qcsemantic.semantic_order)."""
     cells = list(cells)
     if not cells:
         raise ValueError("nothing to split: the build has no blocks")

@@ -59,6 +59,9 @@ from qckit import Plan                                          # noqa: E402
 from qc_brickworks import soften                                # noqa: E402
 
 NAME = "qc_deepslate_foundry"
+# what the audience reads for each map character (qcshorts labels, blender/qcsemantic.py)
+NAMES = {"F": "Casting hall", "P": "Pattern shop", "C": "Boiler house", "W": "Forge",
+         "H": "Workers' terrace", "#": "Works street"}
 
 LAYOUT = """
     #############

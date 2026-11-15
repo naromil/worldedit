@@ -48,6 +48,9 @@ from qckit import Plan                                          # noqa: E402
 from qc_brickworks import soften                                # noqa: E402
 
 NAME = "qc_sandstone_bazaar"
+# what the audience reads for each map character (qcshorts labels, blender/qcsemantic.py)
+NAMES = {"K": "Caravanserai", "Z": "Ziggurat", "T": "Minaret", "R": "Merchants' houses",
+         "S": "Souk", "B": "Bazaar hall", "#": "Bazaar street", "~": "Courtyard garden"}
 
 LAYOUT = """
     ###############

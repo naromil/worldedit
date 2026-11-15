@@ -65,6 +65,9 @@ from qckit.blocks import base, connect                          # noqa: E402
 from qc_brickworks import soften                                # noqa: E402
 
 NAME = "qc_canal_harbour"
+# what the audience reads for each map character (qcshorts labels, blender/qcsemantic.py)
+NAMES = {"A": "Canal houses", "M": "Fish market", "T": "Signal tower", "B": "Merchant row",
+         "W": "Warehouse", "C": "Canal houses", "#": "Quay", "~": "Grand canal"}
 
 LAYOUT = """
     #############
