@@ -595,7 +595,8 @@ def main(argv=None):
             t = hook0 + round(0.25 * args.fps) + progress * build0    # output time
             return qcsemantic.view_dir(az0 + args.turn * t / total0)
         split = qcsplit.split(blocks, lattice=lattice, yaw=args.yaw,
-                              order=qcsemantic.semantic_order(tags, view))
+                              order=qcsemantic.semantic_order(
+                                  tags, view, meaning.get("first", ()) if meaning else ()))
         tags = qcsemantic.tag_units(split, blocks, meaning)
     else:
         split = first

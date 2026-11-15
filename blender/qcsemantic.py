@@ -105,7 +105,8 @@ def plan_owners(source, blocks, min_agree=0.98):
     templates = {ch: spec_["label"].split(":", 1)[1] for ch, spec_ in p.buildings.items()}
     names = dict(getattr(mod, "NAMES", {}))
     return dict(owner=owner, names=names, templates=templates, grid=dict(p.grid), offset=off,
-                buildings=set(p.buildings), script=path)
+                buildings=set(p.buildings), script=path,
+                first=list(getattr(mod, "BUILD_ORDER", [])))
 
 
 # -- tagging ----------------------------------------------------------------------------------
@@ -222,9 +223,12 @@ def _walk(cells, v, last):
     return out
 
 
-def semantic_order(tags, view):
+def semantic_order(tags, view, first=()):
     """-> an `order` for qcsplit.split: callable(enclosed, roads, misc, yaw) -> cells in build order.
-    view(progress) -> (x, z) toward the camera when that share of the build is done."""
+    view(progress) -> (x, z) toward the camera when that share of the build is done.
+    first: map characters to raise in this order before any other structure (a script's
+    BUILD_ORDER, when the order is the story: the helix's towers lowest to tallest)."""
+    rank = {g: n for n, g in enumerate(first)}
 
     def order(enclosed, roads, misc, yaw):
         enclosed, roads, misc = set(enclosed), set(roads), set(misc)
@@ -281,7 +285,8 @@ def semantic_order(tags, view):
                 depth = (cx - site[0]) * v[0] + (cz - site[1]) * v[1]     # + = toward the camera
                 low = min(c[1] for c in todo[g])
                 hop = 0.0 if prev is None else math.hypot(cx - prev[0], cz - prev[1])
-                return (low, hop + depth if prev is not None else depth, g)
+                return (rank.get(g, len(rank)), low,
+                        hop + depth if prev is not None else depth, g)
             g = min(todo, key=score)
             prev = centre(list(todo[g]))
             raise_cells(todo.pop(g))

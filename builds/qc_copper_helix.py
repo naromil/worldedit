@@ -58,6 +58,9 @@ SIZE, CENTRE, RADIUS, GARDEN_R = 11, 5, 4.3, 3.2
 # what the audience reads for each map character (qcshorts labels, blender/qcsemantic.py)
 NAMES = {t: f"Tower {i + 1}" for i, t in enumerate(TOWERS)}
 NAMES.update({"P": "Pavilion", "~": "Garden", "#": "Plaza"})
+# the film raises the pavilion, then the towers lowest to tallest: the spiral is the story
+# (blender/qcsemantic.py; other structures would follow in the builder's order)
+BUILD_ORDER = ["P", *TOWERS]
 
 
 def ring():

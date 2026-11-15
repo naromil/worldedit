@@ -106,6 +106,10 @@ entered from the end nearest the last piece); next structure = the nearest one o
 spans (gantries, gatehouses, sky bridges: rooms over cells that are not their building's, plus
 what stands on them) wait until what they stand on and land on is built; road, canal and garden
 cells still weave in just before the unit they touch. `qcsplit.split(order=callable)` takes it.
+When the order *is* the story, a script's `BUILD_ORDER = ["P", "A", "B", ...]` (map characters)
+raises those structures first, in that order; the rest follow the builder's order
+(`qc_copper_helix`: pavilion, then the towers lowest to tallest — it also took the dry-run from
+44 mostly-hidden steps to 0, since the far side no longer goes up behind the near towers).
 
 Round 1 order (`--order weave`, user-confirmed 2026-11-14): each building bottom-up,
 far row first so a later unit is never hidden by an earlier one, and each road cell goes down just
