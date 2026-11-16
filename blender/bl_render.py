@@ -242,29 +242,71 @@ GROUND = {  # low and high albedo of the ground's mottling, per channel
     "paving": ((0.30, 0.258, 0.198), (0.42, 0.361, 0.277)),   # warm, so it hands no blue back
     "grass": ((0.075, 0.135, 0.040), (0.135, 0.215, 0.060)),
     "sand": ((0.47, 0.38, 0.25), (0.60, 0.50, 0.34)),
+    # the walls of grass steps: turf more than earth, or far hills (all walls, seen side on) go brown
+    "dirt": ((0.070, 0.098, 0.036), (0.120, 0.150, 0.054)),
+    "sandstone": ((0.38, 0.30, 0.19), (0.49, 0.40, 0.26)),    # the walls of sand steps
 }
+STEP_WALL = {"grass": "dirt", "sand": "sandstone", "paving": "paving"}
 
 
-def make_ground(z, radius, near, sky, sky_strength, kind="paving"):
-    mesh = bpy.data.meshes.new("ground")
-    r = radius
-    mesh.from_pydata([(-r, -r, z), (r, -r, z), (r, r, z), (-r, r, z)], [], [(0, 1, 2, 3)])
-    mat = bpy.data.materials.new("ground")
+def ground_material(name, kind, near, sky, sky_strength, plot=None):
+    """Mottled ground that melts into the sky far away. plot: dict(kind, lo, hi, apron): inside
+    that rectangle (and `apron` blocks around it, the edge wandering a little) the ground is the
+    plot's kind instead: a paved site in green country. -> (material, its haze sky node)."""
+    mat = bpy.data.materials.new(name)
     mat.use_nodes = True
     nodes, links = mat.node_tree.nodes, mat.node_tree.links
     nodes.clear()
     bsdf = nodes.new("ShaderNodeBsdfPrincipled")
     bsdf.inputs["Roughness"].default_value = 0.72
     noise = add(nodes, "ShaderNodeTexNoise", Scale=0.11, Detail=6.0, Roughness=0.55)
-    hsv = nodes.new("ShaderNodeCombineColor")
-    low, high = GROUND[kind]
-    for i in range(3):
-        ch = nodes.new("ShaderNodeMapRange")
-        ch.inputs["To Min"].default_value = low[i]
-        ch.inputs["To Max"].default_value = high[i]
-        links.new(noise.outputs["Fac"], ch.inputs["Value"])
-        links.new(ch.outputs["Result"], hsv.inputs[i])
-    links.new(hsv.outputs[0], bsdf.inputs["Base Color"])
+
+    def mottle(which):
+        rgb = nodes.new("ShaderNodeCombineColor")
+        low, high = GROUND[which]
+        for i in range(3):
+            ch = nodes.new("ShaderNodeMapRange")
+            ch.inputs["To Min"].default_value = low[i]
+            ch.inputs["To Max"].default_value = high[i]
+            links.new(noise.outputs["Fac"], ch.inputs["Value"])
+            links.new(ch.outputs["Result"], rgb.inputs[i])
+        return rgb.outputs[0]
+
+    colour = mottle(kind)
+    if plot and plot["kind"] != kind:
+        def math_(op, a, b=None):
+            n = nodes.new("ShaderNodeMath")
+            n.operation = op
+            for socket, v in zip(n.inputs, (a, b)):
+                if v is None:
+                    continue
+                if isinstance(v, (int, float)):
+                    socket.default_value = v
+                else:
+                    links.new(v, socket)
+            return n.outputs[0]
+        pos = nodes.new("ShaderNodeNewGeometry")
+        xyz = nodes.new("ShaderNodeSeparateXYZ")
+        links.new(pos.outputs["Position"], xyz.inputs[0])
+        beyond = []
+        for i in range(2):
+            c, h = (plot["lo"][i] + plot["hi"][i]) / 2, (plot["hi"][i] - plot["lo"][i]) / 2
+            beyond.append(math_("SUBTRACT", math_("ABSOLUTE", math_("SUBTRACT", xyz.outputs[i], c)), h))
+        edge = add(nodes, "ShaderNodeTexNoise", Scale=0.045, Detail=3.0, Roughness=0.5)
+        wander = math_("MULTIPLY", math_("SUBTRACT", edge.outputs["Fac"], 0.5), 10.0)
+        out_by = math_("ADD", math_("MAXIMUM", beyond[0], beyond[1]), wander)
+        f = nodes.new("ShaderNodeMapRange")
+        f.interpolation_type = "SMOOTHSTEP"
+        f.inputs["From Min"].default_value = plot["apron"] - 1.5
+        f.inputs["From Max"].default_value = plot["apron"] + 1.5
+        links.new(out_by, f.inputs["Value"])
+        mix = nodes.new("ShaderNodeMix")
+        mix.data_type = "RGBA"
+        links.new(f.outputs["Result"], mix.inputs[0])
+        links.new(mottle(plot["kind"]), mix.inputs[6])
+        links.new(colour, mix.inputs[7])
+        colour = mix.outputs[2]
+    links.new(colour, bsdf.inputs["Base Color"])
     out = nodes.new("ShaderNodeOutputMaterial")
     # the far ground melts into the sky at the horizon, sampled from the same sky model
     haze = nodes.new("ShaderNodeTexSky")
@@ -296,10 +338,53 @@ def make_ground(z, radius, near, sky, sky_strength, kind="paving"):
     links.new(bsdf.outputs[0], blend.inputs[1])
     links.new(glow.outputs[0], blend.inputs[2])
     links.new(blend.outputs[0], out.inputs["Surface"])
+    return mat, haze
+
+
+def make_ground(z, radius, near, sky, sky_strength, kind="paving", terrain=None):
+    """The endless plane. With a terrain whose country is not the plot's ground (a paved site
+    among grass hills), the plane is the country and the plot a patch of `kind` on it."""
+    mesh = bpy.data.meshes.new("ground")
+    r = radius
+    mesh.from_pydata([(-r, -r, z), (r, -r, z), (r, r, z), (-r, r, z)], [], [(0, 1, 2, 3)])
+    if terrain and terrain["surround"] != kind:
+        mat, haze = ground_material("ground", terrain["surround"], near, sky, sky_strength,
+                                    plot=dict(kind=kind, lo=terrain["lo"], hi=terrain["hi"],
+                                              apron=terrain["flat"] * 0.75))
+    else:
+        mat, haze = ground_material("ground", kind, near, sky, sky_strength)
     mesh.materials.append(mat)
     obj = bpy.data.objects.new("ground", mesh)
     bpy.context.scene.collection.objects.link(obj)
     return obj, haze
+
+
+def make_terrain(path, terrain, z, near, sky, sky_strength):
+    """The stepped land around the site (qcterrain.py's quads): tops in the country's ground,
+    the walls between steps in its earth. -> the two materials' haze nodes."""
+    data = np.load(path)
+    verts, side = data["verts"].copy(), data["side"]
+    verts[..., 2] += z
+    f = len(side)
+    mesh = bpy.data.meshes.new("terrain")
+    mesh.vertices.add(f * 4)
+    mesh.vertices.foreach_set("co", verts.reshape(-1))
+    mesh.loops.add(f * 4)
+    mesh.loops.foreach_set("vertex_index", np.arange(f * 4, dtype=np.int32))
+    mesh.polygons.add(f)
+    mesh.polygons.foreach_set("loop_start", np.arange(f, dtype=np.int32) * 4)
+    top, haze_top = ground_material("terrain_top", terrain["surround"], near, sky, sky_strength)
+    wall, haze_wall = ground_material("terrain_wall", STEP_WALL[terrain["surround"]], near, sky, sky_strength)
+    mesh.materials.append(top)
+    mesh.materials.append(wall)
+    mesh.polygons.foreach_set("material_index", side.astype(np.int32))
+    mesh.polygons.foreach_set("use_smooth", np.zeros(f, dtype=bool))
+    mesh.update(calc_edges=True)
+    mesh.validate(clean_customdata=False)
+    obj = bpy.data.objects.new("terrain", mesh)
+    bpy.context.scene.collection.objects.link(obj)
+    say(f"terrain {terrain['kind']}: {f} quads")
+    return [haze_top, haze_wall]
 
 
 # ---------------------------------------------------------------------- world
@@ -435,8 +520,14 @@ def main():
     say(f"{len(objects)} unit meshes, {len(geo['mat'])} faces, {time.time() - t0:.1f}s")
 
     sky, sun = set_world(scene, plan["time"], plan["camera_azimuth"])
-    _, haze = make_ground(info["ground_z"], plan["camera_radius"] * 400, plan["camera_radius"] * 2.5, sky,
-                          SUN[plan["time"]]["sky"], plan.get("ground", "paving"))
+    terrain = info.get("terrain")
+    near = plan["camera_radius"] * 2.5
+    _, haze = make_ground(info["ground_z"], plan["camera_radius"] * 400, near, sky,
+                          SUN[plan["time"]]["sky"], plan.get("ground", "paving"), terrain)
+    hazes = [haze]
+    if terrain:
+        hazes += make_terrain(os.path.join(bundle, "terrain.npz"), terrain, info["ground_z"], near, sky,
+                              SUN[plan["time"]]["sky"])
     cage = make_cage((0.25, 0.75, 1.0))
     cam_data = bpy.data.cameras.new("cam")
     cam_data.lens = plan["lens"]
@@ -466,7 +557,8 @@ def main():
         look_at(cam, fr["eye"], fr["look"])
         if fr.get("sun_az") is not None:      # light fixed to the camera: a turntable
             aim_sun(sky, sun, plan["time"], fr["sun_az"])
-            haze.sun_rotation = sky.sun_rotation
+            for haze in hazes:
+                haze.sun_rotation = sky.sun_rotation
         scene.cycles.samples = fr["samples"]
         os.makedirs(os.path.dirname(fr["path"]), exist_ok=True)
         tmp = fr["path"] + ".part.png"

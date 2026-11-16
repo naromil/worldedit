@@ -56,6 +56,17 @@ python3 blender/qcshorts.py <name> --title "Market Row" --ground grass          
   the loose size; `--dry-run` prints it. The site camera between is untouched. The safe zone is
   the limit: a build cannot get bigger than this without going under the counter or the caption.
   `--framing loose` is batches 1-3.
+- **Round 3, terrain (asked for 2026-11-16, same status):** "we can have some terrains
+  surrounding the building site, but the building site should stay completely flat for now."
+  `--terrain auto` (default) puts `qcterrain.py`'s block-stepped land round the plot: hills
+  on `--ground grass` and `paving` (a paved plot becomes a paved patch in green country), dunes
+  on `sand`; `--terrain none` is the endless plain of batches 1-3. The shape's promises, all
+  tested: 0 on the footprint and 12 blocks round it; never above 0.18 x the distance from that
+  edge (and under the sun's slope), so no hill hides the plot or shades it; back on the plain
+  before the mesh ends. Seeded by the build's name. `--dry-run` prints the check against the
+  camera plan (least camera height over the land, sight lines cut: must be 0). 400-700k quads,
+  no measurable cost per frame. Raise `qcterrain.VERSION` when the shape changes. First renders
+  had brown far hills (step walls in dirt, seen side on): the walls are turf-coloured now.
 - A follow camera (close hook pulling back, framing the active area, easing out, pushing back in
   for the loop) was tried 2026-11-14 and **rejected**: "too much unpredictable movement and there
   are more time where I can't see the placement site". Any camera idea must keep the placement

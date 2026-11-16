@@ -43,6 +43,7 @@ import qcmesh                                                       # noqa: E402
 import qcsemantic                                                   # noqa: E402
 import qcsfx                                                        # noqa: E402
 import qcsplit                                                      # noqa: E402
+import qcterrain                                                    # noqa: E402
 from scipy.ndimage import gaussian_filter1d, maximum_filter1d      # noqa: E402
 
 W, H = 1080, 1920
@@ -566,6 +567,27 @@ def view_report(split, plan, frames, args):
                 hidden_steps=int((vis < 0.5).sum()), steps=len(vis))
 
 
+def make_terrain(split, plan, frames, args, name, ground_z):
+    """The land around the site (qcterrain.py) and how it sits with the camera plan.
+    -> (Terrain, report): the report's `clearance` is the camera's least height over the land,
+    `blocked` how many sight lines to the plot's corners, its centre and the falling piece the
+    land cuts (it must be 0: the slope cap is there for it)."""
+    kind = qcterrain.DEFAULT[args.ground] if args.terrain == "auto" else args.terrain
+    b = np.asarray([qcfilm.to_blender(p) for u in split.units for p in u.blocks])
+    lo, hi = (b + (0, -1, 0)).min(axis=0), (b + (1, 0, 1)).max(axis=0)
+    terrain = qcterrain.Terrain(lo, hi, plan["camera_radius"], kind, name, qcterrain.SUN_ELEV[args.time])
+    plot = [(x, y, ground_z) for x in (lo[0], hi[0]) for y in (lo[1], hi[1])]
+    plot.append(((lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, ground_z))
+    boxes = [unit_box(u) for u in split.units]
+    eyes, sites = [], []
+    for i in range(0, len(frames), 4):
+        m = frames[i]["moving"]
+        eyes.append(plan["frames"][i]["eye"])
+        sites.append(plot + ([((boxes[m][0] + boxes[m][1]) / 2).tolist()] if m is not None else []))
+    rep_ = terrain.report(eyes, sites, ground_z)
+    return terrain, dict(rep_, kind=kind)
+
+
 def swap_sound(mp4, wav):
     """Put a new soundtrack on a finished video; the picture is copied, not re-encoded."""
     tmp = mp4 + ".part.mp4"
@@ -622,6 +644,9 @@ def main(argv=None):
                          "tok: the one wooden tok of batches 1-2")
     ap.add_argument("--time", choices=("golden", "noon", "dusk"), default="golden")
     ap.add_argument("--ground", choices=("paving", "grass", "sand"), default="paving")
+    ap.add_argument("--terrain", choices=("auto", "hills", "dunes", "none"), default="auto",
+                    help="the land around the site, which itself stays flat (qcterrain.py). auto (default): "
+                         "hills on grass and paving, dunes on sand; none: the endless plain of batches 1-3")
     ap.add_argument("--yaw", choices=sorted(qcfilm.YAW_AZIMUTH), default="SE")
     ap.add_argument("--start-turn", type=float, default=0.0, help="degrees before --yaw to open on")
     ap.add_argument("--turn", type=float, default=360.0, help="degrees of orbit over the video")
@@ -695,8 +720,13 @@ def main(argv=None):
         mains = collections.Counter(v[0] for v in voices)
         changes = sum(1 for a, b in zip(voices, voices[1:]) if a[0] != b[0])
         print(f"  sound: {dict(mains.most_common())}, voice changes {changes} of {len(voices) - 1}")
+    ground_z = min(p[1] for p in blocks) - 0.02
     if args.dry_run:
         plan = build_plan(split, frames, total, args, "/nonexistent")
+        if args.terrain != "none":
+            _, t = make_terrain(split, plan, frames, args, name, ground_z)
+            print(f"  terrain {t['kind']}: camera at least {t['clearance']:.0f} blocks over the land, "
+                  f"{t['blocked']} of {t['lines']} sight lines to the site cut")
         rep_ = view_report(split, plan, frames, args)
         if args.framing == "tight":
             print(f"  framing tight: the build is {plan['camera_radius'] / plan['wide_radius']:.2f}x "
@@ -738,6 +768,8 @@ def main(argv=None):
         extra.update(prelay=args.prelay)
     if args.framing != "loose":
         extra.update(framing=args.framing)
+    if args.terrain != "none":
+        extra.update(terrain=[args.terrain, qcterrain.VERSION])
     if args.camera != "orbit":
         extra.update(camera=args.camera, zoom=args.zoom, follow=args.follow, site_pitch=args.site_pitch)
     look = hashlib.sha1(json.dumps(dict(
@@ -754,15 +786,23 @@ def main(argv=None):
     os.makedirs(bundle)
     table = qcmesh.write_textures(baker, table, os.path.join(bundle, "textures"))
     np.savez(os.path.join(bundle, "geometry.npz"), **arrays)
-    ground_z = min(p[1] for p in blocks) - 0.02
+    scene = dict(materials=table, n_units=len(split.units), unit_boxes=qcfilm.unit_boxes(split),
+                 ground_z=ground_z)
+    land = None
+    if args.terrain != "none":
+        terrain, land = make_terrain(split, plan, frames, args, name, ground_z)
+        verts, side = terrain.quads()
+        np.savez(os.path.join(bundle, "terrain.npz"), verts=verts, side=side)
+        scene["terrain"] = dict(terrain.info(), surround=qcterrain.SURROUND[args.ground])
+        print(f"  terrain {land['kind']}: {len(side):,} quads, camera at least {land['clearance']:.0f} blocks "
+              f"over the land, {land['blocked']} of {land['lines']} sight lines to the site cut")
     with open(os.path.join(bundle, "scene.json"), "w") as f:
-        json.dump(dict(materials=table, n_units=len(split.units), unit_boxes=qcfilm.unit_boxes(split),
-                       ground_z=ground_z), f)
+        json.dump(scene, f)
     with open(os.path.join(out, "report.json"), "w") as f:
         json.dump(dict(name=name, title=args.title, blocks=total_blocks, steps=len(split.units),
                        counts=split.counts(), standins=standins, frames=len(frames),
                        seconds=total / args.fps, frames_dir=frames_dir, order=args.order, prelaid=pre,
-                       camera=args.camera, view=view_report(split, plan, frames, args),
+                       camera=args.camera, view=view_report(split, plan, frames, args), terrain=land,
                        units=[dict(cell=list(u.cell), kind=u.kind, blocks=len(u.blocks),
                                    group=tags[u.cell].group, role=tags[u.cell].role,
                                    shown=shown[n].label() if shown[n] else "",
