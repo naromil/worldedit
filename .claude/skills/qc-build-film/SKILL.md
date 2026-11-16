@@ -30,8 +30,15 @@ A portrait 1080x1920 cut for YouTube Shorts, with its own soundtrack. Output: `o
 ```sh
 python3 blender/qcshorts.py <name> --title "Market Row" --ground grass --dry-run
 python3 blender/qcshorts.py <name> --title "Market Row" --ground grass --preview 6    # sheet, about a minute
-python3 blender/qcshorts.py <name> --title "Market Row" --ground grass                # 5-6 s/frame on the 2060
+python3 blender/qcshorts.py <name> --title "Market Row" --ground grass                # ~2.4 s/frame on the 2060
 ```
+
+- Render speed (2026-11-16, asked for by the user 2026-11-15): Shorts render at `--scale 0.75` (810x1440),
+  Lanczos-upscaled to 1080x1920 under the full-size overlay, with `--transparent-bounces 12
+  --diffuse-bounces 3` (were 48 / 4). On the cathedral that went from 3.7 to 2.4 s/frame, and the
+  frames compare within ~1/255 mean (leaves, grass and glass checked on the cathedral and alpine
+  village). For the batch 1-3 look, use `--scale 1 --transparent-bounces 48 --diffuse-bounces 4`:
+  that reproduces the old frame hashes, so finished frames get reused.
 
 - Cheap review clip: `--clip A:B` renders only those seconds at `--scale 0.4` with overlay and
   sound into `clip_A-B.mp4` (half-res). With `--samples 8` it is about 0.55 s a frame, about 10 min

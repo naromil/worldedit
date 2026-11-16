@@ -451,10 +451,10 @@ def setup_cycles(scene, plan):
     c.denoising_input_passes = "RGB_ALBEDO_NORMAL"
     c.denoising_use_gpu = picked != "CPU"
     c.max_bounces = 8
-    c.diffuse_bounces = 4
+    c.diffuse_bounces = plan.get("diffuse_bounces", 4)
     c.glossy_bounces = 4
     c.transmission_bounces = 8
-    c.transparent_max_bounces = 48
+    c.transparent_max_bounces = plan.get("transparent_bounces", 48)
     c.volume_bounces = 0
     c.sample_clamp_indirect = 8.0
     c.sample_clamp_direct = 0

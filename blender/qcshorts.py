@@ -329,7 +329,8 @@ def build_plan(split, frames, total, args, frames_dir, scale=1.0):
                                 eye=eye.tolist(), look=targets[i].tolist(), samples=args.samples,
                                 sun_az=a))
     return dict(frames=plan_frames, resolution=[round(W * scale), round(H * scale)], noise=args.noise,
-                lens=args.lens,
+                lens=args.lens, transparent_bounces=args.transparent_bounces,
+                diffuse_bounces=args.diffuse_bounces,
                 time=args.time, lamp=args.lamp, exposure=args.exposure, ground=args.ground,
                 look="AgX - Medium High Contrast", camera_radius=radius, wide_radius=wide_r,
                 camera_azimuth=math.radians(az0), drop=drop)
@@ -486,8 +487,8 @@ def assemble_frame(frames, plan, mapping_item, overlay, total_blocks, title=0.0,
     im = Image.open(plan["frames"][a]["path"]).convert("RGB")
     if b is not None:
         im = Image.blend(im, Image.open(plan["frames"][b]["path"]).convert("RGB"), share)
-    if im.size != (W, H):                         # a low-res preview: overlay stays full size
-        im = im.resize((W, H), Image.BILINEAR)
+    if im.size != (W, H):                         # rendered below 1080x1920: overlay stays full size
+        im = im.resize((W, H), Image.LANCZOS)
     f = frames[b if b is not None and share > 0.5 else a]
     im = im.convert("RGBA")
     im.alpha_composite(overlay.layer(f["placed"], total_blocks, title=title, labels=labels))
@@ -669,7 +670,13 @@ def main(argv=None):
                     help="share of the ground-level road cells already laid when the build starts, picked "
                          "at random (default 0.5; 0: the empty plot of batches 1-3)")
     ap.add_argument("--clip", help="A:B seconds: render only this part as a low-res review clip")
-    ap.add_argument("--scale", type=float, default=1.0, help="render resolution share (clips: default 0.4)")
+    ap.add_argument("--scale", type=float,
+                    help="render resolution share, upscaled (Lanczos) to 1080x1920 under the full-size overlay "
+                         "(default 0.75; clips 0.4; 1: the full-resolution render of batches 1-3)")
+    ap.add_argument("--transparent-bounces", type=int, default=12,
+                    help="Cycles transparent bounces (default 12; 48: batches 1-3)")
+    ap.add_argument("--diffuse-bounces", type=int, default=3,
+                    help="Cycles diffuse bounces (default 3; 4: batches 1-3)")
     ap.add_argument("--preview", type=int, help="render this many evenly spaced frames, make a sheet, stop")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--audio-only", action="store_true",
@@ -759,11 +766,13 @@ def main(argv=None):
     digest = hashlib.sha1(json.dumps(dict(
         blocks=sorted((list(p), s) for p, s in blocks.items()),
         units=[(u.index, u.cell) for u in split.units]), sort_keys=True).encode()).hexdigest()[:10]
-    if args.clip and args.scale == 1.0:
-        args.scale = 0.4
-    extra = {}                      # keys only when not default, so earlier renders keep their frames
+    if args.scale is None:
+        args.scale = 0.4 if args.clip else 0.75
+    extra = {}                      # keys only when not the batch 1-3 look, so earlier renders keep their frames
     if args.scale != 1.0:
         extra.update(scale=args.scale)
+    if (args.transparent_bounces, args.diffuse_bounces) != (48, 4):
+        extra.update(bounces=[args.transparent_bounces, args.diffuse_bounces])
     if pre:
         extra.update(prelay=args.prelay)
     if args.framing != "loose":

@@ -146,7 +146,8 @@ class Sound(unittest.TestCase):
 
 CAM = argparse.Namespace(**vars(ARGS), camera="site", zoom=0.6, follow=0.5, site_pitch=50.0, yaw="SE",
                          start_turn=0.0, turn=360.0, pitch=26.0, lens=55.0, samples=8, noise=0.03,
-                         time="golden", lamp=None, exposure=0.0, ground="paving", no_cage=False)
+                         time="golden", lamp=None, exposure=0.0, ground="paving", no_cage=False,
+                         transparent_bounces=12, diffuse_bounces=3)
 
 
 def street(n=12):
