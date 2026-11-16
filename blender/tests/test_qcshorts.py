@@ -83,6 +83,39 @@ class Prelay(unittest.TestCase):
         qcshorts.prelay(again, 0.5, "x")
         self.assertEqual([u.cell for u in again.units], [u.cell for u in split.units])
 
+    def test_the_prelaid_roads_are_one_connected_street_from_the_first_building(self):
+        units = [types.SimpleNamespace(kind="road", cell=(i, 0, k), blocks=[(0, 0, 0)] * 5, index=0)
+                 for i in range(9) for k in range(9) if i % 4 == 0 or k % 4 == 0]      # a street grid
+        units.append(types.SimpleNamespace(kind="enclosed", cell=(7, 0, 7), blocks=[(0, 0, 0)] * 50, index=0))
+        for seed in ("a", "b", "c", "d"):
+            split = types.SimpleNamespace(units=list(units))
+            pre = qcshorts.prelay(split, 0.5, seed)
+            cells = {(u.cell[0], u.cell[2]) for u in split.units[:pre]}
+            self.assertEqual(len(cells), pre)
+            reach, todo = set(), [next(iter(cells))]
+            while todo:
+                c = todo.pop()
+                if c in reach or c not in cells:
+                    continue
+                reach.add(c)
+                todo += [(c[0] + 1, c[1]), (c[0] - 1, c[1]), (c[0], c[1] + 1), (c[0], c[1] - 1)]
+            self.assertEqual(reach, cells, seed)
+            self.assertLessEqual(min(abs(c[0] - 7) + abs(c[1] - 7) for c in cells), 2)
+        picks = set()
+        for seed in ("a", "b", "c", "d"):
+            split = types.SimpleNamespace(units=list(units))
+            pre = qcshorts.prelay(split, 0.5, seed)
+            picks.add(frozenset(u.cell for u in split.units[:pre]))
+        self.assertGreater(len(picks), 1)                                # and it is random
+
+    def test_separate_pieces_of_road_are_carried_on_from_the_nearest(self):
+        units = [types.SimpleNamespace(kind="road", cell=(i, 0, 0), blocks=[(0, 0, 0)] * 5, index=0)
+                 for i in (0, 1, 5, 6, 7, 8)]
+        units.append(types.SimpleNamespace(kind="enclosed", cell=(0, 0, 1), blocks=[(0, 0, 0)] * 50, index=0))
+        split = types.SimpleNamespace(units=units)
+        self.assertEqual(qcshorts.prelay(split, 0.5, "x"), 3)
+        self.assertEqual(sorted(u.cell[0] for u in split.units[:3]), [0, 1, 5])
+
     def test_none_is_the_old_empty_plot(self):
         split = self.site()
         before = list(split.units)

@@ -43,10 +43,14 @@ python3 blender/qcshorts.py <name> --title "Market Row" --ground grass          
 - **Round 3 (asked for 2026-11-16, for the batch after batch 3; not yet confirmed from a
   render):** analytics again pointed at seconds 2-3, an almost empty field with one tile. The
   user: "maybe show randomly half of the roads first, so the following building process connects
-  the road and builds buildings on the road." `--prelay 0.5` (default) lays a random half of the
+  the road and builds buildings on the road." `--prelay 0.5` (default) lays half of the
   ground-level road cells before the build: they are on the plot from the dissolve on, are not
   steps (no fall, no sound, the counter starts at their blocks), and the other half still weaves
-  in. The pick is seeded by the build's name. `--prelay 0` is the empty plot of batches 1-3.
+  in. The half is **one connected street grown at random** from the road cell nearest the first
+  building (mostly onward from the cell just laid, sometimes branching), seeded by the build's
+  name. A scattered random half was the first version and read as loose tiles; the user, same
+  day: "still randomize it but make sure the road is somehow connected so it is something new
+  but not that messy." `--prelay 0` is the empty plot of batches 1-3.
 - **Round 3, framing (asked for 2026-11-16, same status):** in batches 1-3 the finished build
   filled about 60% of the width and 40% of the height of the opening and the ending.
   `--framing tight` (default) fits the whole-build view with `frame_fit`: the look point moves
