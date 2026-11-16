@@ -50,6 +50,8 @@ ROAD_WEIGHT, MISC_WEIGHT = 0.45, 0.7     # roads and roof pieces go by faster th
 BOLD = "/usr/share/fonts/TTF/DejaVuSans-Bold.ttf"
 # Shorts covers the bottom with its title and the top with its search bar: keep clear of them
 SAFE_BUILD = (0.25, 0.80)               # the building stays in this share of the frame's height
+# the whole-build view may run lower: Shorts' caption sits on the bottom 15% or so, over foreground road
+SAFE_WIDE = (0.25, 0.84)
 LABEL_MIN = 0.9                         # seconds a label stays at least; shorter runs join the last
 LABEL_FADE = 5                          # frames out, then frames in, when the label changes
 EASE_IN, EASE_OUT = 1.2, 1.6            # seconds the camera takes to close in / to pull back out
@@ -115,6 +117,37 @@ def orbit_radius(points, target, azimuths, pitch_deg, lens, margin=1.06):
     return radius
 
 
+def frame_fit(points, mid, azimuths, pitch_deg, lens, margin=1.03):
+    """-> (look point, distance): the nearest whole-build view that keeps these points inside
+    SAFE_WIDE at these azimuths. orbit_radius looks at the build's middle, which sits the build
+    low in the safe zone (the near ground corner reaches the bottom long before the roofs reach
+    the top) and so stands further back than it needs to; here the look point moves up or down
+    until top and bottom bind together, and only the azimuths the wide view is held at count."""
+    half_w = 18.0 / lens
+    half_h = half_w * H / W
+    top, bottom = (0.5 - SAFE_WIDE[0]) * 2 * half_h, (SAFE_WIDE[1] - 0.5) * 2 * half_h
+    pts = np.asarray(points, float)
+    mid = np.asarray(mid, float)
+    reach = float(np.abs(pts - mid).max())
+    frames_ = []
+    for az in azimuths:
+        back = _back(az, pitch_deg)
+        right = np.cross(-back, (0, 0, 1))
+        right /= np.linalg.norm(right)
+        frames_.append((back, right, np.cross(right, -back)))
+    best = None
+    for dz in np.linspace(-0.6 * reach, 0.6 * reach, 61):
+        d = pts - (mid + (0, 0, dz))
+        r = 0.0
+        for back, right, up in frames_:
+            v = d @ up
+            need = np.maximum(np.abs(d @ right) / half_w, np.where(v > 0, v / top, -v / bottom)) * margin
+            r = max(r, float((need + d @ back).max()))
+        if best is None or r < best[1]:
+            best = (dz, r)
+    return mid + (0, 0, best[0]), best[1]
+
+
 def _smooth(x):
     x = min(1.0, max(0.0, x))
     return x * x * (3 - 2 * x)
@@ -136,7 +169,11 @@ def _corners(lo, hi):
 
 
 def camera_path(frames, total, args, boxes, mid, radius, hull, drop):
-    """-> (azimuths, targets, radii) per rendered frame.
+    """-> (azimuths, targets, radii, pitches, wide radius) per rendered frame.
+
+    The whole-build view (hook, finale; all of `--camera orbit`) is `--framing tight`: the
+    nearest view that fits the safe zone at the azimuths it is held at (frame_fit); `loose` is
+    batches 1-3's, the build's middle at a distance that fits a full turn.
 
     orbit: the fixed turntable, centred on the build. site: the same turn at the same speed, but
     the centre glides (a Gaussian over the coming and past sites, so it moves early and never
@@ -151,8 +188,11 @@ def camera_path(frames, total, args, boxes, mid, radius, hull, drop):
     fps = args.fps
     t_out = np.array([i if i < hook else i - dissolve for i in range(n)])
     az = qcfilm.YAW_AZIMUTH[args.yaw] - args.start_turn + args.turn * t_out / total
+    tight = getattr(args, "framing", "loose") == "tight"
+    corners = np.concatenate([_corners(lo, hi) for lo, hi in boxes])
     if args.camera == "orbit":
-        return az, np.tile(mid, (n, 1)), np.full(n, radius), np.full(n, args.pitch)
+        wide, wide_r = frame_fit(corners, mid, az[::3], args.pitch, args.lens) if tight else (mid, radius)
+        return az, np.tile(wide, (n, 1)), np.full(n, wide_r), np.full(n, args.pitch), wide_r
     centres = np.array([(lo + hi) / 2 for lo, hi in boxes])
     # the site over output time: the moving unit, held between steps
     raw = np.zeros((total, 3))
@@ -170,11 +210,17 @@ def camera_path(frames, total, args, boxes, mid, radius, hull, drop):
     site = gaussian_filter1d(raw, args.follow * fps, axis=0, mode="nearest")
     w = np.array([_smooth((t - hook) / (EASE_IN * fps)) * (1 - _smooth((t - finale - 0.3 * fps) / (EASE_OUT * fps)))
                   for t in range(total)])
-    tgt_t = mid + w[:, None] * (site - mid)
-    base_t = radius * (1 + w * (args.zoom - 1))
+    # the tilt is the confirmed site camera's, whatever the wide view: it holds the loose view's height
     eye_z = mid[2] + radius * math.sin(math.radians(args.pitch))
     lo_s, hi_s = math.sin(math.radians(args.pitch)), math.sin(math.radians(max(args.pitch, args.site_pitch)))
-    pitch_t = np.degrees(np.arcsin(np.clip((eye_z - tgt_t[:, 2]) / base_t, lo_s, hi_s)))
+    pitch_t = np.degrees(np.arcsin(np.clip(
+        (eye_z - (mid + w[:, None] * (site - mid))[:, 2]) / (radius * (1 + w * (args.zoom - 1))), lo_s, hi_s)))
+    wide, wide_r = mid, radius
+    if tight:                                    # fitted where the camera is (nearly) at the wide view
+        held = [az[i] for i in range(n) if w[t_out[i]] < 0.5]
+        wide, wide_r = frame_fit(corners, mid, held[::3] + held[-1:], args.pitch, args.lens)
+    tgt_t = wide + w[:, None] * (site - wide)
+    base_t = wide_r + w * (args.zoom * radius - wide_r)   # at the sites: the same distance as before
     # what each output time must show: the moving unit at rest and where it falls from
     need_t = np.zeros(total)
     for i, f in enumerate(frames):
@@ -203,7 +249,7 @@ def camera_path(frames, total, args, boxes, mid, radius, hull, drop):
     r_t = np.maximum(r_t, np.maximum(base_t, need_t))
     targets = np.array([tgt_t[t] for t in t_out])
     radii = np.array([r_t[t] for t in t_out])
-    return az, targets, radii, np.array([pitch_t[t] for t in t_out])
+    return az, targets, radii, np.array([pitch_t[t] for t in t_out]), wide_r
 
 
 def timeline(split, args, pre=0):
@@ -269,7 +315,7 @@ def build_plan(split, frames, total, args, frames_dir, scale=1.0):
     # close in, a tall drop would leave the frame: the site camera drops one cell
     drop = 9.0 if args.camera == "site" else max(9.0, span_z * 0.35)
     boxes = [unit_box(u) for u in split.units]
-    azs, targets, radii, pitches = camera_path(frames, total, args, boxes, target, radius,
+    azs, targets, radii, pitches, wide_r = camera_path(frames, total, args, boxes, target, radius,
                                       (hull.min(axis=0), hull.max(axis=0)), drop)
     plan_frames = []
     for i, f in enumerate(frames):
@@ -284,7 +330,7 @@ def build_plan(split, frames, total, args, frames_dir, scale=1.0):
     return dict(frames=plan_frames, resolution=[round(W * scale), round(H * scale)], noise=args.noise,
                 lens=args.lens,
                 time=args.time, lamp=args.lamp, exposure=args.exposure, ground=args.ground,
-                look="AgX - Medium High Contrast", camera_radius=radius,
+                look="AgX - Medium High Contrast", camera_radius=radius, wide_radius=wide_r,
                 camera_azimuth=math.radians(az0), drop=drop)
 
 
@@ -567,6 +613,9 @@ def main(argv=None):
                     help="site camera: the steepest it tilts while holding its height")
     ap.add_argument("--follow", type=float, default=0.5,
                     help="site camera: seconds of smoothing on the glide between sites")
+    ap.add_argument("--framing", choices=("tight", "loose"), default="tight",
+                    help="the whole-build view of the opening and the ending. tight (default): as near as "
+                         "the safe zone allows; loose: batches 1-3, fitted for a full turn")
     ap.add_argument("--no-labels", action="store_true", help="no label of what is going up")
     ap.add_argument("--sound", choices=("materials", "tok"), default="materials",
                     help="materials (default): each piece sounds what it is made of (qcsfx.py); "
@@ -649,6 +698,9 @@ def main(argv=None):
     if args.dry_run:
         plan = build_plan(split, frames, total, args, "/nonexistent")
         rep_ = view_report(split, plan, frames, args)
+        if args.framing == "tight":
+            print(f"  framing tight: the build is {plan['camera_radius'] / plan['wide_radius']:.2f}x "
+                  f"the size of the loose view in the opening and the ending")
         print(f"  camera {args.camera}: {rep_['in_frame']:.0%} of steps in frame throughout"
               f" (out: {rep_['out_of_frame'][:8]}), mean visible {rep_['visible_mean']:.0%}, "
               f"{rep_['hidden_steps']} of {rep_['steps']} steps mostly hidden at landing")
@@ -684,6 +736,8 @@ def main(argv=None):
         extra.update(scale=args.scale)
     if pre:
         extra.update(prelay=args.prelay)
+    if args.framing != "loose":
+        extra.update(framing=args.framing)
     if args.camera != "orbit":
         extra.update(camera=args.camera, zoom=args.zoom, follow=args.follow, site_pitch=args.site_pitch)
     look = hashlib.sha1(json.dumps(dict(

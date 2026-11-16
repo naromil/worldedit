@@ -193,6 +193,47 @@ class CameraPath(unittest.TestCase):
         rep = qcshorts.view_report(split, plan, frames, args)
         self.assertEqual(rep["in_frame"], 1.0, rep["out_of_frame"])
 
+    def tight(self, camera):
+        split = street()
+        args = argparse.Namespace(**{**vars(CAM), "camera": camera, "framing": "tight"})
+        frames, hook, dissolve, total, landings, _ = qcshorts.timeline(split, args)
+        return qcshorts.build_plan(split, frames, total, args, "/nonexistent"), frames, args, split
+
+    def test_tight_framing_is_nearer_fits_the_safe_zone_and_still_loops(self):
+        loose = self.plan("site")[0]
+        plan, frames, args, split = self.tight("site")
+        self.assertLess(plan["wide_radius"], loose["wide_radius"] * 0.97)
+        first, last = plan["frames"][0], plan["frames"][-1]
+        self.assertTrue(np.allclose(first["look"], last["look"], atol=1e-6))
+        self.assertAlmostEqual(np.linalg.norm(np.subtract(first["eye"], first["look"])),
+                               np.linalg.norm(np.subtract(last["eye"], last["look"])), places=4)
+        half_w = 18.0 / args.lens
+        half_h = half_w * qcshorts.H / qcshorts.W
+        pts = np.concatenate([qcshorts._corners(*qcshorts.unit_box(u)) for u in split.units])
+        for i, f in enumerate(frames):
+            if f["phase"] not in ("hook", "finale") or i % 5:
+                continue
+            eye, look = np.array(plan["frames"][i]["eye"]), np.array(plan["frames"][i]["look"])
+            if abs(np.linalg.norm(eye - look) - plan["wide_radius"]) > 1e-6:
+                continue                                                  # still easing out
+            fwd = (look - eye) / np.linalg.norm(look - eye)
+            right = np.cross(fwd, (0, 0, 1))
+            right /= np.linalg.norm(right)
+            up = np.cross(right, fwd)
+            d = pts - eye
+            y = 0.5 - (d @ up) / (d @ fwd) / (2 * half_h)
+            self.assertLessEqual(np.abs((d @ right) / (d @ fwd)).max(), half_w)
+            self.assertGreaterEqual(y.min(), qcshorts.SAFE_WIDE[0] - 1e-9)
+            self.assertLessEqual(y.max(), qcshorts.SAFE_WIDE[1] + 1e-9)
+
+    def test_tight_framing_leaves_the_site_camera_where_it_was(self):
+        loose, frames, _, _, _ = self.plan("site")
+        plan = self.tight("site")[0]
+        build = [i for i, f in enumerate(frames) if f["phase"] == "build"]
+        mid = build[len(build) // 2]
+        self.assertTrue(np.allclose(plan["frames"][mid]["eye"], loose["frames"][mid]["eye"], atol=1e-6))
+        self.assertTrue(np.allclose(plan["frames"][mid]["look"], loose["frames"][mid]["look"], atol=1e-6))
+
     def test_orbit_is_the_old_turntable(self):
         plan, frames, _, _, _ = self.plan("orbit")
         looks = {tuple(np.round(f["look"], 6)) for f in plan["frames"]}

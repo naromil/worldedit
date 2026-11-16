@@ -47,6 +47,15 @@ python3 blender/qcshorts.py <name> --title "Market Row" --ground grass          
   ground-level road cells before the build: they are on the plot from the dissolve on, are not
   steps (no fall, no sound, the counter starts at their blocks), and the other half still weaves
   in. The pick is seeded by the build's name. `--prelay 0` is the empty plot of batches 1-3.
+- **Round 3, framing (asked for 2026-11-16, same status):** in batches 1-3 the finished build
+  filled about 60% of the width and 40% of the height of the opening and the ending.
+  `--framing tight` (default) fits the whole-build view with `frame_fit`: the look point moves
+  up or down until roofs and near ground corner bind together, only the azimuths the wide view is
+  held at count (not a full turn), and the build may run down to 0.84 of the frame's height
+  (`SAFE_WIDE`). Batch 3 measured 1.07x (the round arena, width-bound) to 1.26x (copper helix)
+  the loose size; `--dry-run` prints it. The site camera between is untouched. The safe zone is
+  the limit: a build cannot get bigger than this without going under the counter or the caption.
+  `--framing loose` is batches 1-3.
 - A follow camera (close hook pulling back, framing the active area, easing out, pushing back in
   for the loop) was tried 2026-11-14 and **rejected**: "too much unpredictable movement and there
   are more time where I can't see the placement site". Any camera idea must keep the placement
