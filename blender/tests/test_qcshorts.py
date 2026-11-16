@@ -62,6 +62,46 @@ class Timeline(unittest.TestCase):
             self.assertGreater(self.frames[rendered - 1]["drop"], 0.0)
 
 
+class Prelay(unittest.TestCase):
+    def site(self):
+        units = [types.SimpleNamespace(kind="road", cell=(i, 0, 0), blocks=[(i, 0, 0)] * 10, index=i)
+                 for i in range(8)]
+        units.insert(3, types.SimpleNamespace(kind="road", cell=(3, 1, 0), blocks=[(0, 0, 0)] * 10, index=0))
+        units.insert(5, types.SimpleNamespace(kind="enclosed", cell=(9, 0, 0), blocks=[(0, 0, 0)] * 100, index=0))
+        return types.SimpleNamespace(units=units)
+
+    def test_half_the_ground_roads_come_first_and_the_rest_keep_their_order(self):
+        split = self.site()
+        before = [u.cell for u in split.units]
+        pre = qcshorts.prelay(split, 0.5, "x")
+        self.assertEqual(pre, 4)
+        head, tail = split.units[:pre], split.units[pre:]
+        self.assertTrue(all(u.kind == "road" and u.cell[1] == 0 for u in head))
+        self.assertEqual([u.cell for u in tail], [c for c in before if c not in {u.cell for u in head}])
+        self.assertEqual([u.index for u in split.units], list(range(10)))
+        again = self.site()
+        qcshorts.prelay(again, 0.5, "x")
+        self.assertEqual([u.cell for u in again.units], [u.cell for u in split.units])
+
+    def test_none_is_the_old_empty_plot(self):
+        split = self.site()
+        before = list(split.units)
+        self.assertEqual(qcshorts.prelay(split, 0.0, "x"), 0)
+        self.assertEqual(split.units, before)
+
+    def test_prelaid_cells_are_there_from_the_empty_plot_and_counted(self):
+        split = self.site()
+        pre = qcshorts.prelay(split, 0.5, "x")
+        frames, hook, dissolve, total, landings, blocks = qcshorts.timeline(split, ARGS, pre)
+        empty = [f for f in frames if f["phase"] == "empty"]
+        self.assertTrue(all(f["visible"] == pre and f["placed"] == 40 for f in empty))
+        build = [f for f in frames if f["phase"] == "build"]
+        self.assertEqual(build[0]["moving"], pre)
+        self.assertEqual(sorted({f["moving"] for f in build}), list(range(pre, 10)))
+        self.assertEqual(len(landings), 10 - pre)
+        self.assertEqual(frames[-1]["placed"], blocks)
+
+
 class TitleHold(unittest.TestCase):
     def test_title_through_the_hook_then_a_crossfade_to_the_counter(self):
         share = [qcshorts.title_share(i, 38, 48, 10) for i in range(120)]

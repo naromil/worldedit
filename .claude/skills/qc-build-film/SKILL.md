@@ -40,6 +40,13 @@ python3 blender/qcshorts.py <name> --title "Market Row" --ground grass          
 - Opening (user-confirmed 2026-11-14, from Shorts analytics: viewers left during a small
   building then seconds of bare road): the title stays `--title-hold 2` s into the build and
   crossfades to the counter, so the first build seconds never read "0 blocks".
+- **Round 3 (asked for 2026-11-16, for the batch after batch 3; not yet confirmed from a
+  render):** analytics again pointed at seconds 2-3, an almost empty field with one tile. The
+  user: "maybe show randomly half of the roads first, so the following building process connects
+  the road and builds buildings on the road." `--prelay 0.5` (default) lays a random half of the
+  ground-level road cells before the build: they are on the plot from the dissolve on, are not
+  steps (no fall, no sound, the counter starts at their blocks), and the other half still weaves
+  in. The pick is seeded by the build's name. `--prelay 0` is the empty plot of batches 1-3.
 - A follow camera (close hook pulling back, framing the active area, easing out, pushing back in
   for the loop) was tried 2026-11-14 and **rejected**: "too much unpredictable movement and there
   are more time where I can't see the placement site". Any camera idea must keep the placement

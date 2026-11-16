@@ -29,6 +29,7 @@ import os
 import shutil
 import subprocess
 import sys
+import zlib
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
@@ -73,6 +74,27 @@ def step_frames(units, build_frames, least=3):
     for i in np.argsort(frames - raw)[:spare - int(frames.sum())]:
         frames[i] += 1
     return (frames + least).tolist()
+
+
+def prelay(split, share, seed):
+    """Put a random `share` of the ground-level road cells first in the split and return how many:
+    they already lie on the plot when the build starts, so the opening shows the site's plan and
+    the build then joins the roads up and raises the buildings along them. Ground level only: a
+    road deck higher up would float. The rest keep their place in the order."""
+    units = split.units
+    if share <= 0 or not units:
+        return 0
+    j0 = min(u.cell[1] for u in units)
+    roads = [n for n, u in enumerate(units) if u.kind == "road" and u.cell[1] == j0]
+    k = min(int(round(len(roads) * share)), len(units) - 1)
+    if k <= 0:
+        return 0
+    rng = np.random.default_rng(zlib.crc32(seed.encode()))
+    laid = set(rng.choice(roads, k, replace=False).tolist())
+    split.units = [units[n] for n in sorted(laid)] + [u for n, u in enumerate(units) if n not in laid]
+    for n, u in enumerate(split.units):
+        u.index = n
+    return k
 
 
 def orbit_radius(points, target, azimuths, pitch_deg, lens, margin=1.06):
@@ -136,14 +158,15 @@ def camera_path(frames, total, args, boxes, mid, radius, hull, drop):
     raw = np.zeros((total, 3))
     first_build = min((t_out[i] for i, f in enumerate(frames) if f["phase"] == "build"), default=0)
     finale = min((t_out[i] for i, f in enumerate(frames) if f["phase"] == "finale"), default=total)
-    cur = centres[0]
+    start = next((f["moving"] for f in frames if f["moving"] is not None), 0)
+    cur = centres[start]
     for i, f in enumerate(frames):
         if f["moving"] is not None:
             raw[t_out[i]] = cur = centres[f["moving"]]
         elif t_out[i] >= first_build:
             raw[t_out[i]] = cur
         else:
-            raw[t_out[i]] = centres[0]
+            raw[t_out[i]] = centres[start]
     site = gaussian_filter1d(raw, args.follow * fps, axis=0, mode="nearest")
     w = np.array([_smooth((t - hook) / (EASE_IN * fps)) * (1 - _smooth((t - finale - 0.3 * fps) / (EASE_OUT * fps)))
                   for t in range(total)])
@@ -183,28 +206,30 @@ def camera_path(frames, total, args, boxes, mid, radius, hull, drop):
     return az, targets, radii, np.array([pitch_t[t] for t in t_out])
 
 
-def timeline(split, args):
-    """Every output frame as data: which units show, what falls, how many blocks are counted."""
+def timeline(split, args, pre=0):
+    """Every output frame as data: which units show, what falls, how many blocks are counted.
+    pre: the first `pre` units (prelay) lie on the plot before the build and are not steps."""
     fps = args.fps
     hook = round(args.hook * fps)
     dissolve = round(args.dissolve * fps)
     empty = dissolve + round(0.25 * fps)
     n = len(split.units)
-    build = round((args.build or max(18.0, min(34.0, n * 1.3))) * fps)
-    per_step = step_frames(split.units, build)
+    steps = split.units[pre:]
+    build = round((args.build or max(18.0, min(34.0, len(steps) * 1.3))) * fps)
+    per_step = step_frames(steps, build)
     build = sum(per_step)
     finale = round(args.finale * fps)
     total = hook - dissolve + empty + build + finale
     frames = []
+    placed = sum(len(u.blocks) for u in split.units[:pre])
     for i in range(hook):
         frames.append(dict(phase="hook", visible=n, moving=None, drop=0.0, placed=None))
     for i in range(empty):
-        frames.append(dict(phase="empty", visible=0, moving=None, drop=0.0, placed=0))
+        frames.append(dict(phase="empty", visible=pre, moving=None, drop=0.0, placed=placed))
     start = len(frames) - dissolve            # output index of the first empty frame
     total_blocks = sum(len(u.blocks) for u in split.units)
-    placed = 0
     landings = []
-    for s, (u, count) in enumerate(zip(split.units, per_step)):
+    for s, (u, count) in enumerate(zip(steps, per_step), pre):
         fall = min(count, args.fall)
         for f in range(count):
             p = min(1.0, (f + 1) / fall)
@@ -492,7 +517,7 @@ def view_report(split, plan, frames, args):
     vis = np.array(vis)
     return dict(in_frame=sum(in_frame) / len(in_frame), out_of_frame=[s for s, ok in enumerate(in_frame) if not ok],
                 visible_mean=float(vis.mean()) if len(vis) else 1.0,
-                hidden_steps=int((vis < 0.5).sum()), steps=len(split.units))
+                hidden_steps=int((vis < 0.5).sum()), steps=len(vis))
 
 
 def swap_sound(mp4, wav):
@@ -566,6 +591,9 @@ def main(argv=None):
     ap.add_argument("--no-cage", action="store_true")
     ap.add_argument("--title-hold", type=float, default=2.0,
                     help="seconds the title stays into the build before crossfading to the counter")
+    ap.add_argument("--prelay", type=float, default=0.5,
+                    help="share of the ground-level road cells already laid when the build starts, picked "
+                         "at random (default 0.5; 0: the empty plot of batches 1-3)")
     ap.add_argument("--clip", help="A:B seconds: render only this part as a low-res review clip")
     ap.add_argument("--scale", type=float, default=1.0, help="render resolution share (clips: default 0.4)")
     ap.add_argument("--preview", type=int, help="render this many evenly spaced frames, make a sheet, stop")
@@ -600,13 +628,18 @@ def main(argv=None):
         tags = qcsemantic.tag_units(split, blocks, meaning)
     else:
         split = first
+    pre = prelay(split, args.prelay, name)
     shown = qcsemantic.serving(split.units, tags)
     whole = qcsfx.mix(blocks.values())
     voices = ([qcsfx.pick(tags[u.cell].shares, u.kind, whole) for u in split.units]
               if args.sound == "materials" else None)
-    frames, hook, dissolve, total, landings, total_blocks = timeline(split, args)
-    print(f"{name}: {total_blocks:,} blocks, {len(split.units)} steps {split.counts()}, "
+    frames, hook, dissolve, total, landings, total_blocks = timeline(split, args, pre)
+    if voices:
+        voices = voices[pre:]                    # one per landing
+    print(f"{name}: {total_blocks:,} blocks, {len(split.units) - pre} steps {split.counts()}, "
           f"{len(frames)} frames to render, {total / args.fps:.1f} s")
+    if pre:
+        print(f"  prelaid: {pre} of {split.counts().get('road', 0)} road cells on the plot at the start")
     print(f"  meaning: {'plan of ' + os.path.basename(meaning['script']) if meaning else 'geometry only'}; "
           f"structures: {', '.join(dict.fromkeys(t.label().split(' · ')[0] for t in shown if t and t.name))}")
     if voices:
@@ -649,6 +682,8 @@ def main(argv=None):
     extra = {}                      # keys only when not default, so earlier renders keep their frames
     if args.scale != 1.0:
         extra.update(scale=args.scale)
+    if pre:
+        extra.update(prelay=args.prelay)
     if args.camera != "orbit":
         extra.update(camera=args.camera, zoom=args.zoom, follow=args.follow, site_pitch=args.site_pitch)
     look = hashlib.sha1(json.dumps(dict(
@@ -672,12 +707,12 @@ def main(argv=None):
     with open(os.path.join(out, "report.json"), "w") as f:
         json.dump(dict(name=name, title=args.title, blocks=total_blocks, steps=len(split.units),
                        counts=split.counts(), standins=standins, frames=len(frames),
-                       seconds=total / args.fps, frames_dir=frames_dir, order=args.order,
+                       seconds=total / args.fps, frames_dir=frames_dir, order=args.order, prelaid=pre,
                        camera=args.camera, view=view_report(split, plan, frames, args),
                        units=[dict(cell=list(u.cell), kind=u.kind, blocks=len(u.blocks),
                                    group=tags[u.cell].group, role=tags[u.cell].role,
                                    shown=shown[n].label() if shown[n] else "",
-                                   voice=voices[n][0] if voices else "wood")
+                                   voice=voices[n - pre][0] if voices and n >= pre else "wood")
                               for n, u in enumerate(split.units)]), f, indent=1)
 
     work = dict(plan)
