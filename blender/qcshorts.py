@@ -80,49 +80,21 @@ def step_frames(units, build_frames, least=3):
 
 
 def prelay(split, share, seed):
-    """Put a connected, randomly grown `share` of the ground-level road cells first in the split
-    and return how many: they already lie on the plot when the build starts, so the opening shows
-    a piece of the site's street plan, and the build then extends the roads and raises the
-    buildings along them. The street starts at the road cell nearest the first building and grows
-    one touching cell at a time, mostly onward from the cell just laid (so it runs and branches
-    like a street rather than swelling like a blot), sometimes from anywhere along itself; where
-    the roads are in separate pieces it carries on from the nearest one. A scattered random half
-    was the first version (2026-11-16) and read as loose tiles: "make sure the road is somehow
-    connected so it is something new but not that messy". Ground level only: a road deck higher
-    up would float. The rest keep their place in the order."""
+    """Put a random `share` of the ground-level road cells first in the split and return how many:
+    they already lie on the plot when the build starts, so the opening shows the site's plan and
+    the build then joins the roads up and raises the buildings along them. Ground level only: a
+    road deck higher up would float. The rest keep their place in the order."""
     units = split.units
     if share <= 0 or not units:
         return 0
     j0 = min(u.cell[1] for u in units)
-    roads = {(u.cell[0], u.cell[2]): n for n, u in enumerate(units) if u.kind == "road" and u.cell[1] == j0}
+    roads = [n for n, u in enumerate(units) if u.kind == "road" and u.cell[1] == j0]
     k = min(int(round(len(roads) * share)), len(units) - 1)
     if k <= 0:
         return 0
     rng = np.random.default_rng(zlib.crc32(seed.encode()))
-    first = next((u.cell for u in units if u.kind != "road"), units[0].cell)
-
-    def nearest(cells, to):
-        return min(sorted(cells), key=lambda c: (c[0] - to[0]) ** 2 + (c[1] - to[1]) ** 2)
-
-    def open_by(c, laid):
-        return [n for n in ((c[0] + 1, c[1]), (c[0] - 1, c[1]), (c[0], c[1] + 1), (c[0], c[1] - 1))
-                if n in roads and n not in laid]
-
-    last = nearest(roads, (first[0], first[2]))
-    order, laid = [last], {last}
-    while len(order) < k:
-        onward = open_by(last, laid)
-        if onward and rng.random() < 0.75:
-            nxt = onward[rng.integers(len(onward))]
-        else:
-            frontier = sorted({n for c in order for n in open_by(c, laid)})
-            nxt = (frontier[rng.integers(len(frontier))] if frontier
-                   else nearest(set(roads) - laid, last))             # another piece of road
-        order.append(nxt)
-        laid.add(nxt)
-        last = nxt
-    picked = {roads[c] for c in order}
-    split.units = [units[n] for n in sorted(picked)] + [u for n, u in enumerate(units) if n not in picked]
+    laid = set(rng.choice(roads, k, replace=False).tolist())
+    split.units = [units[n] for n in sorted(laid)] + [u for n, u in enumerate(units) if n not in laid]
     for n, u in enumerate(split.units):
         u.index = n
     return k
@@ -694,8 +666,8 @@ def main(argv=None):
     ap.add_argument("--title-hold", type=float, default=2.0,
                     help="seconds the title stays into the build before crossfading to the counter")
     ap.add_argument("--prelay", type=float, default=0.5,
-                    help="share of the ground-level road cells already laid when the build starts, a "
-                         "connected street grown at random (default 0.5; 0: the empty plot of batches 1-3)")
+                    help="share of the ground-level road cells already laid when the build starts, picked "
+                         "at random (default 0.5; 0: the empty plot of batches 1-3)")
     ap.add_argument("--clip", help="A:B seconds: render only this part as a low-res review clip")
     ap.add_argument("--scale", type=float, default=1.0, help="render resolution share (clips: default 0.4)")
     ap.add_argument("--preview", type=int, help="render this many evenly spaced frames, make a sheet, stop")
@@ -793,7 +765,7 @@ def main(argv=None):
     if args.scale != 1.0:
         extra.update(scale=args.scale)
     if pre:
-        extra.update(prelay=[args.prelay, 2])
+        extra.update(prelay=args.prelay)
     if args.framing != "loose":
         extra.update(framing=args.framing)
     if args.terrain != "none":
