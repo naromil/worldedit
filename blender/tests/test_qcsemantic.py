@@ -141,6 +141,52 @@ class Library(unittest.TestCase):
             ref = ref or rms
             self.assertLess(abs(rms - ref) / ref, 0.35, name)
 
+    def test_a_dominant_material_is_divided(self):
+        """A complex of three stone buildings, the big one with windows on a third of its rooms:
+        no voice is most of the notes, runs are short, windows tink, each building has its own."""
+        from types import SimpleNamespace as N
+        items = []
+        for g, rooms in (("K", 60), ("H", 12), ("P", 12)):
+            for i in range(rooms):
+                glazed = g == "K" and i % 3 == 0
+                shares = {"stone": 0.94, "glass": 0.06} if glazed else {"stone": 1.0}
+                items.append(N(shares=shares, kind="enclosed", group=g, cell=(i % 6, i // 30, i // 6 % 5),
+                               role="ground floor" if i < 30 else "floor 2"))
+        build = {"stone": 0.97, "glass": 0.03}
+        self.assertEqual({qcsfx.pick(it.shares, it.kind, build)[0] for it in items}, {"stone"})
+        voices = qcsfx.allocate(items, build)
+        v = qcsfx.variety(voices)
+        self.assertLess(v["top"], 0.4)
+        self.assertLessEqual(v["longest_run"], 12)
+        glazed = {voices[i][0] for i, it in enumerate(items) if "glass" in it.shares}
+        plain = {voices[i][0] for i, it in enumerate(items) if "glass" not in it.shares}
+        self.assertTrue(all(qcsfx.FAMILY_OF[n] == "glass" for n in glazed), glazed)
+        self.assertTrue(all(qcsfx.FAMILY_OF[n] == "stone" for n in plain), plain)
+        self.assertGreaterEqual(len(plain), 3)
+        self.assertEqual(voices, qcsfx.allocate(items, build))               # nothing random
+
+    def test_windows_everywhere_do_not_turn_a_build_to_glass(self):
+        from types import SimpleNamespace as N
+        items = [N(shares={"wood": 0.9, "glass": 0.1}, kind="enclosed", group="AB"[i // 20],
+                   cell=(i % 5, 0, i // 5), role="ground floor") for i in range(40)]
+        voices = qcsfx.allocate(items, {"wood": 0.9, "glass": 0.1})
+        self.assertEqual({qcsfx.FAMILY_OF[v[0]] for v in voices}, {"wood"})
+        self.assertGreaterEqual(len({v[0] for v in voices}), 2)
+
+    def test_a_varied_build_keeps_its_material_voices(self):
+        from types import SimpleNamespace as N
+        fams = ["stone", "wood", "brick", "metal", "glass", "plant", "earth", "cloth"]
+        items = [N(shares={fams[i % 8]: 1.0}, kind="enclosed", group="A", cell=(i, 0, 0), role="ground floor")
+                 for i in range(80)]
+        self.assertEqual(qcsfx.allocate(items), [qcsfx.pick(it.shares) for it in items])
+
+    def test_roads_stay_low_and_soft(self):
+        from types import SimpleNamespace as N
+        items = [N(shares={"stone": 1.0}, kind="road" if i % 2 else "enclosed", group="A",
+                   cell=(i, 0, 0), role="street" if i % 2 else "ground floor") for i in range(30)]
+        for it, (name, gain, semis) in zip(items, qcsfx.allocate(items)):
+            self.assertEqual((gain, semis), (0.7, -12) if it.kind == "road" else (1.0, 0))
+
     def test_voices_are_deterministic(self):
         qcsfx._cache.clear()
         a = qcsfx.voice("plant", 60).copy()

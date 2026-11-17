@@ -110,10 +110,26 @@ python3 blender/qcshorts.py <name> --title "Market Row" --ground grass          
   **variety in tone colour only**: `qcsfx.pick` scores share x `SALIENCE` x prominence (the
   unit's share over the whole build's), so in a deepslate quarter the timbered bays knock like
   wood, copper roofs chime, glazed gantries tink; **pitch stays the even climb**, a fifth over
-  the build. Roads play an octave down and softer. Check sound with `--audio-only --out
+  the build. Roads play an octave down and softer.
+  **`--sound varied` (default since 2026-11-16; not yet confirmed by ear):** the user, of the
+  cathedral (470 of 538 notes the same stone clack, runs of 205): "its sound is too repetitive
+  (since there are a lot of similar qc units) ... don't allocate sounds by how differently the
+  units are in terms of block types. if similar types take over the majority, try to still
+  divide them into more types, such as ones that have window and ones that don't, or simply
+  divide spacially ... different sounds for each building in a complex." `qcsfx.allocate` starts
+  from the material pick, then divides any tone colour on more than `CAP` (15%) of the notes, or
+  `RUN` (4%, at least 12) in a row: by feature (windows, lamps, metal trim, planting), building,
+  level, how glazed, storey, wing. Each family has further voices for this (`qcsfx.VARIANTS`:
+  stone, pebble, slab, marble, flint; wood, block, log, bamboo; ...); the 10 confirmed voices are
+  unchanged and stay each family's first. Windowed pieces tink like glass only where they are
+  the fewer of their class: otherwise a build of glazed rooms turned 60% glass (tried). Only a
+  feature changes a piece's family, so a timber village stays wooden. `--dry-run` prints the
+  check (most-used voice's share, longest run, share of notes that change voice): the cathedral
+  went 87% / 205 / 15% to 14% / 13 / 48%. `--sound materials` is batch 3.
+  Check sound with `--audio-only --out
   out/shorts/_loop/sound/<name>` (audio.wav, seconds, no render): the user does not need a
   re-rendered video for sound changes. `python3 blender/qcsfx.py --audition
-  out/sfx/library.wav` plays every voice, then a short build in a stone quarter. `qcaudio.DONE_DELAY` (0.8 s;
+  out/sfx/library.wav` plays every voice family by family, then a short build in a stone quarter. `qcaudio.DONE_DELAY` (0.8 s;
   0.3 s until the user asked for it "delayed shortly after the last placement sound", 2026-11-14)
   after the last piece lands, the wooden tok plays a quick C-E-G-C arpeggio (`qcaudio.CHIME`), the last note ringing:
   the user asked for one simple rewarding sound at completion, nothing more elaborate. Same level in every video, no loudness normalising. `qcaudio.py` synthesizes it, no samples:

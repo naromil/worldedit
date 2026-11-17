@@ -13,7 +13,8 @@ While it builds, the orbit's centre glides to each placement site and the view h
 (`--camera site`), widening only to keep the falling piece in frame; it returns to the whole
 build for the finale, so the loop still closes. The title stays 2 s into the build, then
 crossfades to the blocks placed, under which a small label names what is going up. Every piece
-sounds its material (qcsfx.py).
+sounds its material, and a material that is most of a build is divided further, by windows,
+building, storey and wing (qcsfx.allocate), so no one sound is most of the video.
 
 Output, in out/shorts/<name>/: <name>.mp4, audio.wav, preview.png, frames/, bundle/, report.json.
 Finished frames are reused; change anything that affects them and they go in a new frames folder.
@@ -29,6 +30,7 @@ import os
 import shutil
 import subprocess
 import sys
+from types import SimpleNamespace
 import zlib
 
 import numpy as np
@@ -640,8 +642,10 @@ def main(argv=None):
                     help="the whole-build view of the opening and the ending. tight (default): as near as "
                          "the safe zone allows; loose: batches 1-3, fitted for a full turn")
     ap.add_argument("--no-labels", action="store_true", help="no label of what is going up")
-    ap.add_argument("--sound", choices=("materials", "tok"), default="materials",
-                    help="materials (default): each piece sounds what it is made of (qcsfx.py); "
+    ap.add_argument("--sound", choices=("varied", "materials", "tok"), default="varied",
+                    help="varied (default): each piece sounds what it is made of, and a material that is "
+                         "most of the build is divided by windows, building, storey and wing "
+                         "(qcsfx.allocate); materials: by material alone (batch 3); "
                          "tok: the one wooden tok of batches 1-2")
     ap.add_argument("--time", choices=("golden", "noon", "dusk"), default="golden")
     ap.add_argument("--ground", choices=("paving", "grass", "sand"), default="paving")
@@ -712,11 +716,16 @@ def main(argv=None):
     pre = prelay(split, args.prelay, name)
     shown = qcsemantic.serving(split.units, tags)
     whole = qcsfx.mix(blocks.values())
-    voices = ([qcsfx.pick(tags[u.cell].shares, u.kind, whole) for u in split.units]
-              if args.sound == "materials" else None)
     frames, hook, dissolve, total, landings, total_blocks = timeline(split, args, pre)
-    if voices:
-        voices = voices[pre:]                    # one per landing
+    placed = split.units[pre:]                   # one per landing
+    if args.sound == "varied":
+        voices = qcsfx.allocate([SimpleNamespace(shares=tags[u.cell].shares, kind=u.kind, cell=u.cell,
+                                                 group=tags[u.cell].group, role=tags[u.cell].role)
+                                 for u in placed], whole)
+    elif args.sound == "materials":
+        voices = [qcsfx.pick(tags[u.cell].shares, u.kind, whole) for u in placed]
+    else:
+        voices = None
     print(f"{name}: {total_blocks:,} blocks, {len(split.units) - pre} steps {split.counts()}, "
           f"{len(frames)} frames to render, {total / args.fps:.1f} s")
     if pre:
@@ -724,9 +733,9 @@ def main(argv=None):
     print(f"  meaning: {'plan of ' + os.path.basename(meaning['script']) if meaning else 'geometry only'}; "
           f"structures: {', '.join(dict.fromkeys(t.label().split(' · ')[0] for t in shown if t and t.name))}")
     if voices:
-        mains = collections.Counter(v[0] for v in voices)
-        changes = sum(1 for a, b in zip(voices, voices[1:]) if a[0] != b[0])
-        print(f"  sound: {dict(mains.most_common())}, voice changes {changes} of {len(voices) - 1}")
+        v = qcsfx.variety(voices)
+        print(f"  sound: {v['counts']}; most used {v['top']:.0%} of notes, longest run of one voice "
+              f"{v['longest_run']}, {v['changes']:.0%} of notes change voice")
     ground_z = min(p[1] for p in blocks) - 0.02
     if args.dry_run:
         plan = build_plan(split, frames, total, args, "/nonexistent")
