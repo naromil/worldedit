@@ -111,7 +111,7 @@ python3 blender/qcshorts.py <name> --title "Market Row" --ground grass          
   unit's share over the whole build's), so in a deepslate quarter the timbered bays knock like
   wood, copper roofs chime, glazed gantries tink; **pitch stays the even climb**, a fifth over
   the build. Roads play an octave down and softer.
-  **`--sound varied` (default since 2026-11-16; not yet confirmed by ear):** the user, of the
+  **`--sound varied` (default since 2026-11-16; the user listened the same day and put it on the cathedral):** the user, of the
   cathedral (470 of 538 notes the same stone clack, runs of 205): "its sound is too repetitive
   (since there are a lot of similar qc units) ... don't allocate sounds by how differently the
   units are in terms of block types. if similar types take over the majority, try to still
