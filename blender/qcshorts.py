@@ -41,6 +41,7 @@ sys.path.insert(0, HERE)
 
 import qcaudio                                                      # noqa: E402
 import qcfilm                                                       # noqa: E402
+import qcfx                                                         # noqa: E402
 import qcmesh                                                       # noqa: E402
 import qcsemantic                                                   # noqa: E402
 import qcsfx                                                        # noqa: E402
@@ -259,6 +260,7 @@ def timeline(split, args, pre=0):
     """Every output frame as data: which units show, what falls, how many blocks are counted.
     pre: the first `pre` units (prelay) lie on the plot before the build and are not steps."""
     fps = args.fps
+    settle = getattr(args, "placement", "drop") == "settle"
     hook = round(args.hook * fps)
     dissolve = round(args.dissolve * fps)
     empty = dissolve + round(0.25 * fps)
@@ -282,8 +284,9 @@ def timeline(split, args, pre=0):
         fall = min(count, args.fall)
         for f in range(count):
             p = min(1.0, (f + 1) / fall)
-            frames.append(dict(phase="build", visible=s + 1, moving=s, drop=(1 - p) ** 3,
-                               placed=placed + len(u.blocks) * p, cage=f < fall))
+            drop = qcfx.settle(p) if settle else (1 - p) ** 3
+            frames.append(dict(phase="build", visible=s + 1, moving=s, drop=drop,
+                               placed=placed + len(u.blocks) * p, cage=f < fall, landed=f == fall - 1))
         landings.append(dict(step=s, frame=len(frames) - dissolve - count + fall - 1))
         placed += len(u.blocks)
     for i in range(finale):
@@ -307,7 +310,8 @@ def output_map(n_rendered, hook, dissolve):
     return out
 
 
-def build_plan(split, frames, total, args, frames_dir, scale=1.0):
+def build_plan(split, frames, total, args, frames_dir, scale=1.0, colours=None):
+    """colours: per unit, the dust colour of `--placement settle` (qcfx.dust_colour)."""
     b = np.asarray([qcfilm.to_blender(p) for u in split.units for p in u.blocks])
     hull = np.concatenate([b + (0, -1, 0), b + (1, 0, 1)])
     mid = (hull.min(axis=0) + hull.max(axis=0)) / 2
@@ -317,6 +321,11 @@ def build_plan(split, frames, total, args, frames_dir, scale=1.0):
     span_z = hull[:, 2].max() - hull[:, 2].min()
     # close in, a tall drop would leave the frame: the site camera drops one cell
     drop = 9.0 if args.camera == "site" else max(9.0, span_z * 0.35)
+    settle = getattr(args, "placement", "drop") == "settle"
+    if settle:
+        drop = qcfx.SETTLE_DROP
+        fx = qcfx.effects(frames, qcfilm.unit_boxes(split),
+                          colours or [qcfx.CREAM] * len(split.units), [u.kind for u in split.units], args.fps)
     boxes = [unit_box(u) for u in split.units]
     azs, targets, radii, pitches, wide_r = camera_path(frames, total, args, boxes, target, radius,
                                       (hull.min(axis=0), hull.max(axis=0)), drop)
@@ -325,17 +334,22 @@ def build_plan(split, frames, total, args, frames_dir, scale=1.0):
         a = math.radians(azs[i])
         eye = targets[i] + radii[i] * _back(azs[i], pitches[i])
         m = f["moving"]
-        plan_frames.append(dict(path=os.path.join(frames_dir, f"f{i:05d}.png"),
-                                visible=list(range(f["visible"])), moving=m,
-                                drop=drop * f["drop"], cage=m if f.get("cage") and not args.no_cage else None,
-                                eye=eye.tolist(), look=targets[i].tolist(), samples=args.samples,
-                                sun_az=a))
+        pf = dict(path=os.path.join(frames_dir, f"f{i:05d}.png"),
+                  visible=list(range(f["visible"])), moving=m, drop=drop * f["drop"],
+                  cage=m if f.get("cage") and not args.no_cage and not settle else None,
+                  eye=eye.tolist(), look=targets[i].tolist(), samples=args.samples, sun_az=a)
+        if settle:
+            pf.update(fx[i])
+            if args.no_cage:
+                pf["glow"] = []
+        plan_frames.append(pf)
     return dict(frames=plan_frames, resolution=[round(W * scale), round(H * scale)], noise=args.noise,
                 lens=args.lens, transparent_bounces=args.transparent_bounces,
                 diffuse_bounces=args.diffuse_bounces,
                 time=args.time, lamp=args.lamp, exposure=args.exposure, ground=args.ground,
                 look="AgX - Medium High Contrast", camera_radius=radius, wide_radius=wide_r,
-                camera_azimuth=math.radians(az0), drop=drop)
+                camera_azimuth=math.radians(az0), drop=drop,
+                glow_colour=list(qcfx.GLOW), mote_colour=list(qcfx.MOTE))
 
 
 def label_track(frames, total, shown, fps):
@@ -666,8 +680,12 @@ def main(argv=None):
     ap.add_argument("--dissolve", type=float, default=0.4)
     ap.add_argument("--build", type=float, help="seconds of construction (default: from the steps)")
     ap.add_argument("--finale", type=float, default=6.0)
-    ap.add_argument("--fall", type=int, default=8, help="frames a unit takes to land")
-    ap.add_argument("--no-cage", action="store_true")
+    ap.add_argument("--placement", choices=("settle", "drop"), default="settle",
+                    help="settle (default): each unit is lowered 3 blocks and set down softly, with a puff of "
+                         "dust in its material's colour, a few rising motes of light and a warm outline that "
+                         "fades after the landing (qcfx.py); drop: the 9-block drop in a blue frame of batches 1-3")
+    ap.add_argument("--fall", type=int, help="frames a unit takes to land (default 10 settle, 8 drop)")
+    ap.add_argument("--no-cage", action="store_true", help="no outline round the cell being placed")
     ap.add_argument("--title-hold", type=float, default=2.0,
                     help="seconds the title stays into the build before crossfading to the counter")
     ap.add_argument("--prelay", type=float, default=0.5,
@@ -689,6 +707,8 @@ def main(argv=None):
                     help="re-make only the soundtrack of the finished video, no render")
     ap.add_argument("--out")
     args = ap.parse_args(argv)
+    if args.fall is None:
+        args.fall = 10 if args.placement == "settle" else 8
 
     stem, blocks, stack = qcfilm.load_blocks(args.source, args.func)
     name = args.name or stem
@@ -737,8 +757,9 @@ def main(argv=None):
         print(f"  sound: {v['counts']}; most used {v['top']:.0%} of notes, longest run of one voice "
               f"{v['longest_run']}, {v['changes']:.0%} of notes change voice")
     ground_z = min(p[1] for p in blocks) - 0.02
+    colours = [qcfx.dust_colour(tags[u.cell].shares) for u in split.units]
     if args.dry_run:
-        plan = build_plan(split, frames, total, args, "/nonexistent")
+        plan = build_plan(split, frames, total, args, "/nonexistent", colours=colours)
         if args.terrain != "none":
             _, t = make_terrain(split, plan, frames, args, name, ground_z)
             print(f"  terrain {t['kind']}: camera at least {t['clearance']:.0f} blocks over the land, "
@@ -790,13 +811,15 @@ def main(argv=None):
         extra.update(terrain=[args.terrain, qcterrain.VERSION])
     if args.camera != "orbit":
         extra.update(camera=args.camera, zoom=args.zoom, follow=args.follow, site_pitch=args.site_pitch)
+    if args.placement != "drop":
+        extra.update(placement=[args.placement, qcfx.VERSION])
     look = hashlib.sha1(json.dumps(dict(
         digest=digest, **{k: getattr(args, k) for k in (
             "time", "ground", "yaw", "start_turn", "turn", "pitch", "lens", "lamp", "exposure", "samples",
             "noise", "fps", "hook", "dissolve", "build", "finale", "fall", "no_cage")}, **extra, version=1),
         sort_keys=True).encode()).hexdigest()[:8]
     frames_dir = os.path.join(out, "frames", look)
-    plan = build_plan(split, frames, total, args, frames_dir, scale=args.scale)
+    plan = build_plan(split, frames, total, args, frames_dir, scale=args.scale, colours=colours)
 
     bundle = os.path.join(out, "bundle")
     if os.path.exists(bundle):

@@ -74,6 +74,17 @@ python3 blender/qcshorts.py <name> --title "Market Row" --ground grass          
   camera plan (least camera height over the land, sight lines cut: must be 0). 400-700k quads,
   no measurable cost per frame. Raise `qcterrain.VERSION` when the shape changes. First renders
   had brown far hills (step walls in dirt, seen side on): the walls are turf-coloured now.
+- **Round 4, placement (asked for 2026-11-17, user-confirmed the same day from the review clips):** "improve placement
+  effects (such as particle effects) so the placement looks relaxing." `--placement settle`
+  (default; `qcfx.py`) lowers each unit 3 blocks (`SETTLE_DROP`, was 9) on a smoothstep over
+  `--fall` 10 frames, and at the landing: a puff of dust cubes in the colour of the unit's
+  main solid material (rolling out from its foot with drag, sinking, shrinking out in ~1 s),
+  3-6 warm motes of light drifting up off it (none for roads), and a warm outline of its cell
+  that rises while it comes down and fades **to clear** over 0.3 s after (a pure emission fades
+  to black lines: the material mixes toward transparent). All seeded per unit, so frames are
+  reproducible. Dust under 0.25 blocks did not read at the site camera's distance (tried).
+  Raise `qcfx.VERSION` when an effect's look changes. `--placement drop` is batches 1-3
+  (9-block cubic drop in a constant blue frame; same frame hashes).
 - A follow camera (close hook pulling back, framing the active area, easing out, pushing back in
   for the loop) was tried 2026-11-14 and **rejected**: "too much unpredictable movement and there
   are more time where I can't see the placement site". Any camera idea must keep the placement

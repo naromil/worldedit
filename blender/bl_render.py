@@ -203,9 +203,10 @@ def make_mesh(name, verts, uv, tint, mats, materials):
     return obj
 
 
-def make_cage(accent):
-    """A unit-cube edge frame; scaled onto the cell being placed, invisible to light."""
-    s = 0.0075
+def make_cage(accent, s=0.0075, name="cage", fade=False):
+    """A unit-cube edge frame; scaled onto the cell being placed, invisible to light.
+    fade: the emission is scaled by the object's colour (Object Info), so one material serves
+    several frames of different strengths (qcfx glow)."""
     bars = []
     for a in (0, 1):
         for b in (0, 1):
@@ -218,24 +219,111 @@ def make_cage(accent):
         verts += [(x, y, z) for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])]
         faces += [(n, n + 1, n + 3, n + 2), (n + 4, n + 6, n + 7, n + 5), (n, n + 4, n + 5, n + 1),
                   (n + 2, n + 3, n + 7, n + 6), (n, n + 2, n + 6, n + 4), (n + 1, n + 5, n + 7, n + 3)]
-    mesh = bpy.data.meshes.new("cage")
+    mesh = bpy.data.meshes.new(name)
     mesh.from_pydata(verts, [], faces)
-    mat = bpy.data.materials.new("cage")
-    mat.use_nodes = True
-    nodes = mat.node_tree.nodes
-    nodes.clear()
-    em = nodes.new("ShaderNodeEmission")
-    em.inputs["Color"].default_value = (*accent, 1)
-    em.inputs["Strength"].default_value = 1.6
-    out = nodes.new("ShaderNodeOutputMaterial")
-    mat.node_tree.links.new(em.outputs[0], out.inputs["Surface"])
-    mesh.materials.append(mat)
-    obj = bpy.data.objects.new("cage", mesh)
+    mesh.materials.append(fx_emission(name, accent, 1.6, fade))
+    obj = bpy.data.objects.new(name, mesh)
     bpy.context.scene.collection.objects.link(obj)
+    no_light(obj)
+    return obj
+
+
+def no_light(obj):
     for ray in ("visible_diffuse", "visible_glossy", "visible_transmission",
                 "visible_volume_scatter", "visible_shadow"):
         setattr(obj, ray, False)
-    return obj
+
+
+def fx_emission(name, colour, strength, by_object=False, by_attribute=None):
+    """An emission that lights nothing: strength x the object's colour (by_object) or x a
+    mesh attribute's first channel (by_attribute)."""
+    mat = bpy.data.materials.new(name)
+    mat.use_nodes = True
+    nodes = mat.node_tree.nodes
+    links = mat.node_tree.links
+    nodes.clear()
+    em = nodes.new("ShaderNodeEmission")
+    em.inputs["Color"].default_value = (*colour, 1)
+    em.inputs["Strength"].default_value = strength
+    if by_object or by_attribute:
+        src = nodes.new("ShaderNodeObjectInfo") if by_object else nodes.new("ShaderNodeAttribute")
+        if by_attribute:
+            src.attribute_name = by_attribute
+        sep = nodes.new("ShaderNodeSeparateColor")
+        links.new(src.outputs["Color"], sep.inputs[0])
+        mul = nodes.new("ShaderNodeMath")
+        mul.operation = "MULTIPLY"
+        mul.inputs[1].default_value = strength
+        links.new(sep.outputs[0], mul.inputs[0])
+        links.new(mul.outputs[0], em.inputs["Strength"])
+        # fading out means going clear, not dark: mix toward transparent by the same share
+        clear = nodes.new("ShaderNodeBsdfTransparent")
+        mix = nodes.new("ShaderNodeMixShader")
+        links.new(sep.outputs[0], mix.inputs["Fac"])
+        links.new(clear.outputs[0], mix.inputs[1])
+        links.new(em.outputs[0], mix.inputs[2])
+        surface = mix.outputs[0]
+    else:
+        surface = em.outputs[0]
+    out = nodes.new("ShaderNodeOutputMaterial")
+    links.new(surface, out.inputs["Surface"])
+    for owner in (mat, getattr(mat, "cycles", None)):
+        try:
+            owner.emission_sampling = "NONE"      # specks are not lights: no light-tree noise
+        except (AttributeError, TypeError):
+            pass
+    return mat
+
+
+def dust_material():
+    """Matte, coloured per cube by the mesh's colour attribute."""
+    mat = bpy.data.materials.new("dust")
+    mat.use_nodes = True
+    nodes = mat.node_tree.nodes
+    nodes.clear()
+    col = nodes.new("ShaderNodeAttribute")
+    col.attribute_name = "dust"
+    bsdf = nodes.new("ShaderNodeBsdfDiffuse")
+    mat.node_tree.links.new(col.outputs["Color"], bsdf.inputs["Color"])
+    out = nodes.new("ShaderNodeOutputMaterial")
+    mat.node_tree.links.new(bsdf.outputs[0], out.inputs["Surface"])
+    return mat
+
+
+CUBE_V = np.array([(x, y, z) for x in (-0.5, 0.5) for y in (-0.5, 0.5) for z in (-0.5, 0.5)])
+CUBE_F = np.array([(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)])
+
+
+class Specks:
+    """One object whose mesh is rebuilt every frame: a cube per row (qcfx dust / motes)."""
+
+    def __init__(self, name, material, attribute):
+        self.name, self.attribute = name, attribute
+        self.mesh = bpy.data.meshes.new(name)
+        self.mesh.materials.append(material)
+        self.obj = bpy.data.objects.new(name, self.mesh)
+        bpy.context.scene.collection.objects.link(self.obj)
+
+    def show(self, pos, size, spin, colour):
+        """pos (n, 3), size (n,), spin (n,) radians about z, colour (n, 3)."""
+        old = self.mesh
+        self.mesh = bpy.data.meshes.new(self.name)
+        self.mesh.materials.append(old.materials[0])
+        n = len(pos)
+        if n:
+            c, s = np.cos(spin), np.sin(spin)
+            v = CUBE_V[None, :, :] * size[:, None, None]
+            x = v[..., 0] * c[:, None] - v[..., 1] * s[:, None]
+            y = v[..., 0] * s[:, None] + v[..., 1] * c[:, None]
+            verts = np.stack([x, y, v[..., 2]], -1) + pos[:, None, :]
+            faces = (CUBE_F[None] + 8 * np.arange(n)[:, None, None]).reshape(-1, 4)
+            self.mesh.from_pydata(verts.reshape(-1, 3).tolist(), [], faces.tolist())
+            attr = self.mesh.color_attributes.new(self.attribute, "FLOAT_COLOR", "POINT")
+            rgba = np.concatenate([np.repeat(colour, 8, 0), np.ones((8 * n, 1))], 1)
+            attr.data.foreach_set("color", rgba.astype(np.float32).reshape(-1))
+        self.obj.data = self.mesh
+        bpy.data.meshes.remove(old)
+        self.obj.hide_render = n == 0
 
 
 GROUND = {  # low and high albedo of the ground's mottling, per channel
@@ -529,6 +617,12 @@ def main():
         hazes += make_terrain(os.path.join(bundle, "terrain.npz"), terrain, info["ground_z"], near, sky,
                               SUN[plan["time"]]["sky"])
     cage = make_cage((0.25, 0.75, 1.0))
+    glows = []                                   # qcfx: a pool of fading outlines
+    dust = Specks("dust", dust_material(), "dust")
+    dust.obj.visible_shadow = False
+    motes = Specks("motes", fx_emission("motes", plan.get("mote_colour", (1, 0.8, 0.5)), 9.0,
+                                        by_attribute="mote"), "mote")
+    no_light(motes.obj)
     cam_data = bpy.data.cameras.new("cam")
     cam_data.lens = plan["lens"]
     cam_data.sensor_fit = "HORIZONTAL"   # AUTO would put the 36 mm on a portrait frame's height
@@ -554,6 +648,25 @@ def main():
             cage.scale = (hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2])
         else:
             cage.hide_render = True
+        glow = fr.get("glow") or []
+        while len(glows) < len(glow):
+            g = make_cage(plan.get("glow_colour", (1, 0.86, 0.62)), s=0.011, name=f"glow{len(glows)}",
+                          fade=True)
+            glows.append(g)
+        for k, g in enumerate(glows):
+            if k < len(glow):
+                u, strength = glow[k]
+                lo, hi = cells[u]
+                g.location = lo
+                g.scale = (hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2])
+                g.color = (strength, strength, strength, 1)
+                g.hide_render = False
+            else:
+                g.hide_render = True
+        rows = np.asarray(fr.get("dust") or np.zeros((0, 8)), float).reshape(-1, 8)
+        dust.show(rows[:, :3], rows[:, 3], rows[:, 4], rows[:, 5:8])
+        rows = np.asarray(fr.get("motes") or np.zeros((0, 5)), float).reshape(-1, 5)
+        motes.show(rows[:, :3], rows[:, 3], np.zeros(len(rows)), np.repeat(rows[:, 4:5], 3, 1))
         look_at(cam, fr["eye"], fr["look"])
         if fr.get("sun_az") is not None:      # light fixed to the camera: a turntable
             aim_sun(sky, sun, plan["time"], fr["sun_az"])
