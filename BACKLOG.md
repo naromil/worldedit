@@ -1,0 +1,3 @@
+- [ ] qc shorts: improve placement effects so the placement looks relaxing.
+- [ ] qc shorts: add custom decorations for each unit so the building is more surprising.
+- [ ] qc shorts: improve hook so it looks attractive from the first frame.
