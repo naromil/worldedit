@@ -31,6 +31,7 @@ import sys
 import textwrap
 
 from . import building as B
+from . import decor as D
 from . import road as R
 from .blocks import DIRS, base, complete, connect
 from .styles import building_style, road_style
@@ -80,6 +81,8 @@ class Plan:
         self.roads = {}           # char -> road Palette
         self.buildings = {}       # char -> spec
         self.blocks = None
+        self.decor_spec = None
+        self.decorated = None
         self.problems, self.notes = [], []
 
     # -- the layout -------------------------------------------------------------------------
@@ -136,6 +139,16 @@ class Plan:
         self.buildings[ch] = dict(template=B.template(template, overrides),
                                   style=building_style(blocks), storeys=n, base=base,
                                   label=f"{ch}:{template}", finish=finish)
+        return self
+
+    def decor(self, blocks, density=0.6, yards=(), seed=None, weights=None, kinds=None):
+        """Street life on the ground round the buildings (decor.py): props in front of every
+        ground unit, trees and flowers in yards, a fountain or a tree at some crossings.
+        blocks: decor roles -> block id (or a list to pick from), chosen for this build.
+        density 0..1: how much of it.  yards: road characters that are open ground.
+        weights: {building char: {prop kind: weight}} overrides; kinds: only these kinds."""
+        self.decor_spec = dict(blocks=dict(blocks), density=density, yards=tuple(yards),
+                               seed=seed, weights=weights or {}, kinds=kinds)
         return self
 
     # -- generation -------------------------------------------------------------------------
@@ -218,6 +231,8 @@ class Plan:
                 continue
             out[p] = s
             owner[p] = "road"
+        if self.decor_spec:
+            self.decorated = D.dress(self, out, owner, openings, self.decor_spec)
         self.fixed = connect(out)
         for p, s in out.items():
             out[p] = complete(s)
@@ -358,6 +373,9 @@ class Plan:
             n = len(self.columns & set(self.area))
             print(f"  thick columns: {len(self.columns)} plan columns, {n} of them taken out "
                   "of the road (paving and lamps there removed)")
+        if self.decorated:
+            print(f"  decor: {self.decorated.placed} blocks, "
+                  f"{dict(sorted(self.decorated.count.items()))}")
         print(f"  outward decoration dropped over roads/neighbours: {self.dropped};  "
               f"connections spelled out: {self.fixed}")
         for n in self.notes:

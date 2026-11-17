@@ -194,6 +194,33 @@ Road roles: `floor[lane]` (lanes 1-4 required), `joint[lane]` (on transverse pla
 The world's crossing also carries a 5x5 fountain; on a 9x9 QC crossing it would close the
 3-wide body, so the templates keep crossings flush.
 
+### Street decor (`qckit/decor.py`, `p.decor(...)`; round 4, user-confirmed 2026-11-17: give every new build script a `p.decor`)
+
+The user: custom decorations "for each unit so it looks less repetitive and less templated
+overall but still based on qc units", and "most custom decorations will be on the ground level
+(on the road and around the buildings)". `p.decor(blocks=DECOR, density=0.6, yards="~")`
+before `build()` dresses the road's own columns at y>=1, never a building cell, a door's
+approach (`openings`) or the street's middle lanes:
+
+- **frontage** — every ground unit's face onto a road gets 0-2 props in lanes 1-2 (lane 2 when
+  lane 1 holds the road's `over` hedge/fence), chosen by the building's character (home:
+  planters, bench, woodpile; trade: market stalls, crates; works: crates, woodpiles, lamps;
+  civic: benches, planters, lamps), potted plants beside a door, and never the same prop twice
+  running along one building. Owned by the building (`Plan.owner`), so qcsplit's shell and
+  qcsemantic put them in that unit's step of a Short.
+- **edges** — a street's side on the map's outer edge is a frontage too, facing in.
+- **yards** — cells of `yards=` characters or with grass/moss/podzol in the middle lane: a
+  tree (half the time), scattered flowers and bushes.
+- **nodes** — a bend/tee/cross of a paved street may get a 3x3 fountain or a tree on its
+  medallion, leaving 2 lanes each side (the flush-crossing rule above is relaxed only when
+  the build chooses a `basin` or `trunk`/`crown`).
+
+Roles (none default; a prop with a role unset is never placed; a list is a seeded choice):
+`pot`, `planter` (bed soil) + `flower`, `seat` (stairs), `goods` (barrel, hay_block…), `logs`,
+`bush` (leaves), `post` (fence) + `lamp`, `awning`, `trunk` + `crown`, `basin`. `weights=
+{char: {kind: w}}` retunes a building, `kinds=[...]` limits the kinds. `report()` prints
+`decor: N blocks, {kind: count}`. Review wrappers for the round live in `out/shorts/_loop/r4/`.
+
 ## What the planner does for you, and checks
 
 - Outward decoration (cornice, sill, eave, outward pier) is dropped where it would land on a

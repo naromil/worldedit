@@ -1,0 +1,81 @@
+"""qckit/decor.py: props stay on the road, off doors and the street's middle, and repeat."""
+import os
+import sys
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+TREE = os.path.dirname(os.path.dirname(HERE))
+sys.path[:0] = [os.path.join(TREE, "quarterchunk"), os.path.join(TREE, "builds"), TREE]
+
+from qckit import Plan                                              # noqa: E402
+import qc_alpine_village as alpine                                  # noqa: E402
+
+DECOR = dict(pot="minecraft:potted_fern", planter="minecraft:rooted_dirt",
+             flower=["minecraft:poppy", "minecraft:dandelion"], seat="minecraft:spruce_stairs",
+             goods=["minecraft:barrel", "minecraft:hay_block"], logs="minecraft:spruce_log",
+             bush="minecraft:oak_leaves", post="minecraft:spruce_fence", lamp="minecraft:lantern",
+             awning="minecraft:red_wool", trunk="minecraft:oak_log", crown="minecraft:oak_leaves",
+             basin="minecraft:stone_bricks")
+
+
+def plan(decor=True, density=0.9):
+    p = Plan("decor_test")
+    p.map("""
+        #######
+        #AA#BB#
+        #AA#BB#
+        #######
+        #~~~~~#
+        #######
+    """)
+    p.road("#", blocks=alpine.LANE)
+    p.road("~", blocks=alpine.MEADOW)
+    p.building("A", "cottage", blocks=alpine.CHALET, storeys=2)
+    p.building("B", "shop", blocks=alpine.CHALET, storeys=2)
+    if decor:
+        p.decor(DECOR, density=density, yards="~")
+    return p.build()
+
+
+class Decor(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.plain, cls.p = plan(False), plan()
+        cls.new = {q: s for q, s in cls.p.blocks.items() if q not in cls.plain.blocks}
+
+    def test_places_something_and_the_checks_still_pass(self):
+        self.assertTrue(self.p.decorated.placed > 20, self.p.decorated.count)
+        self.assertEqual(self.p.problems, [])
+        self.assertEqual(len(self.new), self.p.decorated.placed)
+
+    def test_only_adds_on_the_road_above_its_floor(self):
+        for (x, y, z) in self.new:
+            self.assertGreaterEqual(y, 1)
+            self.assertIn((x, z), self.p.area)
+        for q, s in self.plain.blocks.items():
+            self.assertEqual(self.p.blocks[q].split("[")[0], s.split("[")[0])
+
+    def test_door_approaches_stay_free(self):
+        cols = {(x, z) for (x, y, z) in self.new}
+        openings = set().union(*(b.openings for b in self.p.made.values()))
+        self.assertFalse(cols & openings)
+
+    def test_frontage_belongs_to_its_building(self):
+        owners = {self.p.owner[q] for q in self.new}
+        self.assertTrue(owners & {"A", "B"})
+
+    def test_same_seed_same_street(self):
+        self.assertEqual(plan().blocks, self.p.blocks)
+
+    def test_no_roles_no_props(self):
+        p = Plan("bare")
+        p.map("#####\n#AA##\n#####")
+        p.road("#", blocks=alpine.LANE)
+        p.building("A", "cottage", blocks=alpine.CHALET, storeys=1)
+        p.decor({}, density=1.0)
+        p.build()
+        self.assertEqual(p.decorated.placed, 0)
+
+
+if __name__ == "__main__":
+    unittest.main()
