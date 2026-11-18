@@ -50,6 +50,10 @@ RENDER_SUB = {
 }
 
 
+# blocks a player walks over: a track laid through a doorway does not block it
+WALK_THROUGH = ("rail", "powered_rail", "detector_rail", "activator_rail")
+
+
 class _Ctx:
     def __init__(self, plan):
         self.p = plan
@@ -256,7 +260,7 @@ class Plan:
                 if under not in blk:
                     bad.append(f"{b.name}: door {u} {side} opens onto nothing at {p}")
                 for q in (p, (p[0], p[1] + 1, p[2])):
-                    if q in blk:
+                    if q in blk and base(blk[q]).split(":")[-1] not in WALK_THROUGH:
                         bad.append(f"{b.name}: door {u} {side} blocked at {q} by {blk[q]}")
             lost = self.unreachable(b)
             if lost:
