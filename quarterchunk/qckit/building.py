@@ -560,7 +560,9 @@ class Building:
                 continue
             up = (u[0], u[1] + 1, u[2])
             for side in SIDES:
-                if self.face_kind(u, side) in ("inner", "blind", "roof"):
+                # a face over our own lower roof keeps its row: it is at least a storey
+                # above that roof's plane, and the roof (laid after) flows round it
+                if self.face_kind(u, side) in ("inner", "blind"):
                     continue
                 if self.face_kind(up, side) in ("inner", "blind"):
                     continue
