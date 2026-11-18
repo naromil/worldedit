@@ -7,7 +7,7 @@ next-build vote (#12).
 
 A town plan (`town.json`) lists the builds in the order they were published:
 
-    {"name": "Cape Haven", "gap": 20, "lots": ["cape_haven_qc_market_row", ...]}
+    {"name": "Quarterton", "gap": 16, "lots": ["cape_haven_qc_market_row", ...]}
 
 Each Short is one lot. Lots are placed in that order, each at the free spot nearest the town's
 middle that keeps `gap` blocks from every earlier lot, so a lot never moves once it is placed:
