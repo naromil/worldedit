@@ -103,3 +103,18 @@ can draw a shelf's front. Block **entities** hold what the state does not — a 
 chest's contents, sign text. A schematic writer that emits no block-entity NBT is (a) why the
 world's shelves read all-empty and (b) no excuse for a missing face. Keep the claims apart: the
 limitation belongs to the writer, and a caption must never say "in game a block entity draws it".
+
+## Top and bottom textures under a variant's `y` (fixed 2026-11-17)
+
+Without `uvlock`, a variant's rotation carries the uvs with the vertices (FaceBakery), so
+the `up` face's texture turns clockwise (seen from above) by `y` and the `down` face's the
+other way; with `uvlock` it stays fixed to the world. `vision` used to rename the side faces
+and leave tops alone, and its raster ignored face `rotation` entirely, so every y-turned
+asymmetric top was drawn as the unturned model. Anchors:
+- `rail[shape=east_west]` is the flat rail at y=90: unturned, its rails lie *across* the
+  track (the user caught it on the batch-4 rail terminus preview: "the rails seemed in the
+  wrong direction"); Blender's `qcmesh` was right all along.
+- `magenta_glazed_terracotta`: the top arrow points away from `facing` (the state faces the
+  placer); all four facings, so the turn's sense is pinned, not just its axis.
+- Stairs carry `uvlock` on their turned variants: their tops must stay unturned.
+Tests: `vision/tests/test_face_rotation.py`.

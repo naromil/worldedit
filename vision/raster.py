@@ -984,12 +984,13 @@ def render(scene, cam: Camera, paint: str = "material", ss: int = 1, scale: floa
                                           np.array([(1.,0,0),(0,1,0),(0,0,1.),(1,1,0.),(1,0,1.),(0,1,1.)][idx])], 255))
                     shade = 1.0
                 else:
-                    tile = t.sample(texn, uv, face=fname)
+                    tile = t.sample(texn, uv, face=fname, rotation=fc.rotation)
                     if tile is None:
                         # texture hole: mid-grey, never silent
                         tile = _solid_tile((128, 40, 40, 255))
                     if fc.tintindex is not None:
-                        tile = tile if tile is not None else t.sample(texn, uv)
+                        tile = tile if tile is not None else t.sample(texn, uv,
+                                                                      rotation=fc.rotation)
                         tile = _apply_fixed_tint(tile, texn, t)
                     shade = FACE_SHADE[fname] if fc.shade else 1.0
 

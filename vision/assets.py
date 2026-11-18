@@ -794,10 +794,18 @@ def _rot_y(c: Cuboid, deg: int, uvlock: bool) -> Cuboid:
     else:
         rm = dict((a, a) for a in FACES)
     faces = {rm.get(fn, fn): fc for fn, fc in c.faces.items()}
-    if uvlock:
-        for fn, fc in faces.items():
-            if fc.rotation is None and fc.uv:
-                fc.rotation = (fc.rotation or 0)
+    # the side faces carry their texture round with them; the top and bottom texture turns
+    # too, unless uvlock holds it to the world (FaceBakery rotates the vertices with their
+    # uvs).  y turns clockwise seen from above: the up face's texture turns clockwise, the
+    # down face's, seen from below, the other way.  Anchor: rail[shape=east_west] is the
+    # flat rail model at y=90 — without this its rails lie across the track.
+    if degm and not uvlock:
+        import dataclasses
+        for fn, sign in (("up", 1), ("down", -1)):
+            fc = faces.get(fn)
+            if fc is not None:
+                faces[fn] = dataclasses.replace(
+                    fc, rotation=((fc.rotation or 0) + sign * degm) % 360)
     return Cuboid(lo, hi, faces)
 
 

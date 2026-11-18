@@ -51,11 +51,12 @@ class Tex:
 
     # -- the main entry point -------------------------------------------
     def sample(self, tex_name: str | None, uv_rect, size: tuple | None = None,
-               tint: bool = False, tint_rgb=None, face: str = ""):
+               tint: bool = False, tint_rgb=None, face: str = "", rotation: int | None = None):
         """-> (H,W,4) uint8 RGBA for a face's uv rect, resampled to `size`.
 
         uv_rect is (u0,v0,u1,v1) in 0..16 units; when the face carries no uv the
-        rect is (0,0,16,16).
+        rect is (0,0,16,16).  rotation: the face's texture rotation, clockwise degrees
+        as in the model JSON (and as a variant's y turns a top face without uvlock).
         """
         img, was_tinted = self.get(tex_name)
         if img is None:
@@ -79,6 +80,8 @@ class Tex:
             tile = tile[:, ::-1]
         if flip_v:
             tile = tile[::-1]
+        if rotation and rotation % 360:
+            tile = np.rot90(tile, -((rotation % 360) // 90))
         if size is not None and tuple(tile.shape[:2]) != tuple(size):
             from PIL import Image as _I
             tile = np.asarray(_I.fromarray(tile).resize((size[1], size[0]),
