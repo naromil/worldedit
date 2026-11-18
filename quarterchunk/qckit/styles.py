@@ -39,6 +39,7 @@ from __future__ import annotations
 #            round it)                                                       default quoin
 # finial     optional light on each 1-out crown block, two above the roof plane (the
 #            palace's end_rod, a lantern); unset or None = none
+# gable      the triangle under a gable / gambrel roof's open ends         default wall_upper
 #
 # facade pieces (facades.py) — only reached by a template / keyword that uses a piece:
 # accent     jambs, keystones, mullions, timber, pilasters                  default quoin

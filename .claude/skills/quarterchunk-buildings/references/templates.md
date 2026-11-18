@@ -54,7 +54,9 @@ plane, so no jump), sills under windows.
 
 Templates (`building.TEMPLATES`): `house` `shop` `hall` `office` `warehouse` `tower` `academy`
 `qc_raw`. Any field is a keyword: `partition` open/rooms/walls, `facade[_ground|_top]`
-blind/punched/tall/band/curtain/shopfront/clerestory, `roof` hip/flat/garden/none, `piers`,
+blind/punched/tall/band/curtain/shopfront/clerestory, `roof` hip/gable/gambrel/mansard/flat/garden/none
+(`roof_axis` x/z for a gable's ridge, default the longer side; `roof_steep` steep steps for
+gambrel/mansard, default 2), `piers`,
 `doors` one/every/[(cx,cz,side)], `door_width` 1/3, `lights`, `stairs`, `row`, `sills`,
 `plinth`, `roof_rise`, `party={(cx,cz[,storey],side): "open"|"wall"|"gate"}`.
 
@@ -246,6 +248,17 @@ Roles (none default; a prop with a role unset is never placed; a list is a seede
 - Road furniture is cleared 3 wide x 3 deep in front of every door.
 - A shared plane between two buildings: the first building keeps it; faces against a taller
   neighbour are blind; hip roofs stop at taller neighbours.
+- Pitched roofs share one routine (`pitched()`): hip and mansard measure the slope from the
+  nearest edge in any direction, gable and gambrel only across the ridge, with a gable wall
+  (role `gable`, default `wall_upper`) on each *open* end. A gable end against a taller
+  neighbour gets no gable wall (the plane is the neighbour's), and the overhang past an end
+  wall is pruned where the skirt lost its inner column, so it never floats. Gambrel/mansard
+  rise 2 per step for `roof_steep` steps (stair over `roof_full`); give a gambrel a large
+  `roof_steep` (4-5) and `roof_rise` (12-14) or the steep part stays inside the overhang.
+  One ridge per roof region: an L-shaped region gets a single axis, so keep gabled
+  buildings rectangular per height. Tests: `quarterchunk/tests/test_roofs.py`.
+- A face over the building's own lower roof keeps its storey rows (a tower over a nave):
+  the roof is laid after and flows round them.
 - Panes / bars / fences / walls get their connections spelled out; bare slabs, axis blocks,
   leaves and lanterns get complete states (the renderer reports 0 unresolved).
 - Thick columns (`piers="thick"`) are the exception to "outward pier over a road is dropped":

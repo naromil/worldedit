@@ -36,6 +36,7 @@ from .blocks import (DIRS, FACING, LANTERN, LANTERN_HANG, OPP, SIDES, base, corn
                      cornice_corner, cornice_inner, door, oriented, slab, stair, wall_light)
 
 CCW = {"N": "W", "W": "S", "S": "E", "E": "N"}
+PITCHED = ("hip", "gable", "gambrel", "mansard")
 
 # --- facades: (a along the face 1..7, y 1..7 in the storey) -> glass? ---------------------
 FACADES = {
@@ -53,7 +54,10 @@ FACADES = {
 # partition  "open" (hall bays, capitals at crossings) | "rooms" (party wall + gate on every
 #            shared side) | "walls" (party wall, no gate — say how the rooms are reached)
 # facade / facade_ground / facade_top   the window pattern of exterior faces
-# roof       "hip" | "flat" (parapet) | "garden" (flat + moss bed + plant) | "none"
+# roof       "hip" | "gable" (two slopes, gable walls) | "gambrel" (gable, steep lower pitch:
+#            a barn) | "mansard" (four steep slopes, flat top) | "flat" (parapet) | "garden"
+#            (flat + moss bed + plant) | "none";  roof_axis "x"/"z" (gable ridge, default the
+#            longer side), roof_steep (gambrel/mansard steep steps, default 2)
 # piers      "normal" (in the plane) | "dense" (+1 out along each edge) | "2x2" (+ diagonal)
 #            | "thick" (QCSimple's column: +2 out from every exposed face at every vertical
 #            edge, bay joints included, + the diagonal at convex corners; it is kept over a
@@ -700,8 +704,8 @@ class Building:
                             left.discard(v)
                             reg.add(v)
                             todo.append(v)
-                if kind == "hip":
-                    self.hip(reg, Y)
+                if kind in PITCHED:
+                    self.pitched(reg, Y, kind)
                 elif kind in ("flat", "garden"):
                     self.flat(reg, Y, kind == "garden")
                 else:                                       # no roof: the cornice still runs
@@ -736,6 +740,30 @@ class Building:
                                               for dx in (-1, 0, 1) for dz in (-1, 0, 1))}
 
     def hip(self, reg, Y):
+        self.pitched(reg, Y, "hip")
+
+    def ridge_axis(self, F):
+        """The axis a gable's ridge runs along: `roof_axis` if the template sets it, else
+        the region's longer side ("x": ridge east-west, slopes face north and south)."""
+        ax = self.t.get("roof_axis")
+        if ax in ("x", "z"):
+            return ax
+        xs = [x for x, _ in F]
+        zs = [z for _, z in F]
+        return "x" if max(xs) - min(xs) >= max(zs) - min(zs) else "z"
+
+    def pitched(self, reg, Y, kind):
+        """Every sloped roof.  The kinds differ in two things only:
+        how far a column is up the slope (`d`, 1 at the eave) —
+            hip, mansard     from the nearest edge in any direction: four slopes
+            gable, gambrel   from the nearest edge across the ridge only: two slopes and
+                             a gable wall (`gable` block, default the upper wall) at each end
+        and the height profile over d (the eave sits at Y + 1) —
+            hip, gable       one up per step, stopping at `roof_rise`
+            gambrel          two up per step for `roof_steep` steps (a steep lower pitch,
+                             stairs over full blocks), then one up per step
+            mansard          two up per step for `roof_steep` steps, then flat on top
+        Steep faces are closed with `roof_full` under each stair, so the shell has no gap."""
         F = self.footprint(reg)
         T = self.blocked(F, Y, reach=2)
         for (x, z) in self.ring(F) - T:              # coping in the wall plane
@@ -743,30 +771,70 @@ class Building:
             if not lower or any((x + DIRS[s][0], z + DIRS[s][1]) in T for s in lower):
                 continue
             self.put((x, Y, z), stair(self.m["coping"], lower[0]))
-        # the eave starts 2 out at Y+1 and every row rises one: a continuous slope, no flat
+        # the eave starts 2 out at Y+1 and every row rises: a continuous slope, no flat
         # slab tread between the eave and the roof above it
         self.roof_cornice(F, self.skirt(F, T) - F, Y)
         E = self.skirt(F, T, 2)
-        d, frontier = {}, [c for c in E if any((c[0] + dx, c[1] + dz) not in E
-                                               for dx in (-1, 0, 1) for dz in (-1, 0, 1))]
-        for c in frontier:
-            d[c] = 1
-        k = 1
-        while frontier:
-            nxt = []
-            for (x, z) in frontier:
-                for dx in (-1, 0, 1):
-                    for dz in (-1, 0, 1):
-                        c = (x + dx, z + dz)
-                        if c in E and c not in d:
-                            d[c] = k + 1
-                            nxt.append(c)
-            frontier = nxt
-            k += 1
-        cap = Y + max(1, self.t["roof_rise"])
-        h = {c: min(Y + d[c], cap) for c in E}
+        two_slope = kind in ("gable", "gambrel")
+        if two_slope:
+            ax = self.ridge_axis(F)
+            step = (0, 1) if ax == "x" else (1, 0)          # across the ridge
+            # a gable's overhang past the end wall must hang off the roof inside it: where the
+            # skirt lost an inner column (against a taller neighbour) the outer one goes too
+            i = 0 if ax == "x" else 1
+            mid = sum(c[i] for c in F) / len(F)
+            while True:
+                lone = set()
+                for c in E - F:
+                    inner = list(c)
+                    inner[i] += 1 if c[i] < mid else -1
+                    if tuple(inner) not in E:
+                        lone.add(c)
+                if not lone:
+                    break
+                E -= lone
+            slope_dirs = [s for s, v in DIRS.items() if v in (step, (-step[0], -step[1]))]
+            d = {}
+            for (x, z) in E:
+                n = []
+                for sg in (1, -1):
+                    k = 0
+                    while (x + sg * step[0] * (k + 1), z + sg * step[1] * (k + 1)) in E:
+                        k += 1
+                    n.append(k)
+                d[(x, z)] = min(n) + 1
+        else:
+            slope_dirs = list(DIRS)
+            d, frontier = {}, [c for c in E if any((c[0] + dx, c[1] + dz) not in E
+                                                   for dx in (-1, 0, 1) for dz in (-1, 0, 1))]
+            for c in frontier:
+                d[c] = 1
+            k = 1
+            while frontier:
+                nxt = []
+                for (x, z) in frontier:
+                    for dx in (-1, 0, 1):
+                        for dz in (-1, 0, 1):
+                            c = (x + dx, z + dz)
+                            if c in E and c not in d:
+                                d[c] = k + 1
+                                nxt.append(c)
+                frontier = nxt
+                k += 1
+        steep = max(1, self.t.get("roof_steep", 2))
+        rise = max(1, self.t["roof_rise"])
+
+        def profile(n):
+            if kind in ("gambrel", "mansard"):
+                if n <= steep:
+                    return 2 * n - 1
+                return 2 * steep - 1 if kind == "mansard" else min(2 * steep - 1 + n - steep,
+                                                                   max(rise, 2 * steep - 1))
+            return min(n, rise)
+        h = {c: Y + profile(d[c]) for c in E}
+        sdirs = {s: DIRS[s] for s in slope_dirs}
         for (x, z), y in h.items():
-            low = [s for s, (dx, dz) in DIRS.items() if h.get((x + dx, z + dz), Y) < y]
+            low = [s for s, (dx, dz) in sdirs.items() if h.get((x + dx, z + dz), Y) < y]
             if len(low) == 1:
                 s = stair(self.m["roof"], OPP[low[0]])
             elif len(low) == 2 and DIRS[low[0]][0] != DIRS[low[1]][0] and \
@@ -785,6 +853,21 @@ class Building:
             else:
                 s = slab(self.m["roof_slab"])
             self.put_if_absent((x, y, z), s)
+            # a steep step: close the face under the stair down to the lower neighbour
+            under = min([h[(x + dx, z + dz)] for dx, dz in sdirs.values() if (x + dx, z + dz) in h]
+                        + [y])
+            for yy in range(max(under + 1, Y + 1), y):
+                self.put_if_absent((x, yy, z), self.m["roof_full"])
+        if two_slope:                                 # the gable walls, in the wall plane
+            gid = self.m["gable"] if "gable" in self.m else self.m["wall_upper"]
+            along = [v for v in DIRS.values() if v not in (step, (-step[0], -step[1]))]
+            for (x, z) in F - T:
+                ends = [(x + dx, z + dz) for dx, dz in along if (x + dx, z + dz) not in F]
+                # an end against a taller neighbour is that neighbour's wall, not a gable
+                if (x, z) not in h or not ends or any(c in T for c in ends):
+                    continue
+                for yy in range(Y + 1, h[(x, z)]):
+                    self.put_if_absent((x, yy, z), gid)
 
     def skirt(self, F, T, n=1):
         """F plus the n rings outside it, minus blocked columns.  No ring block against a
@@ -833,7 +916,7 @@ class Building:
         axes = set()
         # under a hip the whole head rises two levels, one above the slope at every layer: the
         # roof then meets the sides of the head instead of resting on it
-        lift = 2 if self.t["roof"] == "hip" else 0
+        lift = 2 if self.t["roof"] in PITCHED else 0
         for (px, pz, s, kind, (ox, oz), depth) in self.thick_tops:
             if any((u[0], s + 1, u[2]) in self.units for u in self.units if u[1] == s
                    and u[0] * 8 <= px - ox * depth <= u[0] * 8 + 8
