@@ -189,6 +189,13 @@ under-a-third-rooms warning: its steps are a coarse cut into 8-block chunks. Exp
   the turn a variant's x/y gives a texture. A horizontal log's grain and a rotated stair's top
   depend on this.
 - Culling depends on the step: a neighbour hides a face only if it is already placed.
+- `create:framed_glass` draws from Create's connected sheet (`framed_glass_connected`, 8x8,
+  CTType OMNIDIRECTIONAL), as in the game: a wall of it is one window framed round the outside,
+  not a grid of little frames (user, 2026-11-17: "can we make the glass connected so it looks
+  better in the video?"). Create's mapping is in its code, so `qcmesh.CREATE_CT` lists sheets by
+  texture and `create_ct_index` ports `AllCTTypes.OMNIDIRECTIONAL`; a neighbour connects when it
+  is the same block and the block in front of it is not. It ignores build order (glass of one
+  window lands in one step). `vision/` previews still draw the plain tile (no CTM).
 - Drawn specially, not by their missing models: water, lava, chests (from the entity texture),
   `fusion:connecting` textures (tile from same-block neighbours; inner-corner tiles are not used),
   amendments wall lanterns (bracket + hanging lantern).

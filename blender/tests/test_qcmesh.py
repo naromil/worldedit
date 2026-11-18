@@ -153,3 +153,56 @@ class CameraTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CreateConnectedGlassTest(unittest.TestCase):
+    """A wall of create:framed_glass draws from Create's connected sheet, as the game does."""
+    GLASS = "create:framed_glass"
+    SHEET = "create:block/palettes/framed_glass_connected"
+
+    def test_index_matches_the_sheet(self):
+        idx = qcmesh.create_ct_index
+        self.assertEqual(idx(0, 0, 0, 0, 0, 0, 0, 0), 0)          # alone: the full frame
+        self.assertEqual(idx(1, 0, 0, 0, 0, 0, 0, 0), 1)          # open at the top
+        self.assertEqual(idx(0, 0, 0, 1, 0, 0, 0, 0), 8)          # open on the left
+        self.assertEqual(idx(1, 1, 1, 1, 0, 0, 0, 0), 27)         # middle, four corner dots
+        self.assertEqual(idx(1, 1, 1, 1, 1, 1, 1, 1), 54)         # middle of a big window
+
+    def tiles(self):
+        blocks = {(x, y, 0): self.GLASS for x in range(3) for y in range(3)}
+        baker = qcmesh.Baker(STACK)
+        arrays, table, _ = qcmesh.bake(blocks, {p: 0 for p in blocks}, baker)
+        sheet = {m["id"] for m in table if m["texture"] == self.SHEET}
+        self.assertTrue(sheet, [m["texture"] for m in table])
+        out = {}
+        for verts, uv, mat in zip(arrays["verts"], arrays["uv"], arrays["mat"]):
+            if int(mat) not in sheet:
+                continue
+            # Blender (x, -z, y): the north face of the wall is at Blender y = 0 (z = 0)
+            if np.allclose(verts[:, 1], 0.0):
+                cx, cy = verts[:, 0].mean(), verts[:, 2].mean()
+                u, v = uv[:, 0].min(), 1.0 - uv[:, 1].max()
+                out[(int(cx), int(cy))] = int(round(u * 8)) + 8 * int(round(v * 8))
+        return out
+
+    def test_a_three_by_three_wall_frames_only_its_outside(self):
+        t = self.tiles()
+        self.assertEqual(len(t), 9)
+        self.assertEqual(t[(1, 1)], 54)                            # the middle: no frame at all
+        self.assertNotEqual(t[(0, 0)], 0)                          # a corner joins its neighbours
+
+    def test_a_row_opens_toward_its_neighbour_as_seen_from_each_side(self):
+        # seen from the north +x is on the left: x=0 is open on its left there, on its right
+        # from the south (tile 8 = open left, 16 = open right, 24 = open both)
+        blocks = {(x, 0, 0): self.GLASS for x in range(3)}
+        arrays, table, _ = qcmesh.bake(blocks, {p: 0 for p in blocks}, qcmesh.Baker(STACK))
+        sheet = {m["id"] for m in table if m["texture"] == self.SHEET}
+        got = {}
+        for verts, uv, mat in zip(arrays["verts"], arrays["uv"], arrays["mat"]):
+            by = verts[:, 1]
+            face = "north" if np.allclose(by, 0) else "south" if np.allclose(by, -1) else None
+            if int(mat) in sheet and face:
+                tile = int(round(uv[:, 0].min() * 8)) + 8 * int(round((1 - uv[:, 1].max()) * 8))
+                got[(face, int(verts[:, 0].mean()))] = tile
+        self.assertEqual(got, {("north", 0): 8, ("south", 0): 16, ("north", 1): 24,
+                               ("south", 1): 24, ("north", 2): 16, ("south", 2): 8})

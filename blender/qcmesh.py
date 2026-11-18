@@ -511,6 +511,57 @@ def _connect_uv(baker, q, block, name, blocks_names):
     return [(u0, v0), (u0, v0 + size), (u0 + size, v0 + size), (u0 + size, v0)]
 
 
+# Create's connected textures live in its code, not its assets: texture -> 8x8 sheet
+# (CTType OMNIDIRECTIONAL, AllCTTypes.java).  The game draws framed glass from the sheet, so a
+# wall of it reads as one window with a frame round the outside, not a grid of little frames.
+CREATE_CT = {"create:block/palettes/framed_glass": "create:block/palettes/framed_glass_connected"}
+
+
+def create_ct_index(up, right, down, left, tl, tr, bl, br):
+    """Create's OMNIDIRECTIONAL tile index (tileX + 8 * tileY) from the 8 neighbours."""
+    borders = (not up) + (not right) + (not down) + (not left)
+    tx = up + 2 * down
+    ty = left + 2 * right
+    if borders == 0:
+        tx += tr + 2 * tl
+        ty += 2 * br + bl
+    if borders == 1:
+        if not right and (tl or bl):
+            ty, tx = 4, -1 + bl + 2 * tl
+        if not left and (tr or br):
+            ty, tx = 5, -1 + br + 2 * tr
+        if not down and (tl or tr):
+            ty, tx = 6, -1 + tl + 2 * tr
+        if not up and (bl or br):
+            ty, tx = 7, -1 + bl + 2 * br
+    if borders == 2 and ((up and left and tl) or (down and left and bl) or
+                         (up and right and tr) or (down and right and br)):
+        tx += 3
+    return tx + 8 * ty
+
+
+def _create_ct_uv(q, block, name, blocks_names):
+    """The tile of a Create connected sheet for this face: a neighbour connects when it is the
+    same block and the block in front of it (along the face normal) is not (Create's
+    isBeingBlocked)."""
+    c = q.corners
+    right = tuple(np.sign(np.round(np.subtract(c[3], c[0]), 3)).astype(int))
+    down = tuple(np.sign(np.round(np.subtract(c[1], c[0]), 3)).astype(int))
+    nrm = DIRS[q.face]
+
+    def same(*ds):
+        d = tuple(sum(v) for v in zip(*ds))
+        p = (block[0] + d[0], block[1] + d[1], block[2] + d[2])
+        front = (p[0] + nrm[0], p[1] + nrm[1], p[2] + nrm[2])
+        return blocks_names.get(p) == name and blocks_names.get(front) != name
+    up = tuple(-v for v in down)
+    left = tuple(-v for v in right)
+    i = create_ct_index(same(up), same(right), same(down), same(left),
+                        same(up, left), same(up, right), same(down, left), same(down, right))
+    u0, v0 = (i % 8) * 2.0, (i // 8) * 2.0
+    return [(u0, v0), (u0, v0 + 2.0), (u0 + 2.0, v0 + 2.0), (u0 + 2.0, v0)]
+
+
 def _fluid_quads(pos, state, tail, blocks, baker):
     """Water and lava: a top at 14/16 unless the same fluid is above, sides where exposed."""
     tex = f"minecraft:block/{tail}_still"
@@ -560,13 +611,18 @@ def bake(blocks: dict, unit_of: dict, baker: Baker):
                     same_glass = names[npos] == m.name and material_class(m.tail, q.texture)["cls"] == "glass"
                     if same_glass or baker.occludes(ns, OPP[q.cull]):
                         continue
-            key = (q.texture, m.tail if q.emit or m.tail in ("water", "lava") else _look_key(m.tail, q.texture),
+            tex, quv = q.texture, None
+            if q.texture in CREATE_CT and baker.texture(CREATE_CT[q.texture]) is not None:
+                tex = CREATE_CT[q.texture]
+                quv = _create_ct_uv(q, pos, m.name, names)
+            key = (tex, m.tail if q.emit or m.tail in ("water", "lava") else _look_key(m.tail, tex),
                    q.emit)
             mid = materials.get(key)
             if mid is None:
                 mid = len(materials)
                 materials[key] = mid
-            quv = _connect_uv(baker, q, pos, m.name, names) if q.connect else q.uvs
+            if quv is None:
+                quv = _connect_uv(baker, q, pos, m.name, names) if q.connect else q.uvs
             positions.append([(pos[0] + c[0], pos[1] + c[1], pos[2] + c[2]) for c in q.corners])
             uvs.append(quv)
             t = _tint_rgb(m.tail) if q.tint else (1.0, 1.0, 1.0)
