@@ -1,0 +1,12 @@
+{
+  "_how": "SHORTS_IDEAS #12. Each Short ends on 'what goes next door? comment A or B'. qcshorts.py --votes blender/votes.json looks the build up here. After a batch is published, set each Short's 'winner' from the comments; with no audience answers, pick the winners yourself (user, 2026-11-18). The next batch is built from the winners, then from the other open candidates of earlier rounds. Shapes are the ghosts' massing in QC cells, x by z by up.",
+  "round": {
+    "4": {
+      "qc_hanging_gardens": {"A": "a clock tower",        "B": "a covered market",  "shapes": ["4x4x9", "10x7x3"], "winner": null},
+      "qc_rail_terminus":   {"A": "a lighthouse",         "B": "a tram depot",      "shapes": ["3x3x10", "11x6x3"], "winner": null},
+      "qc_windmill_farm":   {"A": "a watermill",          "B": "a stone bridge",    "shapes": ["7x6x4", "12x3x3"], "winner": null},
+      "qc_botanic_garden":  {"A": "an observatory",       "B": "a hedge maze",      "shapes": ["5x5x6", "10x10x2"], "winner": null},
+      "qc_college_quads":   {"A": "a grand library",      "B": "an amphitheatre",   "shapes": ["9x7x5", "10x10x3"], "winner": null}
+    }
+  }
+}

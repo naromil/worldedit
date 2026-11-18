@@ -330,6 +330,18 @@ def rewind_state(i, hook, n, pre, fps):
     return lifts, gone
 
 
+def votes_for(path, name, shapes=None):
+    """-> ([A, B], shapes) for `name` from the latest round of a vote file that has it."""
+    import json
+    with open(path) as f:
+        rounds = json.load(f)["round"]
+    for r in sorted(rounds, key=int, reverse=True):
+        if name in rounds[r]:
+            v = rounds[r][name]
+            return [v["A"], v["B"]], shapes or v.get("shapes")
+    raise SystemExit(f"{name}: no vote candidates in {path}")
+
+
 def finale_need(args):
     """Seconds of finale the town pull-back and the vote need (0 without them)."""
     if not (getattr(args, "town", None) or getattr(args, "vote", None)):
@@ -915,6 +927,8 @@ def main(argv=None):
     ap.add_argument("--vote-shapes", nargs=2, metavar=("A", "B"),
                     help="the ghosts' massing in QC cells, x by z by up (default: 5x5x8 for a tower-like "
                          "name, else 10x8x3: about a build's size)")
+    ap.add_argument("--votes", help="a vote file (blender/votes.json): take this build's two candidates and their "
+                                    "shapes from its latest round (instead of --vote / --vote-shapes)")
     ap.add_argument("--clip", help="A:B seconds: render only this part as a low-res review clip")
     ap.add_argument("--scale", type=float,
                     help="render resolution share, upscaled (Lanczos) to 1080x1920 under the full-size overlay "
@@ -985,6 +999,8 @@ def main(argv=None):
               f"{v['longest_run']}, {v['changes']:.0%} of notes change voice")
     ground_z = min(p[1] for p in blocks) - 0.02
     colours = [qcfx.dust_colour(tags[u.cell].shares) for u in split.units]
+    if args.votes and not args.vote:
+        args.vote, args.vote_shapes = votes_for(args.votes, name, args.vote_shapes)
     town = None
     if args.town or args.vote:
         import qctown

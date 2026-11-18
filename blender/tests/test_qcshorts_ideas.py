@@ -140,5 +140,17 @@ class Town(unittest.TestCase):
         self.assertEqual(min(ys), 64)
 
 
+class Votes(unittest.TestCase):
+    def test_every_batch_4_short_has_two_candidates_and_shapes(self):
+        path = os.path.join(os.path.dirname(qcshorts.__file__), "votes.json")
+        for name in ("qc_hanging_gardens", "qc_rail_terminus", "qc_windmill_farm", "qc_botanic_garden",
+                     "qc_college_quads"):
+            pair, shapes = qcshorts.votes_for(path, name)
+            self.assertEqual(len(pair), 2)
+            self.assertEqual(len(shapes), 2)
+            for sh in shapes:
+                qctown.ghost_size(sh)
+
+
 if __name__ == "__main__":
     unittest.main()
