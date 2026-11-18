@@ -1,0 +1,26 @@
+{
+  "name": "Cape Haven",
+  "gap": 16,
+  "lots": [
+    "cape_haven_qc_market_row",
+    "cape_haven_qc_south_inn",
+    "cape_haven_qc_east_quarter",
+    "cape_haven_qc_harbour",
+    "qc_brickworks",
+    "qc_sandstone_bazaar",
+    "qc_deepslate_foundry",
+    "qc_cherry_gardens",
+    "qc_civic_centre",
+    "qc_canal_harbour",
+    "qc_copper_helix",
+    "qc_white_citadel",
+    "qc_alpine_village",
+    "qc_mudbrick_arena",
+    "qc_cathedral_close",
+    "qc_hanging_gardens",
+    "qc_rail_terminus",
+    "qc_windmill_farm",
+    "qc_botanic_garden",
+    "qc_college_quads"
+  ]
+}

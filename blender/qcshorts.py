@@ -59,6 +59,14 @@ SAFE_WIDE = (0.25, 0.84)
 LABEL_MIN = 0.9                         # seconds a label stays at least; shorter runs join the last
 LABEL_FADE = 5                          # frames out, then frames in, when the label changes
 EASE_IN, EASE_OUT = 1.2, 1.6            # seconds the camera takes to close in / to pull back out
+# --open rewind (SHORTS_IDEAS #1): the finished build takes itself apart, last piece first
+REWIND_LIFT = 10.0                      # blocks a piece rises as it leaves
+REWIND_PIECE = 0.35                     # seconds each piece takes to lift away (accelerating)
+# --town / --vote (#10, #12): after the build, pull back to the town, ask, push back in to loop
+PULL, PUSH = 1.4, 1.0                   # seconds out to the town view / back in to the build
+TOWN_HOLD, VOTE_LEAD, VOTE = 1.4, 0.6, 2.2   # town alone; town before the card; the card
+TOWN_PITCH = 52.0                       # the town view looks down more: lots read as lots
+TALL = ("tower", "spire", "mill", "lighthouse", "belfry", "steeple", "minaret", "pagoda", "keep")
 
 
 def font(size, bold=True):
@@ -261,20 +269,27 @@ def timeline(split, args, pre=0):
     pre: the first `pre` units (prelay) lie on the plot before the build and are not steps."""
     fps = args.fps
     settle = getattr(args, "placement", "drop") == "settle"
-    hook = round(args.hook * fps)
-    dissolve = round(args.dissolve * fps)
-    empty = dissolve + round(0.25 * fps)
+    rewind = getattr(args, "open", "hero") == "rewind"
+    if rewind:                       # no dissolve: the rewind's last frame is the empty plot
+        hook, dissolve, empty = round(args.rewind * fps), 0, round(0.15 * fps)
+    else:
+        hook = round(args.hook * fps)
+        dissolve = round(args.dissolve * fps)
+        empty = dissolve + round(0.25 * fps)
     n = len(split.units)
     steps = split.units[pre:]
     build = round((args.build or max(18.0, min(34.0, len(steps) * 1.3))) * fps)
     per_step = step_frames(steps, build)
     build = sum(per_step)
-    finale = round(args.finale * fps)
+    finale = round(max(args.finale, finale_need(args)) * fps)
     total = hook - dissolve + empty + build + finale
     frames = []
     placed = sum(len(u.blocks) for u in split.units[:pre])
     for i in range(hook):
-        frames.append(dict(phase="hook", visible=n, moving=None, drop=0.0, placed=None))
+        f = dict(phase="hook", visible=n, moving=None, drop=0.0, placed=None)
+        if rewind:
+            f["lifts"], f["gone"] = rewind_state(i, hook, n, pre, fps)
+        frames.append(f)
     for i in range(empty):
         frames.append(dict(phase="empty", visible=pre, moving=None, drop=0.0, placed=placed))
     start = len(frames) - dissolve            # output index of the first empty frame
@@ -296,6 +311,93 @@ def timeline(split, args, pre=0):
     return frames, hook, dissolve, total, landings, total_blocks
 
 
+def rewind_state(i, hook, n, pre, fps):
+    """Frame i of the rewind open -> ({unit: lift in blocks}, [units gone]). The last piece leaves
+    first; each lifts REWIND_PIECE seconds on an accelerating curve and is gone, the starts spread
+    so that on the rewind's last frame only the prelaid roads are left: the empty plot the build
+    starts from, so no dissolve is needed. Counted from (i + 1): frame 0 already moves."""
+    t, total_s = (i + 1) / fps, hook / fps
+    life = min(REWIND_PIECE, 0.6 * total_s)
+    lifts, gone = {}, []
+    k = n - pre
+    for u in range(pre, n):
+        start = (n - 1 - u) / max(1, k) * (total_s - life)
+        x = (t - start) / life
+        if x >= 1.0 - 1e-9:
+            gone.append(u)
+        elif x > 0:
+            lifts[u] = round(REWIND_LIFT * x * x, 3)
+    return lifts, gone
+
+
+def finale_need(args):
+    """Seconds of finale the town pull-back and the vote need (0 without them)."""
+    if not (getattr(args, "town", None) or getattr(args, "vote", None)):
+        return 0.0
+    middle = VOTE_LEAD + VOTE if args.vote else TOWN_HOLD
+    return 0.3 + EASE_OUT + 0.2 + PULL + middle + PUSH
+
+
+def finale_track(frames, total, args):
+    """-> per output frame dict(z, town, vote, hl): z the camera's share of the way out to the town
+    view; town / vote the alphas of the town caption and the question card; hl which candidate is
+    lit (they take turns). All zero without --town / --vote."""
+    fps = args.fps
+    hook = sum(1 for f in frames if f["phase"] == "hook")
+    dissolve = len(frames) - total
+    fin = min((i if i < hook else i - dissolve for i, f in enumerate(frames) if f["phase"] == "finale"),
+              default=total)
+    out = [dict(z=0.0, town=0.0, vote=0.0, hl=0) for _ in range(total)]
+    if not finale_need(args):
+        return out
+    a = fin + (0.3 + EASE_OUT + 0.2) * fps         # the whole-build view is reached
+    b = a + PULL * fps                              # out at the town
+    e = total - PUSH * fps                          # pushing back in
+    v0 = b + VOTE_LEAD * fps
+    for t in range(total):
+        z = _smooth((t - a) / (PULL * fps)) if t < e else 1 - _smooth((t - e) / (PUSH * fps))
+        town = _smooth((t - a - 0.5 * PULL * fps) / (0.4 * fps)) if args.town else 0.0
+        vote = 0.0
+        if args.vote:
+            vote = _smooth((t - v0) / (0.3 * fps))
+            town *= 1 - vote
+        fade = 1 - _smooth((t - e) / (0.35 * fps))     # both are gone before the build is back
+        out[t] = dict(z=z, town=town * fade, vote=vote * fade, hl=int(max(0, t - v0) / (0.9 * fps)) % 2)
+    return out
+
+
+def town_points(town):
+    """Blender corners of the neighbours' lots and the ghost lots (Minecraft boxes in)."""
+    pts = []
+    for nb in town["neighbours"]:
+        b = np.asarray([qcfilm.to_blender(p) for p in nb["blocks"]])
+        lo, hi = (b + (0, -1, 0)).min(axis=0), (b + (1, 0, 1)).max(axis=0)
+        pts.append(_corners(lo, hi))
+    for g in town["ghosts"]:
+        lo, hi = mc_box(g["lo"], g["hi"])
+        pts.append(_corners(lo, hi))
+    return np.concatenate(pts) if pts else np.zeros((0, 3))
+
+
+def mc_box(lo, hi):
+    """A Minecraft box [lo, hi) -> Blender (lo, hi)."""
+    return np.array([lo[0], -hi[2], lo[1]], float), np.array([hi[0], -lo[2], hi[1]], float)
+
+
+def project(eye, look, p, lens):
+    """A Blender point -> output pixel (x, y), as the camera sees it (sensor fit horizontal)."""
+    fwd = np.asarray(look, float) - eye
+    fwd /= np.linalg.norm(fwd)
+    right = np.cross(fwd, (0, 0, 1))
+    right /= np.linalg.norm(right)
+    up = np.cross(right, fwd)
+    d = np.asarray(p, float) - eye
+    depth = d @ fwd
+    half_w = 18.0 / lens
+    half_h = half_w * H / W
+    return (W / 2 + (d @ right) / depth / half_w * W / 2, H / 2 - (d @ up) / depth / half_h * H / 2)
+
+
 def output_map(n_rendered, hook, dissolve):
     """Output frame -> (rendered a, rendered b, b's share): only the dissolve blends two."""
     out = []
@@ -310,8 +412,9 @@ def output_map(n_rendered, hook, dissolve):
     return out
 
 
-def build_plan(split, frames, total, args, frames_dir, scale=1.0, colours=None):
-    """colours: per unit, the dust colour of `--placement settle` (qcfx.dust_colour)."""
+def build_plan(split, frames, total, args, frames_dir, scale=1.0, colours=None, town=None):
+    """colours: per unit, the dust colour of `--placement settle` (qcfx.dust_colour).
+    town: qctown.layout (with --town / --vote): the finale pulls back to it."""
     b = np.asarray([qcfilm.to_blender(p) for u in split.units for p in u.blocks])
     hull = np.concatenate([b + (0, -1, 0), b + (1, 0, 1)])
     mid = (hull.min(axis=0) + hull.max(axis=0)) / 2
@@ -329,19 +432,58 @@ def build_plan(split, frames, total, args, frames_dir, scale=1.0, colours=None):
     boxes = [unit_box(u) for u in split.units]
     azs, targets, radii, pitches, wide_r = camera_path(frames, total, args, boxes, target, radius,
                                       (hull.min(axis=0), hull.max(axis=0)), drop)
+    track = finale_track(frames, total, args)
+    hook = sum(1 for f in frames if f["phase"] == "hook")
+    dissolve = len(frames) - total
+    t_of = [i if i < hook else i - dissolve for i in range(len(frames))]
+    nb_rise, ghost_tops = [], []
+    if town is not None:
+        pts = np.concatenate([hull, town_points(town)])
+        held = [azs[i] for i in range(len(frames)) if track[t_of[i]]["z"] > 0.999]
+        held = held or [azs[-1]]
+        mid_t = (pts.min(axis=0) + pts.max(axis=0)) / 2
+        t_look, t_r = frame_fit(pts, mid_t, held[::3] + held[-1:], TOWN_PITCH, args.lens)
+        for i in range(len(frames)):
+            z = track[t_of[i]]["z"]
+            if z <= 0:
+                continue
+            targets[i] = targets[i] + z * (t_look - targets[i])
+            radii[i] = math.exp(math.log(radii[i]) + z * (math.log(t_r) - math.log(radii[i])))
+            pitches[i] = pitches[i] + z * (TOWN_PITCH - pitches[i])
+        # neighbours rise out of the ground nearest first as the camera pulls out
+        c0 = np.array([(hull[:, 0].min() + hull[:, 0].max()) / 2, (hull[:, 1].min() + hull[:, 1].max()) / 2])
+        dist = [math.hypot(nb["centre"][0] - c0[0], -nb["centre"][1] - c0[1]) for nb in town["neighbours"]]
+        far = max(dist, default=1.0) or 1.0
+        nb_rise = [d / far for d in dist]
+        ghost_tops = [((g["lo"][0] + g["hi"][0]) / 2, -(g["lo"][2] + g["hi"][2]) / 2, g["hi"][1] + 3)
+                      for g in town["ghosts"]]
+    n_units = len(split.units)
     plan_frames = []
     for i, f in enumerate(frames):
         a = math.radians(azs[i])
         eye = targets[i] + radii[i] * _back(azs[i], pitches[i])
         m = f["moving"]
+        gone = set(f.get("gone", ()))
+        visible = [u for u in range(f["visible"]) if u not in gone]
+        lifts = [[u, dz] for u, dz in f.get("lifts", {}).items()]
+        tr = track[t_of[i]]
+        for k, r in enumerate(nb_rise):
+            rise = _smooth((tr["z"] - 0.1 - 0.5 * r) / 0.4)
+            if rise > 0:
+                visible.append(n_units + k)
+                if rise < 1:
+                    lifts.append([n_units + k, round(-(1 - rise) * (town["neighbours"][k]["height"] + 2), 3)])
         pf = dict(path=os.path.join(frames_dir, f"f{i:05d}.png"),
-                  visible=list(range(f["visible"])), moving=m, drop=drop * f["drop"],
+                  visible=visible, moving=m, drop=drop * f["drop"], lifts=lifts,
                   cage=m if f.get("cage") and not args.no_cage and not settle else None,
                   eye=eye.tolist(), look=targets[i].tolist(), samples=args.samples, sun_az=a)
         if settle:
             pf.update(fx[i])
             if args.no_cage:
                 pf["glow"] = []
+        if ghost_tops:
+            pf["ghost"] = [round(tr["vote"] * (1.0 if g == tr["hl"] else 0.35), 3) for g in range(len(ghost_tops))]
+            pf["ghost_tops"] = [[float(v) for v in project(eye, targets[i], p, args.lens)] for p in ghost_tops]
         plan_frames.append(pf)
     return dict(frames=plan_frames, resolution=[round(W * scale), round(H * scale)], noise=args.noise,
                 lens=args.lens, transparent_bounces=args.transparent_bounces,
@@ -349,7 +491,10 @@ def build_plan(split, frames, total, args, frames_dir, scale=1.0, colours=None):
                 time=args.time, lamp=args.lamp, exposure=args.exposure, ground=args.ground,
                 look="AgX - Medium High Contrast", camera_radius=radius, wide_radius=wide_r,
                 camera_azimuth=math.radians(az0), drop=drop,
-                glow_colour=list(qcfx.GLOW), mote_colour=list(qcfx.MOTE))
+                glow_colour=list(qcfx.GLOW), mote_colour=list(qcfx.MOTE),
+                ghosts=[[[*map(float, a), *map(float, b)] for a, b in (mc_box(lo, hi) for lo, hi in g["cells"])]
+                        for g in town["ghosts"]] if town else [],
+                ghost_colour=[0.3, 0.72, 1.0])
 
 
 def label_track(frames, total, shown, fps):
@@ -408,8 +553,16 @@ def label_track(frames, total, shown, fps):
 class Overlay:
     """Title on the hook; afterwards one big number, its word and a bar. Nothing else."""
 
-    def __init__(self, title):
+    def __init__(self, title, town=None, vote=None):
+        """town: (name, number) for the pull-back's caption; vote: (A, B) what the candidates are."""
         self.title = title
+        self.town = town
+        self.vote = vote
+        self.ftown = font(84)
+        self.fq = font(66)
+        self.fopt = font(42, bold=False)
+        self.fcall = font(50)
+        self.fletter = font(96)
         self.fnum = font(132)
         self.fword = font(46)
         self.ftitle = font(92)
@@ -460,9 +613,35 @@ class Overlay:
             layer.putalpha(layer.getchannel("A").point(lambda v: int(v * a)))
             im.alpha_composite(layer)
 
-    def layer(self, placed, total, alpha=1.0, title=0.0, labels=()):
+    def _card(self, card):
+        """The finale's town caption and question card, over a transparent layer."""
+        im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        if self.town and card["town"] > 0.01:
+            lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+            self._text(lay, 240, self.town[0], self.ftown)
+            self._text(lay, 345, f"building {self.town[1]} of the town", self.fsub)
+            lay.putalpha(lay.getchannel("A").point(lambda v: int(v * card["town"])))
+            im.alpha_composite(lay)
+        if self.vote and card["vote"] > 0.01:
+            lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+            self._text(lay, 235, "What goes next door?", self.fq)
+            self._text(lay, 330, f"A: {self.vote[0]}     B: {self.vote[1]}", self.fopt)
+            self._text(lay, 395, "comment A or B", self.fcall, fill=(255, 226, 140, 255))
+            d = ImageDraw.Draw(lay)
+            for g, (x, y) in enumerate(card.get("tops") or []):
+                lit = g == card["hl"]
+                letter = "AB"[g]
+                w = d.textlength(letter, font=self.fletter)
+                d.text((x - w / 2, y - 110), letter, font=self.fletter,
+                       fill=(255, 255, 255, 255 if lit else 130))
+            lay.putalpha(lay.getchannel("A").point(lambda v: int(v * card["vote"])))
+            im.alpha_composite(lay)
+        return im
+
+    def layer(self, placed, total, alpha=1.0, title=0.0, labels=(), card=None):
         """title: the title's share while it crossfades into the counter (1 = title only).
-        labels: [(text, alpha)] under the counter's bar, shown as the counter is."""
+        labels: [(text, alpha)] under the counter's bar, shown as the counter is.
+        card: finale_track's entry (+ tops: the candidates' screen points) for the town and vote."""
         if placed is None:
             title = 1.0
         im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
@@ -479,6 +658,10 @@ class Overlay:
             a.putalpha(a.getchannel("A").point(lambda v: int(v * title)))
             b.putalpha(b.getchannel("A").point(lambda v: int(v * (1 - title))))
             im = Image.alpha_composite(a, b)
+        if card and max(card["town"], card["vote"]) > 0.01:
+            keep = 1 - max(card["town"], card["vote"])
+            im.putalpha(im.getchannel("A").point(lambda v: int(v * keep)))
+            im.alpha_composite(self._card(card))
         shadow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         shadow.putalpha(im.getchannel("A"))
         tight = shadow.filter(ImageFilter.GaussianBlur(3))     # pale sky: a close edge and a soft halo
@@ -498,7 +681,7 @@ def title_share(i, hook, hold, fade):
     return min(1.0, max(0.0, (hook + hold + fade - i) / fade))
 
 
-def assemble_frame(frames, plan, mapping_item, overlay, total_blocks, title=0.0, labels=()):
+def assemble_frame(frames, plan, mapping_item, overlay, total_blocks, title=0.0, labels=(), card=None):
     a, b, share = mapping_item
     im = Image.open(plan["frames"][a]["path"]).convert("RGB")
     if b is not None:
@@ -507,19 +690,27 @@ def assemble_frame(frames, plan, mapping_item, overlay, total_blocks, title=0.0,
         im = im.resize((W, H), Image.LANCZOS)
     f = frames[b if b is not None and share > 0.5 else a]
     im = im.convert("RGBA")
-    im.alpha_composite(overlay.layer(f["placed"], total_blocks, title=title, labels=labels))
+    if card is not None:
+        card = dict(card, tops=plan["frames"][a].get("ghost_tops"))
+    im.alpha_composite(overlay.layer(f["placed"], total_blocks, title=title, labels=labels, card=card))
     return im.convert("RGB")
 
 
 DONE_DELAY = qcaudio.DONE_DELAY
 
 
-def write_sound(landings, total, fps, wav, voices=None):
+def rewind_s(args):
+    return args.rewind if getattr(args, "open", "hero") == "rewind" else 0.0
+
+
+def write_sound(landings, total, fps, wav, voices=None, rewind=0.0):
     """One note as each piece lands, voiced by its material (voices: per landing, one qcsfx
-    voice; None = the wooden tok), its pitch rising gently; a short chime once the build is done."""
+    voice; None = the wooden tok), its pitch rising gently; a short chime once the build is done.
+    rewind: seconds of the rewind open, which plays the climb backwards, quick and soft."""
     times = [land["frame"] / fps for land in landings]
     done = times[-1] + DONE_DELAY if times else None
-    qcaudio.write_wav(wav, qcaudio.score(total / fps + 0.05, times, done, voices=voices))
+    back = list(np.linspace(0.04, rewind - 0.08, qcaudio.REWIND_NOTES)) if rewind > 0.2 else None
+    qcaudio.write_wav(wav, qcaudio.score(total / fps + 0.05, times, done, voices=voices, rewind=back))
 
 
 def view_report(split, plan, frames, args):
@@ -584,7 +775,7 @@ def view_report(split, plan, frames, args):
                 hidden_steps=int((vis < 0.5).sum()), steps=len(vis))
 
 
-def make_terrain(split, plan, frames, args, name, ground_z):
+def make_terrain(split, plan, frames, args, name, ground_z, town=None):
     """The land around the site (qcterrain.py) and how it sits with the camera plan.
     -> (Terrain, report): the report's `clearance` is the camera's least height over the land,
     `blocked` how many sight lines to the plot's corners, its centre and the falling piece the
@@ -592,7 +783,11 @@ def make_terrain(split, plan, frames, args, name, ground_z):
     kind = qcterrain.DEFAULT[args.ground] if args.terrain == "auto" else args.terrain
     b = np.asarray([qcfilm.to_blender(p) for u in split.units for p in u.blocks])
     lo, hi = (b + (0, -1, 0)).min(axis=0), (b + (1, 0, 1)).max(axis=0)
-    terrain = qcterrain.Terrain(lo, hi, plan["camera_radius"], kind, name, qcterrain.SUN_ELEV[args.time])
+    radius = plan["camera_radius"]            # the land's scale stays the build's: only the flat grows
+    if town is not None and (town["neighbours"] or town["ghosts"]):   # the whole town stands on the flat
+        pts = np.concatenate([np.stack([lo, hi]), town_points(town)])
+        lo, hi = pts.min(axis=0), pts.max(axis=0)
+    terrain = qcterrain.Terrain(lo, hi, radius, kind, name, qcterrain.SUN_ELEV[args.time])
     plot = [(x, y, ground_z) for x in (lo[0], hi[0]) for y in (lo[1], hi[1])]
     plot.append(((lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, ground_z))
     boxes = [unit_box(u) for u in split.units]
@@ -614,14 +809,30 @@ def swap_sound(mp4, wav):
     os.replace(tmp, mp4)
 
 
-def run_blender(bundle, plan_path, log):
+NVIDIA_EGL = "/usr/share/glvnd/egl_vendor.d/10_nvidia.json"
+
+
+def gpu_env(engine):
+    """EEVEE draws with OpenGL: headless, it takes the first EGL device, the Intel iGPU here
+    (the dGPU is opt-in, see prime-run). Point GLVND at NVIDIA's EGL so it renders on the 2060.
+    Cycles finds the card through OptiX/CUDA and needs nothing."""
+    env = dict(os.environ)
+    if engine == "eevee":
+        env.update(__NV_PRIME_RENDER_OFFLOAD="1", __GLX_VENDOR_LIBRARY_NAME="nvidia",
+                   VK_LOADER_DRIVERS_SELECT="*nvidia*")
+        if os.path.exists(NVIDIA_EGL):
+            env["__EGL_VENDOR_LIBRARY_FILENAMES"] = NVIDIA_EGL
+    return env
+
+
+def run_blender(bundle, plan_path, log, engine="cycles"):
     blender = shutil.which("blender")
     if not blender:
         sys.exit("qcshorts: blender is not on PATH")
     with open(log, "w") as lf:
         proc = subprocess.Popen([blender, "-b", "--factory-startup", "--python-exit-code", "1", "--python",
                                  os.path.join(HERE, "bl_render.py"), "--", bundle, plan_path],
-                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, env=gpu_env(engine))
         last = ""
         for line in proc.stdout:
             lf.write(line)
@@ -691,6 +902,19 @@ def main(argv=None):
     ap.add_argument("--prelay", type=float, default=0.5,
                     help="share of the ground-level road cells already laid when the build starts, picked "
                          "at random (default 0.5; 0: the empty plot of batches 1-3)")
+    ap.add_argument("--open", choices=("hero", "rewind"), default="hero",
+                    help="hero (default): the finished build, a dissolve, the plot; rewind: the finished build "
+                         "takes itself apart in --rewind seconds, last piece first, and the build starts "
+                         "(SHORTS_IDEAS #1, accepted 2026-11-18, under review)")
+    ap.add_argument("--rewind", type=float, default=1.2, help="seconds of the rewind open")
+    ap.add_argument("--town", help="a town plan (blender/town.json): the finale pulls back to the town, the "
+                                   "earlier builds rising round this lot, 'building N of the town' (#10)")
+    ap.add_argument("--vote", nargs=2, metavar=("A", "B"),
+                    help="the last seconds ask what goes next door, A or B, with both as ghosts on the next "
+                         "lots (#12), e.g. --vote 'a clock tower' 'a market hall'")
+    ap.add_argument("--vote-shapes", nargs=2, metavar=("A", "B"),
+                    help="the ghosts' massing in QC cells, x by z by up (default: 5x5x8 for a tower-like "
+                         "name, else 10x8x3: about a build's size)")
     ap.add_argument("--clip", help="A:B seconds: render only this part as a low-res review clip")
     ap.add_argument("--scale", type=float,
                     help="render resolution share, upscaled (Lanczos) to 1080x1920 under the full-size overlay "
@@ -699,6 +923,9 @@ def main(argv=None):
                     help="Cycles transparent bounces (default 12; 48: batches 1-3)")
     ap.add_argument("--diffuse-bounces", type=int, default=3,
                     help="Cycles diffuse bounces (default 3; 4: batches 1-3)")
+    ap.add_argument("--engine", choices=("cycles", "eevee"), default="cycles",
+                    help="cycles (default): path traced, batches 1-4; eevee: raster on the GPU, faster, "
+                         "close but not the same look (trial, asked for 2026-11-18)")
     ap.add_argument("--preview", type=int, help="render this many evenly spaced frames, make a sheet, stop")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--audio-only", action="store_true",
@@ -758,10 +985,25 @@ def main(argv=None):
               f"{v['longest_run']}, {v['changes']:.0%} of notes change voice")
     ground_z = min(p[1] for p in blocks) - 0.02
     colours = [qcfx.dust_colour(tags[u.cell].shares) for u in split.units]
+    town = None
+    if args.town or args.vote:
+        import qctown
+        tplan = qctown.load(args.town) if args.town else dict(name=None, gap=16, lots=[])
+        shapes = []
+        if args.vote:
+            shapes = args.vote_shapes or ["5x5x8" if any(w in v.lower() for w in TALL) else "10x8x3"
+                                          for v in args.vote]
+        town = qctown.layout(tplan, name, blocks, lambda nm: qcfilm.load_blocks(nm, "build")[1], shapes)
+        if not args.town:
+            town["neighbours"] = []
+        print(f"  town: {town['name'] or '(none)'}, lot {town['number']}, "
+              f"{len(town['neighbours'])} neighbours, "
+              f"{sum(len(nb['blocks']) for nb in town['neighbours']):,} blocks round it"
+              + (f"; vote ghosts {shapes}" if shapes else ""))
     if args.dry_run:
-        plan = build_plan(split, frames, total, args, "/nonexistent", colours=colours)
+        plan = build_plan(split, frames, total, args, "/nonexistent", colours=colours, town=town)
         if args.terrain != "none":
-            _, t = make_terrain(split, plan, frames, args, name, ground_z)
+            _, t = make_terrain(split, plan, frames, args, name, ground_z, town)
             print(f"  terrain {t['kind']}: camera at least {t['clearance']:.0f} blocks over the land, "
                   f"{t['blocked']} of {t['lines']} sight lines to the site cut")
         rep_ = view_report(split, plan, frames, args)
@@ -775,7 +1017,7 @@ def main(argv=None):
     if args.audio_only:
         os.makedirs(out, exist_ok=True)
         wav = os.path.join(out, "audio.wav")
-        write_sound(landings, total, args.fps, wav, voices)
+        write_sound(landings, total, args.fps, wav, voices, rewind_s(args))
         print(f"  audio {wav}")
         return 0
     if args.sound_only:
@@ -783,14 +1025,21 @@ def main(argv=None):
         if not os.path.exists(mp4):
             sys.exit(f"qcshorts: no {mp4} to put a soundtrack on")
         wav = os.path.join(out, "audio.wav")
-        write_sound(landings, total, args.fps, wav, voices)
+        write_sound(landings, total, args.fps, wav, voices, rewind_s(args))
         swap_sound(mp4, wav)
         print(f"  video {mp4} (new sound)")
         return 0
 
     unit_of = {p: u.index for u in split.units for p in u.blocks}
     baker = qcmesh.Baker(stack)
-    arrays, table, standins = qcmesh.bake(blocks, unit_of, baker)
+    n_units = len(split.units)
+    bake_blocks = blocks
+    if town and town["neighbours"]:
+        bake_blocks = dict(blocks)
+        for k, nb in enumerate(town["neighbours"]):
+            bake_blocks.update(nb["blocks"])
+            unit_of.update({p: n_units + k for p in nb["blocks"]})
+    arrays, table, standins = qcmesh.bake(bake_blocks, unit_of, baker)
     for block, info in sorted(standins.items()):
         print(f"  stand-in: {block} x{info['count']}: {info['why']}")
     digest = hashlib.sha1(json.dumps(dict(
@@ -813,13 +1062,22 @@ def main(argv=None):
         extra.update(camera=args.camera, zoom=args.zoom, follow=args.follow, site_pitch=args.site_pitch)
     if args.placement != "drop":
         extra.update(placement=[args.placement, qcfx.VERSION])
+    if args.engine != "cycles":
+        extra.update(engine=args.engine)
+    if args.open != "hero":
+        extra.update(open=[args.open, args.rewind, REWIND_LIFT, REWIND_PIECE])
+    if town:
+        extra.update(town=[town["name"], town["number"], [nb["name"] for nb in town["neighbours"]],
+                           [g["cells"] for g in town["ghosts"]], PULL, PUSH, TOWN_PITCH, finale_need(args),
+                           bool(args.vote)])
     look = hashlib.sha1(json.dumps(dict(
         digest=digest, **{k: getattr(args, k) for k in (
             "time", "ground", "yaw", "start_turn", "turn", "pitch", "lens", "lamp", "exposure", "samples",
             "noise", "fps", "hook", "dissolve", "build", "finale", "fall", "no_cage")}, **extra, version=1),
         sort_keys=True).encode()).hexdigest()[:8]
     frames_dir = os.path.join(out, "frames", look)
-    plan = build_plan(split, frames, total, args, frames_dir, scale=args.scale, colours=colours)
+    plan = build_plan(split, frames, total, args, frames_dir, scale=args.scale, colours=colours, town=town)
+    plan["engine"] = args.engine
 
     bundle = os.path.join(out, "bundle")
     if os.path.exists(bundle):
@@ -827,11 +1085,12 @@ def main(argv=None):
     os.makedirs(bundle)
     table = qcmesh.write_textures(baker, table, os.path.join(bundle, "textures"))
     np.savez(os.path.join(bundle, "geometry.npz"), **arrays)
-    scene = dict(materials=table, n_units=len(split.units), unit_boxes=qcfilm.unit_boxes(split),
+    scene = dict(materials=table, n_units=n_units + (len(town["neighbours"]) if town else 0),
+                 unit_boxes=qcfilm.unit_boxes(split),
                  ground_z=ground_z)
     land = None
     if args.terrain != "none":
-        terrain, land = make_terrain(split, plan, frames, args, name, ground_z)
+        terrain, land = make_terrain(split, plan, frames, args, name, ground_z, town)
         verts, side = terrain.quads()
         np.savez(os.path.join(bundle, "terrain.npz"), verts=verts, side=side)
         scene["terrain"] = dict(terrain.info(), surround=qcterrain.SURROUND[args.ground])
@@ -868,16 +1127,18 @@ def main(argv=None):
     plan_path = os.path.join(out, "plan.json")
     with open(plan_path, "w") as f:
         json.dump(work, f)
-    run_blender(bundle, plan_path, os.path.join(out, "blender.log"))
-    overlay = Overlay(args.title)
+    run_blender(bundle, plan_path, os.path.join(out, "blender.log"), args.engine)
+    overlay = Overlay(args.title, town=(town["name"], town["number"]) if town and args.town else None,
+                      vote=tuple(args.vote) if args.vote else None)
     labels = [[] for _ in range(total)] if args.no_labels else label_track(frames, total, shown, args.fps)
+    cards = finale_track(frames, total, args)
 
     if args.preview:
         tiles = []
         for i in picks:
             a, _, _ = mapping[i]
             tiles.append(assemble_frame(frames, plan, (a, None, 0.0), overlay, total_blocks,
-                                        title=title_share(i, hook, hold, fade), labels=labels[i]))
+                                        title=title_share(i, hook, hold, fade), labels=labels[i], card=cards[i]))
         cols = min(6, len(tiles))
         rows = math.ceil(len(tiles) / cols)
         tw, th = 330, 586
@@ -891,7 +1152,7 @@ def main(argv=None):
     # sound
     fps = args.fps
     wav = os.path.join(out, "audio.wav")
-    write_sound(landings, total, fps, wav, voices)
+    write_sound(landings, total, fps, wav, voices, rewind_s(args))
 
     if clip is not None:
         tag = args.clip.replace(":", "-")
@@ -905,7 +1166,7 @@ def main(argv=None):
                               stdin=subprocess.PIPE)
         for i in clip:
             im = assemble_frame(frames, plan, mapping[i], overlay, total_blocks, title=title_share(i, hook, hold, fade),
-                                labels=labels[i])
+                                labels=labels[i], card=cards[i])
             ff.stdin.write(im.resize((cw, ch), Image.LANCZOS).tobytes())
         ff.stdin.close()
         if ff.wait():
@@ -923,7 +1184,8 @@ def main(argv=None):
                           stdin=subprocess.PIPE)
     for i, item in enumerate(mapping):
         ff.stdin.write(assemble_frame(frames, plan, item, overlay, total_blocks,
-                                      title=title_share(i, hook, hold, fade), labels=labels[i]).tobytes())
+                                      title=title_share(i, hook, hold, fade), labels=labels[i],
+                                      card=cards[i]).tobytes())
     ff.stdin.close()
     if ff.wait():
         sys.exit("qcshorts: ffmpeg failed")

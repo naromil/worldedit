@@ -27,6 +27,8 @@ START, RISE = 60.0, 7.0     # the first tok is middle C; the last a fifth higher
 LEVEL = 0.6                 # peak of one tok: the same in every video, however fast it builds
 CHIME = (72, 76, 79, 84)    # the reward at completion: C E G C, resolving the build's C->G climb
 CHIME_GAP = 0.09            # seconds between its notes
+REWIND_NOTES = 9            # --open rewind: the climb played backwards, one note at a time
+REWIND_LEVEL = 0.45         # softer than a placement
 DONE_DELAY = 0.8            # seconds from the last piece to the chime: the last note rings out first
 TAIL_FADE = 0.06            # seconds a note takes to fade once the next one lands
 
@@ -80,13 +82,19 @@ def _until(s, seconds):
     return s
 
 
-def score(duration, times, done=None, voices=None):
+def score(duration, times, done=None, voices=None, rewind=None):
     """-> mono float: a note at each time (seconds), pitch rising evenly over them; at `done`
     (seconds, optional) the completion chime. voices: per time, one qcsfx voice (name, gain,
     semitones), each note cut as the next lands; None: the wooden tok every time, overlapping
     (batches 1-2)."""
     out = np.zeros(int(duration * SR))
     midis = pitches(len(times))
+    if rewind:                       # top of the climb down to its start, each note cut by the next
+        down = pitches(len(rewind))[::-1]
+        for n, (t, midi) in enumerate(zip(rewind, down)):
+            s = tok(midi) * LEVEL * REWIND_LEVEL
+            nxt = rewind[n + 1] if n + 1 < len(rewind) else None
+            _add(out, s if nxt is None else _until(s, nxt - t), t)
     if voices is None:
         for t, midi in zip(times, midis):
             _add(out, tok(midi) * LEVEL, t)

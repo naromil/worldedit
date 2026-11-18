@@ -228,6 +228,18 @@ def make_cage(accent, s=0.0075, name="cage", fade=False):
     return obj
 
 
+def make_ghost_fill(colour, name="ghostfill"):
+    """A unit cube of faint emission that goes clear with the object's colour (as fade cages)."""
+    v = (CUBE_V + 0.5).tolist()
+    mesh = bpy.data.meshes.new(name)
+    mesh.from_pydata(v, [], CUBE_F.tolist())
+    mesh.materials.append(fx_emission(name, colour, 2.0, by_object=True))
+    obj = bpy.data.objects.new(name, mesh)
+    bpy.context.scene.collection.objects.link(obj)
+    no_light(obj)
+    return obj
+
+
 def no_light(obj):
     for ray in ("visible_diffuse", "visible_glossy", "visible_transmission",
                 "visible_volume_scatter", "visible_shadow"):
@@ -513,6 +525,52 @@ def aim_sun(sky, lamp, preset, cam_azimuth):
     look_at(lamp, toward_sun, (0, 0, 0))
 
 
+def setup_eevee(scene, plan):
+    """EEVEE (raster, GPU) for --engine eevee: screen-space ray tracing, soft sun shadows.
+    Faster than Cycles; the look is close, not equal (no path-traced bounce light)."""
+    scene.render.engine = "BLENDER_EEVEE"
+    e = scene.eevee
+    e.taa_render_samples = plan["frames"][0]["samples"] if plan["frames"] else 32
+    for k, v in (("use_raytracing", True), ("use_shadows", True), ("shadow_ray_count", 2),
+                 ("shadow_step_count", 8), ("use_fast_gi", True), ("fast_gi_method", "GLOBAL_ILLUMINATION"),
+                 ("use_volumetric_shadows", False), ("use_gtao", True)):
+        if hasattr(e, k):
+            try:
+                setattr(e, k, v)
+            except (TypeError, AttributeError):
+                say("eevee: cannot set", k)
+    ro = getattr(e, "ray_tracing_options", None)
+    if ro is not None:
+        for k, v in (("resolution_scale", "2"), ("use_denoise", True)):
+            try:
+                setattr(ro, k, v)
+            except (TypeError, AttributeError):
+                pass
+    say("render engine: EEVEE", bpy.app.version_string)
+
+
+def setup_render(scene, plan):
+    if plan.get("engine") == "eevee":
+        setup_eevee(scene, plan)
+    else:
+        setup_cycles(scene, plan)
+        return
+    scene.render.use_persistent_data = False      # EEVEE kept last frame's hidden objects
+    scene.render.resolution_x, scene.render.resolution_y = plan["resolution"]
+    scene.render.resolution_percentage = 100
+    scene.render.film_transparent = False
+    scene.render.image_settings.file_format = "PNG"
+    scene.render.image_settings.color_mode = "RGB"
+    scene.render.image_settings.color_depth = "8"
+    vs = scene.view_settings
+    vs.view_transform = "AgX"
+    try:
+        vs.look = plan.get("look", "AgX - Medium High Contrast")
+    except TypeError:
+        say("no such look:", plan.get("look"))
+    vs.exposure = SUN[plan["time"]]["exposure"] + plan.get("exposure", 0.0)
+
+
 def setup_cycles(scene, plan):
     scene.render.engine = "CYCLES"
     prefs = bpy.context.preferences.addons["cycles"].preferences
@@ -588,7 +646,7 @@ def main():
     LAMP = plan["lamp"] if plan["lamp"] is not None else SUN[plan["time"]]["lamp"]
     reset()
     scene = bpy.context.scene
-    setup_cycles(scene, plan)
+    setup_render(scene, plan)
     geo = np.load(os.path.join(bundle, "geometry.npz"))
     images = {}
     tex_dir = os.path.join(bundle, "textures")
@@ -628,9 +686,27 @@ def main():
     cam_data.sensor_fit = "HORIZONTAL"   # AUTO would put the 36 mm on a portrait frame's height
     cam_data.sensor_width = 36
     cam_data.clip_end = plan["camera_radius"] * 1000
+    if plan.get("engine") == "eevee":             # a raster depth buffer: 1:1e5 z-fights the ground
+        cam_data.clip_start = 1.0
+        cam_data.clip_end = plan["camera_radius"] * 60
     cam = bpy.data.objects.new("cam", cam_data)
     scene.collection.objects.link(cam)
     scene.camera = cam
+
+    ghosts = []                                  # vote candidates: per lot, cell cages + one fill
+    gcol = plan.get("ghost_colour", (0.3, 0.72, 1.0))
+    for g, boxes in enumerate(plan.get("ghosts") or []):
+        objs = []
+        for k, b in enumerate(boxes):
+            c = make_cage(gcol, s=0.1, name=f"ghost{g}_{k}", fade=True)
+            c.location, c.scale = b[:3], (b[3] - b[0], b[4] - b[1], b[5] - b[2])
+            objs.append((c, 1.0))
+        lo = np.min([b[:3] for b in boxes], axis=0)
+        hi = np.max([b[3:] for b in boxes], axis=0)
+        f = make_ghost_fill(gcol, name=f"ghostfill{g}")
+        f.location, f.scale = lo.tolist(), (hi - lo).tolist()
+        objs.append((f, 0.45))
+        ghosts.append(objs)
 
     cells = info["unit_boxes"]
     frames_done = 0
@@ -638,9 +714,15 @@ def main():
     for fr in todo:
         visible = set(fr["visible"])
         moving = fr.get("moving")
+        lifts = {int(u): dz for u, dz in (fr.get("lifts") or [])}
         for u, obj in objects.items():
             obj.hide_render = u not in visible
-            obj.location = (0, 0, fr["drop"] if u == moving else 0.0)
+            obj.location = (0, 0, fr["drop"] if u == moving else lifts.get(u, 0.0))
+        for g, objs in enumerate(ghosts):
+            st = (fr.get("ghost") or [0.0] * len(ghosts))[g]
+            for obj, share in objs:
+                obj.hide_render = st <= 0.01
+                obj.color = (st * share, st * share, st * share, 1)
         if fr.get("cage") is not None:
             lo, hi = cells[fr["cage"]]
             cage.hide_render = False
@@ -672,10 +754,12 @@ def main():
             aim_sun(sky, sun, plan["time"], fr["sun_az"])
             for haze in hazes:
                 haze.sun_rotation = sky.sun_rotation
-        scene.cycles.samples = fr["samples"]
+        if scene.render.engine == "CYCLES":
+            scene.cycles.samples = fr["samples"]
         os.makedirs(os.path.dirname(fr["path"]), exist_ok=True)
         tmp = fr["path"] + ".part.png"
         scene.render.filepath = tmp
+        bpy.context.view_layer.update()
         bpy.ops.render.render(write_still=True)
         os.replace(tmp, fr["path"])       # a killed render leaves no half-written frame
         frames_done += 1

@@ -85,6 +85,38 @@ python3 blender/qcshorts.py <name> --title "Market Row" --ground grass          
   reproducible. Dust under 0.25 blocks did not read at the site camera's distance (tried).
   Raise `qcfx.VERSION` when an effect's look changes. `--placement drop` is batches 1-3
   (9-block cubic drop in a constant blue frame; same frame hashes).
+- **Round 5, SHORTS_IDEAS #1, #10, #12 (accepted 2026-11-18 from the toy demos; built behind
+  flags the same day, not yet confirmed from a render, so not defaults):**
+  - `--open rewind` (#1): no hero hold and no dissolve. From frame 0 the finished build takes
+    itself apart in `--rewind` 1.2 s, last piece first, each piece rising `REWIND_LIFT` 10 blocks
+    on an accelerating curve over `REWIND_PIECE` 0.35 s and then gone (no per-object fade in
+    Blender: pieces pop out at the top of the lift). The rewind's last frame is the prelaid
+    plot the build starts from. Sound: the climb played backwards, `qcaudio.REWIND_NOTES` 9 soft
+    toks, one at a time. The title shows through it as before.
+  - `--town blender/town.json` (#10): `qctown.py` lays out lots in publishing order, each at the
+    free spot nearest the town's middle `gap` blocks clear of the others, so a lot never moves
+    when lots are added (`python3 blender/qctown.py blender/town.json` prints the map). The
+    earlier lots are baked into the bundle as one static unit each (about 640k blocks and 1.9M faces
+    for lot 16, about 18 s to bake per run), hidden until the finale. After the build the camera
+    eases to the whole build, pulls out over `PULL` 1.4 s to a `TOWN_PITCH` 52 view of the town while
+    the neighbours rise out of the ground nearest first, captions "<town> / building N of the
+    town", and pushes back in over `PUSH` 1.0 s as they sink, so the last frame is the first and
+    the short still loops. The whole town stands on the flat (qcterrain's plot grows to it; the
+    land's scale stays the build's, or the dunes grew too).
+  - `--vote A B` (#12, with or without `--town`): the card "What goes next door? / A: .. B: .. /
+    comment A or B" over the town view, and two ghosts (pale-blue cell cages and a faint fill,
+    the fade-to-clear emission) on the free spots *next to this lot*, lit in turn every 0.9 s,
+    with big A/B letters projected over them. Massing `--vote-shapes`, default 5x5x8 cells for
+    a tower-like name, else 10x8x3 (QC cells were far too small next to real lots: tried). The
+    finale grows to fit (`finale_need`: 7.3 s with the vote).
+  - First review render: hanging gardens, `out/shorts/_loop/ideas/`.
+- **EEVEE trial (`--engine eevee`, asked for 2026-11-18, not default):** Blender 5.2's EEVEE on the
+  2060 (qcshorts points GLVND at NVIDIA's EGL; without it headless EEVEE takes the Intel iGPU).
+  About 1.4 s against 2.5 s a frame for Cycles on the same frames, plus ~4 s start-up. Looks close: a
+  little harder shadows, less bounce light under eaves. Two things broke it at first, both fixed:
+  the camera's 1:1e5 clip range z-fought the ground into grey-blue patches (EEVEE now clips at
+  1 .. 60x the camera radius), and with persistent data on, hidden objects stayed as they were in
+  the last frame (it is off for EEVEE, with a view-layer update before each render).
 - A follow camera (close hook pulling back, framing the active area, easing out, pushing back in
   for the loop) was tried 2026-11-14 and **rejected**: "too much unpredictable movement and there
   are more time where I can't see the placement site". Any camera idea must keep the placement
