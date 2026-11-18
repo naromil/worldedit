@@ -953,6 +953,8 @@ def main(argv=None):
 
     stem, blocks, stack = qcfilm.load_blocks(args.source, args.func)
     name = args.name or stem
+    if args.votes and not args.vote:        # before the timeline: the vote sets the finale's length
+        args.vote, args.vote_shapes = votes_for(args.votes, name, args.vote_shapes)
     out = os.path.abspath(args.out or os.path.join(qcfilm.ROOT, "out", "shorts", name))
     lattice = tuple(int(v) for v in args.lattice.split(",")) if args.lattice else None
     meaning = qcsemantic.plan_owners(args.source, blocks)
@@ -999,8 +1001,6 @@ def main(argv=None):
               f"{v['longest_run']}, {v['changes']:.0%} of notes change voice")
     ground_z = min(p[1] for p in blocks) - 0.02
     colours = [qcfx.dust_colour(tags[u.cell].shares) for u in split.units]
-    if args.votes and not args.vote:
-        args.vote, args.vote_shapes = votes_for(args.votes, name, args.vote_shapes)
     town = None
     if args.town or args.vote:
         import qctown
@@ -1085,7 +1085,7 @@ def main(argv=None):
     if town:
         extra.update(town=[town["name"], town["number"], [nb["name"] for nb in town["neighbours"]],
                            [g["cells"] for g in town["ghosts"]], PULL, PUSH, TOWN_PITCH, finale_need(args),
-                           bool(args.vote)])
+                           bool(args.vote), len(frames)])
     look = hashlib.sha1(json.dumps(dict(
         digest=digest, **{k: getattr(args, k) for k in (
             "time", "ground", "yaw", "start_turn", "turn", "pitch", "lens", "lamp", "exposure", "samples",
