@@ -54,7 +54,7 @@ def f_drop(f):
 
 
 def grab(mp4, n, png):
-    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", mp4, "-vf", f"select=eq(n\\,{n})",
+    subprocess.run(["ffmpeg", "-nostdin", "-loglevel", "error", "-y", "-i", mp4, "-vf", f"select=eq(n\\,{n})",
                     "-frames:v", "1", "-update", "1", png], check=True)
 
 

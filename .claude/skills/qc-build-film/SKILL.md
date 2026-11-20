@@ -40,7 +40,11 @@ python3 blender/qccover.py <name> [...]    # after the render: covers.png sheet;
   thumbnail is looking good"). `qccover.py` writes h40/h50/h60 (40/50/60 % of the build, snapped
   to a frame where the piece has landed) and done (1.05 s into the finale: the finished build at
   its largest whole-build view, before the town pull-back; `--no-town` for Shorts without
-  `--town`/`--vote`) into `covers.png`; look at it and `--pick` one (default done). Custom Shorts thumbnails
+  `--town`/`--vote`) into `covers.png`; look at it and `--pick` one (default done).
+  How to pick (user, 2026-11-20): "just choose somewhere in the middle where there is a balanced
+  view of the buildings, and preferably the one unit being placed is visible." Batch 4 picks:
+  rail terminus, windmill farm, botanic garden h50; college quads h60; hanging gardens done
+  (its halfway frames are mostly flat roof); cathedral close h60 (agent's pick by the rule). Custom Shorts thumbnails
   are YPP-only and still rolling out (July 2026), so the time for the app's frame picker is
   the main handover and cover.png is the fallback. Titles and descriptions follow the SEO rules
   at the top of `out/shorts/UPLOAD.md`.
