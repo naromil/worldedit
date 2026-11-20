@@ -952,9 +952,9 @@ def main(argv=None):
                     help="Cycles transparent bounces (default 12; 48: batches 1-3)")
     ap.add_argument("--diffuse-bounces", type=int, default=3,
                     help="Cycles diffuse bounces (default 3; 4: batches 1-3)")
-    ap.add_argument("--engine", choices=("cycles", "eevee"), default="cycles",
-                    help="cycles (default): path traced, batches 1-4; eevee: raster on the GPU, faster, "
-                         "close but not the same look (trial, asked for 2026-11-18)")
+    ap.add_argument("--engine", choices=("cycles", "eevee"), default="eevee",
+                    help="eevee (default from batch 5): raster on the GPU, ~1.8x cheaper than Cycles; "
+                         "cycles: path traced, the look of batches 1-4")
     ap.add_argument("--preview", type=int, help="render this many evenly spaced frames, make a sheet, stop")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--audio-only", action="store_true",

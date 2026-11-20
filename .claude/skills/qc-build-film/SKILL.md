@@ -110,7 +110,14 @@ python3 blender/qcshorts.py <name> --title "Market Row" --ground grass          
     a tower-like name, else 10x8x3 (QC cells were far too small next to real lots: tried). The
     finale grows to fit (`finale_need`: 7.3 s with the vote).
   - First review render: hanging gardens, `out/shorts/_loop/ideas/`.
-- **EEVEE trial (`--engine eevee`, asked for 2026-11-18, not default):** Blender 5.2's EEVEE on the
+- **EEVEE is the default from batch 5 (2026-11-20, user: "it saves a lot of my power and the render
+  quality isn't my channel's niche").** Full quality on Hanging Gardens: 1.83 s/frame (31 min) against
+  Cycles' 3.32 (57 min). Three EEVEE-only fixes (`0b7ee50`): the ground is a 32x32 tile grid inside the
+  clip range (one huge quad was dropped for ~1 frame in 16, showing the sky under the build: the
+  "glitch" of the first trial); step walls lean their shading normals up (`WALL_LIFT`, else dark dashes
+  on the dunes); the emission pass is bloomed and added back (`GLOW`, the lanterns' halo). Batch 4 and
+  older stay Cycles: their scripts pass `--engine cycles` so the saved frames are reused.
+- **EEVEE first trial (`--engine eevee`, asked for 2026-11-18):** Blender 5.2's EEVEE on the
   2060 (qcshorts points GLVND at NVIDIA's EGL; without it headless EEVEE takes the Intel iGPU).
   About 1.4 s against 2.5 s a frame for Cycles on the same frames, plus ~4 s start-up. Looks close: a
   little harder shadows, less bounce light under eaves. Two things broke it at first, both fixed:
