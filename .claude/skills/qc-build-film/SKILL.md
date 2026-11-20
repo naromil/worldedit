@@ -31,7 +31,15 @@ A portrait 1080x1920 cut for YouTube Shorts, with its own soundtrack. Output: `o
 python3 blender/qcshorts.py <name> --title "Market Row" --ground grass --dry-run
 python3 blender/qcshorts.py <name> --title "Market Row" --ground grass --preview 6    # sheet, about a minute
 python3 blender/qcshorts.py <name> --title "Market Row" --ground grass                # ~2.4 s/frame on the 2060
+python3 blender/qccover.py <name> [...]    # after the render: cover.png + the time for YouTube's frame picker
 ```
+
+- Cover and upload text (2026-11-20, from batch 4): the cover is the designated frame 1.05 s into
+  the finale: the finished build at its largest whole-build view, under the block counter, before
+  the town pull-back (`--no-town` for Shorts without `--town`/`--vote`). Custom Shorts thumbnails
+  are YPP-only and still rolling out (July 2026), so the time for the app's frame picker is
+  the main handover and cover.png is the fallback. Titles and descriptions follow the SEO rules
+  at the top of `out/shorts/UPLOAD.md`.
 
 - Render speed (2026-11-16, asked for by the user 2026-11-15): Shorts render at `--scale 0.75` (810x1440),
   Lanczos-upscaled to 1080x1920 under the full-size overlay, with `--transparent-bounces 12
