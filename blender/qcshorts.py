@@ -342,6 +342,21 @@ def votes_for(path, name, shapes=None):
     raise SystemExit(f"{name}: no vote candidates in {path}")
 
 
+LABEL_GAP = 170             # px between the A and B letters' centres, at least
+
+
+def spread_labels(points, gap=LABEL_GAP):
+    """The two ghosts can line up one behind the other from the camera, so their letters land on
+    each other: push them apart sideways about their middle (keeping which is left), heights kept."""
+    if len(points) != 2:
+        return points
+    (ax, ay), (bx, by) = points
+    if abs(ax - bx) >= gap or abs(ay - by) >= gap:
+        return points
+    mid, side = (ax + bx) / 2, (1 if ax > bx else -1)
+    return [(mid + side * gap / 2, ay), (mid - side * gap / 2, by)]
+
+
 def finale_need(args):
     """Seconds of finale the town pull-back and the vote need (0 without them)."""
     if not (getattr(args, "town", None) or getattr(args, "vote", None)):
@@ -640,7 +655,7 @@ class Overlay:
             self._text(lay, 330, f"A: {self.vote[0]}     B: {self.vote[1]}", self.fopt)
             self._text(lay, 395, "comment A or B", self.fcall, fill=(255, 226, 140, 255))
             d = ImageDraw.Draw(lay)
-            for g, (x, y) in enumerate(card.get("tops") or []):
+            for g, (x, y) in enumerate(spread_labels(card.get("tops") or [])):
                 lit = g == card["hl"]
                 letter = "AB"[g]
                 w = d.textlength(letter, font=self.fletter)

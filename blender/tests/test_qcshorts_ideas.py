@@ -141,6 +141,14 @@ class Town(unittest.TestCase):
 
 
 class Votes(unittest.TestCase):
+    def test_letters_on_top_of_each_other_are_pushed_apart(self):
+        a, b = qcshorts.spread_labels([(500, 600), (520, 590)])
+        self.assertGreaterEqual(abs(a[0] - b[0]), qcshorts.LABEL_GAP)
+        self.assertGreater(b[0], a[0])                       # B stays on its side
+        self.assertEqual((a[1], b[1]), (600, 590))
+        far = [(100, 600), (700, 600)]
+        self.assertEqual(qcshorts.spread_labels(far), far)
+
     def test_every_batch_4_short_has_two_candidates_and_shapes(self):
         path = os.path.join(os.path.dirname(qcshorts.__file__), "votes.json")
         for name in ("qc_hanging_gardens", "qc_rail_terminus", "qc_windmill_farm", "qc_botanic_garden",
