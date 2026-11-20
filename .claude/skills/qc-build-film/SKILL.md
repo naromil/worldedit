@@ -31,23 +31,12 @@ A portrait 1080x1920 cut for YouTube Shorts, with its own soundtrack. Output: `o
 python3 blender/qcshorts.py <name> --title "Market Row" --ground grass --dry-run
 python3 blender/qcshorts.py <name> --title "Market Row" --ground grass --preview 6    # sheet, about a minute
 python3 blender/qcshorts.py <name> --title "Market Row" --ground grass                # ~2.4 s/frame on the 2060
-python3 blender/qccover.py <name> [...]    # after the render: covers.png sheet; then --pick h50|done -> cover.png + frame-picker time
 ```
 
-- Cover and upload text (2026-11-20, from batch 4): the cover is either a halfway frame or the
-  finished one, whichever looks better (user, 2026-11-20: halfway "can help explain what the video
-  is doing", finished "can show the design of the building itself when no halfway through
-  thumbnail is looking good"). `qccover.py` writes h40/h50/h60 (40/50/60 % of the build, snapped
-  to a frame where the piece has landed) and done (1.05 s into the finale: the finished build at
-  its largest whole-build view, before the town pull-back; `--no-town` for Shorts without
-  `--town`/`--vote`) into `covers.png`; look at it and `--pick` one (default done).
-  How to pick (user, 2026-11-20): "just choose somewhere in the middle where there is a balanced
-  view of the buildings, and preferably the one unit being placed is visible." Batch 4 picks:
-  rail terminus, windmill farm, botanic garden h50; college quads h60; hanging gardens done
-  (its halfway frames are mostly flat roof); cathedral close h60 (agent's pick by the rule). Custom Shorts thumbnails
-  are YPP-only and still rolling out (July 2026), so the time for the app's frame picker is
-  the main handover and cover.png is the fallback. Titles and descriptions follow the SEO rules
-  at the top of `out/shorts/UPLOAD.md`.
+- No cover for QC Shorts (user, 2026-11-20: "no need to design cover for qc shorts anymore in
+  the future."). Don't run `blender/qccover.py` or hand over a cover frame/time; the tool stays
+  for batch 4's record only. Titles and descriptions still follow the SEO rules at the top of
+  `out/shorts/UPLOAD.md`.
 
 - Render speed (2026-11-16, asked for by the user 2026-11-15): Shorts render at `--scale 0.75` (810x1440),
   Lanczos-upscaled to 1080x1920 under the full-size overlay, with `--transparent-bounces 12
