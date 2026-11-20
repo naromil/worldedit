@@ -347,6 +347,11 @@ GROUND = {  # low and high albedo of the ground's mottling, per channel
     "sandstone": ((0.38, 0.30, 0.19), (0.49, 0.40, 0.26)),    # the walls of sand steps
 }
 STEP_WALL = {"grass": "dirt", "sand": "sandstone", "paving": "paving"}
+# EEVEE only
+GLOW = {"Type": "Fog Glow", "Quality": "Medium", "Threshold": 0.0, "Strength": 1.0, "Size": 0.6}
+#   the lantern halo (finish_eevee), the light Cycles spills round a lamp
+WALL_LIFT = 1.5    # how far a step wall's shading normal leans up (make_terrain)
+EEVEE_CLIP = 60    # camera clip_end in camera radii (a raster depth buffer)
 
 
 def ground_material(name, kind, near, sky, sky_strength, plot=None):
@@ -441,12 +446,23 @@ def ground_material(name, kind, near, sky, sky_strength, plot=None):
     return mat, haze
 
 
-def make_ground(z, radius, near, sky, sky_strength, kind="paving", terrain=None):
+def make_ground(z, radius, near, sky, sky_strength, kind="paving", terrain=None, clip=None):
     """The endless plane. With a terrain whose country is not the plot's ground (a paved site
     among grass hills), the plane is the country and the plot a patch of `kind` on it."""
     mesh = bpy.data.meshes.new("ground")
-    r = radius
-    mesh.from_pydata([(-r, -r, z), (r, -r, z), (r, r, z), (-r, r, z)], [], [(0, 1, 2, 3)])
+    if clip is None:
+        r = radius
+        mesh.from_pydata([(-r, -r, z), (r, -r, z), (r, r, z), (-r, r, z)], [], [(0, 1, 2, 3)])
+    else:
+        # EEVEE dropped one huge quad far past the clip range for some camera angles (about 1
+        # frame in 16 showed the sky under the build), so: a grid of tiles inside the clip range
+        r = min(radius, clip * 0.7)
+        n = 32
+        xs = np.linspace(-r, r, n + 1)
+        verts = [(x, y, z) for y in xs for x in xs]
+        faces = [(j * (n + 1) + i, j * (n + 1) + i + 1, (j + 1) * (n + 1) + i + 1, (j + 1) * (n + 1) + i)
+                 for j in range(n) for i in range(n)]
+        mesh.from_pydata(verts, [], faces)
     if terrain and terrain["surround"] != kind:
         mat, haze = ground_material("ground", terrain["surround"], near, sky, sky_strength,
                                     plot=dict(kind=kind, lo=terrain["lo"], hi=terrain["hi"],
@@ -481,6 +497,15 @@ def make_terrain(path, terrain, z, near, sky, sky_strength):
     mesh.polygons.foreach_set("use_smooth", np.zeros(f, dtype=bool))
     mesh.update(calc_edges=True)
     mesh.validate(clean_customdata=False)
+    if bpy.context.scene.render.engine != "CYCLES":
+        # EEVEE has no bounce light off the sand, so a wall in shade came out as a dark dash;
+        # tilting the walls' shading normals up lights them about as Cycles' bounce does
+        q = verts.reshape(f, 4, 3)
+        n = np.cross(q[:, 1] - q[:, 0], q[:, 3] - q[:, 0])
+        n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9)
+        n[side.astype(bool)] += (0.0, 0.0, WALL_LIFT)
+        n /= np.linalg.norm(n, axis=1, keepdims=True)
+        mesh.normals_split_custom_set(np.repeat(n, 4, axis=0).tolist())
     obj = bpy.data.objects.new("terrain", mesh)
     bpy.context.scene.collection.objects.link(obj)
     say(f"terrain {terrain['kind']}: {f} quads")
@@ -547,6 +572,31 @@ def setup_eevee(scene, plan):
             except (TypeError, AttributeError):
                 pass
     say("render engine: EEVEE", bpy.app.version_string)
+
+
+def finish_eevee(scene):
+    """EEVEE's lamps light nothing round them, so the lanterns lost the warm halo Cycles gives
+    them: bloom the emission pass alone and add it back, so the rest of the frame stays sharp."""
+    for vl in scene.view_layers:
+        vl.use_pass_emit = True
+    tree = bpy.data.node_groups.new("eevee_glow", "CompositorNodeTree")
+    tree.interface.new_socket("Image", in_out="OUTPUT", socket_type="NodeSocketColor")
+    rl = tree.nodes.new("CompositorNodeRLayers")
+    glare = tree.nodes.new("CompositorNodeGlare")
+    for k, v in GLOW.items():
+        if k in glare.inputs:
+            glare.inputs[k].default_value = v
+    add_ = tree.nodes.new("ShaderNodeMix")
+    add_.data_type = "RGBA"
+    add_.blend_type = "ADD"
+    add_.inputs[0].default_value = 1.0
+    out = tree.nodes.new("NodeGroupOutput")
+    tree.links.new(rl.outputs["Emission"], glare.inputs["Image"])
+    tree.links.new(rl.outputs["Image"], add_.inputs[6])
+    tree.links.new(glare.outputs["Glare"], add_.inputs[7])
+    tree.links.new(add_.outputs[2], out.inputs[0])
+    scene.compositing_node_group = tree
+    scene.render.use_compositing = True
 
 
 def setup_render(scene, plan):
@@ -666,10 +716,13 @@ def main():
     say(f"{len(objects)} unit meshes, {len(geo['mat'])} faces, {time.time() - t0:.1f}s")
 
     sky, sun = set_world(scene, plan["time"], plan["camera_azimuth"])
+    if plan.get("engine") == "eevee":
+        finish_eevee(scene)
     terrain = info.get("terrain")
     near = plan["camera_radius"] * 2.5
     _, haze = make_ground(info["ground_z"], plan["camera_radius"] * 400, near, sky,
-                          SUN[plan["time"]]["sky"], plan.get("ground", "paving"), terrain)
+                          SUN[plan["time"]]["sky"], plan.get("ground", "paving"), terrain,
+                          clip=EEVEE_CLIP * plan["camera_radius"] if plan.get("engine") == "eevee" else None)
     hazes = [haze]
     if terrain:
         hazes += make_terrain(os.path.join(bundle, "terrain.npz"), terrain, info["ground_z"], near, sky,
@@ -688,7 +741,7 @@ def main():
     cam_data.clip_end = plan["camera_radius"] * 1000
     if plan.get("engine") == "eevee":             # a raster depth buffer: 1:1e5 z-fights the ground
         cam_data.clip_start = 1.0
-        cam_data.clip_end = plan["camera_radius"] * 60
+        cam_data.clip_end = plan["camera_radius"] * EEVEE_CLIP
     cam = bpy.data.objects.new("cam", cam_data)
     scene.collection.objects.link(cam)
     scene.camera = cam
