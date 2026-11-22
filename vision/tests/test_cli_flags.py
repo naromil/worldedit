@@ -766,8 +766,11 @@ class RenderLedgerTests(unittest.TestCase):
             self.assertEqual(len(meta["outputs"]), 4)
             self.assertEqual(meta["yaw"], "SW")   # last yaw stays, for compatibility
             for entry in renders:
-                self.assertTrue(os.path.exists(entry["out"]), entry["out"])
-                with Image.open(entry["out"]) as img:
+                # `out` is relative to the render's cwd (td), not this process's: checked
+                # from vision/ it would find a stale out/ PNG of an earlier run instead
+                out = os.path.join(td, entry["out"])
+                self.assertTrue(os.path.exists(out), out)
+                with Image.open(out) as img:
                     self.assertEqual((entry["w"], entry["h"]), img.size)
                 self.assertGreater(entry["map_w"], 0)
                 self.assertGreater(entry["map_h"], 0)
