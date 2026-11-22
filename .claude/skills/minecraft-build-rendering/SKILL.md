@@ -112,6 +112,11 @@ read-only over the game tree, writes only to `vision/out/`, PRD.md is its spec).
   corners, so it vanishes and leaves a one-block hole at the ridge — visible as a dark notch from
   every angle. Skip the chamfer once a course is 2 cells or less across.
 
+- **One yaw shows two faces of four.** The default NE view hides the south and west fronts:
+  on 2026-11-22 the watermill's two waterwheels (south face, on the race) were reported
+  "missing" from an NE preview. Read the build script's docstring for its features, and render
+  `--yaw all` (or the face it names) before calling anything missing.
+
 - **Previewing several buildings: hand over one image** (user, 2026-11-22: "can you put all of
   the previews in one image when previewing multiple buildings?"). Render each build as usual,
   then `python3 sheet.py --out out/<name>_sheet.png "out/a.png=Label A" ...` (from `vision/`)
