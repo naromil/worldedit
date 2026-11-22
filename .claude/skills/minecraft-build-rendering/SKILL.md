@@ -112,6 +112,12 @@ read-only over the game tree, writes only to `vision/out/`, PRD.md is its spec).
   corners, so it vanishes and leaves a one-block hole at the ridge — visible as a dark notch from
   every angle. Skip the chamfer once a course is 2 cells or less across.
 
+- **Previewing several buildings: hand over one image** (user, 2026-11-22: "can you put all of
+  the previews in one image when previewing multiple buildings?"). Render each build as usual,
+  then `python3 sheet.py --out out/<name>_sheet.png "out/a.png=Label A" ...` (from `vision/`)
+  tiles them, cropped to each sidecar's map region, one label per tile. Hand over the sheet path;
+  the full-size PNGs stay beside it for close looks.
+
 - **`vision/out/` is scratch and it grows into hundreds of MB** — prune it by rule (files ≥2 MB
   older than the current work window, minus the current round's artifact prefix), never by
   deleting the directory, and keep anything a report cites as evidence. `USAGE_NOTES.md` names
