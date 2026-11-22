@@ -86,7 +86,7 @@ FACES = {(TOWER[0], TOWER[1], s, side): ("oculus" if s == TOWER_STOREYS - 1 else
 
 DOME = "minecraft:waxed_oxidized_cut_copper"
 SLIT = "minecraft:tinted_glass"
-ROD = "minecraft:lightning_rod"
+ROD = "minecraft:lightning_rod[facing=up,powered=false,waterlogged=false]"   # full state
 DRUM = "minecraft:smooth_sandstone"
 
 STREET = dict(

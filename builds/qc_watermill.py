@@ -82,7 +82,8 @@ WHEEL_Z = (MILL_FACE_Z + 4, MILL_FACE_Z + 5)
 WHEEL_Y = 4                    # hub height; rim radius 4, paddles at 5 dip to y -1
 RIM = "minecraft:spruce_planks"
 SPOKE = "minecraft:stripped_spruce_log[axis=z]"
-PADDLE = "minecraft:spruce_slab"
+PADDLE = "minecraft:spruce_slab[type=bottom,waterlogged=false]"   # full state; race() waterlogs
+                               # the ones that dip into the water
 AXLE = "minecraft:spruce_log[axis=z]"
 
 LANE = dict(
@@ -229,6 +230,8 @@ def race(p: Plan) -> dict:
         for q, s in wheel(cx).items():
             if q in p.blocks and p.owner.get(q) != "road":
                 continue
+            if s == PADDLE and p.blocks.get(q) == WATER:   # a dry slab would cut a dry
+                s = PADDLE.replace("waterlogged=false", "waterlogged=true")   # pocket in the race
             lay(q, s, "M")
             n["wheel"] += 1
     connect(p.blocks)

@@ -74,7 +74,7 @@ SPAN = {(cx, cz): (1, 3) for cx in RIVER_X for cz in SPAN_Z}     # storeys 2-3 o
 WATER = "minecraft:water"
 BED = "minecraft:gravel"
 STONE = "minecraft:stone_bricks"
-CAP = "minecraft:stone_brick_slab"
+CAP = "minecraft:stone_brick_slab[type=bottom,waterlogged=false]"   # full state: a bare id is unresolved
 EDGE = 3                             # water starts this far in from the river's bank planes
 
 STREET = dict(
