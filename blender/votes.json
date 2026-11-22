@@ -1,6 +1,7 @@
 {
   "_how": "SHORTS_IDEAS #12. Each Short ends on 'what goes next door? comment A or B'. qcshorts.py --votes blender/votes.json looks the build up here. After a batch is published, set each Short's 'winner' from the comments; with no audience answers, pick the winners yourself (user, 2026-11-18). The next batch is built from the winners, then from the other open candidates of earlier rounds. Shapes are the ghosts' massing in QC cells, x by z by up.",
   "_batches": "Batches are 7 Shorts from batch 5 on (user, 2026-11-22). Batch 5 = the round-4 pre-chosen winners (all A) plus the B options already built (tram depot, stone bridge); the covered market waits.",
+  "_scale": "Batch builds must be big, complicated and creative like batches 2-3 (user, 2026-11-22: batch 5 mostly too small, only the grand library relatively good). Build each option as a district around its named object: >= ~100x63 blocks and ~40k placed blocks, several linked structures, one signature move. See the quarterchunk-buildings skill, 'Scale bar for QC Shorts builds'.",
   "round": {
     "4": {
       "qc_hanging_gardens": {"A": "a clock tower",       "B": "a covered market",  "shapes": ["4x4x9", "10x7x3"], "winner": "A"},

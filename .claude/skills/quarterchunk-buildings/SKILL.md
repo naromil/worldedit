@@ -132,6 +132,27 @@ and the `qckit_demo`/`qckit_sample` districts were removed (the user found them 
 beautiful) — never rebuild them as a starting point. Say in the handover which block you
 picked for each role and why.
 
+## Scale bar for QC Shorts builds (user, 2026-11-22)
+
+"many buildings in this batch 5 aren't big, complicated, and creative enough ... the batch 2 and
+batch 3 are generally very good. but batch 5 only the grand library is relatively good."
+Measured from the placed `.schem` files:
+
+| | footprint (blocks) | placed blocks | example |
+|---|---|---|---|
+| batch 2-3 (good) | ~100x63 to 143x103, copper helix 112 tall | 37k-83k, most 45k+ | bazaar, foundry, cathedral close, white citadel, alpine village, arena |
+| batch 5 (too small) | 55x55 to 127x47 | 11k-32k | lighthouse 11k, observatory 14k, tram depot 21k, clock tower 22k |
+
+So every Shorts build is a **district or complex, not a lone landmark**: several linked
+structures around one idea, at least ~100x63 blocks and ~40k placed blocks, with one signature
+move the viewer remembers (the helix, the citadel's walls, the arena ring). When a vote option
+names a single object ("a radio tower", "a bell tower", "a granary", "a mill pond"), the object
+is the centrepiece and the build is the precinct around it (a broadcast compound, a monastery
+close, a grain estate with silos, barns and a rail siding). Check the numbers above on the
+written `.schem` before calling a candidate done. When choosing the next round's vote options,
+pick ideas that can carry that scale and give them district-sized ghost shapes (round 5's
+3x3x10 / 5x5x6 ghosts invited lone towers).
+
 ## Workflow for a build request
 
 Never place blocks one by one. Work in these stages, and say which stage you are in.
