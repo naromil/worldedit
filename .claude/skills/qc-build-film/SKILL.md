@@ -120,7 +120,7 @@ python3 blender/qcshorts.py <name> --title "Market Row" --ground grass          
   (round-4 winners all A, plus tram depot and stone bridge; the covered market waits), town lots 17-23.
 - **Batch builds must be big, complicated and creative (user, 2026-11-22):** batch 5 was mostly lone
   landmarks (11k-32k blocks) and fell short of batches 2-3 (37k-83k). The bar and how to scale a
-  single-object vote option into a district: `quarterchunk-buildings` → "Scale bar for QC Shorts builds".
+  single-object vote option up (a district around it, or the object itself as a mega-building): `quarterchunk-buildings` → "Scale bar for QC Shorts builds".
 - **EEVEE is the default from batch 5 (2026-11-20, user: "it saves a lot of my power and the render
   quality isn't my channel's niche").** Full quality on Hanging Gardens: 1.83 s/frame (31 min) against
   Cycles' 3.32 (57 min). Three EEVEE-only fixes (`0b7ee50`): the ground is a 32x32 tile grid inside the

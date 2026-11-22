@@ -147,8 +147,11 @@ So every Shorts build is a **district or complex, not a lone landmark**: several
 structures around one idea, at least ~100x63 blocks and ~40k placed blocks, with one signature
 move the viewer remembers (the helix, the citadel's walls, the arena ring). When a vote option
 names a single object ("a radio tower", "a bell tower", "a granary", "a mill pond"), the object
-is the centrepiece and the build is the precinct around it (a broadcast compound, a monastery
-close, a grain estate with silos, barns and a rail siding). Check the numbers above on the
+is the centrepiece and the build may go beyond it to reach the size: the precinct around it (a
+broadcast compound, a monastery close, a grain estate with silos, barns and a rail siding), or the
+object itself at mega-building scale (user, 2026-11-22: "you can still build more than that to make
+sure the same size, and you can make the object itself larger too, like a mega-building clock
+tower"), or both. Check the numbers above on the
 written `.schem` before calling a candidate done. When choosing the next round's vote options,
 pick ideas that can carry that scale and give them district-sized ghost shapes (round 5's
 3x3x10 / 5x5x6 ghosts invited lone towers).
