@@ -121,7 +121,10 @@ python3 blender/qcshorts.py <name> --title "Market Row" --ground grass          
   clip range (one huge quad was dropped for ~1 frame in 16, showing the sky under the build: the
   "glitch" of the first trial); step walls lean their shading normals up (`WALL_LIFT`, else dark dashes
   on the dunes); the emission pass is bloomed and added back (`GLOW`, the lanterns' halo). Batch 4 and
-  older stay Cycles: their scripts pass `--engine cycles` so the saved frames are reused.
+  older stay Cycles: `render_batch4.sh` passes `--engine cycles` so the saved frames are reused (the
+  batch 1-3 `resume_batch*.sh` predate the flag: add it before rerunning one). The frames folder is
+  keyed on `EEVEE_VERSION` (qcshorts.py): raise it whenever bl_render's EEVEE look changes, or the
+  old frames are reused.
 - **EEVEE first trial (`--engine eevee`, asked for 2026-11-18):** Blender 5.2's EEVEE on the
   2060 (qcshorts points GLVND at NVIDIA's EGL; without it headless EEVEE takes the Intel iGPU).
   About 1.4 s against 2.5 s a frame for Cycles on the same frames, plus ~4 s start-up. Looks close: a

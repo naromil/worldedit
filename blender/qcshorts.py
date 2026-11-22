@@ -62,6 +62,9 @@ EASE_IN, EASE_OUT = 1.2, 1.6            # seconds the camera takes to close in /
 # --open rewind (SHORTS_IDEAS #1): the finished build takes itself apart, last piece first
 REWIND_LIFT = 10.0                      # blocks a piece rises as it leaves
 REWIND_PIECE = 0.35                     # seconds each piece takes to lift away (accelerating)
+EEVEE_VERSION = 2                       # raise when bl_render's EEVEE look changes (new frames folder);
+#   1: before 0b7ee50 (ground quad dropped, dark step walls, no lantern glow)
+
 # --town / --vote (#10, #12): after the build, pull back to the town, ask, push back in to loop
 PULL, PUSH = 1.4, 1.0                   # seconds out to the town view / back in to the build
 TOWN_HOLD, VOTE_LEAD, VOTE = 1.4, 0.6, 2.2   # town alone; town before the card; the card
@@ -340,6 +343,12 @@ def votes_for(path, name, shapes=None):
             v = rounds[r][name]
             return [v["A"], v["B"]], shapes or v.get("shapes")
     raise SystemExit(f"{name}: no vote candidates in {path}")
+
+
+def engine_key(engine):
+    """The frames-folder key for the engine: None for Cycles (the batch 1-4 folders stay), else the
+    engine and its look version, so frames from an older EEVEE look are not reused."""
+    return None if engine == "cycles" else [engine, EEVEE_VERSION]
 
 
 LABEL_GAP = 170             # px between the A and B letters' centres, at least
@@ -1093,8 +1102,8 @@ def main(argv=None):
         extra.update(camera=args.camera, zoom=args.zoom, follow=args.follow, site_pitch=args.site_pitch)
     if args.placement != "drop":
         extra.update(placement=[args.placement, qcfx.VERSION])
-    if args.engine != "cycles":
-        extra.update(engine=args.engine)
+    if engine_key(args.engine):
+        extra.update(engine=engine_key(args.engine))
     if args.open != "hero":
         extra.update(open=[args.open, args.rewind, REWIND_LIFT, REWIND_PIECE])
     if town:

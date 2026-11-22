@@ -140,6 +140,13 @@ class Town(unittest.TestCase):
         self.assertEqual(min(ys), 64)
 
 
+class Engine(unittest.TestCase):
+    def test_eevee_frames_key_carries_the_look_version(self):
+        self.assertIsNone(qcshorts.engine_key("cycles"))      # batches 1-4 keep their frames folders
+        self.assertEqual(qcshorts.engine_key("eevee"), ["eevee", qcshorts.EEVEE_VERSION])
+        self.assertGreaterEqual(qcshorts.EEVEE_VERSION, 2)    # 1 was the look before 0b7ee50
+
+
 class Votes(unittest.TestCase):
     def test_letters_on_top_of_each_other_are_pushed_apart(self):
         a, b = qcshorts.spread_labels([(500, 600), (520, 590)])
