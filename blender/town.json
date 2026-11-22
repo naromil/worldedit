@@ -17,6 +17,13 @@
     "qc_rail_terminus",
     "qc_windmill_farm",
     "qc_botanic_garden",
-    "qc_college_quads"
+    "qc_college_quads",
+    "qc_clock_tower",
+    "qc_lighthouse",
+    "qc_tram_depot",
+    "qc_watermill",
+    "qc_stone_bridge",
+    "qc_observatory",
+    "qc_grand_library"
   ]
 }

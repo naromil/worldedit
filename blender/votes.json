@@ -1,12 +1,22 @@
 {
   "_how": "SHORTS_IDEAS #12. Each Short ends on 'what goes next door? comment A or B'. qcshorts.py --votes blender/votes.json looks the build up here. After a batch is published, set each Short's 'winner' from the comments; with no audience answers, pick the winners yourself (user, 2026-11-18). The next batch is built from the winners, then from the other open candidates of earlier rounds. Shapes are the ghosts' massing in QC cells, x by z by up.",
+  "_batches": "Batches are 7 Shorts from batch 5 on (user, 2026-11-22). Batch 5 = the round-4 pre-chosen winners (all A) plus the B options already built (tram depot, stone bridge); the covered market waits.",
   "round": {
     "4": {
-      "qc_hanging_gardens": {"A": "a clock tower",        "B": "a covered market",  "shapes": ["4x4x9", "10x7x3"], "winner": null},
-      "qc_rail_terminus":   {"A": "a lighthouse",         "B": "a tram depot",      "shapes": ["3x3x10", "11x6x3"], "winner": null},
-      "qc_windmill_farm":   {"A": "a watermill",          "B": "a stone bridge",    "shapes": ["7x6x4", "12x3x3"], "winner": null},
-      "qc_botanic_garden":  {"A": "an observatory",       "B": "a hedge maze",      "shapes": ["5x5x6", "10x10x2"], "winner": null},
-      "qc_college_quads":   {"A": "a grand library",      "B": "an amphitheatre",   "shapes": ["9x7x5", "10x10x3"], "winner": null}
+      "qc_hanging_gardens": {"A": "a clock tower",       "B": "a covered market",  "shapes": ["4x4x9", "10x7x3"], "winner": "A"},
+      "qc_rail_terminus": {"A": "a lighthouse",        "B": "a tram depot",      "shapes": ["3x3x10", "11x6x3"], "winner": "A"},
+      "qc_windmill_farm": {"A": "a watermill",         "B": "a stone bridge",    "shapes": ["7x6x4", "12x3x3"], "winner": "A"},
+      "qc_botanic_garden": {"A": "an observatory",      "B": "a hedge maze",      "shapes": ["5x5x6", "10x10x2"], "winner": "A"},
+      "qc_college_quads": {"A": "a grand library",     "B": "an amphitheatre",   "shapes": ["9x7x5", "10x10x3"], "winner": "A"}
+    },
+    "5": {
+      "qc_clock_tower":   {"A": "a town hall",         "B": "a fountain plaza",  "shapes": ["9x7x5", "8x8x2"], "winner": null},
+      "qc_lighthouse":    {"A": "a fishing harbour",   "B": "a sea fort",        "shapes": ["11x7x3", "7x7x5"], "winner": null},
+      "qc_tram_depot":    {"A": "a power station",     "B": "a tram bridge",     "shapes": ["8x6x6", "12x3x4"], "winner": null},
+      "qc_watermill":     {"A": "a granary",           "B": "a mill pond",       "shapes": ["5x5x6", "9x8x2"], "winner": null},
+      "qc_stone_bridge":  {"A": "a gatehouse",         "B": "a river lock",      "shapes": ["6x4x7", "11x4x2"], "winner": null},
+      "qc_observatory":   {"A": "a planetarium",       "B": "a radio tower",     "shapes": ["6x6x5", "3x3x11"], "winner": null},
+      "qc_grand_library": {"A": "a museum",            "B": "a bell tower",      "shapes": ["10x7x4", "3x3x10"], "winner": null}
     }
   }
 }
