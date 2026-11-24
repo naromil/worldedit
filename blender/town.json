@@ -24,6 +24,13 @@
     "qc_watermill",
     "qc_stone_bridge",
     "qc_observatory",
-    "qc_grand_library"
+    "qc_grand_library",
+    "qc_town_hall",
+    "qc_power_station",
+    "qc_granary",
+    "qc_sea_fort",
+    "qc_planetarium",
+    "qc_gatehouse",
+    "qc_museum"
   ]
 }

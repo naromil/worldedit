@@ -118,6 +118,8 @@ python3 blender/qcshorts.py <name> --title "Market Row" --ground grass          
 - **Batches are 7 Shorts from batch 5 on (user, 2026-11-22).** With five voted lots per batch, fill
   the rest from earlier rounds' other options that are already built. Batch 5: `out/shorts/render_batch5.sh`
   (round-4 winners all A, plus tram depot and stone bridge; the covered market waits), town lots 17-23.
+  Batch 6: `out/shorts/render_batch6.sh` (the 7 round-5 winners at district scale), town lots 24-30,
+  round-6 vote candidates in `votes.json`.
 - **Batch builds must be big, complicated and creative (user, 2026-11-22):** batch 5 was mostly lone
   landmarks (11k-32k blocks) and fell short of batches 2-3 (37k-83k). The bar and how to scale a
   single-object vote option up (a district around it, or the object itself as a mega-building): `quarterchunk-buildings` → "Scale bar for QC Shorts builds".

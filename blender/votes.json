@@ -1,6 +1,6 @@
 {
   "_how": "SHORTS_IDEAS #12. Each Short ends on 'what goes next door? comment A or B'. qcshorts.py --votes blender/votes.json looks the build up here. After a batch is published, set each Short's 'winner' from the comments; with no audience answers, pick the winners yourself (user, 2026-11-18). The next batch is built from the winners, then from the other open candidates of earlier rounds. Shapes are the ghosts' massing in QC cells, x by z by up.",
-  "_batches": "Batches are 7 Shorts from batch 5 on (user, 2026-11-22). Batch 5 = the round-4 pre-chosen winners (all A) plus the B options already built (tram depot, stone bridge); the covered market waits. Batch 6 (built 2026-11-23, autopilot) = all 7 round-5 pre-chosen winners at the district scale: town hall, sea fort (B), power station, granary, planetarium, gatehouse, museum; the covered market waits.",
+  "_batches": "Batches are 7 Shorts from batch 5 on (user, 2026-11-22). Batch 5 = the round-4 pre-chosen winners (all A) plus the B options already built (tram depot, stone bridge); the covered market waits. Batch 6 (built 2026-11-23, autopilot) = all 7 round-5 pre-chosen winners at the district scale: town hall, sea fort (B), power station, granary, planetarium, gatehouse, museum; the covered market waits. Town lots 24-30. Round-6 candidates (agent-picked, 2026-11-23) are the vote on those 7; the pre-chosen winners (all A except the granary's brewery) make batch 7 until audience answers are known.",
   "_scale": "Batch builds must be big, complicated and creative like batches 2-3 (user, 2026-11-22: batch 5 mostly too small, only the grand library relatively good). Build each option beyond its named object to reach the size, as a district around it and/or the object itself at mega-building scale (e.g. a mega clock tower): >= ~100x63 blocks and ~40k placed blocks, several linked structures, one signature move. See the quarterchunk-buildings skill, 'Scale bar for QC Shorts builds'.",
   "round": {
     "4": {
@@ -18,6 +18,15 @@
       "qc_stone_bridge":  {"A": "a gatehouse",         "B": "a river lock",      "shapes": ["6x4x7", "11x4x2"], "winner": "A"},
       "qc_observatory":   {"A": "a planetarium",       "B": "a radio tower",     "shapes": ["6x6x5", "3x3x11"], "winner": "A"},
       "qc_grand_library": {"A": "a museum",            "B": "a bell tower",      "shapes": ["10x7x4", "3x3x10"], "winner": "A"}
+    },
+    "6": {
+      "qc_town_hall":     {"A": "an opera house",      "B": "a grand hotel",     "shapes": ["11x8x5", "7x6x8"], "winner": "A"},
+      "qc_sea_fort":      {"A": "a naval dockyard",    "B": "a pier",            "shapes": ["12x8x3", "12x4x2"], "winner": "A"},
+      "qc_power_station": {"A": "a gasworks",          "B": "a rail viaduct",    "shapes": ["10x8x5", "12x3x5"], "winner": "A"},
+      "qc_granary":       {"A": "a vineyard",          "B": "a brewery",         "shapes": ["11x8x2", "8x7x6"], "winner": "B"},
+      "qc_planetarium":   {"A": "an aquarium",         "B": "a rocket tower",    "shapes": ["10x8x4", "4x4x12"], "winner": "A"},
+      "qc_gatehouse":     {"A": "a walled old town",   "B": "a jousting field",  "shapes": ["11x8x4", "11x8x2"], "winner": "A"},
+      "qc_museum":        {"A": "a royal palace",      "B": "a sculpture park",  "shapes": ["12x8x6", "10x9x2"], "winner": "A"}
     }
   }
 }
