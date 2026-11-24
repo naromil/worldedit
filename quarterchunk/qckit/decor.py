@@ -52,6 +52,7 @@ from .road import arms_of, is_node
 YARD = ("grass_block", "moss_block", "podzol", "mycelium")    # a cell of this is open ground
 SOIL = ("grass_block", "dirt", "coarse_dirt", "podzol", "moss_block", "rooted_dirt", "mud",
         "mycelium", "farmland")
+LIQUID = ("water", "lava")
 
 # what stands in front of which kind of building: weights, before the variety rule
 CHARACTER = {
@@ -72,6 +73,11 @@ NEEDS = dict(pots=("pot",), planter=("planter", "flower"), bench=("seat",), crat
              woodpile=("logs",), bush=("bush",), lamp=("post", "lamp"),
              stall=("post", "awning", "goods"), flowers=("flower",), tree=("trunk", "crown"),
              fountain=("basin",))
+
+
+def _liquid(s):
+    """water / lava (any level): nothing stands on it."""
+    return base(s).split(":")[-1] in LIQUID
 
 
 def _soil(s, kinds=SOIL):
@@ -110,8 +116,10 @@ class Dresser:
         return self.out.get((x, 0, z)) if self.owner.get((x, 0, z)) == "road" else None
 
     def ground_ok(self, x, z):
-        """A road column with its floor laid, not a door's approach, not taken."""
-        return ((x, z) in self.p.area and self.floor(x, z) is not None
+        """A road column with a solid floor laid (not a water channel or a lava medallion),
+        not a door's approach, not taken."""
+        f = self.floor(x, z)
+        return ((x, z) in self.p.area and f is not None and not _liquid(f)
                 and (x, z) not in self.openings and (x, z) not in self.used)
 
     def fits(self, cells):

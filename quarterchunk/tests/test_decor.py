@@ -76,6 +76,37 @@ class Decor(unittest.TestCase):
         p.build()
         self.assertEqual(p.decorated.placed, 0)
 
+    def test_nothing_stands_on_a_water_floor(self):
+        # a field road whose node medallion and middle lane are a water channel (the
+        # granary's wheat fields): crossings used to get a tree with its trunk in the water
+        field = dict(floor={1: "minecraft:coarse_dirt", 2: "minecraft:farmland",
+                            3: "minecraft:farmland", 4: "minecraft:water"},
+                     joint={1: "minecraft:hay_block"}, post=None,
+                     over={2: "minecraft:wheat[age=7]", 3: "minecraft:wheat[age=7]"},
+                     medallion="minecraft:water", centre="minecraft:water")
+        def water_plan(decor):
+            p = Plan("decor_water")
+            p.map("""
+                fffffff
+                fAAfBBf
+                fAAfBBf
+                fffffff
+                fffffff
+                fffffff
+            """)
+            p.road("f", blocks=field)
+            p.building("A", "cottage", blocks=alpine.CHALET, storeys=1)
+            p.building("B", "shop", blocks=alpine.CHALET, storeys=1)
+            if decor:
+                p.decor(DECOR, density=1.0)
+            return p.build()
+        plain, p = water_plan(False), water_plan(True)
+        self.assertGreater(p.decorated.placed, 0)
+        for (x, y, z), s in p.blocks.items():
+            if (x, y, z) in plain.blocks or y != 1:
+                continue
+            under = p.blocks.get((x, 0, z), "")
+            self.assertNotIn("water", under, f"{s} at {(x, z)} stands on {under}")
 
 if __name__ == "__main__":
     unittest.main()
