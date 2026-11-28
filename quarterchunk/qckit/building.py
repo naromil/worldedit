@@ -65,7 +65,8 @@ FACADES = {
 # doors      "one" | "every" (every ground unit on a road) | [(cx, cz, side), ...]
 # door_width 1 (a real door) | 3 (an archway, also used when the style has door=None)
 # lights     "wall" (walk+6 per walled face, centre light in open bays) | "centre" | "none"
-# stairs     True: one flight per storey change per connected group
+# stairs     True: one flight per storey change per connected group (a dog-leg; a centre
+#            flight through a hall with open sides at both ends)
 # row, sills, plinth   on/off;  roof_rise: the hip stops rising after this many blocks
 TEMPLATES = {
     "house": dict(partition="rooms", facade="punched", roof="hip", piers="normal",
@@ -192,6 +193,7 @@ class Building:
         self.thick = set()          # plan (x, z) of piers="thick" columns: kept over roads
         self.doors = []             # (unit, side)
         self.flights = []           # (unit, side)
+        self.stair_room = set()     # air a flight needs: 3 over every step, 2 before/after (lights keep out)
         self.openings = set()       # plan (x, z) in front of a door: road keeps it free
         self.notes = []
         self.crowned = set()        # (x, z, y1) of thick_runs whose top was crowned
@@ -461,55 +463,133 @@ class Building:
     def stairs(self):
         """One flight per storey change per connected group — and one more for every group of
         the storey above that the first did not reach (a ring with four corner towers needs
-        a flight into each tower, not one for the whole ring)."""
+        a flight into each tower, not one for the whole ring).  A hall (open sides at both
+        ends) gets a `centre_flight` through its middle; everywhere else a `dog_leg` stands in
+        a corner against a walled side.  Rules (the user's, QCCore T35): flights 2+ wide, a
+        pass-through left beside them, 3 free blocks over every step, 2 free before the
+        first step and after the last."""
         doors = set(self.doors)
         top = max(u[1] for u in self.units)
         for s in range(top):
             gid = self.groups(s)
             gup = self.groups(s + 1)
             done, reached = set(), set()
-            for u in sorted(gid, key=lambda q: (q[0], q[2])):
-                v = (u[0], s + 1, u[2])
-                if v not in self.units or (gid[u] in done and gup[v] in reached):
-                    continue
-                faces = []
-                for side in ("W", "N", "E", "S"):
-                    if (u, side) in doors:
+            order = sorted(gid, key=lambda q: (q[0], q[2]))
+            for build in (self.centre_flight, lambda u: self.dog_leg(u, doors)):
+                for u in order:
+                    v = (u[0], s + 1, u[2])
+                    if v not in self.units or (gid[u] in done and gup[v] in reached):
                         continue
-                    kl, ku = self.face_kind(u, side), self.face_kind(v, side)
-                    if kl == "inner" and self.party_kind(u, side) != "wall":
-                        continue
-                    if ku == "inner" and self.party_kind(v, side) != "wall":
-                        continue
-                    faces.append((kl != "blind", side))
-                if not faces:
-                    continue
-                faces.sort()
-                self.flight(u, faces[0][1])
-                done.add(gid[u])
-                reached.add(gup[v])
+                    if build(u):
+                        done.add(gid[u])
+                        reached.add(gup[v])
             if len(done) < len(set(gid.values())):
                 self.notes.append(f"storey {s}: {len(set(gid.values())) - len(done)} group(s) "
                                   "with no stair up")
 
-    def flight(self, u, side):
-        """Seven steps up the inside of `side` (a 7 -> 1, one block in), then an eighth step
-        set into the floor plane, turning into the room — no jump at the top."""
+    def walled(self, u, side):
+        return self.face_kind(u, side) != "inner" or self.party_kind(u, side) == "wall"
+
+    def room(self, u, side, a, y, d):
+        """Clear and reserve the three blocks over a step or landing (the floor above too)."""
+        for h in (1, 2, 3):
+            q = self.inside(u, side, a, y + h, d)
+            self.b.pop(q, None)
+            self.stair_room.add(q)
+
+    def dog_leg(self, u, doors):
+        """The default flight: two 2-wide runs with a half landing, in a corner against a
+        walled side.  Run one climbs 3 steps along the wall (depth 1-2), a 2x4 landing turns,
+        run two climbs 3 back (depth 3-4) onto the floor above; depth 5-7 stays a 3-wide lane.
+        Stacked storeys make a stair tower.  Sides: blind first, then E < N < S < W."""
+        v = (u[0], u[1] + 1, u[2])
+        faces = []
+        for side in ("W", "N", "E", "S"):
+            if (u, side) in doors:
+                continue
+            kl, ku = self.face_kind(u, side), self.face_kind(v, side)
+            if kl == "inner" and self.party_kind(u, side) != "wall":
+                continue
+            if ku == "inner" and self.party_kind(v, side) != "wall":
+                continue
+            faces.append((kl != "blind", side))
+        if not faces:
+            return False
+        faces.sort()
+        side = faces[0][1]
         self.flights.append((u, side))
-        rise = "W" if side in ("N", "S") else "N"         # toward a = 1
-        st = self.m["flight"]
-        for i in range(1, 8):
-            a = 8 - i
-            self.b[self.inside(u, side, a, i)] = stair(st, rise)
-            for h in (1, 2):
-                q = self.inside(u, side, a, i + h)
-                if i + h <= 9:
-                    self.b.pop(q, None)
-        self.b[self.inside(u, side, 1, 8, 2)] = stair(st, OPP[side])
-        for a in (1, 2, 3):                                # the well through the floor above
-            self.b.pop(self.inside(u, side, a, 8), None)
-        for h in (9, 10):
-            self.b.pop(self.inside(u, side, 1, h, 2), None)
+        lo = "W" if side in ("N", "S") else "N"      # a = 1 end
+        hi = OPP[lo]
+        flip = self.walled(u, lo) and not self.walled(u, hi)
+        land = lo if flip else hi
+        foot = OPP[land]
+        A = (lambda a: 8 - a) if flip else (lambda a: a)
+        st, floor = self.m["flight"], self.m["floor"]
+        for i in (1, 2, 3):
+            a = A(2 + i)
+            for d in (1, 2):
+                self.b[self.inside(u, side, a, i, d)] = stair(st, land)
+                if i >= 2:
+                    self.b[self.inside(u, side, a, i - 1, d)] = stair(st, foot, "top")
+                if i == 3:
+                    self.b[self.inside(u, side, a, 1, d)] = floor
+                self.room(u, side, a, i, d)
+        for a0 in (6, 7):
+            for d in (1, 2, 3, 4):
+                self.b[self.inside(u, side, A(a0), 4, d)] = floor
+                self.room(u, side, A(a0), 4, d)
+        for i in (5, 6, 7):
+            a = A(10 - i)
+            for d in (3, 4):
+                self.b[self.inside(u, side, a, i, d)] = stair(st, foot)
+                self.b[self.inside(u, side, a, i - 1, d)] = stair(st, land, "top")
+                self.room(u, side, a, i, d)
+        for a0 in (1, 2):
+            for d in (1, 2, 3, 4):
+                y0 = 1 if d <= 2 else 9
+                for y in range(y0, y0 + 3):
+                    self.stair_room.add(self.inside(u, side, A(a0), y, d))
+        return True
+
+    def hall(self, u, d, along, y, c):
+        """Unit-local position `along` from the plane behind toward side d, `c` across."""
+        return {"E": lambda: self.L(u, along, y, c), "W": lambda: self.L(u, 8 - along, y, c),
+                "S": lambda: self.L(u, c, y, along), "N": lambda: self.L(u, c, y, 8 - along)}[d]()
+
+    def centre_flight(self, u):
+        """A hall's flight: eight 3-wide steps up the middle, 2-wide aisles both sides.  The
+        first step sits on the framework in the open side behind (the shared plane), the
+        eighth is set into the floor above and leans on the framework of the open side ahead,
+        so it starts and ends with two free blocks in the next units, never against a wall.
+        Needs the side behind open to a unit of this storey, the side ahead open on the next."""
+        v = (u[0], u[1] + 1, u[2])
+        for d in ("E", "S", "W", "N"):
+            if not self.nb(u, OPP[d]) or not self.nb(v, d):
+                continue
+            if self.party_kind(u, OPP[d]) != "open" or self.party_kind(v, d) != "open":
+                continue
+            if any(self.hall(u, d, i - 1, i, c) in self.b for c in (3, 4, 5) for i in range(1, 8)) or \
+                    any(self.hall(u, d, al, y, c) in self.b for c in (3, 4, 5) for al in (-2, -1) for y in (1, 2, 3)):
+                continue
+            self.flights.append((u, d))
+            st = self.m["flight"]
+            for c in (3, 4, 5):
+                for i in range(1, 9):
+                    self.b[self.hall(u, d, i - 1, i, c)] = stair(st, d)
+                    if i >= 2:
+                        self.b[self.hall(u, d, i - 1, i - 1, c)] = stair(st, OPP[d], "top")
+                    for h in (1, 2, 3):
+                        q = self.hall(u, d, i - 1, i + h, c)
+                        self.b.pop(q, None)
+                        self.stair_room.add(q)
+                for al in (-2, -1):
+                    for y in (1, 2, 3):
+                        self.stair_room.add(self.hall(u, d, al, y, c))
+                for al in (8, 9):
+                    for y in (9, 10, 11):
+                        self.stair_room.add(self.hall(u, d, al, y, c))
+            return True
+        return False
 
     def lights(self, u):
         flight_faces = {(f, s) for (f, s) in self.flights}
@@ -528,11 +608,11 @@ class Building:
                 continue
             if base(light).endswith(("wall_lantern", "wall_torch")):
                 p = self.inside(u, side, 4, 7)
-                if p not in self.b:
+                if p not in self.b and p not in self.stair_room:
                     self.b[p] = wall_light(light, OPP[side])
             elif base(light) == "minecraft:lantern":
                 p = self.inside(u, side, 4, 7)
-                if p not in self.b:
+                if p not in self.b and p not in self.stair_room:
                     self.b[p] = LANTERN_HANG
             elif (u, side) in self.piece_faces:          # set into plain wall, never glass
                 walls = {base(self.m["wall"]), base(self.m["wall_upper"])}
@@ -547,7 +627,7 @@ class Building:
                 self.b[self.face(u, side, 4, 6)] = light
         if walled < 2 or self.t["lights"] == "centre":
             p = self.L(u, 4, 7, 4)
-            if p not in self.b:
+            if p not in self.b and p not in self.stair_room:
                 h = self.m["hang"]
                 self.b[p] = LANTERN_HANG if base(h) == "minecraft:lantern" else h
 
