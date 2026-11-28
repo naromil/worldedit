@@ -140,19 +140,6 @@ python3 blender/qcshorts.py <name> --title "Market Row" --ground grass          
   the camera's 1:1e5 clip range z-fought the ground into grey-blue patches (EEVEE now clips at
   1 .. 60x the camera radius), and with persistent data on, hidden objects stayed as they were in
   the last frame (it is off for EEVEE, with a view-layer update before each render).
-- **`--camera story` (2026-11-28, the first build toward the 2026-11-25 narrative stage; behind the
-  flag, not yet confirmed):** the same constant turn, but told one structure at a time. While a
-  structure goes up (the qckit group of what is placed; roads count as the structure they serve) the
-  camera frames it alone at `STORY_PITCH` 18 (facade height), fitted to what of it stands plus a
-  storey of headroom, so it backs off as the structure rises (never forward while it is the one going
-  up); it glides to the next over `STORY_GLIDE` 0.9 s. After each structure of `LOOK_MIN_UNITS` 6+
-  units, `LOOK` 1.6 s with nothing placed: it pushes in to `LOOK_IN` 0.55 of the distance and dips
-  `LOOK_DIP` 8 degrees toward the lower storeys and back out (the facade close-up). The eye stays
-  3 blocks over the roofs round it (`heightmap`), widens to keep a falling piece in frame, and the
-  ease in/out and finale are the site camera's, so the Short loops. Town hall: 4 close-ups,
-  47.7 -> 54.0 s, 100% in frame, 6 of 312 steps mostly hidden (site camera: 1). Known: a structure
-  that is most of the site (the Town hall itself) stays near the wide view; in a close-up the
-  building runs under the counter. First review render: `out/shorts/_loop/story/qc_town_hall/`.
 - A follow camera (close hook pulling back, framing the active area, easing out, pushing back in
   for the loop) was tried 2026-11-14 and **rejected**: "too much unpredictable movement and there
   are more time where I can't see the placement site". Any camera idea must keep the placement
