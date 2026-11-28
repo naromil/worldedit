@@ -258,3 +258,40 @@ class Labels(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class StoryCamera(unittest.TestCase):
+    """--camera story: one structure at a time, a close-up after each, and the loop still closes."""
+
+    def plan(self):
+        split = street(14)
+        tags = [types.SimpleNamespace(group="A" if k < 7 else "B", kind="building") for k in range(14)]
+        looks = qcshorts.story_looks(split.units, tags, 0)
+        args = argparse.Namespace(**{**vars(CAM), "camera": "story"})
+        frames, hook, dissolve, total, landings, _ = qcshorts.timeline(split, args, 0, looks)
+        plan = qcshorts.build_plan(split, frames, total, args, "/nonexistent", groups=[t.group for t in tags])
+        return plan, frames, total, args, split, looks
+
+    def test_a_close_up_follows_each_structure(self):
+        plan, frames, total, args, split, looks = self.plan()
+        self.assertEqual(looks, {6: "A", 13: "B"})
+        n = round(qcshorts.LOOK * args.fps)
+        self.assertEqual(sum(f["phase"] == "look" for f in frames), 2 * n)
+        self.assertEqual(total, len(frames) - (len(frames) - total))
+        ins = [i for i, f in enumerate(frames) if f["phase"] == "look" and abs(f["look_s"] - 0.5) < 0.5 / n]
+        before = [i for i, f in enumerate(frames) if f["phase"] == "build" and f["moving"] == 6][-1]
+        dist = lambda i: np.linalg.norm(np.subtract(plan["frames"][i]["eye"], plan["frames"][i]["look"]))
+        self.assertLess(dist(ins[0]), dist(before) * 0.8)       # it pushes in on the finished structure
+
+    def test_it_still_loops_and_keeps_placements_in_frame(self):
+        plan, frames, total, args, split, _ = self.plan()
+        first, last = plan["frames"][0], plan["frames"][-1]
+        self.assertTrue(np.allclose(first["look"], last["look"], atol=1e-6))
+        self.assertAlmostEqual(np.linalg.norm(np.subtract(first["eye"], first["look"])),
+                               np.linalg.norm(np.subtract(last["eye"], last["look"])), places=4)
+        self.assertEqual(qcshorts.view_report(split, plan, frames, args)["in_frame"], 1.0)
+
+    def test_the_eye_stays_over_the_roofs(self):
+        plan, frames, *_ = self.plan()
+        for f in plan["frames"]:
+            self.assertFalse(-1 <= f["eye"][0] <= 113 and -9 <= f["eye"][1] <= 0 and f["eye"][2] < 9 + 3)

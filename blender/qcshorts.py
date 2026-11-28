@@ -47,7 +47,7 @@ import qcsemantic                                                   # noqa: E402
 import qcsfx                                                        # noqa: E402
 import qcsplit                                                      # noqa: E402
 import qcterrain                                                    # noqa: E402
-from scipy.ndimage import gaussian_filter1d, maximum_filter1d      # noqa: E402
+from scipy.ndimage import gaussian_filter1d, maximum_filter, maximum_filter1d      # noqa: E402
 
 W, H = 1080, 1920
 ROAD_WEIGHT, MISC_WEIGHT = 0.45, 0.7     # roads and roof pieces go by faster than rooms
@@ -69,6 +69,14 @@ EEVEE_VERSION = 2                       # raise when bl_render's EEVEE look chan
 PULL, PUSH = 1.4, 1.0                   # seconds out to the town view / back in to the build
 TOWN_HOLD, VOTE_LEAD, VOTE = 1.4, 0.6, 2.2   # town alone; town before the card; the card
 TOWN_PITCH = 52.0                       # the town view looks down more: lots read as lots
+# --camera story (2026-11-28, for the narrative stage of 2026-11-25; behind the flag until confirmed):
+# one structure at a time, framed alone at facade height, and a close-up on each finished one
+STORY_PITCH = 18.0                      # facade height: walls read, not only roofs
+STORY_GLIDE = 0.9                       # seconds of smoothing on the move from one structure to the next
+LOOK = 1.6                              # seconds of close-up on a finished structure, nothing placed
+LOOK_IN = 0.55                          # the close-up's nearest distance, share of the structure's view
+LOOK_DIP = 8.0                          # degrees the close-up lowers toward eye level
+LOOK_MIN_UNITS = 6                      # a smaller structure gets no close-up
 TALL = ("tower", "spire", "mill", "lighthouse", "belfry", "steeple", "minaret", "pagoda", "keep")
 
 
@@ -183,7 +191,7 @@ def _corners(lo, hi):
     return np.array([[x, y, z] for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])])
 
 
-def camera_path(frames, total, args, boxes, mid, radius, hull, drop):
+def camera_path(frames, total, args, boxes, mid, radius, hull, drop, groups=None, heights=None):
     """-> (azimuths, targets, radii, pitches, wide radius) per rendered frame.
 
     The whole-build view (hook, finale; all of `--camera orbit`) is `--framing tight`: the
@@ -208,6 +216,8 @@ def camera_path(frames, total, args, boxes, mid, radius, hull, drop):
     if args.camera == "orbit":
         wide, wide_r = frame_fit(corners, mid, az[::3], args.pitch, args.lens) if tight else (mid, radius)
         return az, np.tile(wide, (n, 1)), np.full(n, wide_r), np.full(n, args.pitch), wide_r
+    if args.camera == "story":
+        return story_path(frames, total, args, boxes, mid, radius, drop, groups, heights, az, t_out, hook, corners)
     centres = np.array([(lo + hi) / 2 for lo, hi in boxes])
     # the site over output time: the moving unit, held between steps
     raw = np.zeros((total, 3))
@@ -267,9 +277,138 @@ def camera_path(frames, total, args, boxes, mid, radius, hull, drop):
     return az, targets, radii, np.array([pitch_t[t] for t in t_out]), wide_r
 
 
-def timeline(split, args, pre=0):
+def story_looks(units, shown, pre):
+    """--camera story: {step: group} after which the build pauses LOOK seconds on a close-up of the
+    structure it finishes (the last step shown as that group; buildings of LOOK_MIN_UNITS or more)."""
+    last, count = {}, {}
+    for s in range(pre, len(units)):
+        t = shown[s]
+        if t and t.kind == "building":
+            last[t.group] = s
+            count[t.group] = count.get(t.group, 0) + 1
+    return {s: g for g, s in last.items() if count[g] >= LOOK_MIN_UNITS}
+
+
+def heightmap(b):
+    """Blender block corners -> (grid, x0, y0): per column the top of the build, widened by 3 blocks
+    each way, so an eye over it clears the roofs round it too."""
+    x0, y0 = int(b[:, 0].min()), int(b[:, 1].min()) - 1
+    g = np.zeros((int(b[:, 0].max()) - x0 + 1, int(b[:, 1].max()) - y0 + 1))
+    np.maximum.at(g, (b[:, 0].astype(int) - x0, b[:, 1].astype(int) - 1 - y0), b[:, 2] + 1)
+    return maximum_filter(g, size=7), x0, y0
+
+
+def _roof(heights, x, y):
+    g, x0, y0 = heights
+    i, j = int(math.floor(x)) - x0, int(math.floor(y)) - y0
+    return float(g[i, j]) if 0 <= i < g.shape[0] and 0 <= j < g.shape[1] else 0.0
+
+
+def story_path(frames, total, args, boxes, mid, radius, drop, groups, heights, az, t_out, hook, corners):
+    """--camera story: the same constant turn, but the build is told one structure at a time.
+    While a structure goes up, the camera frames it alone (frame_fit on what of it stands, a storey
+    of headroom; the distance only grows while it rises) at STORY_PITCH, facade height; it glides to the next over STORY_GLIDE s. After each structure
+    of LOOK_MIN_UNITS or more, LOOK s with nothing placed: the camera pushes in to LOOK_IN of the
+    distance and dips LOOK_DIP degrees toward the lower storeys and back (the facade close-up).
+    The whole-build view, the ease in after the plot and out at the finale are the site camera's,
+    so the short still loops. The eye stays 3 blocks over the roofs round it (heightmap) and
+    widens to keep the falling piece in frame."""
+    n, fps = len(frames), args.fps
+    groups = groups or [None] * len(boxes)
+    key = [g if g is not None else f"u{u}" for u, g in enumerate(groups)]
+    gbox = {}
+    for u, k in enumerate(key):
+        lo, hi = boxes[u]
+        a, b = gbox.get(k, (lo, hi))
+        gbox[k] = (np.minimum(a, lo), np.maximum(b, hi))
+    first_build = min((t_out[i] for i, f in enumerate(frames) if f["phase"] == "build"), default=0)
+    finale = min((t_out[i] for i, f in enumerate(frames) if f["phase"] == "finale"), default=total)
+    cur = next((key[f["moving"]] for f in frames if f["moving"] is not None), key[0])
+    g_t, look_t, az_t = [cur] * total, np.zeros(total), np.zeros(total)
+    for i, f in enumerate(frames):
+        t = t_out[i]
+        if f["moving"] is not None:
+            cur = key[f["moving"]]
+        elif f["phase"] == "look":
+            cur = f["look"]
+            look_t[t] = math.sin(math.pi * f["look_s"]) ** 2
+        if t >= first_build or f["moving"] is not None:
+            g_t[t] = cur
+        az_t[t] = az[i]
+    # each structure is framed as it stands (what of it is built, a storey of headroom), so the camera
+    # backs off as it rises, never less far than before while it is the one going up
+    m_t = [None] * total
+    for i, f in enumerate(frames):
+        if f["moving"] is not None:
+            m_t[t_out[i]] = f["moving"]
+    held = {k: [az_t[t] for t in range(total) if g_t[t] == k] for k in dict.fromkeys(g_t)}
+    fit_t, so_far, cache, best = [None] * total, {}, {}, {}
+    for t in range(total):
+        k, m = g_t[t], m_t[t]
+        if m is not None and key[m] == k:
+            lo, hi = boxes[m]
+            a, b = so_far.get(k, (lo, hi))
+            so_far[k] = (np.minimum(a, lo), np.maximum(b, hi))
+        if look_t[t] > 0 or k not in so_far:
+            lo, hi = gbox[k]
+        else:
+            lo, hi = so_far[k]
+            hi = np.array([hi[0], hi[1], min(gbox[k][1][2], hi[2] + 8)])
+        ck = (k, tuple(lo), tuple(hi))
+        if ck not in cache:
+            az_k = held[k][::4] + held[k][-1:]
+            cache[ck] = frame_fit(_corners(lo, hi), (lo + hi) / 2, az_k, STORY_PITCH, args.lens)
+        look_p, r = cache[ck]
+        if k in best and best[k][1] > r:
+            look_p, r = look_p, best[k][1]
+        best[k] = (look_p, r)
+        fit_t[t] = (look_p, r)
+    tight = getattr(args, "framing", "loose") == "tight"
+    w = np.array([_smooth((t - hook) / (EASE_IN * fps)) * (1 - _smooth((t - finale - 0.3 * fps) / (EASE_OUT * fps)))
+                  for t in range(total)])
+    wide, wide_r = mid, radius
+    if tight:
+        held = [az[i] for i in range(n) if w[t_out[i]] < 0.5]
+        wide, wide_r = frame_fit(corners, mid, held[::3] + held[-1:], args.pitch, args.lens)
+    sig = STORY_GLIDE * fps / 2
+    s_tgt = gaussian_filter1d(np.array([f[0] for f in fit_t]), sig, axis=0, mode="nearest")
+    s_lr = gaussian_filter1d(np.log([min(f[1], wide_r) for f in fit_t]), sig, mode="nearest")
+    # the close-up: in, down toward the lower storeys, and back out
+    low = gaussian_filter1d(np.array([gbox[k][0][2] + 0.3 * (gbox[k][1][2] - gbox[k][0][2]) for k in g_t]),
+                            sig, mode="nearest")
+    s_tgt[:, 2] -= look_t * np.maximum(0.0, s_tgt[:, 2] - low)
+    s_lr += look_t * math.log(LOOK_IN)
+    s_pitch = STORY_PITCH - LOOK_DIP * look_t
+    tgt_t = wide + w[:, None] * (s_tgt - wide)
+    r_t = np.exp(math.log(wide_r) + w * (s_lr - math.log(wide_r)))
+    pitch_t = args.pitch + w * (s_pitch - args.pitch)
+    need = np.zeros(total)
+    for i, f in enumerate(frames):
+        t = t_out[i]
+        if f["moving"] is not None and w[t] > 0:
+            lo, hi = boxes[f["moving"]]
+            pts = np.concatenate([_corners(lo, hi), _corners(lo, hi) + (0, 0, drop * f["drop"])])
+            need[t] = max(need[t], orbit_radius(pts, tgt_t[t], [az[i]], pitch_t[t], args.lens))
+    for t in range(total):
+        back = _back(az_t[t], pitch_t[t])
+        r = max(r_t[t], need[t])
+        for _ in range(300):
+            eye = tgt_t[t] + r * back
+            if heights is None or eye[2] >= _roof(heights, eye[0], eye[1]) + 3:
+                break
+            r += 1.0
+        need[t] = r if r > r_t[t] else need[t]
+    need_s = gaussian_filter1d(maximum_filter1d(need, size=fps + 1, mode="nearest"), 0.4 * fps, mode="nearest")
+    r_t = np.maximum(r_t, np.maximum(need_s, need))
+    return (az, np.array([tgt_t[t] for t in t_out]), np.array([r_t[t] for t in t_out]),
+            np.array([pitch_t[t] for t in t_out]), wide_r)
+
+
+def timeline(split, args, pre=0, looks=None):
     """Every output frame as data: which units show, what falls, how many blocks are counted.
-    pre: the first `pre` units (prelay) lie on the plot before the build and are not steps."""
+    pre: the first `pre` units (prelay) lie on the plot before the build and are not steps.
+    looks: {step: group} (story_looks): after that step, LOOK seconds of "look" frames, nothing placed."""
+    looks = looks or {}
     fps = args.fps
     settle = getattr(args, "placement", "drop") == "settle"
     rewind = getattr(args, "open", "hero") == "rewind"
@@ -285,7 +424,8 @@ def timeline(split, args, pre=0):
     per_step = step_frames(steps, build)
     build = sum(per_step)
     finale = round(max(args.finale, finale_need(args)) * fps)
-    total = hook - dissolve + empty + build + finale
+    look_n = round(LOOK * fps)
+    total = hook - dissolve + empty + build + finale + look_n * len(looks)
     frames = []
     placed = sum(len(u.blocks) for u in split.units[:pre])
     for i in range(hook):
@@ -307,6 +447,10 @@ def timeline(split, args, pre=0):
                                placed=placed + len(u.blocks) * p, cage=f < fall, landed=f == fall - 1))
         landings.append(dict(step=s, frame=len(frames) - dissolve - count + fall - 1))
         placed += len(u.blocks)
+        if s in looks:
+            for k in range(look_n):
+                frames.append(dict(phase="look", visible=s + 1, moving=None, drop=0.0, placed=placed,
+                                   look=looks[s], look_s=(k + 0.5) / look_n))
     for i in range(finale):
         frames.append(dict(phase="finale", visible=n, moving=None, drop=0.0, placed=total_blocks))
     # frames holds hook + the rest; the rest overlaps the hook's last `dissolve` frames
@@ -448,7 +592,7 @@ def output_map(n_rendered, hook, dissolve):
     return out
 
 
-def build_plan(split, frames, total, args, frames_dir, scale=1.0, colours=None, town=None):
+def build_plan(split, frames, total, args, frames_dir, scale=1.0, colours=None, town=None, groups=None):
     """colours: per unit, the dust colour of `--placement settle` (qcfx.dust_colour).
     town: qctown.layout (with --town / --vote): the finale pulls back to it."""
     b = np.asarray([qcfilm.to_blender(p) for u in split.units for p in u.blocks])
@@ -467,7 +611,8 @@ def build_plan(split, frames, total, args, frames_dir, scale=1.0, colours=None, 
                           colours or [qcfx.CREAM] * len(split.units), [u.kind for u in split.units], args.fps)
     boxes = [unit_box(u) for u in split.units]
     azs, targets, radii, pitches, wide_r = camera_path(frames, total, args, boxes, target, radius,
-                                      (hull.min(axis=0), hull.max(axis=0)), drop)
+                                      (hull.min(axis=0), hull.max(axis=0)), drop, groups,
+                                      heightmap(b) if args.camera == "story" else None)
     track = finale_track(frames, total, args)
     hook = sum(1 for f in frames if f["phase"] == "hook")
     dissolve = len(frames) - total
@@ -546,6 +691,8 @@ def label_track(frames, total, shown, fps):
         if f["phase"] == "build":
             tag = shown[f["moving"]] if shown else None
             last = tag.label() if tag else None
+            text[t] = last or None
+        elif f["phase"] == "look":
             text[t] = last or None
         elif f["phase"] == "finale" and t < total:
             text[t] = None
@@ -891,9 +1038,10 @@ def main(argv=None):
     ap.add_argument("--order", choices=("semantic", "weave", "building", "storey"), default="semantic",
                     help="semantic (default): a builder's order, one structure at a time (qcsemantic.py); "
                          "weave: round 1's; building: every road first (batches 1-2)")
-    ap.add_argument("--camera", choices=("site", "orbit"), default="site",
+    ap.add_argument("--camera", choices=("site", "orbit", "story"), default="site",
                     help="site (default): the orbit's centre glides to each placement and holds closer; "
-                         "orbit: the fixed turntable of batches 1-2")
+                         "orbit: the fixed turntable of batches 1-2; story: one structure at a time at facade "
+                         "height, with a close-up on each finished one (2026-11-28, under review)")
     ap.add_argument("--zoom", type=float, default=0.6, help="site camera: distance share of the whole-build view")
     ap.add_argument("--site-pitch", type=float, default=50.0,
                     help="site camera: the steepest it tilts while holding its height")
@@ -1002,8 +1150,10 @@ def main(argv=None):
         split = first
     pre = prelay(split, args.prelay, name)
     shown = qcsemantic.serving(split.units, tags)
+    groups = [t.group if t else None for t in shown]
+    looks = story_looks(split.units, shown, pre) if args.camera == "story" else None
     whole = qcsfx.mix(blocks.values())
-    frames, hook, dissolve, total, landings, total_blocks = timeline(split, args, pre)
+    frames, hook, dissolve, total, landings, total_blocks = timeline(split, args, pre, looks)
     placed = split.units[pre:]                   # one per landing
     if args.sound == "varied":
         voices = qcsfx.allocate([SimpleNamespace(shares=tags[u.cell].shares, kind=u.kind, cell=u.cell,
@@ -1041,7 +1191,7 @@ def main(argv=None):
               f"{sum(len(nb['blocks']) for nb in town['neighbours']):,} blocks round it"
               + (f"; vote ghosts {shapes}" if shapes else ""))
     if args.dry_run:
-        plan = build_plan(split, frames, total, args, "/nonexistent", colours=colours, town=town)
+        plan = build_plan(split, frames, total, args, "/nonexistent", colours=colours, town=town, groups=groups)
         if args.terrain != "none":
             _, t = make_terrain(split, plan, frames, args, name, ground_z, town)
             print(f"  terrain {t['kind']}: camera at least {t['clearance']:.0f} blocks over the land, "
@@ -1100,6 +1250,8 @@ def main(argv=None):
         extra.update(terrain=[args.terrain, qcterrain.VERSION])
     if args.camera != "orbit":
         extra.update(camera=args.camera, zoom=args.zoom, follow=args.follow, site_pitch=args.site_pitch)
+    if args.camera == "story":
+        extra.update(story=[STORY_PITCH, STORY_GLIDE, LOOK, LOOK_IN, LOOK_DIP, LOOK_MIN_UNITS])
     if args.placement != "drop":
         extra.update(placement=[args.placement, qcfx.VERSION])
     if engine_key(args.engine):
@@ -1116,7 +1268,8 @@ def main(argv=None):
             "noise", "fps", "hook", "dissolve", "build", "finale", "fall", "no_cage")}, **extra, version=1),
         sort_keys=True).encode()).hexdigest()[:8]
     frames_dir = os.path.join(out, "frames", look)
-    plan = build_plan(split, frames, total, args, frames_dir, scale=args.scale, colours=colours, town=town)
+    plan = build_plan(split, frames, total, args, frames_dir, scale=args.scale, colours=colours, town=town,
+                      groups=groups)
     plan["engine"] = args.engine
 
     bundle = os.path.join(out, "bundle")
