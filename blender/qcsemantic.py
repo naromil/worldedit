@@ -261,13 +261,7 @@ def semantic_order(tags, view, first=()):
                 last = c
 
         def ready(chain):
-            for c in chain:
-                for d in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-                    n = (c[0] + d[0], c[1], c[2] + d[1])
-                    if n in enclosed and n not in chain and n not in placed and \
-                            not (tags.get(n) and tags[n].role == "bridge"):
-                        return False
-            return True
+            return span_ready(chain, enclosed, placed, tags)
 
         def raise_cells(cells):
             for j in sorted({c[1] for c in cells}):
@@ -297,23 +291,39 @@ def semantic_order(tags, view, first=()):
         for _, ch in pending:
             raise_cells(ch)
 
-        # weave: each flat cell just before the first body unit it touches in plan
-        if not seq:
-            return qcsplit._by_storey(list(flat), yaw)
-        served = collections.defaultdict(list)
-        for r in flat:
-            n = min(range(len(seq)), key=lambda b: (
-                max(1, max(abs(r[0] - seq[b][0]), abs(r[2] - seq[b][2]))), b))
-            served[n].append(r)
-        out = []
-        for n, c in enumerate(seq):
-            if served[n]:
-                v = view(n / max(1, len(seq)))
-                out += _walk(served[n], v, out[-1] if out else c)
-            out.append(c)
-        return out
+        return weave(seq, flat, view, yaw)
 
     return order
+
+
+def span_ready(chain, enclosed, placed, tags):
+    """A bridge chain may go up once every room beside it (not itself a span) is placed."""
+    for c in chain:
+        for d in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            n = (c[0] + d[0], c[1], c[2] + d[1])
+            if n in enclosed and n not in chain and n not in placed and \
+                    not (tags.get(n) and tags[n].role == "bridge"):
+                return False
+    return True
+
+
+def weave(seq, flat, view, yaw="SE"):
+    """Each flat cell (road, canal, garden) just before the first body unit of `seq` it touches in
+    plan (the nearest, if it touches none): the confirmed `weave`, shared by every order here."""
+    if not seq:
+        return qcsplit._by_storey(list(flat), yaw)
+    served = collections.defaultdict(list)
+    for r in flat:
+        n = min(range(len(seq)), key=lambda b: (
+            max(1, max(abs(r[0] - seq[b][0]), abs(r[2] - seq[b][2]))), b))
+        served[n].append(r)
+    out = []
+    for n, c in enumerate(seq):
+        if served[n]:
+            v = view(n / max(1, len(seq)))
+            out += _walk(served[n], v, out[-1] if out else c)
+        out.append(c)
+    return out
 
 
 def serving(units, tags):
