@@ -9,18 +9,25 @@ build itself, so the build is "reordered quite arbitrarily but yet still orderly
      template over the structure's own bounding box, with no fixed dimensions: stripes, a grid,
      toothed stripes (lock and key), L-shells from a corner, a core with rings, diagonal bands.
      A piece left in bits is merged into the piece it touches most;
-  2. each shape is raised in its own orderly local process, never the same one twice running:
-     storeys snaked, full columns swept, storeys spiralled, a rising terrace wave, rings out from
-     the centre, rings in from the edges;
+  2. the shapes go up one after another, the one farthest from where the camera is at that
+     moment first (a shape filled in behind finished ones would be hidden), each in its own
+     orderly local process, never the same one twice running: storeys snaked, full columns
+     swept, storeys spiralled, a rising terrace wave, rings out from the centre, rings in from
+     the edges;
   3. randomness: a unit on a shape's boundary is sometimes given to the neighbouring shape (and
-     placed in that shape's order), and units are often swapped with one up to 5 steps later;
+     placed in that shape's order), and units are often swapped with one up to 5 steps later
+     (only where the one going later is no farther from the camera and no lower);
   4. physics: no unit is ever disconnected from the ground. A last pass over the whole order holds
-     back any unit that touches nothing placed yet (and is not standing on the ground) until it
-     does, and counts how many it held.
+     back any unit that touches nothing placed yet (and is not standing on the ground), or whose
+     cell below is not built yet, until it may stand, and counts how many it held.
+
+qcshorts tries a few seeds of the build's name (`--shapes-tries`) and keeps the order with the
+fewest placements hidden from its camera.
 
 Everything else is qcsemantic's: bridges go up once both ends stand, roads/canals/gardens are
 woven in just before the first unit they touch, labels and sound follow the tags. The seed is the
-build's name, so a build always gets the same puzzle.
+build's name, so a build always gets the same puzzle. A script's BUILD_ORDER is semantic's story
+and is not used here.
 """
 from __future__ import annotations
 
@@ -249,8 +256,10 @@ def raise_piece(cells, process, v, last):
 
 # -- 3. swaps, 4. physics ---------------------------------------------------------------------
 
-def swap_near(seq, rng, p=0.3, reach=5):
-    """Often swap a unit with one up to `reach` steps later; each unit moves at most once."""
+def swap_near(seq, rng, p=0.3, reach=5, view=None):
+    """Often swap a unit with one up to `reach` steps later; each unit moves at most once. With
+    `view` (progress -> (x, z) toward the camera), only when the unit that goes later is no
+    farther from the camera and no lower than the one that goes earlier, so it is not hidden."""
     seq = list(seq)
     moved = set()
     swaps = 0
@@ -258,6 +267,11 @@ def swap_near(seq, rng, p=0.3, reach=5):
         if i in moved or rng.random() >= p:
             continue
         j = i + rng.randint(1, reach)
+        if j < len(seq) and view is not None:
+            v = view(i / len(seq))
+            a, b = seq[i], seq[j]                 # a would go later, b earlier
+            if a[1] < b[1] or (a[0] - b[0]) * v[0] + (a[2] - b[2]) * v[1] < -0.5:
+                continue
         if j < len(seq) and j not in moved:
             seq[i], seq[j] = seq[j], seq[i]
             moved |= {i, j}
@@ -277,11 +291,16 @@ def ground_cells(cells):
 
 def grounded(seq, ground):
     """-> (seq, held): every unit placed only once it is on the ground or touches a placed unit,
-    held units following as soon as they do; held = how many were held back."""
+    and never under one: the cell below it, when the build has one, goes first. Held units follow
+    as soon as they may; held = how many were held back."""
     placed, out, waiting = set(), [], []
     held = 0
+    cells = set(seq)
 
     def ok(c):
+        below = (c[0], c[1] - 1, c[2])
+        if below in cells and below not in placed:
+            return False
         return c in ground or any(n in placed for n in _nbrs(c))
 
     for c in seq:
@@ -317,10 +336,12 @@ def connected_prefixes(seq, ground):
 # -- the order --------------------------------------------------------------------------------
 
 def shapes_order(tags, view, seed, first=(), n_shapes=16, max_share=0.25, jitter_share=0.08,
-                 swap_p=0.3, reach=5):
+                 swap_p=0.6, reach=5, depth_weight=20.0):
     """-> an `order` for qcsplit.split, like qcsemantic.semantic_order. seed: the build's name.
-    The callable keeps what it did in `.stats` (pieces, largest share, templates, processes,
-    boundary units moved, swaps, units held back by the physics pass)."""
+    depth_weight: how strongly the next shape is the farthest from the camera (in cells, against
+    the hop from the last shape and a little noise). The callable keeps what it did in `.stats`
+    (pieces, largest share, templates, processes, boundary units moved, swaps, units held back
+    by the physics pass) and the shapes in build order in `.pieces`."""
     rank = {g: n for n, g in enumerate(first)}
 
     def order(enclosed, roads, misc, yaw):
@@ -369,7 +390,7 @@ def shapes_order(tags, view, seed, first=(), n_shapes=16, max_share=0.25, jitter
                 hop = 0.0 if prev_at is None else math.hypot(cx - prev_at[0], cz - prev_at[1])
                 anchored = any(c in ground or any(m in placed for m in _nbrs(c)) for c in p)
                 return (rank.get(g, len(rank)), not anchored,
-                        depth + hop + 2.0 * rng.random(), n)
+                        depth_weight * depth + hop + 2.0 * rng.random(), n)
             n = min(todo, key=score)
             todo.remove(n)
             p = pieces[n][1]
@@ -389,7 +410,7 @@ def shapes_order(tags, view, seed, first=(), n_shapes=16, max_share=0.25, jitter
                 add(qcsemantic._walk([c for c in ch if c[1] == j], view(done / total),
                                      seq[-1] if seq else None))
 
-        seq, swaps = swap_near(seq, rng, swap_p, reach)
+        seq, swaps = swap_near(seq, rng, swap_p, reach, view)
         out = qcsemantic.weave(seq, flat, view, yaw)
         out, held = grounded(out, ground)
         order.stats = dict(pieces=len(pieces), largest=round(largest, 3),

@@ -894,6 +894,8 @@ def main(argv=None):
                          "shapes: trial, the build as ~16 geometric shapes each raised its own way, "
                          "with jitter and swaps, never floating (qcshapes.py); "
                          "weave: round 1's; building: every road first (batches 1-2)")
+    ap.add_argument("--shapes-tries", type=int, default=8,
+                    help="--order shapes: seeds tried, the one with the fewest hidden placements kept")
     ap.add_argument("--camera", choices=("site", "orbit"), default="site",
                     help="site (default): the orbit's centre glides to each placement and holds closer; "
                          "orbit: the fixed turntable of batches 1-2")
@@ -999,15 +1001,28 @@ def main(argv=None):
             return qcsemantic.view_dir(az0 + args.turn * t / total0)
         story = meaning.get("first", ()) if meaning else ()
         if args.order == "shapes":
-            order = qcshapes.shapes_order(tags, view, name, story)
+            # a script's BUILD_ORDER is semantic's story, not the puzzle's. A puzzle can leave a
+            # shape to fill in behind finished ones, so a few seeds of the build's name are tried
+            # and the one the camera sees best is kept (the build phase's camera: no town needed)
+            tried = []
+            for k in range(max(1, args.shapes_tries)):
+                order = qcshapes.shapes_order(tags, view, name if k == 0 else f"{name}#{k}")
+                cand = qcsplit.split(blocks, lattice=lattice, yaw=args.yaw, order=order)
+                pre_ = prelay(cand, args.prelay, name)
+                fr_, _, _, tot_, _, _ = timeline(cand, args, pre_)
+                rep_ = view_report(cand, build_plan(cand, fr_, tot_, args, "/nonexistent"), fr_, args)
+                tried.append((-rep_["hidden_steps"], rep_["visible_mean"], -k, order))
+            best = max(tried, key=lambda t: t[:3])
+            order = best[3]
+            split = qcsplit.split(blocks, lattice=lattice, yaw=args.yaw, order=order)
+            st = order.stats
+            print(f"  shapes: seed {-best[2]} of {len(tried)} (hidden steps "
+                  f"{', '.join(str(-t[0]) for t in tried)}): {st['pieces']} pieces "
+                  f"(largest {st['largest']:.0%}), {st['jittered']} boundary units moved, "
+                  f"{st['swaps']} swaps, {st['held']} held back until they may stand")
         else:
             order = qcsemantic.semantic_order(tags, view, story)
-        split = qcsplit.split(blocks, lattice=lattice, yaw=args.yaw, order=order)
-        if args.order == "shapes":
-            st = order.stats
-            print(f"  shapes: {st['pieces']} pieces (largest {st['largest']:.0%}), "
-                  f"{st['jittered']} boundary units moved, {st['swaps']} swaps, "
-                  f"{st['held']} held back until they touch the built part")
+            split = qcsplit.split(blocks, lattice=lattice, yaw=args.yaw, order=order)
         tags = qcsemantic.tag_units(split, blocks, meaning)
     else:
         split = first

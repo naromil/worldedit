@@ -114,9 +114,27 @@ class Pieces(unittest.TestCase):
         self.assertEqual(sorted(out), seq)
         self.assertTrue(all(abs(v - n) <= 5 for n, v in enumerate(out)))
 
-    def test_the_physics_pass_holds_a_floating_unit_back(self):
+    def test_a_unit_is_never_placed_under_one_already_standing(self):
         ground = {(0, 0, 0), (1, 0, 0)}
-        out, held = qcshapes.grounded([(1, 1, 0), (0, 0, 0), (0, 1, 0), (1, 0, 0)], ground)
+        out, held = qcshapes.grounded([(0, 0, 0), (0, 1, 0), (1, 1, 0), (1, 0, 0)], ground)
+        self.assertEqual(held, 1)
+        self.assertLess(out.index((1, 0, 0)), out.index((1, 1, 0)))
+
+    def test_a_swap_never_puts_a_unit_behind_or_under_a_later_one(self):
+        v = qcsemantic.view_dir(45)
+        seq = [(x, y, z) for y in range(3) for x in range(6) for z in range(6)]
+        out, swaps = qcshapes.swap_near(seq, random.Random(5), p=0.9, view=lambda t: v)
+        self.assertGreater(swaps, 0)
+        for n, c in enumerate(seq):
+            if out[n] != c:                       # c moved: where did it go?
+                m = out.index(c)
+                if m > n:                         # went later, out[n] came earlier
+                    self.assertGreaterEqual(c[1], out[n][1])
+                    self.assertGreaterEqual((c[0] - out[n][0]) * v[0] + (c[2] - out[n][2]) * v[1], -0.5)
+
+    def test_the_physics_pass_holds_a_floating_unit_back(self):
+        ground = {(0, 0, 0)}                      # (1, 1, 0) juts out over nothing
+        out, held = qcshapes.grounded([(1, 1, 0), (0, 0, 0), (0, 1, 0)], ground)
         self.assertEqual(held, 1)
         self.assertTrue(qcshapes.connected_prefixes(out, ground))
         self.assertEqual(out.index((1, 1, 0)), 2)            # placed as soon as it touches (0, 1, 0)
