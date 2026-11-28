@@ -156,6 +156,19 @@ written `.schem` before calling a candidate done. When choosing the next round's
 pick ideas that can carry that scale and give them district-sized ghost shapes (round 5's
 3x3x10 / 5x5x6 ghosts invited lone towers).
 
+**Batch review sheet** (user, 2026-11-28: "render the batch buildings in the same way as batch 2
+and batch 3 in out/review, after completing them"). Once a batch's builds are all done, before the
+Blender render:
+
+```sh
+python3 blender/review_sheet.py --out out/shorts/review/batch<N>.png \
+    "qc_<name>=<Title> — <one-line description>" ...      # one arg per build, in batch order
+```
+
+One row per build: numbered caption, SE isometric left, 6 px/block plan right (render-only twins,
+renders in `vision/out/review/`; ~3 min for 7 builds, CPU). `--no-render` recomposes. Read the
+sheet before handing it over.
+
 ## Workflow for a build request
 
 Never place blocks one by one. Work in these stages, and say which stage you are in.
