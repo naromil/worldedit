@@ -1,0 +1,141 @@
+"""The puzzle order (--order shapes): its rules, not its looks."""
+import os
+import random
+import sys
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+sys.path[:0] = [HERE, os.path.dirname(HERE), os.path.join(ROOT, "quarterchunk")]
+
+import qcsemantic          # noqa: E402
+import qcshapes            # noqa: E402
+import qcsplit             # noqa: E402
+from test_qcsplit import tower     # noqa: E402
+
+SE = lambda progress: qcsemantic.view_dir(45)      # noqa: E731
+
+
+def tag(group, role="ground floor", kind="building"):
+    return qcsemantic.Tag(group, group.upper(), kind, role, "stone", {"stone": 1.0})
+
+
+def block(x0, z0, w, d, h):
+    return {(x, y, z) for x in range(x0, x0 + w) for z in range(z0, z0 + d) for y in range(h)}
+
+
+class District(unittest.TestCase):
+    """A hall 12x6x3, a court 7x7x2, a tower 3x3x6 and a row 10x2x2, streets between, and a
+    bridge over the street from the hall to the court."""
+
+    def setUp(self):
+        groups = {"h": block(0, 0, 12, 6, 3), "c": block(14, 0, 7, 7, 2),
+                  "t": block(0, 8, 3, 3, 6), "r": block(5, 8, 10, 2, 2)}
+        self.enclosed = set().union(*groups.values()) | {(12, 1, 2), (13, 1, 2)}
+        self.roads = {(x, 0, 6) for x in range(0, 22)} | {(12, 0, z) for z in range(0, 6)} | \
+                     {(13, 0, z) for z in range(0, 6)} | {(4, 0, z) for z in range(7, 12)}
+        self.roads -= self.enclosed
+        self.tags = {c: tag(g) for g, cs in groups.items() for c in cs}
+        self.tags[(12, 1, 2)] = self.tags[(13, 1, 2)] = tag("h", "bridge")
+        self.tags.update({c: tag("#", "street", "street") for c in self.roads})
+        self.order = qcshapes.shapes_order(self.tags, SE, "qc_district")
+        self.seq = self.order(self.enclosed, self.roads, set(), "SE")
+        self.body = self.enclosed
+
+    def test_every_cell_once(self):
+        self.assertEqual(sorted(self.seq), sorted(self.enclosed | self.roads))
+
+    def test_about_sixteen_pieces_none_over_a_quarter(self):
+        st = self.order.stats
+        self.assertGreaterEqual(st["pieces"], 12)
+        self.assertLessEqual(st["pieces"], 22)
+        self.assertLessEqual(st["largest"], 0.25)
+        for _, cells, _ in self.order.pieces:
+            self.assertLessEqual(len(cells), 0.25 * len(self.body))
+
+    def test_never_disconnected_from_the_ground(self):
+        ground = qcshapes.ground_cells(self.enclosed | self.roads)
+        self.assertTrue(qcshapes.connected_prefixes(self.seq, ground))
+
+    def test_the_same_name_gives_the_same_puzzle(self):
+        again = qcshapes.shapes_order(self.tags, SE, "qc_district")(self.enclosed, self.roads, set(), "SE")
+        other = qcshapes.shapes_order(self.tags, SE, "qc_elsewhere")(self.enclosed, self.roads, set(), "SE")
+        self.assertEqual(again, self.seq)
+        self.assertNotEqual(other, self.seq)
+
+    def test_randomness_is_there(self):
+        st = self.order.stats
+        self.assertGreater(st["swaps"], 0)
+        self.assertGreater(st["jittered"], 0)
+        self.assertGreater(len(set(st["processes"])), 2)
+        for a, b in zip(st["processes"], st["processes"][1:]):
+            self.assertNotEqual(a, b)                      # never the same process twice running
+
+    def test_the_bridge_comes_after_both_ends(self):
+        bridge = min(self.seq.index((12, 1, 2)), self.seq.index((13, 1, 2)))
+        self.assertLess(self.seq.index((11, 1, 2)), bridge)
+        self.assertLess(self.seq.index((14, 1, 2)), bridge)
+
+    def test_the_structures_are_interleaved_not_one_after_another(self):
+        rooms = [self.tags[c].group for c in self.seq if c in self.enclosed]
+        runs = sum(1 for a, b in zip(rooms, rooms[1:]) if a != b) + 1
+        self.assertGreater(runs, 4)                         # semantic would give 4 runs
+
+
+class Pieces(unittest.TestCase):
+    def test_every_template_covers_its_cells_in_connected_pieces(self):
+        cells = sorted(block(0, 0, 12, 8, 2))
+        for t in qcshapes.TEMPLATES:
+            parts = qcshapes._mend(qcshapes._template_cut(cells, t, 5, random.Random(1)), len(cells))
+            self.assertEqual(sorted(c for p in parts for c in p), cells, t)
+            for p in parts:
+                self.assertEqual(len(qcsplit._components(p)), 1, t)
+
+    def test_a_slim_tower_is_cut_by_height(self):
+        cells = sorted(block(0, 0, 1, 2, 12))
+        parts = qcshapes._template_cut(cells, "stripes", 3, random.Random(1))
+        self.assertEqual(len(parts), 3)
+        self.assertTrue(all(len({c[1] for c in p}) == 4 for p in parts))
+
+    def test_every_process_raises_a_unit_after_the_one_under_it(self):
+        cells = block(0, 0, 5, 4, 3)
+        for proc in qcshapes.PROCESSES:
+            seq = qcshapes.raise_piece(cells, proc, qcsemantic.view_dir(45), None)
+            self.assertEqual(sorted(seq), sorted(cells), proc)
+            at = {c: n for n, c in enumerate(seq)}
+            for c in cells:
+                if c[1]:
+                    self.assertLess(at[(c[0], c[1] - 1, c[2])], at[c], proc)
+
+    def test_swaps_stay_within_five_steps(self):
+        seq = list(range(200))
+        out, swaps = qcshapes.swap_near(seq, random.Random(3))
+        self.assertGreater(swaps, 20)
+        self.assertEqual(sorted(out), seq)
+        self.assertTrue(all(abs(v - n) <= 5 for n, v in enumerate(out)))
+
+    def test_the_physics_pass_holds_a_floating_unit_back(self):
+        ground = {(0, 0, 0), (1, 0, 0)}
+        out, held = qcshapes.grounded([(1, 1, 0), (0, 0, 0), (0, 1, 0), (1, 0, 0)], ground)
+        self.assertEqual(held, 1)
+        self.assertTrue(qcshapes.connected_prefixes(out, ground))
+        self.assertEqual(out.index((1, 1, 0)), 2)            # placed as soon as it touches (0, 1, 0)
+
+
+class Pipeline(unittest.TestCase):
+    def test_the_split_accepts_the_order(self):
+        cells = tower(3, 2, 2) | tower(2, 3, 1, (40, 0, 0))
+        first = qcsplit.split(cells, order="weave")
+        tags = qcsemantic.tag_units(first, {p: "minecraft:stone" for p in cells})
+        s = qcsplit.split(cells, order=qcshapes.shapes_order(tags, SE, "qc_test"))
+        self.assertEqual(sorted(u.cell for u in s.units), sorted(u.cell for u in first.units))
+        self.assertEqual(sum(len(u.blocks) for u in s.units), len(cells))
+
+    def test_semantic_weave_is_the_shared_one(self):
+        seq = [(0, 0, 0), (3, 0, 0)]
+        flat = {(1, 0, 0), (4, 0, 1)}
+        self.assertEqual(qcsemantic.weave(seq, flat, SE), [(1, 0, 0), (0, 0, 0), (4, 0, 1), (3, 0, 0)])
+
+
+if __name__ == "__main__":
+    unittest.main()

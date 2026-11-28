@@ -44,6 +44,7 @@ import qcfilm                                                       # noqa: E402
 import qcfx                                                         # noqa: E402
 import qcmesh                                                       # noqa: E402
 import qcsemantic                                                   # noqa: E402
+import qcshapes                                                     # noqa: E402
 import qcsfx                                                        # noqa: E402
 import qcsplit                                                      # noqa: E402
 import qcterrain                                                    # noqa: E402
@@ -888,8 +889,10 @@ def main(argv=None):
     ap.add_argument("--name")
     ap.add_argument("--lattice")
     ap.add_argument("--func", default="build")
-    ap.add_argument("--order", choices=("semantic", "weave", "building", "storey"), default="semantic",
+    ap.add_argument("--order", choices=("semantic", "shapes", "weave", "building", "storey"), default="semantic",
                     help="semantic (default): a builder's order, one structure at a time (qcsemantic.py); "
+                         "shapes: trial, the build as ~16 geometric shapes each raised its own way, "
+                         "with jitter and swaps, never floating (qcshapes.py); "
                          "weave: round 1's; building: every road first (batches 1-2)")
     ap.add_argument("--camera", choices=("site", "orbit"), default="site",
                     help="site (default): the orbit's centre glides to each placement and holds closer; "
@@ -983,9 +986,9 @@ def main(argv=None):
     lattice = tuple(int(v) for v in args.lattice.split(",")) if args.lattice else None
     meaning = qcsemantic.plan_owners(args.source, blocks)
     first = qcsplit.split(blocks, lattice=lattice, yaw=args.yaw,
-                          order="weave" if args.order == "semantic" else args.order)
+                          order="weave" if args.order in ("semantic", "shapes") else args.order)
     tags = qcsemantic.tag_units(first, blocks, meaning)
-    if args.order == "semantic":
+    if args.order in ("semantic", "shapes"):
         # the order looks from where the camera will be: the same timeline, the same steps
         f0, hook0, dis0, total0, _, _ = timeline(first, args)
         build0 = sum(1 for f in f0 if f["phase"] == "build")
@@ -994,9 +997,17 @@ def main(argv=None):
         def view(progress):
             t = hook0 + round(0.25 * args.fps) + progress * build0    # output time
             return qcsemantic.view_dir(az0 + args.turn * t / total0)
-        split = qcsplit.split(blocks, lattice=lattice, yaw=args.yaw,
-                              order=qcsemantic.semantic_order(
-                                  tags, view, meaning.get("first", ()) if meaning else ()))
+        story = meaning.get("first", ()) if meaning else ()
+        if args.order == "shapes":
+            order = qcshapes.shapes_order(tags, view, name, story)
+        else:
+            order = qcsemantic.semantic_order(tags, view, story)
+        split = qcsplit.split(blocks, lattice=lattice, yaw=args.yaw, order=order)
+        if args.order == "shapes":
+            st = order.stats
+            print(f"  shapes: {st['pieces']} pieces (largest {st['largest']:.0%}), "
+                  f"{st['jittered']} boundary units moved, {st['swaps']} swaps, "
+                  f"{st['held']} held back until they touch the built part")
         tags = qcsemantic.tag_units(split, blocks, meaning)
     else:
         split = first

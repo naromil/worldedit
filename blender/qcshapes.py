@@ -1,0 +1,400 @@
+"""qcshapes.py — the puzzle order (`--order shapes`): a build raised as ~16 geometric shapes.
+
+From the essay "The Narrative of Building Order" (vault, Quarterchunk/Worldedit/Directions): the
+layer-by-layer middle of a Short is where viewers are lost, and the variety has to come from the
+build itself, so the build is "reordered quite arbitrarily but yet still orderly to some extent":
+
+  1. partition: each structure (qcsemantic's groups) is one shape, a large one is cut into
+     several, about `n_shapes` in all, none over `max_share` of the build's units. A cut is a
+     template over the structure's own bounding box, with no fixed dimensions: stripes, a grid,
+     toothed stripes (lock and key), L-shells from a corner, a core with rings, diagonal bands.
+     A piece left in bits is merged into the piece it touches most;
+  2. each shape is raised in its own orderly local process, never the same one twice running:
+     storeys snaked, full columns swept, storeys spiralled, a rising terrace wave, rings out from
+     the centre, rings in from the edges;
+  3. randomness: a unit on a shape's boundary is sometimes given to the neighbouring shape (and
+     placed in that shape's order), and units are often swapped with one up to 5 steps later;
+  4. physics: no unit is ever disconnected from the ground. A last pass over the whole order holds
+     back any unit that touches nothing placed yet (and is not standing on the ground) until it
+     does, and counts how many it held.
+
+Everything else is qcsemantic's: bridges go up once both ends stand, roads/canals/gardens are
+woven in just before the first unit they touch, labels and sound follow the tags. The seed is the
+build's name, so a build always gets the same puzzle.
+"""
+from __future__ import annotations
+
+import collections
+import math
+import random
+import zlib
+
+import qcsemantic
+import qcsplit
+
+TEMPLATES = ("stripes", "grid", "teeth", "shells", "rings", "diagonal")
+PROCESSES = ("storeys", "columns", "spiral", "wave", "centre_out", "edges_in")
+N6 = ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))
+
+
+def _nbrs(c):
+    return [(c[0] + d[0], c[1] + d[1], c[2] + d[2]) for d in N6]
+
+
+# -- 1. partition -----------------------------------------------------------------------------
+
+def _cut(cells, key, k):
+    """Cells into k runs of `key` with about equal counts; equal keys stay together."""
+    cells = sorted(cells, key=lambda c: (key(c), c))
+    n = len(cells)
+    by = collections.defaultdict(list)
+    for c in cells:
+        by[key(c)].append(c)
+    out = [[] for _ in range(k)]
+    before = 0
+    for v in sorted(by):
+        m = len(by[v])
+        out[min(k - 1, int((before + m / 2) * k / n))] += by[v]
+        before += m
+    return [p for p in out if p]
+
+
+def _box(cells):
+    xs = [c[0] for c in cells]
+    zs = [c[2] for c in cells]
+    return min(xs), max(xs), min(zs), max(zs)
+
+
+def _template_cut(cells, template, k, rng):
+    """-> pieces (lists of cells) of one structure, cut by a template over its plan box."""
+    x0, x1, z0, z1 = _box(cells)
+    sx, sz = max(1, x1 - x0), max(1, z1 - z0)
+    long_ax = 0 if sx >= sz else 2
+    short_ax = 2 - long_ax
+    if len({(c[0], c[2]) for c in cells}) < 2 * k:      # a tower: too slim to cut in plan
+        return _cut(cells, lambda c: c[1], k)
+    if template == "stripes":
+        return _cut(cells, lambda c: c[long_ax], k)
+    if template == "grid":
+        a = max(1, min(k, round(math.sqrt(k * (sx if long_ax == 0 else sz) /
+                                          (sz if long_ax == 0 else sx)))))
+        b = max(1, round(k / a))
+        return [p for band in _cut(cells, lambda c: c[long_ax], a)
+                for p in _cut(band, lambda c: c[short_ax], b)]
+    if template == "teeth":                       # stripes whose borders interlock
+        span = sx if long_ax == 0 else sz
+        amp = max(1, round(span / (2 * k)))
+        w = rng.choice((1, 2))
+        return _cut(cells, lambda c: c[long_ax] + amp * ((c[short_ax] // w) % 2), k)
+    if template == "shells":                      # L-shells growing out of one corner
+        cx = x0 if rng.random() < 0.5 else x1
+        cz = z0 if rng.random() < 0.5 else z1
+        return _cut(cells, lambda c: round(4 * max(abs(c[0] - cx) / sx, abs(c[2] - cz) / sz), 3), k)
+    if template == "rings":                       # a core and rings around it
+        mx, mz = (x0 + x1) / 2, (z0 + z1) / 2
+        return _cut(cells, lambda c: round(max(abs(c[0] - mx) / sx, abs(c[2] - mz) / sz), 3), k)
+    if template == "diagonal":
+        s = rng.choice((1, -1))
+        return _cut(cells, lambda c: round((c[0] - x0) / sx + s * (c[2] - z0) / sz, 3), k)
+    raise ValueError(f"unknown template {template!r}")
+
+
+def _mend(pieces, cap):
+    """Merge stray bits of a piece into the piece they touch most, fold in crumbs (< 3 units)
+    and cut any piece over `cap` units in two along its long side, until none needs it."""
+    label = {c: n for n, p in enumerate(pieces) for c in p}
+
+    def contacts(bit, own):
+        votes = collections.Counter(label[n] for c in bit for n in _nbrs(c)
+                                    if n in label and label[n] != own)
+        return votes.most_common(1)[0][0] if votes else None
+
+    for n in range(len(pieces)):
+        comps = sorted(qcsplit._components([c for c in label if label[c] == n]), key=len, reverse=True)
+        for bit in comps[1:]:
+            to = contacts(bit, n)
+            for c in bit:
+                label[c] = to if to is not None else n
+    for n in range(len(pieces)):
+        bit = [c for c in label if label[c] == n]
+        if 0 < len(bit) < 3:
+            to = contacts(bit, n)
+            if to is not None:
+                for c in bit:
+                    label[c] = to
+    out = collections.defaultdict(list)
+    for c, n in label.items():
+        out[n].append(c)
+    pieces = [sorted(p) for p in out.values() if p]
+    while True:
+        big = [p for p in pieces if len(p) > cap]
+        if not big:
+            return pieces
+        p = big[0]
+        pieces.remove(p)
+        x0, x1, z0, z1 = _box(p)
+        ax = 0 if x1 - x0 >= z1 - z0 else 2
+        halves = _cut(p, (lambda c: c[ax]) if (x1 - x0 or z1 - z0) else (lambda c: c[1]), 2)
+        if len(halves) < 2:                       # one column of equal keys: cut by height
+            halves = _cut(p, lambda c: c[1], 2)
+        if len(halves) < 2:
+            pieces.append(p)
+            return pieces
+        pieces += halves
+
+
+def partition(groups, rng, n_shapes=16, max_share=0.25):
+    """groups: {structure: cells} -> (pieces, templates used). About n_shapes pieces in all,
+    each structure cut in proportion to its size, none over max_share of every unit."""
+    total = sum(len(cs) for cs in groups.values()) or 1
+    cap = max(3, int(max_share * total))
+    names = sorted(groups, key=lambda g: (-len(groups[g]), str(g)))
+    quota = {g: n_shapes * len(groups[g]) / total for g in names}
+    most = {g: max(1, len(groups[g]) // 3) for g in names}          # a piece is >= 3 units
+    ks = {g: min(most[g], max(1, int(quota[g]), math.ceil(len(groups[g]) / cap))) for g in names}
+    for g in sorted(names, key=lambda g: (int(quota[g]) - quota[g], str(g))):     # largest remainder
+        if sum(ks.values()) >= n_shapes:
+            break
+        if ks[g] < most[g]:
+            ks[g] += 1
+    pieces, used = [], []
+    prev = None
+    for g in names:
+        cells = sorted(groups[g])
+        k = ks[g]
+        if k == 1:
+            parts = [cells]
+        else:
+            choice = [t for t in TEMPLATES if t != prev and (t != "grid" or k >= 4)]
+            prev = rng.choice(choice)
+            used.append(prev)
+            parts = _template_cut(cells, prev, k, rng)
+        parts = _mend(parts, cap)
+        while len(parts) < k:                     # ties ran bins together: halve the largest
+            p = max(parts, key=len)
+            x0, x1, z0, z1 = _box(p)
+            ax = 0 if x1 - x0 >= z1 - z0 else 2
+            halves = _cut(p, lambda c: c[ax], 2) if x1 - x0 or z1 - z0 else []
+            if len(halves) < 2 or min(map(len, halves)) < 3:
+                break
+            parts.remove(p)
+            parts += _mend(halves, cap)
+        pieces += [(g, p) for p in parts]
+    return pieces, used
+
+
+def jitter(pieces, rng, share=0.08):
+    """Give about `share` of the units on a piece's boundary to a neighbouring piece."""
+    label = {c: n for n, (_, p) in enumerate(pieces) for c in p}
+    moved = 0
+    for c in sorted(label):
+        others = sorted({label[n] for n in _nbrs(c) if n in label and label[n] != label[c]})
+        if others and rng.random() < share:
+            own = label[c]
+            if sum(1 for v in label.values() if v == own) > 3:     # never empty a piece
+                label[c] = rng.choice(others)
+                moved += 1
+    out = [(g, []) for g, _ in pieces]
+    for c, n in label.items():
+        out[n][1].append(c)
+    return [(g, sorted(p)) for g, p in out if p], moved
+
+
+# -- 2. local processes -----------------------------------------------------------------------
+
+def _centre(cells):
+    return (sum(c[0] for c in cells) / len(cells), sum(c[2] for c in cells) / len(cells))
+
+
+def _angle(c, m, start=0.0):
+    return (math.atan2(c[2] - m[1], c[0] - m[0]) - start) % (2 * math.pi)
+
+
+def _start_angle(m, last):
+    return 0.0 if last is None else math.atan2(last[2] - m[1], last[0] - m[0])
+
+
+def raise_piece(cells, process, v, last):
+    """One shape in its own orderly way. Every process puts a unit after the one under it."""
+    cells = list(cells)
+    m = _centre(cells)
+    if process == "storeys":
+        out = []
+        for j in sorted({c[1] for c in cells}):
+            out += qcsemantic._walk([c for c in cells if c[1] == j], v, out[-1] if out else last)
+        return out
+    if process == "columns":
+        cols = collections.defaultdict(list)
+        for c in cells:
+            cols[(c[0], c[2])].append(c)
+        foot = qcsemantic._walk([(x, 0, z) for x, z in cols], v, last)
+        return [c for f in foot for c in sorted(cols[(f[0], f[2])], key=lambda c: c[1])]
+    if process == "spiral":
+        a0 = _start_angle(m, last)
+        return sorted(cells, key=lambda c: (c[1], _angle(c, m, a0), c))
+    depth_axis = 0 if abs(v[0]) >= abs(v[1]) else 2
+    sign = v[0] if depth_axis == 0 else v[1]
+    if process == "wave":                         # a terrace rising across the shape, far side first
+        far = min(sign * c[depth_axis] for c in cells)
+        return sorted(cells, key=lambda c: (sign * c[depth_axis] - far + c[1], c[1],
+                                            c[2 - depth_axis], c))
+    d = {c: round(max(abs(c[0] - m[0]), abs(c[2] - m[1]))) for c in cells}
+    if process == "centre_out":
+        return sorted(cells, key=lambda c: (d[c] + c[1], c[1], _angle(c, m), c))
+    if process == "edges_in":
+        top = max(d.values())
+        return sorted(cells, key=lambda c: (top - d[c] + c[1], c[1], _angle(c, m), c))
+    raise ValueError(f"unknown process {process!r}")
+
+
+# -- 3. swaps, 4. physics ---------------------------------------------------------------------
+
+def swap_near(seq, rng, p=0.3, reach=5):
+    """Often swap a unit with one up to `reach` steps later; each unit moves at most once."""
+    seq = list(seq)
+    moved = set()
+    swaps = 0
+    for i in range(len(seq) - 1):
+        if i in moved or rng.random() >= p:
+            continue
+        j = i + rng.randint(1, reach)
+        if j < len(seq) and j not in moved:
+            seq[i], seq[j] = seq[j], seq[i]
+            moved |= {i, j}
+            swaps += 1
+    return seq, swaps
+
+
+def ground_cells(cells):
+    """The cells a unit may stand on without support: each piece of the finished build's lowest
+    storey (the whole build is one piece on a flat site)."""
+    out = set()
+    for comp in qcsplit._components(cells):
+        j = min(c[1] for c in comp)
+        out |= {c for c in comp if c[1] == j}
+    return out
+
+
+def grounded(seq, ground):
+    """-> (seq, held): every unit placed only once it is on the ground or touches a placed unit,
+    held units following as soon as they do; held = how many were held back."""
+    placed, out, waiting = set(), [], []
+    held = 0
+
+    def ok(c):
+        return c in ground or any(n in placed for n in _nbrs(c))
+
+    for c in seq:
+        if not ok(c):
+            waiting.append(c)
+            held += 1
+            continue
+        out.append(c)
+        placed.add(c)
+        again = True
+        while again and waiting:
+            again = False
+            for w in waiting:
+                if ok(w):
+                    waiting.remove(w)
+                    out.append(w)
+                    placed.add(w)
+                    again = True
+                    break
+    return out + waiting, held
+
+
+def connected_prefixes(seq, ground):
+    """True when, at every step, each placed unit is joined to a placed ground unit."""
+    placed = set()
+    for c in seq:
+        if c not in ground and not any(n in placed for n in _nbrs(c)):
+            return False
+        placed.add(c)
+    return True
+
+
+# -- the order --------------------------------------------------------------------------------
+
+def shapes_order(tags, view, seed, first=(), n_shapes=16, max_share=0.25, jitter_share=0.08,
+                 swap_p=0.3, reach=5):
+    """-> an `order` for qcsplit.split, like qcsemantic.semantic_order. seed: the build's name.
+    The callable keeps what it did in `.stats` (pieces, largest share, templates, processes,
+    boundary units moved, swaps, units held back by the physics pass)."""
+    rank = {g: n for n, g in enumerate(first)}
+
+    def order(enclosed, roads, misc, yaw):
+        rng = random.Random(zlib.crc32(seed.encode()))
+        enclosed, roads, misc = set(enclosed), set(roads), set(misc)
+        everything = enclosed | roads | misc
+        body = enclosed | misc
+        flat = roads | {c for c in body if tags.get(c) and tags[c].kind != "building"}
+        body -= flat
+        weight = {c: 1.0 if c in enclosed else qcsemantic.KIND_WEIGHT["misc"] for c in body}
+        total = sum(weight.values()) or 1.0
+        groups = collections.defaultdict(set)
+        for c in body:
+            groups[tags[c].group if c in tags else "?"].add(c)
+        spans = {c for c in body if tags.get(c) and tags[c].role == "bridge"}
+        chains = [set(ch) for ch in qcsplit._components(spans)]
+        solid = {g: cs - spans for g, cs in groups.items() if cs - spans}
+
+        pieces, used = partition(solid, rng, n_shapes, max_share)
+        pieces, moved = jitter(pieces, rng, jitter_share)
+        order.pieces = []                         # (structure, cells, process) in build order
+        largest = max((len(p) for _, p in pieces), default=0) / max(1, len(body - spans))
+
+        ground = ground_cells(everything)
+        site = _centre(list(body or flat))
+        seq, placed = [], set()
+        done = 0.0
+        procs = []
+
+        def add(cells):
+            nonlocal done
+            for c in cells:
+                seq.append(c)
+                placed.add(c)
+                done += weight[c]
+
+        todo = list(range(len(pieces)))
+        prev_at, prev_proc = None, None
+        while todo:
+            v = view(done / total)
+
+            def score(n):
+                g, p = pieces[n]
+                cx, cz = _centre(p)
+                depth = (cx - site[0]) * v[0] + (cz - site[1]) * v[1]      # + = toward the camera
+                hop = 0.0 if prev_at is None else math.hypot(cx - prev_at[0], cz - prev_at[1])
+                anchored = any(c in ground or any(m in placed for m in _nbrs(c)) for c in p)
+                return (rank.get(g, len(rank)), not anchored,
+                        depth + hop + 2.0 * rng.random(), n)
+            n = min(todo, key=score)
+            todo.remove(n)
+            p = pieces[n][1]
+            prev_at = _centre(p)
+            prev_proc = rng.choice([q for q in PROCESSES if q != prev_proc])
+            procs.append(prev_proc)
+            order.pieces.append((pieces[n][0], p, prev_proc))
+            add(raise_piece(p, prev_proc, v, seq[-1] if seq else None))
+            for ch in list(chains):
+                if qcsemantic.span_ready(ch, enclosed, placed, tags):
+                    chains.remove(ch)
+                    for j in sorted({c[1] for c in ch}):
+                        add(qcsemantic._walk([c for c in ch if c[1] == j], view(done / total),
+                                             seq[-1] if seq else None))
+        for ch in chains:
+            for j in sorted({c[1] for c in ch}):
+                add(qcsemantic._walk([c for c in ch if c[1] == j], view(done / total),
+                                     seq[-1] if seq else None))
+
+        seq, swaps = swap_near(seq, rng, swap_p, reach)
+        out = qcsemantic.weave(seq, flat, view, yaw)
+        out, held = grounded(out, ground)
+        order.stats = dict(pieces=len(pieces), largest=round(largest, 3),
+                           templates=used, processes=procs, jittered=moved, swaps=swaps, held=held)
+        return out
+
+    order.stats, order.pieces = {}, []
+    return order
