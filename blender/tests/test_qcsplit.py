@@ -128,6 +128,24 @@ class SplitTest(unittest.TestCase):
         s = qcsplit.split(ring, lattice=(0, 0, 0), min_unit=1)
         self.assertEqual(s.counts().get("enclosed"), None)
 
+    def test_a_unit_is_known_by_its_framework_not_its_floor(self):
+        cells = tower(1, 2, 1)
+        mid = sorted({p[1] for p in cells})[len({p[1] for p in cells}) // 2]
+        y = min(p[1] for p in cells if p[1] >= mid and p[1] % 8 == 0)      # the shared plane
+        inside = lambda p: p[1] == y and 1 <= p[0] <= 7 and 1 <= p[2] <= 7  # noqa: E731
+        well = {p for p in cells if inside(p) and 2 <= p[0] <= 6 and 3 <= p[2] <= 5}
+        hall = {p for p in cells if inside(p)}
+        for label, gone in (("stairwell", well), ("no floor at all", hall)):
+            s = qcsplit.split(cells - gone, lattice=(0, 0, 0))
+            self.assertEqual(s.counts().get("enclosed"), 2, label)
+
+    def test_a_street_between_buildings_is_not_a_unit(self):
+        cells = tower(1, 1, 1) | tower(1, 1, 1, (16, 0, 0))
+        cells |= {(x, 8, z) for x in range(8, 17) for z in range(0, 9)}       # the street's floor
+        s = qcsplit.split(cells, lattice=(0, 0, 0))
+        self.assertEqual(s.counts().get("enclosed"), 2)
+        self.assertEqual(s.counts().get("road"), 1)
+
     def test_brickworks_units_match_its_own_layout(self):
         sys.path[:0] = [ROOT, os.path.join(ROOT, "builds")]
         import qc_brickworks as m

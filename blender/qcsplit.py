@@ -6,7 +6,10 @@ A .schem carries no unit boundaries, so they are recovered from geometry:
   floor      >= 40 of the 81 blocks of the plane AND >= 5 of its central 3x3. The centre test is
              what separates a floor from decoration: in a one-cell gap between two buildings the
              cornices growing in from both sides easily make 40 blocks, but they stop 2 out.
-  enclosed   a cell with a built floor and a built ceiling. These are the QC units proper.
+  enclosed   a cell whose QC framework stands: >= 97% of the blocks on its 12 edges (the 4
+             vertical posts and the 8 beams at its storey planes). These are the QC units
+             proper. The framework, not the floor, says it: a stairwell cuts the middle of a
+             floor, and a unit may have no floor at all (a hall two storeys high).
   road       a cell that is not enclosed but owns a floor no enclosed cell owns.
   shell      decoration outside a unit (columns, cornice, plinth, 2 blocks out) belongs to the
              nearest enclosed unit, so it appears with the face it decorates.
@@ -24,6 +27,7 @@ from dataclasses import dataclass, field
 PITCH = 8
 FLOOR_MIN = 40                # of the 81 blocks of a cell's floor plane
 CENTRE_MIN = 5                # of the 9 at local x,z 3..5, which decoration never reaches
+FRAME_MIN = 0.97              # of a cell's 92 edge blocks: rooms measure 1.0, streets <= ~0.9
 SHELL = 2                     # the QC shell: how far decoration grows outward
 YAW_SIGNS = {"SE": (1, 1), "NE": (1, -1), "SW": (-1, 1), "NW": (-1, -1)}
 
@@ -201,8 +205,27 @@ def split(cells, lattice=None, order="building", yaw="SE", min_unit=12) -> Split
                             centre[(i, j, k)] += 1
         return {c for c, n in total.items() if n >= FLOOR_MIN and centre[c] >= CENTRE_MIN}
 
-    floors = floors_of(cells)
-    enclosed = {c for c in floors if (c[0], c[1] + 1, c[2]) in floors}
+    occupied = set(cells)
+
+    def framed(c):
+        """The share of the cell's 12 framework edges that are built."""
+        x0, y0, z0 = ax + c[0] * PITCH, ay + c[1] * PITCH, az + c[2] * PITCH
+        hit = n = 0
+        for x in (x0, x0 + PITCH):
+            for z in (z0, z0 + PITCH):
+                for y in range(y0, y0 + PITCH + 1):
+                    n += 1
+                    hit += (x, y, z) in occupied
+        for y in (y0, y0 + PITCH):
+            for a in range(1, PITCH):
+                for e in (0, PITCH):
+                    n += 2
+                    hit += ((x0 + a, y, z0 + e) in occupied) + ((x0 + e, y, z0 + a) in occupied)
+        return hit / n
+
+    touched = {(i, j, k) for p in cells for i in _axis_cells(p[0], ax)
+               for j in _axis_cells(p[1], ay) for k in _axis_cells(p[2], az)}
+    enclosed = {c for c in touched if framed(c) >= FRAME_MIN}
 
     def cells_of(p):
         return [(i, j, k) for i in _axis_cells(p[0], ax) for j in _axis_cells(p[1], ay)
