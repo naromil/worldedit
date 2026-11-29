@@ -206,9 +206,14 @@ python3 blender/qcshorts.py <name> --title "Market Row" --ground grass          
 ## How a build becomes steps (`qcsplit.py`)
 
 A `.schem` has no unit boundaries, so they are recovered: lattice residue per axis, then a cell is
-**enclosed** when its floor and ceiling planes each hold >= 40 of 81 blocks **and >= 5 of the
-central 3x3**. Without the centre test the one-cell gap between two buildings reads as rooms,
-because cornices growing in from both sides make 40 blocks on their own. Then **road** (a floor no
+**enclosed** when its QC framework stands: >= 97% of the 92 blocks on its 12 edges (4 posts, 8
+beams) are built (user, 2026-11-28: "identify a building unit by the framework blocks"; rooms measure
+1.0, streets beside buildings at most ~0.9). Not by floors: a stairwell (qckit T35 stairs) leaves 3
+of the floor's central 9 blocks, and a unit may have no floor at all. On all 33 QC schematics it
+matches the old floor test except the cathedral close's nave roof space (beams, no posts) and two
+canal-basin cells of the canal harbour, which are no longer rooms. A road is still found by its
+floor: >= 40 of 81 blocks **and >= 5 of the central 3x3** (the centre test keeps the cornices in a
+one-cell gap between two buildings from reading as a floor). Then **road** (a floor no
 enclosed cell owns), **shell** (decoration within 2 blocks joins its unit) and **misc** (roof
 cells, yards, one step per lattice cell, under 12 blocks merges into the nearest unit).
 
