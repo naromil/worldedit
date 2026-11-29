@@ -41,6 +41,12 @@ python3 blender/qcshorts.py <name> --title "Market Row" --ground grass          
   2026-11-29: "yes always update UPLOAD.md"): a "Batch N" section, then each Short's title,
   description (with the vote line from `blender/votes.json`) and tags. Take the block counts from
   each `report.json`, and use a different title pattern for every Short in the batch. Don't ask first.
+- **After a new batch renders, archive the older batches** (user, 2026-11-29: "after a new batch
+  is rendered, archive the old batch videos. always delete their frames, and delete frames for
+  those inside `_loop` as well."): move each older Short's folder from `out/shorts/<name>/` to
+  `out/shorts/archive/batchN/<name>/`, `trash-put` its `frames/` (keep the mp4, bundle, plan,
+  audio and reports), and trash every `frames/` dir under `out/shorts/_loop/`. Only the newest
+  batch keeps its frames (they're reused if a render resumes). Don't ask first.
 
 - Render speed (2026-11-16, asked for by the user 2026-11-15): Shorts render at `--scale 0.75` (810x1440),
   Lanczos-upscaled to 1080x1920 under the full-size overlay, with `--transparent-bounces 12
