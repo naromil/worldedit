@@ -68,7 +68,9 @@ then inside a scratch dir the only number that matters is which day holds the bu
 6. **Write a manifest of absolute paths before touching anything**, print file count and total
    bytes, then act. The manifest is also the restore list.
 7. **Trash, don't `rm`** (`trash-put` — standing rule here for small files, and reversibility is
-   what makes a 350 MB prune safe). Pass paths safely:
+   what makes a 350 MB prune safe). Exception: Shorts render `frames/` dirs are `rm -rf`'d, not
+   trashed (user, 2026-11-29: "do not trash frames. delete them to save space."; see
+   qc-build-film's archive rule). Pass paths safely:
    ```sh
    xargs -d '\n' -a manifest.abs.txt trash-put
    ```

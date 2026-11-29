@@ -44,9 +44,11 @@ python3 blender/qcshorts.py <name> --title "Market Row" --ground grass          
 - **After a new batch renders, archive the older batches** (user, 2026-11-29: "after a new batch
   is rendered, archive the old batch videos. always delete their frames, and delete frames for
   those inside `_loop` as well."): move each older Short's folder from `out/shorts/<name>/` to
-  `out/shorts/archive/batchN/<name>/`, `trash-put` its `frames/` (keep the mp4, bundle, plan,
-  audio and reports), and trash every `frames/` dir under `out/shorts/_loop/`. Only the newest
+  `out/shorts/archive/batchN/<name>/`, `rm -rf` its `frames/` (keep the mp4, bundle, plan,
+  audio and reports), and `rm -rf` every `frames/` dir under `out/shorts/_loop/`. Only the newest
   batch keeps its frames (they're reused if a render resumes). Don't ask first.
+  Frames are the one exception to "trash, don't rm" (user, 2026-11-29: "do not trash frames.
+  delete them to save space."): trashing them on `/ntfs` frees nothing.
 
 - Render speed (2026-11-16, asked for by the user 2026-11-15): Shorts render at `--scale 0.75` (810x1440),
   Lanczos-upscaled to 1080x1920 under the full-size overlay, with `--transparent-bounces 12
