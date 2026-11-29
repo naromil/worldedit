@@ -249,7 +249,10 @@ A last pass holds back any unit that touches nothing built, or whose cell below 
 a puzzle leaves some shapes to fill in behind finished ones, so batch 6 measured 180 mostly-hidden
 steps over 7 builds against semantic's 97 (dry-run `camera site` line). A script's `BUILD_ORDER`
 is not used by shapes (user, 2026-11-28: "shapes can ignore"). Batch 4-6 scripts pass
-`--order semantic`; pass it to re-render any of them.
+`--order semantic`; pass it to re-render any of them. Batch 6 was rendered semantic (2026-11-29) and stays so. **Every Short
+in batch 7 and later uses shapes** (user, 2026-11-29: "use shapes for all in the next batches").
+A new `render_batch<N>.sh` must not pin `--order semantic`, and before a batch render, check its
+script's flags against the current defaults.
 
 Round 1 order (`--order weave`, user-confirmed 2026-11-14): each building bottom-up,
 far row first so a later unit is never hidden by an earlier one, and each road cell goes down just
