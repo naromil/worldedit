@@ -139,6 +139,30 @@ a two-cell yard (`qc_deepslate_foundry`), a two-storey market bridge over a cana
 - `vision` draws water with no faces; render a canal's twin with water swapped for a solid
   block (`qc_canal_harbour.build()`, blue ice) and check the water in the plan view.
 
+### Bigger rooms: floorless units and hollow cells (T60, trial; not in any Shorts batch yet)
+
+Two options on `p.building(...)` make a room taller or wider than one unit:
+
+- `floorless={(cx, cz): (lo, hi)}` (or `[(cx, cz, storey), ...]`): units on storeys `lo..hi-1`
+  (lo >= 1) have **no floor on their lower plane**, so each joins the unit below into one room
+  of 2+ storeys. The framework stays (posts, the beam ring at the open plane, capitals), so each
+  is still a unit and `qcsplit` finds it by its frame. Nobody walks on a floorless storey:
+  stairs neither start nor land there, and the floors round it get a `rail` (a role like any
+  other: choose it, or None for no rail).
+- `hollow={(cx, cz): (lo, hi)}` (or `{(cx, cz): lo}` up to the cell's top, or `[(cx, cz)]` for
+  the whole cell): those storeys of the building's own cell have **no unit at all**: no post,
+  no beam, no floor between them, so no pillar stands inside a big room. The room is the ring
+  of units round it, so every side of a hollow storey must be a unit or another hollow one
+  (refused otherwise: the hollow would have a wall with no framework). It gets a floor on its
+  lowest plane (unless units stand under it) and a ceiling on its top plane (unless units stand
+  over it), both laid over the joints, and a hanging light under the ceiling. The roof covers
+  it like a unit. Ring units open onto it (no party wall), and their floors get the rail.
+- A floorless unit over a hollow is a lantern on the room: its posts stand on the beam ring
+  round the opening. `builds/trial_bigrooms.py`: a 5x5 star hall with a hollow 3x3 (three
+  storeys) and a two-storey lantern, and a reading hall with a three-storey floorless nave.
+- Not decided yet (review): hollows are not units, so a Short's split leaves their floor and
+  ceiling out of every unit (misc blocks); QCCore has neither option.
+
 `finish=callable(Building)` on `p.building(...)` runs after the template has placed the
 building and before the plan merges it: the place for piece-by-piece touches that belong to
 one build, not to a template (write through `b.put` / `b.b`; `b.pier` holds what each pier

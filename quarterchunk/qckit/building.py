@@ -68,6 +68,18 @@ FACADES = {
 # stairs     True: one flight per storey change per connected group (a dog-leg; a centre
 #            flight through a hall with open sides at both ends)
 # row, sills, plinth   on/off;  roof_rise: the hip stops rising after this many blocks
+# floorless  bigger rooms, 1 (T60): units with no floor on their lower plane, so each joins
+#            the unit below into one room of 2+ storeys.  {(cx, cz): (lo, hi)} (storeys
+#            lo..hi-1, lo >= 1) or [(cx, cz, storey), ...].  The framework stays (beams and
+#            posts at the open plane), so each is still a unit; nobody walks on that storey.
+# hollow     bigger rooms, 2 (T60): cells of the building left with no unit at all, so no post
+#            or beam stands in the middle of a big room.  {(cx, cz): (lo, hi)} (storeys
+#            lo..hi-1), {(cx, cz): lo} (lo up to the cell's top) or [(cx, cz), ...] (the whole
+#            cell).  The room is the ring of units round it: every side of a hollow storey
+#            must be a unit or another hollow one.  The hollow gets a floor on its lowest
+#            plane (unless units stand under it) and a ceiling on its top plane (unless units
+#            stand over it); the roof covers it like a unit.  Not units: QC splits leave them
+#            out, so their floor and ceiling are not any unit's blocks.
 TEMPLATES = {
     "house": dict(partition="rooms", facade="punched", roof="hip", piers="normal",
                   doors="one", door_width=1, lights="wall", stairs=True, row=True,
@@ -150,6 +162,8 @@ def template(name: str, overrides: dict | None = None) -> dict:
     t.setdefault("facade_blind", "blind")  # faces against a taller neighbour
     t.setdefault("portal", False)          # dress every door bay (facades.portal)
     t.setdefault("facade_at", {})          # {(cx, cz, storey[, side]): name} per unit
+    t.setdefault("floorless", {})          # bigger rooms (T60), see the comment above TEMPLATES
+    t.setdefault("hollow", {})
     for key in ("facade", "facade_ground", "facade_top", "facade_end", "facade_blind",
                 "facade_at"):
         v = t[key]
@@ -199,6 +213,109 @@ class Building:
         self.crowned = set()        # (x, z, y1) of thick_runs whose top was crowned
         self.relief = []            # sets of relief positions the planner drops together
         self.piece_faces = set()    # (unit, side) drawn by a facade piece (facades.py)
+        self.voids = self._hollow()  # (cx, s, cz) of the building with no unit: room, no frame
+        self.units -= self.voids
+        self.floorless = self._floorless()
+        self._check_rooms()
+
+    # -- bigger rooms (T60) ----------------------------------------------------------------
+    def _hollow(self):
+        spec = self.t.get("hollow") or {}
+        if not isinstance(spec, dict):
+            spec = {c: (0, self.cells[c]) if c in self.cells else (0, 0) for c in spec}
+        out = set()
+        for c, r in spec.items():
+            if c not in self.cells or self.base.get(c):
+                raise ValueError(f"{self.name}: hollow {c} is not one of the building's own "
+                                 "ground cells")
+            lo, hi = (r, self.cells[c]) if isinstance(r, int) else r
+            if not 0 <= lo < hi <= self.cells[c]:
+                raise ValueError(f"{self.name}: hollow {c} {(lo, hi)}: needs "
+                                 f"0 <= lo < hi <= {self.cells[c]} (the cell's storeys)")
+            out |= {(c[0], s, c[1]) for s in range(lo, hi)}
+        return out
+
+    def _floorless(self):
+        spec = self.t.get("floorless") or {}
+        if isinstance(spec, dict):
+            out = {(c[0], s, c[1]) for c, (lo, hi) in spec.items() for s in range(lo, hi)}
+        else:
+            out = {(cx, s, cz) for (cx, cz, s) in spec}
+        for u in sorted(out):
+            if u not in self.units:
+                raise ValueError(f"{self.name}: floorless {u}: no unit there (cx, storey, cz)")
+            under = (u[0], u[1] - 1, u[2])
+            if under not in self.units and under not in self.voids:
+                raise ValueError(f"{self.name}: floorless {u}: needs a unit or a hollow under "
+                                 "it to join")
+        return out
+
+    def _check_rooms(self):
+        for v in sorted(self.voids):
+            for side in SIDES:
+                if not self.nb(v, side):
+                    raise ValueError(f"{self.name}: hollow {v} is open to the {side}: a hollow "
+                                     "storey needs a unit or another hollow one on every side")
+
+    def walkable(self, u):
+        """A floor to stand on in u: a unit's own floor, or a hollow's lowest storey."""
+        if u in self.units:
+            return u not in self.floorless
+        return u in self.voids and (u[0], u[1] - 1, u[2]) not in self.voids
+
+    def joined_above(self, u):
+        """The floorless units over u (through the rest of its hollow, if u is one), bottom-
+        up: one room with u.  Over a hollow that is a lantern on the room: its posts stand on
+        the ring of beams round the opening."""
+        out, prev, w = [], u, (u[0], u[1] + 1, u[2])
+        while w in self.floorless or (prev in self.voids and w in self.voids):
+            if w in self.floorless:
+                out.append(w)
+            prev, w = w, (w[0], w[1] + 1, w[2])
+        return out
+
+    def balustrades(self):
+        """A `rail` along a floor's edge where it opens onto a taller room (a floorless unit
+        or a hollow storey with no floor of its own): the gallery round a big room."""
+        if not (self.voids or self.floorless):
+            return
+        rail = self.m["rail"]                   # a role like any other: None leaves it open
+        if not rail:
+            return
+        for u in sorted(self.units | self.voids):
+            if not self.walkable(u):
+                continue
+            for side in SIDES:
+                v = self.nb(u, side)
+                if v and not self.walkable(v) and self.party_kind(u, side) == "open":
+                    for a in range(1, 8):
+                        p = self.face(u, side, a, 1)
+                        if p not in self.b and p not in self.stair_room:
+                            self.put(p, rail)
+
+    def room_planes(self):
+        """A hollow's floor (its lowest plane, unless units stand under it) and ceiling (its
+        top plane, unless units stand over it), edge lines included: no beam runs there."""
+        for v in sorted(self.voids):
+            for y, w in ((0, (v[0], v[1] - 1, v[2])), (8, (v[0], v[1] + 1, v[2]))):
+                if w in self.voids or w in self.units:
+                    continue
+                for x in range(9):
+                    for z in range(9):
+                        p = self.L(v, x, y, z)
+                        if p not in self.b:
+                            self.put(p, self.m["floor"])
+
+    def void_lights(self):
+        """A hanging light under the ceiling of every top hollow storey."""
+        h = self.m["hang"]
+        for v in sorted(self.voids):
+            up = (v[0], v[1] + 1, v[2])
+            if up in self.voids or up in self.floorless:
+                continue                        # nothing over it to hang from
+            p = self.L(v, 4, 7, 4)
+            if p not in self.b and p not in self.stair_room:
+                self.b[p] = LANTERN_HANG if base(h) == "minecraft:lantern" else h
 
     # -- topology -------------------------------------------------------------------------
     def has(self, u):
@@ -208,7 +325,7 @@ class Building:
         cx, s, cz = u
         dx, dz = DIRS[side]
         v = (cx + dx, s, cz + dz)
-        return v if v in self.units else None
+        return v if v in self.units or v in self.voids else None
 
     def face_kind(self, u, side):
         """inner | roof (our own lower roof) | blind (a neighbour's wall) | road | open"""
@@ -231,6 +348,8 @@ class Building:
     def party_kind(self, u, side):
         """open | wall | gate, for a shared side (looked up from either unit)."""
         v = self.nb(u, side)
+        if u in self.voids or v in self.voids:
+            return "open"                       # a hollow is one room with its ring
         cx, s, cz = u
         p = self.t["party"]
         for key in ((cx, cz, s, side), (cx, cz, side),
@@ -283,6 +402,7 @@ class Building:
                 self.side(u, side)
         for u in sorted(self.units):
             self.framework(u)
+        self.room_planes()
         self.capitals()
         self.place_doors()
         if self.t["portal"]:
@@ -291,9 +411,11 @@ class Building:
                 FP.portal(self, u, side, width)
         if self.t["stairs"]:
             self.stairs()
+        self.balustrades()
         if self.t["lights"] != "none":
             for u in sorted(self.units):
                 self.lights(u)
+            self.void_lights()
         if self.t["row"] and self.m["row"]:
             self.rows()
         if self.t["piers"] in ("dense", "2x2"):
@@ -309,6 +431,8 @@ class Building:
 
     def floor(self, u):
         for y in (0, 8):
+            if (u if y == 0 else (u[0], u[1] + 1, u[2])) in self.floorless:
+                continue                        # one room with the unit below / above
             for x in range(1, 8):
                 for z in range(1, 8):
                     self.put(self.L(u, x, y, z), self.m["floor"])
@@ -384,11 +508,13 @@ class Building:
 
     def capitals(self):
         """QC inner column: round every crossing of four units that share no wall."""
-        for u in self.units:
+        for u in self.units | self.voids:
             e, s = self.nb(u, "E"), self.nb(u, "S")
             se = self.nb(e, "S") if e else None
             if not (e and s and se):
                 continue
+            if not {u, e, s, se} & self.units:
+                continue                        # no post stands in the middle of a hollow
             if any(self.party_kind(a, d) != "open"
                    for a, d in ((u, "E"), (u, "S"), (e, "S"), (s, "E"))):
                 continue
@@ -443,7 +569,7 @@ class Building:
     # -- circulation ----------------------------------------------------------------------
     def groups(self, s):
         """Connected units of storey s (through open sides and gates)."""
-        units = [u for u in self.units if u[1] == s]
+        units = [u for u in self.units | self.voids if u[1] == s and self.walkable(u)]
         gid, n = {}, 0
         for u in sorted(units):
             if u in gid:
@@ -454,7 +580,8 @@ class Building:
                 q = todo.pop()
                 for side in SIDES:
                     v = self.nb(q, side)
-                    if v and v not in gid and self.party_kind(q, side) != "wall":
+                    if v and v not in gid and self.walkable(v) and \
+                            self.party_kind(q, side) != "wall":
                         gid[v] = n
                         todo.append(v)
             n += 1
@@ -474,17 +601,22 @@ class Building:
             gid = self.groups(s)
             gup = self.groups(s + 1)
             done, reached = set(), set()
-            order = sorted(gid, key=lambda q: (q[0], q[2]))
+            # from a unit's floor to the floor of the unit over it (hollows and floorless
+            # storeys have none to leave from or land on)
+            order = sorted((q for q in gid if q in self.units and self.walkable((q[0], s + 1, q[2]))
+                            and (q[0], s + 1, q[2]) in self.units),
+                           key=lambda q: (q[0], q[2]))
             for build in (self.centre_flight, lambda u: self.dog_leg(u, doors)):
                 for u in order:
                     v = (u[0], s + 1, u[2])
-                    if v not in self.units or (gid[u] in done and gup[v] in reached):
+                    if gid[u] in done and gup[v] in reached:
                         continue
                     if build(u):
                         done.add(gid[u])
                         reached.add(gup[v])
-            if len(done) < len(set(gid.values())):
-                self.notes.append(f"storey {s}: {len(set(gid.values())) - len(done)} group(s) "
+            need = {gid[q] for q in order}
+            if len(done) < len(need):
+                self.notes.append(f"storey {s}: {len(need) - len(done)} group(s) "
                                   "with no stair up")
 
     def walled(self, u, side):
@@ -566,6 +698,8 @@ class Building:
         for d in ("E", "S", "W", "N"):
             if not self.nb(u, OPP[d]) or not self.nb(v, d):
                 continue
+            if not self.walkable(self.nb(u, OPP[d])) or not self.walkable(self.nb(v, d)):
+                continue                        # it starts and lands on a floor
             if self.party_kind(u, OPP[d]) != "open" or self.party_kind(v, d) != "open":
                 continue
             if any(self.hall(u, d, i - 1, i, c) in self.b for c in (3, 4, 5) for i in range(1, 8)) or \
@@ -625,7 +759,8 @@ class Building:
                         break
             else:                                         # a light block set into the wall
                 self.b[self.face(u, side, 4, 6)] = light
-        if walled < 2 or self.t["lights"] == "centre":
+        if (walled < 2 or self.t["lights"] == "centre") and \
+                (u[0], u[1] + 1, u[2]) not in self.floorless:   # no ceiling to hang from
             p = self.L(u, 4, 7, 4)
             if p not in self.b and p not in self.stair_room:
                 h = self.m["hang"]
@@ -700,7 +835,7 @@ class Building:
         (UnitBlockConverter 1.3/1.4): at each vertical edge, 2 blocks out along every axis
         whose two cells beyond are not ours ("arm", depth 1-2, outward (ox, oz)), and the
         diagonal block where the edge is a convex corner ("diag", outward on both axes)."""
-        foot = {(cx, cz) for (cx, ss, cz) in self.units if ss == s}
+        foot = {(cx, cz) for (cx, ss, cz) in self.units | self.voids if ss == s}
         pts = {((cx + i) * 8, (cz + k) * 8) for (cx, cz) in foot for i in (0, 1) for k in (0, 1)}
         out = {}
         for (X, Z) in pts:
@@ -769,7 +904,8 @@ class Building:
     # -- roofs ----------------------------------------------------------------------------
     def roofs(self):
         kind = self.t["roof"]
-        tops = [u for u in self.units if (u[0], u[1] + 1, u[2]) not in self.units]
+        cells = self.units | self.voids
+        tops = [u for u in cells if (u[0], u[1] + 1, u[2]) not in cells]
         by_y = collections.defaultdict(set)
         for u in tops:
             by_y[u[1] * 8 + 8].add(u)
@@ -801,7 +937,7 @@ class Building:
     def blocked(self, F, Y, reach=1):
         """Columns a roof at plane Y must not touch: our taller units, a neighbour building
         (looked for up to `reach` blocks outside F)."""
-        T = self.footprint([u for u in self.units if u[1] * 8 >= Y]) - F
+        T = self.footprint([u for u in self.units | self.voids if u[1] * 8 >= Y]) - F
         r = range(-reach, reach + 1)
         for (x, z) in {(x + dx, z + dz) for (x, z) in F for dx in r for dz in r}:
             if (x, z) in F or (x, z) in self.cols:

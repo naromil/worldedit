@@ -284,7 +284,12 @@ class Plan:
         flights = {u: (u[0], u[1] + 1, u[2]) for (u, side) in b.flights}
         while todo:
             u = todo.pop()
-            nxt = [b.nb(u, s) for s in DIRS if b.nb(u, s) and b.party_kind(u, s) != "wall"]
+            # a floorless unit is reached with the room under it; a hollow only on its floor
+            if not b.walkable(u):
+                continue
+            nxt = [b.nb(u, s) for s in DIRS if b.nb(u, s) and b.party_kind(u, s) != "wall"
+                   and b.walkable(b.nb(u, s))]
+            nxt += b.joined_above(u)
             if u in flights:
                 nxt.append(flights[u])
             for (f, up) in flights.items():          # walking down a flight
