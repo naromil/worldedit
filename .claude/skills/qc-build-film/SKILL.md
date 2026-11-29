@@ -37,6 +37,10 @@ python3 blender/qcshorts.py <name> --title "Market Row" --ground grass          
   the future."). Don't run `blender/qccover.py` or hand over a cover frame/time; the tool stays
   for batch 4's record only. Titles and descriptions still follow the SEO rules at the top of
   `out/shorts/UPLOAD.md`.
+- **After every batch render, write its upload text into `out/shorts/UPLOAD.md`** (user,
+  2026-11-29: "yes always update UPLOAD.md"): a "Batch N" section, then each Short's title,
+  description (with the vote line from `blender/votes.json`) and tags. Take the block counts from
+  each `report.json`, and use a different title pattern for every Short in the batch. Don't ask first.
 
 - Render speed (2026-11-16, asked for by the user 2026-11-15): Shorts render at `--scale 0.75` (810x1440),
   Lanczos-upscaled to 1080x1920 under the full-size overlay, with `--transparent-bounces 12
