@@ -227,6 +227,21 @@ raises those structures first, in that order; the rest follow the builder's orde
 (`qc_copper_helix`: pavilion, then the towers lowest to tallest — it also took the dry-run from
 44 mostly-hidden steps to 0, since the far side no longer goes up behind the near towers).
 
+Puzzle order (`qcshapes.py`, `--order shapes`, **the default from batch 7**, user-confirmed
+2026-11-28 from Town Hall clips in `out/shorts/_loop/shapes/`; source: the vault essay "The
+Narrative of Building Order"): each structure is cut into shapes, ~16 in all, none over 25% of the
+units, by templates over its own plan box (stripes, grid, toothed stripes = lock and key, L-shells
+from a corner, core + rings, diagonal bands; a slim tower is cut by height). Shapes go up farthest
+from the camera first, each in its own process, never the same twice running (storeys, columns,
+spiral, rising wave, centre out, edges in). ~8% of boundary units go to the neighbouring shape;
+swaps of up to 5 steps (only when the one going later is no farther from the camera and no lower).
+A last pass holds back any unit that touches nothing built, or whose cell below isn't built yet.
+`--shapes-tries 8` tries seeds of the build's name and keeps the fewest hidden placements. Cost:
+a puzzle leaves some shapes to fill in behind finished ones, so batch 6 measured 180 mostly-hidden
+steps over 7 builds against semantic's 97 (dry-run `camera site` line). A script's `BUILD_ORDER`
+is not used by shapes (user, 2026-11-28: "shapes can ignore"). Batch 4-6 scripts pass
+`--order semantic`; pass it to re-render any of them.
+
 Round 1 order (`--order weave`, user-confirmed 2026-11-14): each building bottom-up,
 far row first so a later unit is never hidden by an earlier one, and each road cell goes down just
 before the first unit it touches in plan (the nearest if none), so a room rises within the first
