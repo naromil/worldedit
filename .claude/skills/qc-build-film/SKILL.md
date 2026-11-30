@@ -49,6 +49,16 @@ python3 blender/qcshorts.py <name> --title "Market Row" --ground grass          
   batch keeps its frames (they're reused if a render resumes). Don't ask first.
   Frames are the one exception to "trash, don't rm" (user, 2026-11-29: "do not trash frames.
   delete them to save space."): trashing them on `/ntfs` frees nothing.
+- **After every batch render, build its upload folder** (user, 2026-11-30: "each time after
+  rendering, you can put all the videos into a same folder and also add a handoff file that I
+  will directly give claude for chrome for the instructions."): once UPLOAD.md has the batch's
+  text, run `python3 blender/qchandoff.py <N>`. It hard-links the batch's mp4s into
+  `out/shorts/upload_batch<N>/` with `HANDOFF.md`. The user drags all the videos into TikTok
+  Studio and YouTube Studio and saves them as drafts, then gives HANDOFF.md to Claude in Chrome,
+  which captions and schedules them: one a day at 3:30 PM, starting the day after the last
+  post already scheduled in TikTok Studio. Don't ask first. (Scripted uploading was tried
+  and dropped: Claude in Chrome attaches files only up to 10 MB, and TikTok rate-limits logins
+  from browsers driven by Playwright.)
 
 - Render speed (2026-11-16, asked for by the user 2026-11-15): Shorts render at `--scale 0.75` (810x1440),
   Lanczos-upscaled to 1080x1920 under the full-size overlay, with `--transparent-bounces 12
