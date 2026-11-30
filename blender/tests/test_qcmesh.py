@@ -98,6 +98,23 @@ class QuadTest(unittest.TestCase):
         self.assertGreaterEqual(max(c[0] for q in bracket for c in q.corners), 1.0)
         self.assertGreater(min(c[0] for q in bracket for c in q.corners), 0.25)
 
+    def test_a_bare_id_draws_its_default_state_as_the_game_places_it(self):
+        # batch 6: the power station's redstone_lamp and the planetarium's end_rod were grey boxes
+        for bare, full in (("minecraft:redstone_lamp", "minecraft:redstone_lamp[lit=false]"),
+                           ("minecraft:end_rod", "minecraft:end_rod[facing=up]"),
+                           ("minecraft:lantern", "minecraft:lantern[hanging=false,waterlogged=false]"),
+                           ("minecraft:oak_stairs", "minecraft:oak_stairs[facing=north,half=bottom,"
+                                                    "shape=straight,waterlogged=false]")):
+            m, want = self.baker.model(bare), self.baker.model(full)
+            self.assertIsNone(m.standin, bare)
+            self.assertEqual([(q.corners, q.texture) for q in m.quads],
+                             [(q.corners, q.texture) for q in want.quads], bare)
+
+    def test_a_given_property_is_never_overridden_by_a_default(self):
+        down = self.baker.model("minecraft:end_rod[facing=down]")
+        up = self.baker.model("minecraft:end_rod")
+        self.assertNotEqual([q.corners for q in down.quads], [q.corners for q in up.quads])
+
     def test_unknown_block_is_a_declared_stand_in_never_a_crash(self):
         m = self.baker.model("nosuchmod:nosuchblock")
         self.assertTrue(m.quads)
