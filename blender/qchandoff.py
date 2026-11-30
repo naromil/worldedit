@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """Gather a rendered QC Shorts batch into one upload folder, with a handoff for Claude in Chrome.
 
-    python3 blender/qchandoff.py 6          # batch 6 → out/shorts/upload_batch6/
+    python3 blender/qchandoff.py 6          # batch 6 → out/shorts/batch6/
 
 Reads the "## Batch N" section of out/shorts/UPLOAD.md. Each Short's mp4 is hard-linked (no
 extra disk; copied if linking fails) from out/shorts/<name>/ or out/shorts/archive/batchN/<name>/
 into the folder, next to HANDOFF.md: the instructions the user gives Claude in Chrome after
-dragging the videos into TikTok Studio and YouTube Studio and saving them as drafts.
+dragging the videos into TikTok Studio and YouTube Studio and saving them as drafts. The batch's
+all-building review sheet, out/shorts/review/batchN.png, is moved in too. When the next batch
+renders, this folder is what gets archived, as out/shorts/archive/batchN/.
 """
 import argparse
 import os
@@ -87,8 +89,11 @@ def main():
     ap.add_argument("batch", type=int)
     a = ap.parse_args()
     shorts = parse_batch((SHORTS / "UPLOAD.md").read_text(), a.batch)
-    out = SHORTS / f"upload_batch{a.batch}"
+    out = SHORTS / f"batch{a.batch}"
     out.mkdir(exist_ok=True)
+    sheet = SHORTS / "review" / f"batch{a.batch}.png"
+    if sheet.is_file():
+        shutil.move(sheet, out / sheet.name)
     for s in shorts:
         src, dst = find_video(s["file"], a.batch), out / s["file"]
         if dst.exists():
@@ -98,7 +103,8 @@ def main():
         except OSError:
             shutil.copy2(src, dst)
     (out / "HANDOFF.md").write_text(handoff(a.batch, shorts))
-    print(f"{out}/: {len(shorts)} videos + HANDOFF.md")
+    extra = " + review sheet" if (out / sheet.name).is_file() else ""
+    print(f"{out}/: {len(shorts)} videos + HANDOFF.md{extra}")
 
 
 if __name__ == "__main__":
