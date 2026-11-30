@@ -43,8 +43,10 @@ python3 blender/qcshorts.py <name> --title "Market Row" --ground grass          
   each `report.json`, and use a different title pattern for every Short in the batch. Don't ask first.
 - **After a new batch renders, archive the older batches** (user, 2026-11-29: "after a new batch
   is rendered, archive the old batch videos. always delete their frames, and delete frames for
-  those inside `_loop` as well."): move each older Short's folder from `out/shorts/<name>/` to
-  `out/shorts/archive/batchN/<name>/`, `rm -rf` its `frames/` (keep the mp4, bundle, plan,
+  those inside `_loop` as well."): move the older batch's folder `out/shorts/batchN/` (videos,
+  HANDOFF.md, review sheet) to `out/shorts/archive/batchN/` (user, 2026-11-30: "that can be the
+  exact thing archived when we have the next batch"), and each of its Shorts' folders from
+  `out/shorts/<name>/` into it as `out/shorts/archive/batchN/<name>/`, `rm -rf` its `frames/` (keep the mp4, bundle, plan,
   audio and reports), and `rm -rf` every `frames/` dir under `out/shorts/_loop/`. Only the newest
   batch keeps its frames (they're reused if a render resumes). Don't ask first.
   Frames are the one exception to "trash, don't rm" (user, 2026-11-29: "do not trash frames.
@@ -53,7 +55,9 @@ python3 blender/qcshorts.py <name> --title "Market Row" --ground grass          
   rendering, you can put all the videos into a same folder and also add a handoff file that I
   will directly give claude for chrome for the instructions."): once UPLOAD.md has the batch's
   text, run `python3 blender/qchandoff.py <N>`. It hard-links the batch's mp4s into
-  `out/shorts/upload_batch<N>/` with `HANDOFF.md`. The user drags all the videos into TikTok
+  `out/shorts/batch<N>/` with `HANDOFF.md`, and moves the all-building review sheet
+  `out/shorts/review/batch<N>.png` in (user, 2026-11-30: "just name it batch6 or batch[n]. ...
+  you can put the all building view "batch[n]" from `review` into that folder as well."). The user drags all the videos into TikTok
   Studio and YouTube Studio and saves them as drafts, then gives HANDOFF.md to Claude in Chrome,
   which captions and schedules them: one a day at 3:30 PM, starting the day after the last
   post already scheduled in TikTok Studio. Don't ask first. (Scripted uploading was tried
