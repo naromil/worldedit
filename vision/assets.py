@@ -131,6 +131,35 @@ def omitted_faces(res: Resolved) -> list:
     return out
 
 
+# -------------------------------------------------------- default states
+
+# What the game fills in for a property a state string leaves out (the block's
+# default state). Build scripts often write a bare id ("minecraft:end_rod",
+# "minecraft:redstone_lamp"); WorldEdit and /setblock place the default state,
+# so the renderer draws that instead of finding no variant.
+_DEFAULT_PROPS = {
+    "lit": "false", "hanging": "false", "waterlogged": "false", "powered": "false",
+    "open": "false", "snowy": "false", "attached": "false", "occupied": "false",
+    "in_wall": "false", "triggered": "false", "enabled": "true", "unstable": "false",
+    "axis": "y", "half": "bottom", "type": "bottom", "shape": "straight",
+    "facing": "north", "face": "wall", "hinge": "left", "part": "foot",
+    "age": "0", "level": "0", "rotation": "0", "power": "0", "moisture": "0",
+    "vertical_direction": "up", "thickness": "tip",
+}
+_FACING_UP = ("end_rod", "lightning_rod", "amethyst_cluster", "_amethyst_bud")
+
+
+def default_prop(name: str, prop: str):
+    """-> the default value of `prop` for block `name`, or None if not known."""
+    tail = name.split(":")[-1]
+    if prop == "facing":
+        if tail == "hopper":
+            return "down"
+        if tail.endswith(_FACING_UP):
+            return "up"
+    return _DEFAULT_PROPS.get(prop)
+
+
 # ------------------------------------------------------------------- sources
 
 class _Source:
@@ -419,8 +448,11 @@ class Stack:
             return name
         return f"{name}[{','.join(f'{k}={props[k]}' for k in sorted(props))}]"
 
-    def _pick_variant(self, variants: dict, props: dict):
-        """-> [(model, x, y, uvlock)…] or Unresolved."""
+    def _pick_variant(self, variants: dict, props: dict, name: str = ""):
+        """-> [(model, x, y, uvlock)…] or Unresolved.
+
+        With the block `name`, properties the state leaves out take the game's
+        default (see `default_prop`), as a paste of the bare id does in game."""
         if isinstance(variants, list):        # plain "variants" list form (rare)
             return variants, []
         key = ",".join(f"{k}={props[k]}" for k in sorted(props) if props[k] != "")
@@ -437,6 +469,24 @@ class Stack:
                 continue
             if len(pairs) > best_score:
                 best, best_score = variants[k], len(pairs)
+        if best is None and name:
+            # a state that leaves properties out ("minecraft:end_rod") is the
+            # block's default state in game; fill the missing ones with it
+            filled = dict(props)
+            for k in variants:
+                for p in k.split(","):
+                    key_name = p.split("=", 1)[0]
+                    if p and key_name not in filled:
+                        filled[key_name] = default_prop(name, key_name)
+            filled = {k: v for k, v in filled.items() if v is not None}
+            if filled != props:
+                best, _ = self._pick_variant(variants, filled)
+            if best is None:                   # a default we don't know: the first
+                for k in variants:             # variant that agrees with what is given
+                    pairs = [p.split("=", 1) for p in k.split(",") if "=" in p]
+                    if all(props.get(a, b) == b for a, b in pairs):
+                        best = variants[k]
+                        break
         if best is None:
             return None, []
         return best, []
@@ -667,7 +717,7 @@ class Stack:
             return value if isinstance(value, list) else [value]
 
         if "variants" in doc:
-            entry, _ = self._pick_variant(doc["variants"], props)
+            entry, _ = self._pick_variant(doc["variants"], props, name)
             if entry is None:
                 return Unresolved(
                     f"no variant matches state {self._state_string(name, props)}")

@@ -242,7 +242,7 @@ class Baker:
             return None
         as_list = lambda v: v if isinstance(v, list) else [v]
         if "variants" in doc:
-            entry, _ = self.stack._pick_variant(doc["variants"], props)
+            entry, _ = self.stack._pick_variant(doc["variants"], props, name)
             return as_list(entry)[:1] if entry else None
         if "multipart" in doc:
             out = []
