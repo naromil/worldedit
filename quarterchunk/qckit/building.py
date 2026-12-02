@@ -35,6 +35,7 @@ from . import facades as FP
 from .blocks import (DIRS, FACING, LANTERN, LANTERN_HANG, OPP, SIDES, base, cornice,
                      cornice_corner, cornice_inner, door, oriented, slab, stair, wall_light)
 
+CHAIN = "minecraft:chain[axis=y,waterlogged=false]"
 CCW = {"N": "W", "W": "S", "S": "E", "E": "N"}
 PITCHED = ("hip", "gable", "gambrel", "mansard")
 
@@ -80,6 +81,12 @@ FACADES = {
 #            plane (unless units stand under it) and a ceiling on its top plane (unless units
 #            stand over it); the roof covers it like a unit.  Not units: QC splits leave them
 #            out, so their floor and ceiling are not any unit's blocks.
+# hollow_top what a hollow's top storey (nothing built over it) has above it (T61):
+#            "ceiling" (default): its own ceiling on the top plane, the roof over that;
+#            "roof": no ceiling of its own, so the room opens straight up into a pitched roof
+#            (the light hangs on a chain from the roof), and under a flat or garden roof the
+#            roof's deck is its one ceiling, laid over the joints too.  A building with no
+#            roof keeps the ceiling.  A str, or {(cx, cz): "roof" | "ceiling"} per hollow cell.
 TEMPLATES = {
     "house": dict(partition="rooms", facade="punched", roof="hip", piers="normal",
                   doors="one", door_width=1, lights="wall", stairs=True, row=True,
@@ -164,6 +171,7 @@ def template(name: str, overrides: dict | None = None) -> dict:
     t.setdefault("facade_at", {})          # {(cx, cz, storey[, side]): name} per unit
     t.setdefault("floorless", {})          # bigger rooms (T60), see the comment above TEMPLATES
     t.setdefault("hollow", {})
+    t.setdefault("hollow_top", "ceiling")  # T61: "roof" opens a top hollow onto the roof
     for key in ("facade", "facade_ground", "facade_top", "facade_end", "facade_blind",
                 "facade_at"):
         v = t[key]
@@ -213,6 +221,7 @@ class Building:
         self.crowned = set()        # (x, z, y1) of thick_runs whose top was crowned
         self.relief = []            # sets of relief positions the planner drops together
         self.piece_faces = set()    # (unit, side) drawn by a facade piece (facades.py)
+        self.room_plane = []        # (hollow storey, "floor" | "ceiling") of each plane laid
         self.voids = self._hollow()  # (cx, s, cz) of the building with no unit: room, no frame
         self.units -= self.voids
         self.floorless = self._floorless()
@@ -257,6 +266,22 @@ class Building:
                     raise ValueError(f"{self.name}: hollow {v} is open to the {side}: a hollow "
                                      "storey needs a unit or another hollow one on every side")
 
+    def top_kind(self, v):
+        """For a hollow storey with nothing built over it: "ceiling" (its own, the roof over
+        it), "open" (no ceiling: the room opens into a pitched roof) or "deck" (a flat roof's
+        deck is the ceiling).  None for a storey that has something over it."""
+        up = (v[0], v[1] + 1, v[2])
+        if up in self.voids or up in self.units:
+            return None
+        spec = self.t.get("hollow_top") or "ceiling"
+        want = spec.get((v[0], v[2]), "ceiling") if isinstance(spec, dict) else spec
+        if want not in ("ceiling", "roof"):
+            raise ValueError(f"{self.name}: hollow_top {want!r}: use 'ceiling' or 'roof'")
+        kind = self.t["roof"]
+        if want == "ceiling" or kind not in PITCHED and kind not in ("flat", "garden"):
+            return "ceiling"
+        return "open" if kind in PITCHED else "deck"
+
     def walkable(self, u):
         """A floor to stand on in u: a unit's own floor, or a hollow's lowest storey."""
         if u in self.units:
@@ -300,22 +325,48 @@ class Building:
             for y, w in ((0, (v[0], v[1] - 1, v[2])), (8, (v[0], v[1] + 1, v[2]))):
                 if w in self.voids or w in self.units:
                     continue
+                top = self.top_kind(v) if y == 8 else None
+                if top == "open":
+                    continue                    # the room opens into the roof (T61)
+                blk = self.m["deck"] if top == "deck" else self.m["floor"]
                 for x in range(9):
                     for z in range(9):
                         p = self.L(v, x, y, z)
                         if p not in self.b:
-                            self.put(p, self.m["floor"])
+                            self.put(p, blk)
+                self.room_plane.append((v, "ceiling" if y == 8 else "floor"))
 
     def void_lights(self):
         """A hanging light under the ceiling of every top hollow storey."""
         h = self.m["hang"]
         for v in sorted(self.voids):
             up = (v[0], v[1] + 1, v[2])
-            if up in self.voids or up in self.floorless:
-                continue                        # nothing over it to hang from
+            if up in self.voids or up in self.floorless or self.top_kind(v) == "open":
+                continue                        # nothing over it to hang from (yet)
             p = self.L(v, 4, 7, 4)
             if p not in self.b and p not in self.stair_room:
                 self.b[p] = LANTERN_HANG if base(h) == "minecraft:lantern" else h
+
+    def roof_lights(self):
+        """Under a roof a hollow opens into (hollow_top="roof"), the light hangs on a chain
+        from the roof's underside down to where a ceiling light would hang."""
+        if self.t["lights"] == "none":
+            return
+        h = self.m["hang"]
+        for v in sorted(self.voids):
+            if self.top_kind(v) != "open":
+                continue
+            x, y0, z = self.L(v, 4, 7, 4)
+            roof = [y for y in range(y0 + 2, y0 + 40) if (x, y, z) in self.b]
+            if not roof or (x, y0, z) in self.b:
+                continue
+            for y in range(y0 + 1, roof[0]):
+                if (x, y, z) in self.b:
+                    break
+            else:
+                for y in range(y0 + 1, roof[0]):
+                    self.b[(x, y, z)] = CHAIN
+                self.b[(x, y0, z)] = LANTERN_HANG if base(h) == "minecraft:lantern" else h
 
     # -- topology -------------------------------------------------------------------------
     def has(self, u):
@@ -427,6 +478,8 @@ class Building:
         self.roofs()
         if self.t["piers"] == "thick":
             self.crown()
+        if self.t["lights"] != "none":
+            self.roof_lights()
         return self
 
     def floor(self, u):

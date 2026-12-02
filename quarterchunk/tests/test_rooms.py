@@ -94,6 +94,43 @@ class Rooms(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "needs a unit or a hollow under it"):
             hall(floorless={(3, 3): (0, 1)})
 
+    # -- the roof straight over a hollow (T61) ---------------------------------------------
+    def test_a_hollow_opens_into_a_pitched_roof(self):
+        p = hall(roof="hip", roof_rise=8, hollow={c: (0, 3) for c in MIDDLE}, hollow_top="roof")
+        self.check_clean(p)
+        for (x, z) in ((28, 28), (24, 24), (20, 28)):
+            self.assertNotIn(FLOOR, at(p, (x, 24, z)), (x, z))   # no ceiling of its own
+        self.assertIn("quartz", at(p, (16, 24, 28)))  # the ring's beam frames the opening
+        self.assertIn(FLOOR, at(p, (12, 24, 12)))     # the ring keeps its own ceilings
+        roof = min(y for y in range(24, 50) if (28, y, 28) in p.blocks
+                   and "chain" not in at(p, (28, y, 28)))
+        self.assertGreater(roof, 26)                  # the roof is the room's top
+        self.assertIn("chain", at(p, (28, roof - 1, 28)))
+        self.assertIn("lantern", at(p, (28, 23, 28)))  # where a ceiling light would hang
+        self.assertFalse(any(c[0] == "floating" for c in probe.checks(p)))
+        b = p.made["D"]
+        self.assertEqual(sum(1 for _, k in b.room_plane if k == "ceiling"), 0)
+        self.assertEqual(sum(1 for _, k in b.room_plane if k == "floor"), 9)
+
+    def test_a_flat_roofs_deck_is_the_hollows_one_ceiling(self):
+        p = hall(roof="flat", hollow={c: (0, 3) for c in MIDDLE}, hollow_top="roof")
+        self.check_clean(p)
+        deck = p.made["D"].m["deck"]
+        for (x, z) in ((28, 28), (24, 24), (24, 28)):  # over the joints too
+            self.assertEqual(at(p, (x, 24, z)), deck, (x, z))
+        self.assertNotIn((28, 23, 28), {q for q, s in p.blocks.items() if "chain" in s})
+
+    def test_hollow_top_per_cell_and_no_roof_keeps_the_ceiling(self):
+        p = hall(roof="hip", hollow={c: (0, 3) for c in MIDDLE},
+                 hollow_top={(3, 3): "roof"})
+        self.check_clean(p)
+        self.assertNotIn(FLOOR, at(p, (28, 24, 28)))
+        self.assertIn(FLOOR, at(p, (20, 24, 20)))
+        q = hall(roof="none", hollow={c: (0, 3) for c in MIDDLE}, hollow_top="roof")
+        self.assertIn(FLOOR, at(q, (28, 24, 28)))
+        with self.assertRaisesRegex(ValueError, "hollow_top"):
+            hall(hollow={c: (0, 3) for c in MIDDLE}, hollow_top="sky")
+
     def test_without_the_options_nothing_changes(self):
         a, b = hall(), hall(floorless={}, hollow={})
         self.assertEqual(a.blocks, b.blocks)
