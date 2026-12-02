@@ -139,7 +139,7 @@ a two-cell yard (`qc_deepslate_foundry`), a two-storey market bridge over a cana
 - `vision` draws water with no faces; render a canal's twin with water swapped for a solid
   block (`qc_canal_harbour.build()`, blue ice) and check the water in the plan view.
 
-### Bigger rooms: floorless units and hollow cells (T60, trial; not in any Shorts batch yet)
+### Bigger rooms: floorless units and hollow cells (T60; in Shorts from batch 7, T61)
 
 Two options on `p.building(...)` make a room taller or wider than one unit:
 
@@ -160,8 +160,21 @@ Two options on `p.building(...)` make a room taller or wider than one unit:
 - A floorless unit over a hollow is a lantern on the room: its posts stand on the beam ring
   round the opening. `builds/trial_bigrooms.py`: a 5x5 star hall with a hollow 3x3 (three
   storeys) and a two-storey lantern, and a reading hall with a three-storey floorless nave.
-- Not decided yet (review): hollows are not units, so a Short's split leaves their floor and
-  ceiling out of every unit (misc blocks); QCCore has neither option.
+- `hollow_top="roof"` (T61, user #92: "allow roof to be placed above empty cell, so bigger rooms
+  can be directly exposed to a roof or just a single layer of ceiling at top"): a hollow's top
+  storey (nothing built over it) gets no ceiling of its own. Under a pitched roof the room opens
+  straight up into the roof (its slopes and ridge are the room's top; the ring's beams frame the
+  opening, the ring units keep their own ceilings) and the light hangs on a chain from the roof
+  to where a ceiling light would hang. Under a flat or garden roof the deck is the room's one
+  ceiling, laid over the joints too. With no roof the ceiling stays. Default "ceiling" (today's
+  look); per cell: `{(cx, cz): "roof"}`. Use it where the roof's inside is worth seeing (a nave
+  under a gable, a dome-like hip over a star hall); keep "ceiling" for a hall under a terrace.
+- In a Short (review #93), a hollow's floor and ceiling are their own steps, "Star hall · floor"
+  and "Star hall · ceiling", one per plane cell, right after the ring units round it (and, for
+  the floor, under it), in every order: `qcsemantic.plan_owners` reads `Building.room_plane`
+  and passes them to `qcsplit.split(rooms=...)`. Before this the ground floor of a hollow read
+  as a road cell (and could be prelaid). A one-storey hollow's floor and ceiling share one step
+  ("floor and ceiling").
 
 `finish=callable(Building)` on `p.building(...)` runs after the template has placed the
 building and before the plan merges it: the place for piece-by-piece touches that belong to
