@@ -104,8 +104,14 @@ def plan_owners(source, blocks, min_agree=0.98):
         owner[pos] = o
     templates = {ch: spec_["label"].split(":", 1)[1] for ch, spec_ in p.buildings.items()}
     names = dict(getattr(mod, "NAMES", {}))
+    # a qckit hollow's floor and ceiling: one point in each plane cell, for qcsplit's rooms=
+    rooms = []
+    for b in getattr(p, "made", {}).values():
+        for v, role in getattr(b, "room_plane", ()):
+            q = b.L(v, 4, 0 if role == "floor" else 8, 4)
+            rooms.append(((q[0] + off[0], q[1] + off[1], q[2] + off[2]), role))
     return dict(owner=owner, names=names, templates=templates, grid=dict(p.grid), offset=off,
-                buildings=set(p.buildings), script=path,
+                buildings=set(p.buildings), script=path, rooms=rooms,
                 first=list(getattr(mod, "BUILD_ORDER", [])))
 
 
@@ -175,7 +181,9 @@ def tag_units(split, blocks, meaning=None):
         shares = qcsfx.mix(blocks[p] for p in u.blocks)
         family = max(shares, key=lambda f: (shares[f], f)) if shares else "wood"
         if g in buildings:
-            if span_of(u):
+            if u.cell in split.rooms:            # a hollow's floor or ceiling (qcsplit rooms=)
+                role = split.rooms[u.cell]
+            elif span_of(u):
                 role = "bridge"
             elif u.kind == "misc" and u.cell[1] > top[(g, u.cell[0], u.cell[2])]:
                 role = "roof"

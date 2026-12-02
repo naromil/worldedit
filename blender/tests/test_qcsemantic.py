@@ -194,5 +194,25 @@ class Library(unittest.TestCase):
         self.assertTrue(np.array_equal(a, qcsfx.voice("plant", 60)))
 
 
+
+class HollowRoomTags(unittest.TestCase):
+    def test_a_hollows_planes_are_labelled_floor_and_ceiling_and_keep_their_place(self):
+        # review #93: "Star hall · floor" / "· ceiling", right after the ring, in both orders
+        from rooms_plan import hollow_hall
+        p, rooms = hollow_hall()
+        blocks = dict(p.blocks)
+        meaning = dict(owner=dict(p.owner), names={"D": "Star hall"}, templates={"D": "hall"},
+                       grid=dict(p.grid), offset=(0, 0, 0), buildings={"D"}, rooms=rooms)
+        first = qcsplit.split(blocks, lattice=(0, 0, 0), order="weave", rooms=rooms)
+        tags = qcsemantic.tag_units(first, blocks, meaning)
+        labels = {tags[c].label() for c in first.rooms}
+        self.assertEqual(labels, {"Star hall · floor", "Star hall · ceiling"})
+        sp = qcsplit.split(blocks, lattice=(0, 0, 0), rooms=rooms,
+                           order=qcsemantic.semantic_order(tags, SE))
+        rank = {u.cell: u.index for u in sp.units}
+        ring2 = max(rank[u.cell] for u in sp.units if u.kind == "enclosed" and u.cell[1] == 2)
+        ceils = sorted(rank[c] for c, r in sp.rooms.items() if r == "ceiling")
+        self.assertEqual(ceils[0], ring2 + 1)
+
 if __name__ == "__main__":
     unittest.main()

@@ -988,7 +988,8 @@ def main(argv=None):
     out = os.path.abspath(args.out or os.path.join(qcfilm.ROOT, "out", "shorts", name))
     lattice = tuple(int(v) for v in args.lattice.split(",")) if args.lattice else None
     meaning = qcsemantic.plan_owners(args.source, blocks)
-    first = qcsplit.split(blocks, lattice=lattice, yaw=args.yaw,
+    rooms = meaning.get("rooms") if meaning else None      # hollows' floors and ceilings (T61)
+    first = qcsplit.split(blocks, lattice=lattice, yaw=args.yaw, rooms=rooms,
                           order="weave" if args.order in ("semantic", "shapes") else args.order)
     tags = qcsemantic.tag_units(first, blocks, meaning)
     if args.order in ("semantic", "shapes"):
@@ -1008,14 +1009,14 @@ def main(argv=None):
             tried = []
             for k in range(max(1, args.shapes_tries)):
                 order = qcshapes.shapes_order(tags, view, name if k == 0 else f"{name}#{k}")
-                cand = qcsplit.split(blocks, lattice=lattice, yaw=args.yaw, order=order)
+                cand = qcsplit.split(blocks, lattice=lattice, yaw=args.yaw, rooms=rooms, order=order)
                 pre_ = prelay(cand, args.prelay, name)
                 fr_, _, _, tot_, _, _ = timeline(cand, args, pre_)
                 rep_ = view_report(cand, build_plan(cand, fr_, tot_, args, "/nonexistent"), fr_, args)
                 tried.append((-rep_["hidden_steps"], rep_["visible_mean"], -k, order))
             best = max(tried, key=lambda t: t[:3])
             order = best[3]
-            split = qcsplit.split(blocks, lattice=lattice, yaw=args.yaw, order=order)
+            split = qcsplit.split(blocks, lattice=lattice, yaw=args.yaw, rooms=rooms, order=order)
             st = order.stats
             print(f"  shapes: seed {-best[2]} of {len(tried)} (hidden steps "
                   f"{', '.join(str(-t[0]) for t in tried)}): {st['pieces']} pieces "
@@ -1023,7 +1024,7 @@ def main(argv=None):
                   f"{st['swaps']} swaps, {st['held']} held back until they may stand")
         else:
             order = qcsemantic.semantic_order(tags, view, story)
-            split = qcsplit.split(blocks, lattice=lattice, yaw=args.yaw, order=order)
+            split = qcsplit.split(blocks, lattice=lattice, yaw=args.yaw, rooms=rooms, order=order)
         tags = qcsemantic.tag_units(split, blocks, meaning)
     else:
         split = first

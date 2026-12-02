@@ -160,6 +160,35 @@ class SplitTest(unittest.TestCase):
         i1, k1 = (min(c[a] for c in want) for a in (0, 2))
         self.assertEqual({(c[0] - i0 + i1, c[1] - j0, c[2] - k0 + k1) for c in got}, want)
 
+    def test_a_hollows_floor_and_ceiling_are_their_own_steps_after_its_ring(self):
+        # T61 / review #93: a qckit hollow (no unit inside a big room) has a floor and a
+        # ceiling no unit owns. Given as rooms=, each plane cell is a step of its own, right
+        # after the ring units round it; without it the ground floor passed for a road.
+        sys.path.insert(0, HERE)
+        from rooms_plan import hollow_hall
+        p, rooms = hollow_hall()
+        cells = set(p.blocks)
+        plain = qcsplit.split(cells, lattice=(0, 0, 0))
+        self.assertTrue(any(u.kind == "road" and (u.cell[0], u.cell[2]) == (3, 3)
+                            for u in plain.units))          # the old reading: a road
+        for order in ("building", "weave"):
+            sp = qcsplit.split(cells, lattice=(0, 0, 0), order=order, rooms=rooms)
+            rank = {u.cell: u.index for u in sp.units}
+            floors = sorted(rank[c] for c, r in sp.rooms.items() if r == "floor")
+            ceils = sorted(rank[c] for c, r in sp.rooms.items() if r == "ceiling")
+            self.assertEqual(len(floors), 9)
+            self.assertEqual(len(ceils), 9)
+            self.assertEqual(floors, list(range(floors[0], floors[0] + 9)))   # one run
+            self.assertEqual(ceils, list(range(ceils[0], ceils[0] + 9)))
+            ring0 = [rank[u.cell] for u in sp.units if u.kind == "enclosed" and u.cell[1] == 0]
+            ring2 = [rank[u.cell] for u in sp.units if u.kind == "enclosed" and u.cell[1] == 2]
+            self.assertEqual(floors[0], max(ring0) + 1, order)   # right after the ring
+            self.assertEqual(ceils[0], max(ring2) + 1, order)
+            self.assertFalse(any(u.kind == "road" and 2 <= u.cell[0] <= 4 and 2 <= u.cell[2] <= 4
+                                 for u in sp.units))
+            self.assertEqual(sum(len(u.blocks) for u in sp.units), len(cells))
+            self.assertTrue(all(c[1] in (0, 2) for c in sp.rooms))  # keyed on the room's cells
+
     def test_empty_build_is_refused(self):
         with self.assertRaises(ValueError):
             qcsplit.split([])

@@ -15,6 +15,10 @@ A .schem carries no unit boundaries, so they are recovered from geometry:
              nearest enclosed unit, so it appears with the face it decorates.
   misc       what is left (roof cells, yards, walls with no ceiling), one unit per lattice cell;
              a group smaller than `min_unit` blocks is merged into the nearest unit.
+  room       (given, not found: `rooms=`) the floor and the ceiling of a qckit hollow, a big
+             room with no unit inside it. Each plane cell is its own step (kind misc), keyed
+             on the room's own cell (a ceiling on the top storey under it), and goes down right
+             after the ring units round it (and, for a floor, under it), whatever the order.
 
 Every block ends up in exactly one unit. A boundary plane shared by two units belongs to the
 earlier one, which is how the game places it: the second unit finds the plane already there.
@@ -46,6 +50,7 @@ class Split:
     lattice: tuple
     plane_share: tuple                # per axis, the share of blocks on the winning residue
     units: list
+    rooms: dict = field(default_factory=dict)   # cell -> "floor" | "ceiling" | "floor and ceiling"
 
     def counts(self):
         return dict(collections.Counter(u.kind for u in self.units))
@@ -173,11 +178,34 @@ def _order(enclosed, roads, misc, order, yaw):
     return out
 
 
-def split(cells, lattice=None, order="building", yaw="SE", min_unit=12) -> Split:
+def _place_rooms(sequence, rooms, enclosed, yaw):
+    """Each hollow's floor / ceiling cells, one connected plane at a time, right after the
+    last of the ring units round it (a floor: also the units under it)."""
+    rank = {c: n for n, c in enumerate(sequence)}
+    by_plane = collections.defaultdict(set)
+    for c, role in rooms.items():
+        by_plane[(c[1], role)].add(c)
+    after = collections.defaultdict(list)            # rank of the unit -> planes after it
+    for (j, role), cs in sorted(by_plane.items()):
+        for comp in _components(cs):
+            levels = {j} | ({j - 1} if "floor" in role else set())
+            ring = [rank[e] for e in enclosed if e[1] in levels and e in rank and any(
+                max(abs(e[0] - c[0]), abs(e[2] - c[2])) <= 1 for c in comp)]
+            after[max(ring) if ring else -1].append(_snake(comp, yaw))
+    out = [c for cs in after.get(-1, []) for c in cs]
+    for n, c in enumerate(sequence):
+        out.append(c)
+        out += [q for cs in after.get(n, []) for q in cs]
+    return out
+
+
+def split(cells, lattice=None, order="building", yaw="SE", min_unit=12, rooms=None) -> Split:
     """Partition an iterable of non-air block positions into ordered QC units.
 
     order: building | weave | storey, or callable(enclosed, roads, misc, yaw) -> every cell once,
-    in build order (qcsemantic.semantic_order)."""
+    in build order (qcsemantic.semantic_order).
+    rooms: [(point, "floor" | "ceiling")], one point in each plane cell of a qckit hollow's
+    floor or ceiling (qcsemantic.plan_owners gives them); those cells become their own steps."""
     cells = list(cells)
     if not cells:
         raise ValueError("nothing to split: the build has no blocks")
@@ -235,6 +263,28 @@ def split(cells, lattice=None, order="building", yaw="SE", min_unit=12) -> Split
     for p in cells:
         (inside if any(c in enclosed for c in cells_of(p)) else rest).append(p)
 
+    # a hollow's floor and ceiling: the plane cell (as a floor is found) -> its step's cell
+    plane_key, room_role = {}, {}
+    for (x, y, z), role in rooms or ():
+        c = ((x - ax) // PITCH, (y - ay) // PITCH, (z - az) // PITCH)
+        key = c if role == "floor" else (c[0], c[1] - 1, c[2])
+        if key in enclosed:
+            continue
+        plane_key[c] = key
+        room_role[key] = role if room_role.get(key) in (None, role) else "floor and ceiling"
+    room_pts = collections.defaultdict(list)
+    if plane_key:
+        kept = []
+        for p in rest:
+            keys = [] if (p[1] - ay) % PITCH else [
+                plane_key[(i, (p[1] - ay) // PITCH, k)] for i in _axis_cells(p[0], ax)
+                for k in _axis_cells(p[2], az) if (i, (p[1] - ay) // PITCH, k) in plane_key]
+            if keys:
+                room_pts[tuple(sorted(keys))].append(p)
+            else:
+                kept.append(p)
+        rest = kept
+
     # roads: a floor no enclosed cell owns
     roads = floors_of(rest)
 
@@ -270,15 +320,23 @@ def split(cells, lattice=None, order="building", yaw="SE", min_unit=12) -> Split
     groups = collections.defaultdict(list)
     for p in remainder:
         groups[_home(p, lattice)].append(p)
+    room_cells = set(room_role)
     # a road cell's own lamps and hedges stay with the road: a cell is one step, never two
-    misc = {c for c, g in groups.items() if len(g) >= min_unit and c not in roads}
-    if not (enclosed or roads or misc):      # a sliver of a build: keep every group
+    misc = {c for c, g in groups.items() if len(g) >= min_unit and c not in roads
+            and c not in room_cells}
+    if not (enclosed or roads or misc or room_cells):  # a sliver of a build: keep every group
         misc = set(groups)
-    if roads & enclosed or roads & misc or enclosed & misc:
+    if roads & enclosed or roads & misc or enclosed & misc or room_cells & (roads | misc):
         raise AssertionError("a cell was classified twice")
 
     sequence = _order(enclosed, roads, misc, order, yaw)
+    if room_cells:
+        sequence = _place_rooms(sequence, room_role, enclosed, yaw)
     rank = {c: n for n, c in enumerate(sequence)}
+    for keys, pts in room_pts.items():            # a joint between two cells: the earlier one
+        k = min(keys, key=rank.__getitem__)
+        for p in pts:
+            owner[p] = k
 
     # a shared plane belongs to the earliest unit containing it
     for p in inside:
@@ -288,7 +346,7 @@ def split(cells, lattice=None, order="building", yaw="SE", min_unit=12) -> Split
         owner[p] = min(((i, j, k) for i in _axis_cells(p[0], ax) for k in _axis_cells(p[2], az)
                         if (i, j, k) in roads), key=rank.__getitem__)
     for c, g in groups.items():
-        if c in misc or c in roads:
+        if c in misc or c in roads or c in room_cells:
             for p in g:
                 owner[p] = c
         else:                                # too small to be a step: join the nearest unit
@@ -304,4 +362,4 @@ def split(cells, lattice=None, order="building", yaw="SE", min_unit=12) -> Split
     kept = [units[c] for c in sequence if units[c].blocks]
     for n, u in enumerate(kept):
         u.index = n
-    return Split(lattice, shares, kept)
+    return Split(lattice, shares, kept, {c: r for c, r in room_role.items() if units[c].blocks})
