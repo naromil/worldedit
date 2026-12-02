@@ -31,6 +31,13 @@
     "qc_sea_fort",
     "qc_planetarium",
     "qc_gatehouse",
-    "qc_museum"
+    "qc_museum",
+    "qc_opera_house",
+    "qc_gasworks",
+    "qc_brewery",
+    "qc_naval_dockyard",
+    "qc_aquarium",
+    "qc_walled_old_town",
+    "qc_royal_palace"
   ]
 }
