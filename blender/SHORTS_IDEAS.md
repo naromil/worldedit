@@ -1,6 +1,6 @@
 # 20 changes to make the QC Shorts more popular
 
-Proposals, not decisions: none of these is implemented in `qcshorts.py` yet. Each has a demo
+Proposals, not decisions: only the three accepted below (1, 10, 12) are in `qcshorts.py`. Each has a demo
 clip (a toy isometric building drawn with PIL, with sound), made by
 `python3 blender/qcshorts_ideas.py` and saved to `out/shorts_ideas/NN_slug.mp4`. All 20 play
 back to back in `out/shorts_ideas/reel.mp4` (2 min 48 s). Most clips play **NOW** (today's look),
@@ -19,7 +19,8 @@ which changes worked.
 
 **Accepted (user, 2026-11-18): 1, 10, 12** — marked ✅ below. Built behind flags the same day
 (`qcshorts.py --open rewind --town blender/town.json --vote A B`; see the `qc-build-film` skill,
-round 5); not defaults until confirmed from a review render.
+round 5); confirmed from the review render on 2026-11-18 and passed by every batch script since
+batch 4.
 
 ## Hold the first 3 seconds
 

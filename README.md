@@ -17,8 +17,8 @@ Create's schematicannon and Litematica.
 | `preview.py` | ASCII level preview of a schematic |
 | `worldscan.py` | read-only Anvil region scanner (measure a room from a save) |
 | `vision/` | offline block-state renderer + pre-flight PNG/verdict view — see below |
-| `quarterchunk/` | the Quarterchunk toolchain: `qcmodel.py` (the QC Unit rules, verified against QCSimple's golden baseline) + the surveyors `qcsurvey.py` / `qcanalyse.py` / `cityscan.py` — see its own `README.md` |
-| `blender/` | `qcfilm.py`: Cycles beauty render + one-QC-at-a-time construction film of a QC build; `qcshorts.py`: portrait YouTube Shorts cut; `qcsemantic.py`: what each unit is and the builder's order; `qcsfx.py`: the synthesized sound library, one voice per material; `qcterrain.py`: the stepped land around a flat site (skill: `qc-build-film`) |
+| `quarterchunk/` | the Quarterchunk toolchain: `qckit/` (the current QC rules: building templates, facades, roads, decor, layout planner, seam probe), `qcmodel.py` (the legacy QCSimple unit rules, verified against QCSimple's golden baseline) + the surveyors `qcsurvey.py` / `qcanalyse.py` / `cityscan.py` — see its own `README.md` |
+| `blender/` | `qcfilm.py`: Cycles beauty render + one-QC-at-a-time construction film of a QC build; `qcshorts.py`: portrait YouTube Shorts cut; `qcsemantic.py`: what each unit is and the builder's order; `qcsfx.py`: the synthesized sound library, one voice per material; `qcterrain.py`: the stepped land around a flat site; `qcsplit.py`: a finished build cut back into its units, in build order; `qcshapes.py`: the puzzle order (`--order shapes`, default from batch 7); `qctown.py` + `town.json` / `votes.json`: the shared town and the vote card; `review_sheet.py`: a batch's review sheet (skill: `qc-build-film`) |
 | `builds/` | one script per build, e.g. `library_above_and_beyond.py` |
 | `cli/` | the gradle project that builds the WorldEdit CLI |
 | `bin/wecli` | the wrapper to invoke — see below |
