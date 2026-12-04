@@ -8,7 +8,11 @@ output is written by the parent's `schemgen.py`. The parent `README.md` describe
 `~/Projects/QCSimple` implements in Java. It exists so a QC building can be reasoned about,
 measured and generated outside the JavaFX app.
 
-## Verify it first (it is the whole point)
+QCSimple's rules are the **legacy** ones (user, 2026-11-17: "qcsimple is outdated QC rules"). New
+buildings use `qckit/` (below), whose rules are current; `qcmodel.py` stays for the unit geometry
+and for reading or converting old QCSimple layouts.
+
+## Verify it first
 
 ```bash
 cd ~/Tools/worldedit/quarterchunk && python3 verify_golden.py

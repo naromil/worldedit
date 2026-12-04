@@ -22,7 +22,15 @@ A **Quarterchunk (QC) Unit** is the modular room of the user's own building syst
 cell on an 8-block pitch that shares its boundary plane with every neighbour. Their tooling is
 `~/Projects/QCSimple` (JavaFX editor, `.nbt` export) and `~/Projects/QCCore` (Fabric 1.20.1
 in-world editor, `/qc`). The user intends to have QC buildings built for them — treat these
-treat these rules as the contract, not as suggestions.
+rules as the contract, not as suggestions.
+
+**Which rules are current (user, 2026-11-17):** "qcsimple is outdated QC rules. the newest QC
+guidelines are in ~/Tools/worldedit … many of the old components in qcsimple such as \"column\"
+and \"row\" \"inner_column\" don't apply anymore." The current rules are `qckit`'s (see
+*Templates first: `qckit`* below, `references/templates.md`, `builds/QCSYSTEM.md` for roads); QCCore
+ports them. The unit geometry below still holds, but the nine components, `qcmodel.py` and its
+QCSimple golden check describe the legacy QCSimple unit: use them to read or convert old QCSimple
+layouts, not as the standard a new build or a QCCore change is held to.
 
 The **house style** — light placement, window placement, exterior decoration, column thickness,
 block diversity and roads, measured out of the user's own Othplein world — is
@@ -38,7 +46,7 @@ A build that ignores it looks wrong even when the geometry is right.
 - Building, decorating, re-styling or extending a QC building; measuring one before designing.
 - Changing QCSimple or QCCore, or converting a QC layout into `.schem`/`.nbt`.
 
-## The unit (verified against QCSimple's golden baseline)
+## The unit (geometry verified against QCSimple's golden baseline; still current)
 
 - Cell **9x9x9**, units spaced **8 apart**: an origin is `(8dx + a, 8dy + b, 8dz + c)`, so
   **local 8 of one unit is local 0 of the next** and neighbours *share* the boundary plane.
@@ -52,7 +60,7 @@ A build that ignores it looks wrong even when the geometry is right.
 - Editor/QCCore **layers start at 1**; layer 1 is the player's own cell.
 - `north = -z`, `east = +x` (UnitSide). Inside a unit, looking north = decreasing z.
 
-## The nine components — what actually gets placed
+## The nine components (legacy QCSimple) — what QCSimple places
 
 | Role | Where it goes | Direction |
 |---|---|---|
@@ -229,7 +237,8 @@ cd ~/Tools/worldedit/quarterchunk && python3 verify_golden.py
 
 Run that **first**: it rebuilds QCSimple's own test fixture and compares block for block with
 `~/Projects/QCSimple/src/test/resources/golden/unit-export-baseline.txt`. A failure means the
-port drifted, not that the baseline is wrong — the Java app owns the contract.
+port drifted, not that the baseline is wrong — QCSimple owns *that* (legacy) contract; qckit owns
+the current one.
 
 ```python
 import sys; sys.path.insert(0, "/home/naromil/Tools/worldedit/quarterchunk")
