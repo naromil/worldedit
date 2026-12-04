@@ -18,7 +18,7 @@ python3 blender/qcfilm.py <name> --quality final --time dusk
 ```
 
 Output goes to `out/qcfilm/<name>/`. Finished frames are reused, and any look setting renders into
-a new `frames/<hash>/`, so old looks pile up: trash them when done.
+a new `frames/<hash>/`, so old looks pile up: delete them when done (frames are deleted, not trashed; see below).
 
 Cost on the RTX 2060, 28k faces: draft about 1.2 s/frame, good about 7 s/frame. Frames =
 steps x `--step-frames` + 1 + `--turntable`. Always read the frame count from `--dry-run` first.

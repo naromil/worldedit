@@ -46,7 +46,9 @@ build-rendering). Read all that apply.
   out before scanning if the game is running.
 - **Real ids in the artifact; render stand-ins only behind an env flag** (e.g. `QC_RENDER=1`),
   declared in the handover.
-- **Trash, don't `rm`** (`trash-put`). Never `trash-empty` unasked.
+- **Trash, don't `rm`** (`trash-put`). Never `trash-empty` unasked. Exception: rendered frames are
+  deleted, not trashed (user, 2026-11-29: "do not trash frames. delete them to save space."; see
+  `qc-build-film`).
 
 ## The validation ladder
 
