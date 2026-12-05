@@ -160,7 +160,9 @@ python3 blender/qcshorts.py <name> --title "Market Row" --ground grass          
   older stay Cycles: `render_batch4.sh` passes `--engine cycles` so the saved frames are reused (the
   batch 1-3 `resume_batch*.sh` predate the flag: add it before rerunning one). The frames folder is
   keyed on `EEVEE_VERSION` (qcshorts.py): raise it whenever bl_render's EEVEE look changes, or the
-  old frames are reused.
+  old frames are reused. Changes to the baked meshes (qcmesh models, culling, textures, vision
+  assets) need no bump: each frames folder holds a `mesh.key`, and qcshorts deletes that folder's
+  frames and renders them again when the bake no longer matches (`9406f57`).
 - **EEVEE first trial (`--engine eevee`, asked for 2026-11-18):** Blender 5.2's EEVEE on the
   2060 (qcshorts points GLVND at NVIDIA's EGL; without it headless EEVEE takes the Intel iGPU).
   About 1.4 s against 2.5 s a frame for Cycles on the same frames, plus ~4 s start-up. Looks close: a
