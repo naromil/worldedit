@@ -258,3 +258,51 @@ class Labels(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class StaleFrames(unittest.TestCase):
+    """Frames are reused by folder; the mesh key re-renders them when the baked meshes change."""
+
+    def setUp(self):
+        import tempfile
+        self.tmp = tempfile.TemporaryDirectory()
+        self.dir = os.path.join(self.tmp.name, "frames", "abcd1234")
+        self.tex = os.path.join(self.tmp.name, "textures")
+        os.makedirs(self.tex)
+        with open(os.path.join(self.tex, "stone.png"), "wb") as f:
+            f.write(b"stone v1")
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def frame(self, n):
+        os.makedirs(self.dir, exist_ok=True)
+        with open(os.path.join(self.dir, f"f{n:05d}.png"), "wb") as f:
+            f.write(b"x")
+
+    def key(self, verts=0.0, tex=b"stone v1"):
+        with open(os.path.join(self.tex, "stone.png"), "wb") as f:
+            f.write(tex)
+        arrays = {"verts": np.full((2, 4, 3), verts, np.float32), "mat": np.zeros(2, np.int32)}
+        return qcshorts.mesh_key(arrays, [{"id": 0, "texture": "stone", "file": "stone.png"}], self.tex)
+
+    def test_key_follows_geometry_and_texture_files_only(self):
+        self.assertEqual(self.key(), self.key())
+        self.assertNotEqual(self.key(), self.key(verts=1.0))
+        self.assertNotEqual(self.key(), self.key(tex=b"stone v2"))
+
+    def test_a_folder_from_before_the_key_keeps_its_frames(self):
+        self.frame(0)
+        self.frame(1)
+        self.assertEqual(qcshorts.stale_frames(self.dir, self.key()), 0)
+        self.assertEqual(len([f for f in os.listdir(self.dir) if f.endswith(".png")]), 2)
+
+    def test_same_meshes_keep_frames_new_meshes_delete_them(self):
+        k = self.key()
+        qcshorts.stale_frames(self.dir, k)
+        self.frame(0)
+        self.assertEqual(qcshorts.stale_frames(self.dir, k), 0)
+        self.assertEqual(qcshorts.stale_frames(self.dir, self.key(verts=1.0)), 1)
+        self.assertEqual([f for f in os.listdir(self.dir) if f.endswith(".png")], [])
+        self.frame(0)
+        self.assertEqual(qcshorts.stale_frames(self.dir, self.key(verts=1.0)), 0)

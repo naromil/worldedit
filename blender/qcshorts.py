@@ -19,6 +19,7 @@ building, storey and wing (qcsfx.allocate), so no one sound is most of the video
 
 Output, in out/shorts/<name>/: <name>.mp4, audio.wav, preview.png, frames/, bundle/, report.json.
 Finished frames are reused; change anything that affects them and they go in a new frames folder.
+A change to the baked meshes themselves (models, culling, textures) re-renders that folder's frames.
 """
 from __future__ import annotations
 
@@ -345,6 +346,47 @@ def votes_for(path, name, shapes=None):
             v = rounds[r][name]
             return [v["A"], v["B"]], shapes or v.get("shapes")
     raise SystemExit(f"{name}: no vote candidates in {path}")
+
+
+def mesh_key(arrays, table, textures):
+    """-> a short hash of what the baker made of the blocks: geometry, materials and the texture
+    files. The frames folder is named by block states and options (`look` in main), so a fix to
+    the models, culling or textures (ca264a5: bare block ids drew as grey boxes) would otherwise
+    reuse frames rendered with the old meshes."""
+    h = hashlib.sha1()
+    for k in sorted(arrays):
+        a = np.ascontiguousarray(arrays[k])
+        h.update(f"{k}{a.dtype}{a.shape}".encode())
+        h.update(a.tobytes())
+    h.update(json.dumps(table, sort_keys=True, default=str).encode())
+    for fn in sorted({m.get("file") for m in table if m.get("file")}):
+        with open(os.path.join(textures, fn), "rb") as f:
+            h.update(fn.encode())
+            h.update(f.read())
+    return h.hexdigest()[:12]
+
+
+def stale_frames(frames_dir, key):
+    """Keep a frames folder in step with the meshes it was rendered from: `mesh.key` in the folder
+    records `mesh_key`. On a mismatch the folder's frames are deleted (frames are deleted, not
+    trashed; user, 2026-11-29) so they render again; a folder from before the key gets it written
+    and its frames kept. -> the number of frames deleted."""
+    os.makedirs(frames_dir, exist_ok=True)
+    stamp = os.path.join(frames_dir, "mesh.key")
+    old = None
+    if os.path.exists(stamp):
+        with open(stamp) as f:
+            old = f.read().strip()
+    gone = 0
+    if old is not None and old != key:
+        for fn in os.listdir(frames_dir):
+            if fn.endswith(".png"):
+                os.remove(os.path.join(frames_dir, fn))
+                gone += 1
+    if old != key:
+        with open(stamp, "w") as f:
+            f.write(key + "\n")
+    return gone
 
 
 def engine_key(engine):
@@ -1152,6 +1194,9 @@ def main(argv=None):
         shutil.rmtree(bundle)
     os.makedirs(bundle)
     table = qcmesh.write_textures(baker, table, os.path.join(bundle, "textures"))
+    gone = stale_frames(frames_dir, mesh_key(arrays, table, os.path.join(bundle, "textures")))
+    if gone:
+        print(f"  {gone} frames in {frames_dir} were rendered from older meshes: deleted, rendering again")
     np.savez(os.path.join(bundle, "geometry.npz"), **arrays)
     scene = dict(materials=table, n_units=n_units + (len(town["neighbours"]) if town else 0),
                  unit_boxes=qcfilm.unit_boxes(split),
