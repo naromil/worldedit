@@ -45,13 +45,14 @@ class District(unittest.TestCase):
     def test_every_cell_once(self):
         self.assertEqual(sorted(self.seq), sorted(self.enclosed | self.roads))
 
-    def test_about_sixteen_pieces_none_over_a_quarter(self):
+    def test_more_than_fifteen_pieces_none_over_a_fifth(self):
+        # the essay, rewritten 2026-12-06: "more than 15" shapes, the largest at most 20%
         st = self.order.stats
-        self.assertGreaterEqual(st["pieces"], 12)
-        self.assertLessEqual(st["pieces"], 22)
-        self.assertLessEqual(st["largest"], 0.25)
+        self.assertGreaterEqual(st["pieces"], 16)
+        self.assertLessEqual(st["pieces"], 24)
+        self.assertLessEqual(st["largest"], 0.20)
         for _, cells, _ in self.order.pieces:
-            self.assertLessEqual(len(cells), 0.25 * len(self.body))
+            self.assertLessEqual(len(cells), 0.20 * len(self.body))
 
     def test_never_disconnected_from_the_ground(self):
         ground = qcshapes.ground_cells(self.enclosed | self.roads)
@@ -90,6 +91,17 @@ class Pieces(unittest.TestCase):
             self.assertEqual(sorted(c for p in parts for c in p), cells, t)
             for p in parts:
                 self.assertEqual(len(qcsplit._components(p)), 1, t)
+
+    def test_jitter_never_grows_a_piece_past_the_cap(self):
+        # two 10-unit strips side by side, cap 10: no boundary unit may move, at any share
+        a = [(x, 0, 0) for x in range(10)]
+        b = [(x, 0, 1) for x in range(10)]
+        out, moved = qcshapes.jitter([("g", a), ("g", b)], random.Random(1), share=1.0, cap=10)
+        self.assertEqual(moved, 0)
+        self.assertEqual(sorted(map(len, (p for _, p in out))), [10, 10])
+        out, moved = qcshapes.jitter([("g", a), ("g", b)], random.Random(1), share=1.0, cap=14)
+        self.assertGreater(moved, 0)
+        self.assertLessEqual(max(len(p) for _, p in out), 14)
 
     def test_a_slim_tower_is_cut_by_height(self):
         cells = sorted(block(0, 0, 1, 2, 12))

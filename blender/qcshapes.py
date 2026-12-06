@@ -1,11 +1,13 @@
-"""qcshapes.py — the puzzle order (`--order shapes`): a build raised as ~16 geometric shapes.
+"""qcshapes.py — the puzzle order (`--order shapes`): a build raised as more than 15 geometric shapes.
 
-From the essay "The Narrative of Building Order" (vault, Quarterchunk/Worldedit/Directions): the
+From the essay "The Narrative of Building Order" (vault, Quarterchunk/Directions; rewritten
+2026-12-06: "more than 15" shapes, the largest at most 20%): the
 layer-by-layer middle of a Short is where viewers are lost, and the variety has to come from the
 build itself, so the build is "reordered quite arbitrarily but yet still orderly to some extent":
 
   1. partition: each structure (qcsemantic's groups) is one shape, a large one is cut into
-     several, about `n_shapes` in all, none over `max_share` of the build's units. A cut is a
+     several, at least `n_shapes` in all where the build is big enough, none over `max_share` of
+     the build's units. A cut is a
      template over the structure's own bounding box, with no fixed dimensions: stripes, a grid,
      toothed stripes (lock and key), L-shells from a corner, a core with rings, diagonal bands.
      A piece left in bits is merged into the piece it touches most;
@@ -150,8 +152,8 @@ def _mend(pieces, cap):
         pieces += halves
 
 
-def partition(groups, rng, n_shapes=16, max_share=0.25):
-    """groups: {structure: cells} -> (pieces, templates used). About n_shapes pieces in all,
+def partition(groups, rng, n_shapes=16, max_share=0.20):
+    """groups: {structure: cells} -> (pieces, templates used). At least n_shapes pieces in all,
     each structure cut in proportion to its size, none over max_share of every unit."""
     total = sum(len(cs) for cs in groups.values()) or 1
     cap = max(3, int(max_share * total))
@@ -190,16 +192,22 @@ def partition(groups, rng, n_shapes=16, max_share=0.25):
     return pieces, used
 
 
-def jitter(pieces, rng, share=0.08):
-    """Give about `share` of the units on a piece's boundary to a neighbouring piece."""
+def jitter(pieces, rng, share=0.08, cap=None):
+    """Give about `share` of the units on a piece's boundary to a neighbouring piece, never to
+    one that already has `cap` units (so jitter keeps the largest-share limit)."""
     label = {c: n for n, (_, p) in enumerate(pieces) for c in p}
+    size = collections.Counter(label.values())
     moved = 0
     for c in sorted(label):
         others = sorted({label[n] for n in _nbrs(c) if n in label and label[n] != label[c]})
         if others and rng.random() < share:
             own = label[c]
-            if sum(1 for v in label.values() if v == own) > 3:     # never empty a piece
+            if cap is not None:
+                others = [n for n in others if size[n] < cap]
+            if others and size[own] > 3:                            # never empty a piece
                 label[c] = rng.choice(others)
+                size[own] -= 1
+                size[label[c]] += 1
                 moved += 1
     out = [(g, []) for g, _ in pieces]
     for c, n in label.items():
@@ -335,7 +343,7 @@ def connected_prefixes(seq, ground):
 
 # -- the order --------------------------------------------------------------------------------
 
-def shapes_order(tags, view, seed, first=(), n_shapes=16, max_share=0.25, jitter_share=0.08,
+def shapes_order(tags, view, seed, first=(), n_shapes=16, max_share=0.20, jitter_share=0.08,
                  swap_p=0.6, reach=5, depth_weight=20.0):
     """-> an `order` for qcsplit.split, like qcsemantic.semantic_order. seed: the build's name.
     depth_weight: how strongly the next shape is the farthest from the camera (in cells, against
@@ -361,7 +369,8 @@ def shapes_order(tags, view, seed, first=(), n_shapes=16, max_share=0.25, jitter
         solid = {g: cs - spans for g, cs in groups.items() if cs - spans}
 
         pieces, used = partition(solid, rng, n_shapes, max_share)
-        pieces, moved = jitter(pieces, rng, jitter_share)
+        pieces, moved = jitter(pieces, rng, jitter_share,
+                               cap=max(3, int(max_share * sum(len(p) for _, p in pieces))))
         order.pieces = []                         # (structure, cells, process) in build order
         largest = max((len(p) for _, p in pieces), default=0) / max(1, len(body - spans))
 

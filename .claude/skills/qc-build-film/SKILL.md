@@ -264,8 +264,8 @@ raises those structures first, in that order; the rest follow the builder's orde
 
 Puzzle order (`qcshapes.py`, `--order shapes`, **the default from batch 7**, user-confirmed
 2026-11-28 from Town Hall clips in `out/shorts/_loop/shapes/`; source: the vault essay "The
-Narrative of Building Order"): each structure is cut into shapes, ~16 in all, none over 25% of the
-units, by templates over its own plan box (stripes, grid, toothed stripes = lock and key, L-shells
+Narrative of Building Order"): each structure is cut into shapes, at least 16 in all (essay rewrite 2026-12-06: "more than 15"),
+none over 20% of the units (jitter included), by templates over its own plan box (stripes, grid, toothed stripes = lock and key, L-shells
 from a corner, core + rings, diagonal bands; a slim tower is cut by height). Shapes go up farthest
 from the camera first, each in its own process, never the same twice running (storeys, columns,
 spiral, rising wave, centre out, edges in). ~8% of boundary units go to the neighbouring shape;

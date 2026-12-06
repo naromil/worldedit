@@ -7,7 +7,7 @@
 
 A full turn of the camera over the whole video, light fixed to the camera (a turntable), so the
 last frame runs into the first and the short loops. Opens on the finished building, dissolves to
-the empty plot, builds one QC unit per step as a puzzle of ~16 geometric shapes, each raised its
+the empty plot, builds one QC unit per step as a puzzle of more than 15 geometric shapes, each raised its
 own way, never floating (qcshapes.py, from batch 7; batches 3-6 used qcsemantic.py's builder's
 order); bridges go up once both ends stand, each road cell just before the unit it serves.
 While it builds, the orbit's centre glides to each placement site and the view holds closer
@@ -933,7 +933,7 @@ def main(argv=None):
     ap.add_argument("--lattice")
     ap.add_argument("--func", default="build")
     ap.add_argument("--order", choices=("shapes", "semantic", "weave", "building", "storey"), default="shapes",
-                    help="shapes (default from batch 7, user-confirmed 2026-11-28): the build as ~16 geometric "
+                    help="shapes (default from batch 7, user-confirmed 2026-11-28): the build as more than 15 geometric "
                          "shapes each raised its own way, with jitter and swaps, never floating (qcshapes.py); "
                          "semantic: a builder's order, one structure at a time (qcsemantic.py; batches 3-6); "
                          "weave: round 1's; building: every road first (batches 1-2)")
