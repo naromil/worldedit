@@ -53,6 +53,9 @@ import qcterrain                                                    # noqa: E402
 from scipy.ndimage import gaussian_filter1d, maximum_filter1d      # noqa: E402
 
 W, H = 1080, 1920
+# round 5 (confirmed 2026-11-18, every batch from 4 on): the town finale and the vote card
+DEFAULT_TOWN = os.path.join(HERE, "town.json")
+DEFAULT_VOTES = os.path.join(HERE, "votes.json")
 ROAD_WEIGHT, MISC_WEIGHT = 0.45, 0.7     # roads and roof pieces go by faster than rooms
 BOLD = "/usr/share/fonts/TTF/DejaVuSans-Bold.ttf"
 # Shorts covers the bottom with its title and the top with its search bar: keep clear of them
@@ -986,21 +989,26 @@ def main(argv=None):
     ap.add_argument("--prelay", type=float, default=0.5,
                     help="share of the ground-level road cells already laid when the build starts, picked "
                          "at random (default 0.5; 0: the empty plot of batches 1-3)")
-    ap.add_argument("--open", choices=("hero", "rewind"), default="hero",
-                    help="hero (default): the finished build, a dissolve, the plot; rewind: the finished build "
+    ap.add_argument("--open", choices=("hero", "rewind"), default="rewind",
+                    help="rewind (default from batch 4, user-confirmed 2026-11-18, round 5): the finished build "
                          "takes itself apart in --rewind seconds, last piece first, and the build starts "
-                         "(SHORTS_IDEAS #1, accepted 2026-11-18, under review)")
+                         "(SHORTS_IDEAS #1); hero: the finished build, a dissolve, the plot (batches 1-3)")
     ap.add_argument("--rewind", type=float, default=1.2, help="seconds of the rewind open")
-    ap.add_argument("--town", help="a town plan (blender/town.json): the finale pulls back to the town, the "
-                                   "earlier builds rising round this lot, 'building N of the town' (#10)")
+    ap.add_argument("--town", default=DEFAULT_TOWN,
+                    help="a town plan: the finale pulls back to the town, the earlier builds rising round this "
+                         "lot, 'building N of the town' (#10; default blender/town.json from batch 4, "
+                         "user-confirmed 2026-11-18, round 5; 'none': no town, as batches 1-3)")
     ap.add_argument("--vote", nargs=2, metavar=("A", "B"),
                     help="the last seconds ask what goes next door, A or B, with both as ghosts on the next "
                          "lots (#12), e.g. --vote 'a clock tower' 'a market hall'")
     ap.add_argument("--vote-shapes", nargs=2, metavar=("A", "B"),
                     help="the ghosts' massing in QC cells, x by z by up (default: 5x5x8 for a tower-like "
                          "name, else 10x8x3: about a build's size)")
-    ap.add_argument("--votes", help="a vote file (blender/votes.json): take this build's two candidates and their "
-                                    "shapes from its latest round (instead of --vote / --vote-shapes)")
+    ap.add_argument("--votes",
+                    help="a vote file: take this build's two candidates and their shapes from its latest round "
+                         "(instead of --vote / --vote-shapes). Default blender/votes.json from batch 4 "
+                         "(user-confirmed 2026-11-18, round 5), where a build with no candidates simply gets "
+                         "no vote; a file named here must have them. 'none': no vote, as batches 1-3")
     ap.add_argument("--clip", help="A:B seconds: render only this part as a low-res review clip")
     ap.add_argument("--scale", type=float,
                     help="render resolution share, upscaled (Lanczos) to 1080x1920 under the full-size overlay "
@@ -1025,7 +1033,14 @@ def main(argv=None):
 
     stem, blocks, stack = qcfilm.load_blocks(args.source, args.func)
     name = args.name or stem
-    if args.votes and not args.vote:        # before the timeline: the vote sets the finale's length
+    if args.town == "none":
+        args.town = None
+    if args.votes is None and not args.vote and os.path.exists(DEFAULT_VOTES):
+        try:                                # the default file: a build it doesn't list gets no vote
+            args.vote, args.vote_shapes = votes_for(DEFAULT_VOTES, name, args.vote_shapes)
+        except SystemExit:
+            print(f"  vote: none ({name} has no candidates in blender/votes.json)")
+    elif args.votes not in (None, "none") and not args.vote:    # before the timeline: the vote sets the finale's length
         args.vote, args.vote_shapes = votes_for(args.votes, name, args.vote_shapes)
     out = os.path.abspath(args.out or os.path.join(qcfilm.ROOT, "out", "shorts", name))
     lattice = tuple(int(v) for v in args.lattice.split(",")) if args.lattice else None

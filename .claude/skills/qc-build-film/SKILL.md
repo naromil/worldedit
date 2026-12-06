@@ -116,8 +116,11 @@ python3 blender/qcshorts.py <name> --title "Market Row" --ground grass          
   reproducible. Dust under 0.25 blocks did not read at the site camera's distance (tried).
   Raise `qcfx.VERSION` when an effect's look changes. `--placement drop` is batches 1-3
   (9-block cubic drop in a constant blue frame; same frame hashes).
-- **Round 5, SHORTS_IDEAS #1, #10, #12 (accepted 2026-11-18 from the toy demos; built behind
-  flags the same day, not yet confirmed from a render, so not defaults):**
+- **Round 5, SHORTS_IDEAS #1, #10, #12 (accepted 2026-11-18 from the toy demos, confirmed the
+  same day for batch 4: "the new features look good and clean"). Defaults since 2026-12-06, like
+  every other confirmed look: `--open rewind`, `--town` = `blender/town.json`, `--votes` =
+  `blender/votes.json` (a build it doesn't list gets no vote and a note; a file named with
+  `--votes` must list it). The batches 1-3 look: `--open hero --town none --votes none`.**
   - `--open rewind` (#1): no hero hold and no dissolve. From frame 0 the finished build takes
     itself apart in `--rewind` 1.2 s, last piece first, each piece rising `REWIND_LIFT` 10 blocks
     on an accelerating curve over `REWIND_PIECE` 0.35 s and then gone (no per-object fade in
