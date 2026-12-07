@@ -59,7 +59,7 @@ python3 blender/qcshorts.py <name> --title "Market Row" --ground grass          
   `out/shorts/review/batch<N>.png` in (user, 2026-11-30: "just name it batch6 or batch[n]. ...
   you can put the all building view "batch[n]" from `review` into that folder as well."). The user drags all the videos into TikTok
   Studio and YouTube Studio and saves them as drafts, then gives HANDOFF.md to Claude in Chrome,
-  which captions and schedules them: one a day at 3:30 PM, starting the day after the last
+  which captions and schedules them: one a day at 5:00 PM, starting the day after the last
   post already scheduled in TikTok Studio. Don't ask first. (Scripted uploading was tried
   and dropped: Claude in Chrome attaches files only up to 10 MB, and TikTok rate-limits logins
   from browsers driven by Playwright.)

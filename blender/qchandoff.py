@@ -18,7 +18,7 @@ import sys
 from pathlib import Path
 
 SHORTS = Path("out/shorts")
-TIME = "3:30 PM"
+TIME = "5:00 PM"
 
 
 def parse_batch(text, n):
