@@ -850,14 +850,37 @@ def rewind_s(args):
     return args.rewind if getattr(args, "open", "hero") == "rewind" else 0.0
 
 
-def write_sound(landings, total, fps, wav, voices=None, rewind=0.0):
+def melody_regions(placed, order, tags, dark_keys=()):
+    """--melody regions: per placed unit, (region, motif, dark) for qcaudio.phrases. A unit of a
+    puzzle shape is that shape's; repeated shapes share a motif (a chessboard colour, a tetromino
+    kind, a suite of boxes), as they share a tint group; dark: its tint group got another texture.
+    Units outside the shapes (bridges; every unit under --order semantic) are their building's."""
+    shapes = getattr(order, "shapes", None) or []
+    shape_n = {c: n for n, (_, cells, _) in enumerate(shapes) for c in cells}
+    group_of = {c: key for key, cells in (tint_keys(order) if shapes else {}).items() for c in cells}
+    out = []
+    for u in placed:
+        n = shape_n.get(u.cell)
+        if n is None:
+            g = getattr(tags.get(u.cell), "group", None)
+            out.append((None, None, False) if g is None else (("group", g), ("group", g), False))
+            continue
+        m = shapes[n][2]
+        motif = (group_of[u.cell] if m["cut"] in ("chessboard", "tetris") else ("suite", m["suite"])) if m else ("shape", n)
+        out.append((("shape", n), motif, group_of.get(u.cell) in dark_keys))
+    return out
+
+
+def write_sound(landings, total, fps, wav, voices=None, rewind=0.0, midis=None):
     """One note as each piece lands, voiced by its material (voices: per landing, one qcsfx
-    voice; None = the wooden tok), its pitch rising gently; a short chime once the build is done.
+    voice; None = the wooden tok), its pitch rising gently (midis: per landing, its pitch from
+    qcaudio.phrases; None = the even climb); a short chime once the build is done.
     rewind: seconds of the rewind open, which plays the climb backwards, quick and soft."""
     times = [land["frame"] / fps for land in landings]
     done = times[-1] + DONE_DELAY if times else None
     back = list(np.linspace(0.04, rewind - 0.08, qcaudio.REWIND_NOTES)) if rewind > 0.2 else None
-    qcaudio.write_wav(wav, qcaudio.score(total / fps + 0.05, times, done, voices=voices, rewind=back))
+    qcaudio.write_wav(wav, qcaudio.score(total / fps + 0.05, times, done, voices=voices, rewind=back,
+                                                midis=midis))
 
 
 def view_report(split, plan, frames, args, see_through=()):
@@ -1081,6 +1104,11 @@ def main(argv=None):
                          "most of the build is divided by windows, building, storey and wing "
                          "(qcsfx.allocate); materials: by material alone (batch 3); "
                          "tok: the one wooden tok of batches 1-2")
+    ap.add_argument("--melody", choices=("climb", "regions"), default="climb",
+                    help="climb (default): the pitch rises evenly, a fifth over the build; regions (proposal, "
+                         "journal 2026-12-08): each shape (else building) plays its own short pentatonic phrase, "
+                         "closing on its home note as it completes, homes still climbing; repeated shapes share "
+                         "a phrase a step higher each copy; a --tint region sits a step lower (qcaudio.phrases)")
     ap.add_argument("--time", choices=("golden", "noon", "dusk"), default="golden")
     ap.add_argument("--ground", choices=("paving", "grass", "sand"), default="paving")
     ap.add_argument("--terrain", choices=("auto", "hills", "dunes", "none"), default="auto",
@@ -1224,7 +1252,7 @@ def main(argv=None):
         tags = qcsemantic.tag_units(split, blocks, meaning)
     else:
         split = first
-    tinted = {}
+    tinted, chosen = {}, []
     if args.tint != "none":
         if args.order != "shapes":
             sys.exit("qcshorts: --tint regions colours the puzzle's shapes: use it with --order shapes")
@@ -1247,6 +1275,16 @@ def main(argv=None):
         voices = [qcsfx.pick(tags[u.cell].shares, u.kind, whole) for u in placed]
     else:
         voices = None
+    midis = None
+    if args.melody == "regions":
+        regions = melody_regions(placed, order if args.order in ("semantic", "shapes") else None, tags,
+                                 {key for key, _ in chosen})
+        midis = qcaudio.phrases(regions)
+        jumps = np.abs(np.diff(midis)) if len(midis) > 1 else np.zeros(1)
+        print(f"  melody regions: {len({r for r, _, _ in regions if r is not None})} phrases "
+              f"({len({m for _, m, _ in regions if m is not None})} motifs, "
+              f"{len({r for r, _, d in regions if d})} darker), notes {min(midis, default=0):.0f}..{max(midis, default=0):.0f}, "
+              f"{np.mean(jumps <= 5):.0%} of steps a fourth or less, widest {jumps.max():.0f} semitones")
     print(f"{name}: {total_blocks:,} blocks, {len(split.units) - pre} steps {split.counts()}, "
           f"{len(frames)} frames to render, {total / args.fps:.1f} s")
     if pre:
@@ -1302,7 +1340,7 @@ def main(argv=None):
     if args.audio_only:
         os.makedirs(out, exist_ok=True)
         wav = os.path.join(out, "audio.wav")
-        write_sound(landings, total, args.fps, wav, voices, rewind_s(args))
+        write_sound(landings, total, args.fps, wav, voices, rewind_s(args), midis)
         print(f"  audio {wav}")
         return 0
     if args.sound_only:
@@ -1310,7 +1348,7 @@ def main(argv=None):
         if not os.path.exists(mp4):
             sys.exit(f"qcshorts: no {mp4} to put a soundtrack on")
         wav = os.path.join(out, "audio.wav")
-        write_sound(landings, total, args.fps, wav, voices, rewind_s(args))
+        write_sound(landings, total, args.fps, wav, voices, rewind_s(args), midis)
         swap_sound(mp4, wav)
         print(f"  video {mp4} (new sound)")
         return 0
@@ -1445,7 +1483,7 @@ def main(argv=None):
     # sound
     fps = args.fps
     wav = os.path.join(out, "audio.wav")
-    write_sound(landings, total, fps, wav, voices, rewind_s(args))
+    write_sound(landings, total, fps, wav, voices, rewind_s(args), midis)
 
     if clip is not None:
         tag = args.clip.replace(":", "-")

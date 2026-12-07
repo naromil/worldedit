@@ -144,6 +144,70 @@ class Sound(unittest.TestCase):
         self.assertAlmostEqual(np.abs(quiet).max(), qcaudio.LEVEL, delta=0.03)
 
 
+class Melody(unittest.TestCase):
+    """--melody regions (journal 2026-12-08): a phrase per region, homes still climbing."""
+
+    def regions(self, sizes, motif=None, dark=()):
+        return [(("s", k), motif or ("s", k), k in dark) for k, n in enumerate(sizes) for _ in range(n)]
+
+    def test_no_regions_is_the_even_climb(self):
+        self.assertEqual(qcaudio.phrases([(None, None, False)] * 12), qcaudio.pitches(12))
+
+    def test_phrases_walk_on_the_pentatonic_and_close_on_home(self):
+        regs = self.regions([7, 12, 5, 9, 30, 3])
+        m = qcaudio.phrases(regs)
+        self.assertEqual(len(m), len(regs))
+        self.assertTrue(all(int(x) % 12 in qcaudio.PENTA for x in m))
+        ends = np.cumsum([7, 12, 5, 9, 30, 3]) - 1
+        starts = [0] + list(ends[:-1] + 1)
+        for a in starts[1:]:                       # a new phrase starts near the note before it
+            self.assertLessEqual(abs(m[a] - m[a - 1]), 5)
+        self.assertLessEqual(np.abs(np.diff(m)).max(), 7)
+        lo, hi = qcaudio.START - 12, qcaudio.START + qcaudio.RISE + 12
+        self.assertTrue(lo <= min(m) and max(m) <= hi)
+
+    def test_a_swap_plays_its_own_regions_next_note(self):
+        plain = qcaudio.phrases(self.regions([6, 6]))
+        regs = self.regions([6, 6])
+        regs[4], regs[7] = regs[7], regs[4]        # a unit of region 1 lands among region 0's
+        swapped = qcaudio.phrases(regs)
+        self.assertEqual(swapped[:4], plain[:4])
+        self.assertEqual(swapped[4], plain[6])     # region 1's first note, sounded early
+
+    def test_repeated_shapes_share_a_phrase_a_step_apart(self):
+        m = qcaudio.phrases(self.regions([5, 5, 5], motif="tetris"))
+        shape = [np.diff(m[i:i + 4]).tolist() for i in (0, 5, 10)]
+        degrees = [qcaudio.nearest_degree(m[i]) for i in (0, 5, 10)]
+        self.assertTrue(all(np.sign(s).tolist() == np.sign(shape[0]).tolist() for s in shape))
+        self.assertEqual(np.diff(degrees).tolist(), [1, 1])
+
+    def test_a_darker_region_sits_lower(self):
+        light = qcaudio.phrases(self.regions([6, 6, 6]))
+        dark = qcaudio.phrases(self.regions([6, 6, 6], dark={1}))
+        self.assertLess(sum(dark[6:12]), sum(light[6:12]))
+
+    def test_score_takes_the_pitches(self):
+        a = qcaudio.score(3.0, [0.5, 1.0], midis=[62.0, 64.0])
+        self.assertTrue(np.isfinite(a).all())
+        self.assertFalse(np.allclose(a, qcaudio.score(3.0, [0.5, 1.0])))
+
+    def test_regions_of_shapes_suites_and_buildings(self):
+        order = types.SimpleNamespace(shapes=[
+            (0, [(0, 0, 0), (1, 0, 0)], None),
+            (0, [(2, 0, 0)], dict(cut="tetris", suite=0, cls="T")),
+            (0, [(3, 0, 0)], dict(cut="tetris", suite=0, cls="T")),
+            (0, [(4, 0, 0)], dict(cut="boxes", suite=1, cls=None))])
+        tags = {(9, 0, 0): types.SimpleNamespace(group="Archive")}
+        placed = [types.SimpleNamespace(cell=c) for c in [(0, 0, 0), (2, 0, 0), (3, 0, 0), (4, 0, 0), (9, 0, 0)]]
+        dark = {("suite", 0, "T")}
+        regs = qcshorts.melody_regions(placed, order, tags, dark)
+        self.assertEqual([r for r, _, _ in regs], [("shape", 0), ("shape", 1), ("shape", 2), ("shape", 3),
+                                                    ("group", "Archive")])
+        self.assertEqual(regs[1][1], regs[2][1])            # one tetromino kind: one motif
+        self.assertEqual(regs[3][1], ("suite", 1))
+        self.assertEqual([d for _, _, d in regs], [False, True, True, False, False])
+
+
 CAM = argparse.Namespace(**vars(ARGS), camera="site", zoom=0.6, follow=0.5, site_pitch=50.0, yaw="SE",
                          start_turn=0.0, turn=360.0, pitch=26.0, lens=55.0, samples=8, noise=0.03,
                          time="golden", lamp=None, exposure=0.0, ground="paving", no_cage=False,

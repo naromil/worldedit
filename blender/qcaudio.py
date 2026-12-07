@@ -12,10 +12,21 @@ much"): each piece sounds its material (qcsfx.pick), while the pitch only climbs
 over the whole build. At completion the wooden tok plays a quick C-major arpeggio (C E G C),
 resolving the climb; its last note rings. `voices=None` is batches 1-2: the same wooden tok
 every time, notes overlapping.
+
+`phrases` (--melody regions, a proposal from the user's journal 2026-12-08: "it can vary in sync
+with the regionality, like the initial region dividing and the color variation"): each region of
+the build (a puzzle shape, else a building) plays its own short phrase on the C-major pentatonic,
+stepping, never leaping, and closing on its home note as the region completes. The homes still
+climb the same fifth over the whole build, so the old gentle rise is the large shape of the
+melody. Repeated shapes (a tetromino kind, a chessboard colour, equal boxes) share one phrase,
+each copy a step higher, so the copies answer each other as they rise; a region of another
+texture (--tint) sits a step lower, a shade darker. Still one note at a time, by the same voices.
 """
 from __future__ import annotations
 
+import collections
 import wave
+import zlib
 
 import numpy as np
 from scipy.signal import butter, fftconvolve, sosfilt
@@ -50,6 +61,69 @@ def tok(midi, ring=1.0):
     return x / np.abs(x).max()
 
 
+PENTA = (0, 2, 4, 7, 9)      # C D E G A: any two of them sound well together, nothing to resolve
+# a region's phrase, in pentatonic steps from its home: never more than two degrees from it, and
+# from one note to the next at most two degrees (a third or so), so the melody walks, never leaps
+MOTIFS = ((0, 1, 2, 1), (0, 2, 1, 2, 1), (2, 1, 0, 1), (0, 1, 0, 2, 1), (1, 0, -1, 0, 1))
+TURNS = (0, 1, -1, 1)        # how far each new region's home sits from the climb, in degrees
+SPAN = (-2, 2)               # homes stay within the climb's span widened by this many degrees
+WAVE = (0, 1, 0, -1)         # a long region's motif, each time round: the same, a step up, same, down
+
+
+def degree_midi(d, base=60):
+    """Pentatonic degree d (0 = C of `base`'s octave, 5 = the C above, -1 = the A below) -> MIDI."""
+    octave, i = divmod(d, len(PENTA))
+    return base + 12 * octave + PENTA[i]
+
+
+def nearest_degree(midi, base=60):
+    return min(range(-10, 16), key=lambda d: (abs(degree_midi(d, base) - midi), d))
+
+
+def phrases(regions, start=START, rise=RISE):
+    """MIDI pitch per note for --melody regions. regions: per note, (region, motif, dark):
+    region: any key, the notes of one region form one phrase however they interleave (a swap
+    plays its own region's next note); motif: key of the phrase, shared by repeated shapes;
+    dark: the region has another texture. A region of None keeps the even climb (pitches).
+    A new region's home follows the climb (TURNS), but is moved so that its first note is at
+    most two degrees from the note before it; a repeat's step up and a darker region's step down
+    are kept, so a phrase starts at most three degrees (a fifth or less) from the note before it."""
+    n = len(regions)
+    climb = pitches(n)
+    count = collections.Counter(r for r, _, _ in regions)
+    lo = nearest_degree(start, start) + SPAN[0]
+    hi = nearest_degree(start + rise, start) + SPAN[1]
+    home, last, copies, seen = {}, {}, collections.Counter(), collections.Counter()
+    out, prev = [], None
+    for i, (r, m, dark) in enumerate(regions):
+        if r is None:
+            out.append(climb[i])
+            prev = nearest_degree(climb[i], start)
+            continue
+        motif = MOTIFS[zlib.crc32(repr(m).encode()) % len(MOTIFS)]
+        if r not in home:
+            if copies[m]:            # a repeat: a step above the copy before it, back down after 4
+                h = last[m] + (1 if copies[m] % 4 else -3)
+            else:
+                h = nearest_degree(climb[i], start) + TURNS[len(last) % len(TURNS)]
+                if prev is not None:  # first note within two degrees of the one before
+                    gap = h + motif[0] - prev
+                    h += max(-2, min(2, gap)) - gap
+            h = min(max(h, lo), hi)
+            copies[m] += 1
+            last[m] = h
+            home[r] = h - (1 if dark else 0)
+        j = seen[r]
+        seen[r] += 1
+        if j == count[r] - 1 and j:
+            d = 0                    # the region is complete: its phrase closes on home
+        else:                        # each time round the motif, a little higher or lower
+            d = motif[j % len(motif)] + WAVE[(j // len(motif)) % len(WAVE)]
+        prev = home[r] + d
+        out.append(float(degree_midi(prev, start)))
+    return out
+
+
 def pitches(n):
     """MIDI pitch of each of n toks: an even climb of RISE semitones from START."""
     return [START + RISE * i / max(1, n - 1) for i in range(n)]
@@ -82,13 +156,13 @@ def _until(s, seconds):
     return s
 
 
-def score(duration, times, done=None, voices=None, rewind=None):
+def score(duration, times, done=None, voices=None, rewind=None, midis=None):
     """-> mono float: a note at each time (seconds), pitch rising evenly over them; at `done`
     (seconds, optional) the completion chime. voices: per time, one qcsfx voice (name, gain,
     semitones), each note cut as the next lands; None: the wooden tok every time, overlapping
-    (batches 1-2)."""
+    (batches 1-2). midis: per time, its pitch (phrases); None: the even climb."""
     out = np.zeros(int(duration * SR))
-    midis = pitches(len(times))
+    midis = pitches(len(times)) if midis is None else list(midis)
     if rewind:                       # top of the climb down to its start, each note cut by the next
         down = pitches(len(rewind))[::-1]
         for n, (t, midi) in enumerate(zip(rewind, down)):
