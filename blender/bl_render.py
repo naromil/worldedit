@@ -764,7 +764,11 @@ def main():
     cells = info["unit_boxes"]
     frames_done = 0
     t0 = time.time()
+    stop = os.environ.get("QC_STOP_FILE")      # qcpower.Watch: the charger was pulled
     for fr in todo:
+        if stop and os.path.exists(stop):
+            say(f"stopped on battery after {frames_done}/{len(todo)} frames; rerun on AC to resume")
+            return
         visible = set(fr["visible"])
         moving = fr.get("moving")
         lifts = {int(u): dz for u, dz in (fr.get("lifts") or [])}

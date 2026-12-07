@@ -45,6 +45,7 @@ import qcaudio                                                      # noqa: E402
 import qcfilm                                                       # noqa: E402
 import qcfx                                                         # noqa: E402
 import qcmesh                                                       # noqa: E402
+import qcpower                                                      # noqa: E402
 import qcsemantic                                                   # noqa: E402
 import qcshapes                                                     # noqa: E402
 import qcsfx                                                        # noqa: E402
@@ -908,14 +909,28 @@ def gpu_env(engine):
     return env
 
 
-def run_blender(bundle, plan_path, log, engine="cycles"):
+def refuse_on_battery(args, root=qcpower.ROOT):
+    """Before a render starts: on battery, stop unless --on-battery (a batch takes hours)."""
+    if args.on_battery or not qcpower.on_battery(root):
+        return
+    sys.exit(f"qcshorts: on battery power ({qcpower.describe(root)}); not starting a render. "
+             f"Plug in the charger, or pass --on-battery to render anyway.")
+
+
+def run_blender(bundle, plan_path, log, engine="cycles", guard=True, power_root=qcpower.ROOT):
+    """Render in Blender. With guard, the power is checked about every 30 s (qcpower.Watch): if the
+    charger is pulled, Blender stops before its next frame, the frames so far are kept, and this
+    exits so that a rerun on AC resumes."""
     blender = shutil.which("blender")
     if not blender:
         sys.exit("qcshorts: blender is not on PATH")
-    with open(log, "w") as lf:
+    stop_file = os.path.join(os.path.dirname(plan_path), "STOP_ON_BATTERY")
+    env = gpu_env(engine)
+    env[qcpower.STOP_ENV] = stop_file
+    with open(log, "w") as lf, (qcpower.Watch(stop_file, power_root) if guard else _NoWatch()) as watch:
         proc = subprocess.Popen([blender, "-b", "--factory-startup", "--python-exit-code", "1", "--python",
                                  os.path.join(HERE, "bl_render.py"), "--", bundle, plan_path],
-                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, env=gpu_env(engine))
+                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, env=env)
         last = ""
         for line in proc.stdout:
             lf.write(line)
@@ -925,7 +940,21 @@ def run_blender(bundle, plan_path, log, engine="cycles"):
                     print(" ", last, flush=True)
         if proc.wait():
             sys.exit(f"qcshorts: blender failed; see {log}")
+        if watch.tripped:
+            print(" ", last, flush=True)
+            sys.exit("qcshorts: the charger was pulled, so the render stopped between frames; the frames "
+                     "so far are kept. Rerun the same command on AC to resume (or pass --on-battery).")
     print(" ", last, flush=True)
+
+
+class _NoWatch:
+    tripped = False
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
 
 
 def main(argv=None):
@@ -1022,6 +1051,9 @@ def main(argv=None):
                          "cycles: path traced, the look of batches 1-4")
     ap.add_argument("--preview", type=int, help="render this many evenly spaced frames, make a sheet, stop")
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--on-battery", action="store_true",
+                    help="render on battery power anyway: without it a render will not start on battery and "
+                         "stops between frames (kept, so a rerun resumes) if the charger is pulled")
     ap.add_argument("--audio-only", action="store_true",
                     help="write only the soundtrack, audio.wav in --out, to listen to; no render, no video")
     ap.add_argument("--sound-only", action="store_true",
@@ -1155,6 +1187,7 @@ def main(argv=None):
         print(f"  video {mp4} (new sound)")
         return 0
 
+    refuse_on_battery(args)                   # every path below renders
     unit_of = {p: u.index for u in split.units for p in u.blocks}
     baker = qcmesh.Baker(stack)
     n_units = len(split.units)
@@ -1255,7 +1288,7 @@ def main(argv=None):
     plan_path = os.path.join(out, "plan.json")
     with open(plan_path, "w") as f:
         json.dump(work, f)
-    run_blender(bundle, plan_path, os.path.join(out, "blender.log"), args.engine)
+    run_blender(bundle, plan_path, os.path.join(out, "blender.log"), args.engine, guard=not args.on_battery)
     overlay = Overlay(args.title, town=(town["name"], town["number"]) if town and args.town else None,
                       vote=tuple(args.vote) if args.vote else None)
     labels = [[] for _ in range(total)] if args.no_labels else label_track(frames, total, shown, args.fps)

@@ -64,6 +64,17 @@ python3 blender/qcshorts.py <name> --title "Market Row" --ground grass          
   and dropped: Claude in Chrome attaches files only up to 10 MB, and TikTok rate-limits logins
   from browsers driven by Playwright.)
 
+- **Battery guard (user, 2026-12-07, #118: "yes"; the rule "do not rerun when I am on battery").**
+  `qcshorts.py` will not start a render on battery power, and if the charger is pulled mid-render
+  it stops Blender between frames (checked about every 30 s by `qcpower.Watch`, which drops
+  `STOP_ON_BATTERY` beside `plan.json`; `bl_render.py` looks for it before each frame). Finished
+  frames are kept, so the same command rerun on AC resumes. `--on-battery` overrides both. Power is
+  read from `/sys/class/power_supply/*/{type,online,status}`; no power-supply info (desktops,
+  containers) counts as AC, and device batteries (`scope` Device: a wireless mouse) are ignored.
+  Dry runs, `--audio-only` and `--sound-only` are never blocked. Tests: `tests/test_qcpower.py`
+  (a faked power_supply dir and a fake `blender`). A batch script stops at the first Short that
+  refuses, so the rest of the batch waits for AC too.
+
 - Render speed (2026-11-16, asked for by the user 2026-11-15): Shorts render at `--scale 0.75` (810x1440),
   Lanczos-upscaled to 1080x1920 under the full-size overlay, with `--transparent-bounces 12
   --diffuse-bounces 3` (were 48 / 4). On the cathedral that went from 3.7 to 2.4 s/frame, and the
