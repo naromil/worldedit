@@ -50,6 +50,7 @@ import qcsemantic                                                   # noqa: E402
 import qcshapes                                                     # noqa: E402
 import qcsfx                                                        # noqa: E402
 import qcsplit                                                      # noqa: E402
+import qctint                                                       # noqa: E402
 import qcterrain                                                    # noqa: E402
 from scipy.ndimage import gaussian_filter1d, maximum_filter1d      # noqa: E402
 
@@ -508,6 +509,42 @@ def output_map(n_rendered, hook, dissolve):
         else:
             out.append((i + dissolve, None, 0.0))
     return out
+
+
+def tint_keys(order):
+    """Shape -> its tint group: a chessboard's colour and a tetromino kind are one group each."""
+    out = {}
+    for n, (_, cells, m) in enumerate(order.shapes):
+        key = ("suite", m["suite"], m["cls"]) if m and m["cut"] in ("chessboard", "tetris") else ("shape", n)
+        out.setdefault(key, []).extend(cells)
+    return out
+
+
+def tint_regions(split, order, blocks, name):
+    """-> ({pos: tinted state}, chosen) for --tint regions over the order's shapes."""
+    import random
+    cell_of = {p: u.cell for u in split.units for p in u.blocks}
+    units_of = collections.defaultdict(list)
+    for u in split.units:
+        units_of[u.cell].append(u)
+    regions = [(key, [p for c in cells for u in units_of.get(c, ()) for p in u.blocks])
+               for key, cells in tint_keys(order).items()]
+    keep = lambda p: qcshapes.on_frame(p, cell_of[p], split.lattice)      # noqa: E731
+    return qctint.plan(regions, blocks, keep, random.Random(zlib.crc32(f"{name}#tint".encode())))
+
+
+def write_tinted_twin(source, stem, film_blocks, tinted):
+    """<stem>_tinted.schem beside the original .schem (the source, or the one the build script
+    wrote into the game's schematics folder)."""
+    original = source if source.endswith(".schem") and os.path.exists(source) else \
+        os.path.join(qcfilm.schem_dir(), stem + ".schem")
+    if not os.path.exists(original):
+        print(f"  tint: no {original} to write a twin beside: run the build script first (the Short "
+              f"still shows the tinted blocks)")
+        return None
+    path = qctint.write_twin(original, film_blocks, tinted)
+    print(f"  tint: twin {path} (the original is untouched)")
+    return path
 
 
 def repeat_steps(split, order):
@@ -1016,6 +1053,10 @@ def main(argv=None):
                     help="--order shapes: puzzle (batch 7) or real (batch 8 proposal #124: the ground storey and "
                          "foundations of every structure, then the frames above, then walls, floors and roofs, "
                          "each stage shape by shape)")
+    ap.add_argument("--tint", choices=("none", "regions"), default="none",
+                    help="--order shapes: regions (batch 8 proposal #125) gives about a third of the shapes a near "
+                         "colour of their main fill blocks (frameworks, glass and trim never), films it, and writes "
+                         "<name>_tinted.schem beside the original so the paste matches the video")
     ap.add_argument("--repeat-camera", choices=("none", "high"), default="none",
                     help="camera proposal for --cuts (batch 8, #123; off by default): high raises the site camera "
                          "to --repeat-pitch while a repeat cut's copies go up, so they read from above")
@@ -1183,6 +1224,15 @@ def main(argv=None):
         tags = qcsemantic.tag_units(split, blocks, meaning)
     else:
         split = first
+    tinted = {}
+    if args.tint != "none":
+        if args.order != "shapes":
+            sys.exit("qcshorts: --tint regions colours the puzzle's shapes: use it with --order shapes")
+        tinted, chosen = tint_regions(split, order, blocks, name)
+        film_blocks, blocks = blocks, {**blocks, **tinted}
+        print(f"  tint regions: {len(chosen)} of {len(tint_keys(order))} shape groups get a near colour, "
+              f"{len(tinted):,} blocks change: "
+              + "; ".join(", ".join(f"{a}->{b}" for a, b in m.items()) for _, m in chosen))
     pre = prelay(split, args.prelay, name)
     args.repeat_steps = repeat_steps(split, order) if args.order == "shapes" else set()
     shown = qcsemantic.serving(split.units, tags)
@@ -1265,6 +1315,8 @@ def main(argv=None):
         print(f"  video {mp4} (new sound)")
         return 0
 
+    if tinted:
+        write_tinted_twin(args.source, stem, film_blocks, tinted)
     refuse_on_battery(args)                   # every path below renders
     unit_of = {p: u.index for u in split.units for p in u.blocks}
     baker = qcmesh.Baker(stack)

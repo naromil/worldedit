@@ -631,6 +631,7 @@ def shapes_order(tags, view, seed, first=(), n_shapes=16, max_share=0.20, jitter
         order.repeat_cells = {c for n in fixed for c in pieces[n][1]}
         order.metas = metas
         order.metas_by_cell = {c: metas[n] for n in fixed for c in pieces[n][1]}
+        order.shapes = [(g, p, m) for (g, p), m in zip(pieces, metas)]
         items = []                                # one per shape; a repeat cut's copies are one
         suite_at = {}
         for n, m in enumerate(metas):
@@ -756,7 +757,7 @@ def shapes_order(tags, view, seed, first=(), n_shapes=16, max_share=0.20, jitter
         return out
 
     order.stats, order.pieces, order.repeat_cells, order.metas, order.metas_by_cell = {}, [], set(), [], {}
-    order.stage3, order.shape_of = [], None
+    order.stage3, order.shape_of, order.shapes = [], None, []
     return order
 
 

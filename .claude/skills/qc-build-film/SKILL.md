@@ -343,6 +343,22 @@ value (`--swaps wide`, ...).
   lines: 74 of 328 hidden, but 5 if the frames' thin posts and beams are not counted (the dry
   run prints both; seeds are still picked on the first).
 
+- `--tint regions` (#125: "b"; `qctint.py`): about a third of the shape groups (a shape, or a
+  chessboard colour or tetromino kind of a repeat cut) swap their main fill families (each at
+  least 25% of the group's tintable blocks) for a near colour: stone bricks to polished andesite,
+  tuff, mossy bricks or andesite; oak to spruce, birch or jungle; a terracotta or concrete to the
+  next shade; copper to the next weathering (`qctint.NEAR`). Never changed: a unit's framework
+  (its cell's 12 edges), glass and anything outside `qctint.FAMILIES` (logs, lanterns, modded
+  blocks, chiselled trim). The block state is kept (stairs, slabs, walls, fences keep their shape)
+  and a variant must have every form the group uses (tuff has no stairs in 1.20.1, polished
+  andesite no wall). Seeded by the build's name. The Short films the tinted blocks (a new frames
+  folder, the digest holds the blocks) and every non-dry run writes `<name>_tinted.schem` beside
+  the original `.schem` (the source, or the one the script wrote in the game's schematics
+  folder; missing: it says so and only films): same size and offset, checked block by block
+  against the film first; the original is only read. Handover: `//schem load <name>_tinted`.
+  Town Hall: 5 of 16 groups, 11,262 of 67,471 blocks (bricks to granite / polished granite,
+  spruce to dark oak / oak).
+
 Round 1 order (`--order weave`, user-confirmed 2026-11-14): each building bottom-up,
 far row first so a later unit is never hidden by an earlier one, and each road cell goes down just
 before the first unit it touches in plan (the nearest if none), so a room rises within the first
