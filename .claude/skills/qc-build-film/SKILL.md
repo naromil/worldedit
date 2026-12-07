@@ -319,6 +319,16 @@ value (`--swaps wide`, ...).
   it fits, for review clips. Town Hall dry runs (hidden steps of 312, batch 7's six cuts: 28):
   tetris 8, chessboard 13, boxes 34, nine 16; 18-21 shapes, largest 9%.
 
+- `--repeat-camera high` (camera **proposal** for the repeat cuts; the user asked "can you also
+  propose camera changes to make them see from above, so they become clear?" and will judge it
+  from a clip, since the essay calls camera variety risky): the site camera, unchanged in target,
+  distance and turn, cranes up to `--repeat-pitch` 65 over about a second (`REPEAT_EASE`) while a
+  repeat cut's copies go up, holds there, and comes back down the same way. One rise per repeat
+  cut (dry-run prints the count), never during the open, finale or town. It is only a pitch:
+  the site stays the look point, so it stays in frame (tested). Seeds are tried with it on, so
+  the pick counts its hidden steps. Town Hall, hidden steps of 312 without / with:
+  tetris 8 / 3, chessboard 13 / 1, boxes 34 / 7 (100% in frame in both).
+
 Round 1 order (`--order weave`, user-confirmed 2026-11-14): each building bottom-up,
 far row first so a later unit is never hidden by an earlier one, and each road cell goes down just
 before the first unit it touches in plan (the nearest if none), so a room rises within the first

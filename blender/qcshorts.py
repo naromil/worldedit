@@ -69,6 +69,7 @@ EASE_IN, EASE_OUT = 1.2, 1.6            # seconds the camera takes to close in /
 # --open rewind (SHORTS_IDEAS #1): the finished build takes itself apart, last piece first
 REWIND_LIFT = 10.0                      # blocks a piece rises as it leaves
 REWIND_PIECE = 0.35                     # seconds each piece takes to lift away (accelerating)
+REPEAT_EASE = 1.0                       # s: the crane's rise and fall for --repeat-camera high
 EEVEE_VERSION = 2                       # raise when bl_render's EEVEE look changes (new frames folder);
 #   1: before 0b7ee50 (ground quad dropped, dark step walls, no lantern glow)
 
@@ -237,6 +238,19 @@ def camera_path(frames, total, args, boxes, mid, radius, hull, drop):
     lo_s, hi_s = math.sin(math.radians(args.pitch)), math.sin(math.radians(max(args.pitch, args.site_pitch)))
     pitch_t = np.degrees(np.arcsin(np.clip(
         (eye_z - (mid + w[:, None] * (site - mid))[:, 2]) / (radius * (1 + w * (args.zoom - 1))), lo_s, hi_s)))
+    high = getattr(args, "repeat_camera", "none") == "high" and getattr(args, "repeat_steps", None)
+    if high:
+        # batch 8 proposal (#123): while a repeat cut's copies go up, the same crane rises to
+        # --repeat-pitch over about a second and holds, so the copies read from above; it comes
+        # back down the same way. Target, distance and turn are the site camera's.
+        on = np.zeros(total)
+        for i, f in enumerate(frames):
+            if f["moving"] is not None and f["moving"] in args.repeat_steps:
+                on[t_out[i]] = 1.0
+        on = maximum_filter1d(on, size=fps + 1, mode="nearest")          # bridge swapped-in units
+        rise = np.clip(gaussian_filter1d(on, REPEAT_EASE * fps / 2, mode="nearest") * 1.6 - 0.3, 0, 1)
+        rise = np.array([_smooth(r) for r in rise]) * w
+        pitch_t = pitch_t + rise * np.maximum(0.0, args.repeat_pitch - pitch_t)
     wide, wide_r = mid, radius
     if tight:                                    # fitted where the camera is (nearly) at the wide view
         held = [az[i] for i in range(n) if w[t_out[i]] < 0.5]
@@ -494,6 +508,12 @@ def output_map(n_rendered, hook, dissolve):
         else:
             out.append((i + dissolve, None, 0.0))
     return out
+
+
+def rises(pitches, above):
+    """How many times the camera goes up past `above` (each a crane up and, later, down)."""
+    hi = [p > above for p in pitches]
+    return sum(1 for a, b in zip([False] + hi, hi) if b and not a)
 
 
 def build_plan(split, frames, total, args, frames_dir, scale=1.0, colours=None, town=None):
@@ -976,6 +996,11 @@ def main(argv=None):
                     help="--order shapes: six (batch 7's templates) or nine (batch 8 proposal #123: plus tetris, "
                          "chessboard and boxes, cuts into copies of one shape built one after another); "
                          "tetris, chessboard or boxes force that cut wherever it fits (review clips)")
+    ap.add_argument("--repeat-camera", choices=("none", "high"), default="none",
+                    help="camera proposal for --cuts (batch 8, #123; off by default): high raises the site camera "
+                         "to --repeat-pitch while a repeat cut's copies go up, so they read from above")
+    ap.add_argument("--repeat-pitch", type=float, default=65.0,
+                    help="--repeat-camera high: the pitch the crane rises to over the copies")
     ap.add_argument("--shapes-tries", type=int, default=8,
                     help="--order shapes: seeds tried, the one with the fewest hidden placements kept")
     ap.add_argument("--camera", choices=("site", "orbit"), default="site",
@@ -1107,6 +1132,7 @@ def main(argv=None):
                 order = qcshapes.shapes_order(tags, view, name if k == 0 else f"{name}#{k}",
                                               cuts=args.cuts, **qcshapes.SWAPS[args.swaps])
                 cand = qcsplit.split(blocks, lattice=lattice, yaw=args.yaw, rooms=rooms, order=order)
+                args.repeat_steps = {n for n, u in enumerate(cand.units) if u.cell in order.repeat_cells}
                 pre_ = prelay(cand, args.prelay, name)
                 fr_, _, _, tot_, _, _ = timeline(cand, args, pre_)
                 rep_ = view_report(cand, build_plan(cand, fr_, tot_, args, "/nonexistent"), fr_, args)
@@ -1114,6 +1140,7 @@ def main(argv=None):
             best = max(tried, key=lambda t: t[:3])
             order = best[3]
             split = qcsplit.split(blocks, lattice=lattice, yaw=args.yaw, rooms=rooms, order=order)
+            args.repeat_steps = {n for n, u in enumerate(split.units) if u.cell in order.repeat_cells}
             st = order.stats
             print(f"  shapes: seed {-best[2]} of {len(tried)} (hidden steps "
                   f"{', '.join(str(-t[0]) for t in tried)}): {st['pieces']} pieces "
@@ -1181,6 +1208,15 @@ def main(argv=None):
         if args.framing == "tight":
             print(f"  framing tight: the build is {plan['camera_radius'] / plan['wide_radius']:.2f}x "
                   f"the size of the loose view in the opening and the ending")
+        if args.repeat_camera != "none":
+            reps = sorted(getattr(args, "repeat_steps", ()))
+            pitches = [math.degrees(math.atan2(f["eye"][2] - f["look"][2],
+                                               math.hypot(f["eye"][0] - f["look"][0], f["eye"][1] - f["look"][1])))
+                       for f, fr in zip(plan["frames"], frames) if fr["phase"] == "build"]
+            print(f"  repeat camera {args.repeat_camera}: {len(reps)} steps in copies; build pitch "
+                  f"{min(pitches, default=0):.0f}..{max(pitches, default=0):.0f}, "
+                  f"{np.mean(np.array(pitches) > args.site_pitch + 5):.0%} of build frames above "
+                  f"{args.site_pitch + 5:.0f}, in {rises(pitches, args.site_pitch + 5)} rise(s)")
         print(f"  camera {args.camera}: {rep_['in_frame']:.0%} of steps in frame throughout"
               f" (out: {rep_['out_of_frame'][:8]}), mean visible {rep_['visible_mean']:.0%}, "
               f"{rep_['hidden_steps']} of {rep_['steps']} steps mostly hidden at landing")
@@ -1238,6 +1274,8 @@ def main(argv=None):
         extra.update(engine=engine_key(args.engine))
     if args.open != "hero":
         extra.update(open=[args.open, args.rewind, REWIND_LIFT, REWIND_PIECE])
+    if args.repeat_camera != "none":
+        extra.update(repeat_camera=[args.repeat_camera, args.repeat_pitch, REPEAT_EASE])
     if town:
         extra.update(town=[town["name"], town["number"], [nb["name"] for nb in town["neighbours"]],
                            [g["cells"] for g in town["ghosts"]], PULL, PUSH, TOWN_PITCH, finale_need(args),

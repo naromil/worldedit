@@ -241,6 +241,47 @@ class CameraPath(unittest.TestCase):
         self.assertEqual(len(looks), 1)
 
 
+class RepeatCamera(unittest.TestCase):
+    """Batch 8 proposal (#123): the site camera rises over a repeat cut's copies."""
+
+    def plan(self, mode, steps=range(4, 9)):
+        split = street()
+        args = argparse.Namespace(**{**vars(CAM), "repeat_camera": mode, "repeat_pitch": 65.0,
+                                     "repeat_steps": set(steps)})
+        frames, hook, dissolve, total, landings, _ = qcshorts.timeline(split, args)
+        return qcshorts.build_plan(split, frames, total, args, "/nonexistent"), frames, args, split
+
+    @staticmethod
+    def pitch(f):
+        d = np.subtract(f["eye"], f["look"])
+        return np.degrees(np.arctan2(d[2], np.hypot(d[0], d[1])))
+
+    def test_it_rises_over_the_copies_only_once_smoothly_and_still_loops(self):
+        plan, frames, args, split = self.plan("high")
+        base = self.plan("none")[0]
+        p = np.array([self.pitch(f) for f in plan["frames"]])
+        q = np.array([self.pitch(f) for f in base["frames"]])
+        mid = [i for i, f in enumerate(frames) if f["moving"] == 6]
+        self.assertGreater(p[mid].min(), 60)                       # over the copies: from above
+        self.assertLess(q[mid].max(), 55)
+        self.assertLess(np.abs(np.diff(p)).max(), 4.0)             # degrees a frame: a crane, no cut
+        self.assertEqual(qcshorts.rises(p, 55), 1)
+        first = [i for i, f in enumerate(frames) if f["moving"] == 0]
+        self.assertTrue(np.allclose(p[first], q[first], atol=1e-6))  # elsewhere: the site camera
+        self.assertAlmostEqual(p[0], p[-1], places=4)              # the loop still closes
+        self.assertTrue(np.allclose(plan["frames"][0]["look"], plan["frames"][-1]["look"], atol=1e-6))
+
+    def test_every_placement_stays_in_frame_from_above(self):
+        plan, frames, args, split = self.plan("high")
+        rep = qcshorts.view_report(split, plan, frames, args)
+        self.assertEqual(rep["in_frame"], 1.0, rep["out_of_frame"])
+
+    def test_none_is_the_site_camera(self):
+        a = self.plan("none")[0]
+        b = CameraPath().plan("site")[0]
+        self.assertEqual([f["eye"] for f in a["frames"]], [f["eye"] for f in b["frames"]])
+
+
 class Labels(unittest.TestCase):
     def test_short_runs_hold_the_last_label_and_fades_stay_in_range(self):
         units = [unit() for _ in range(100)]                            # ~4 frames a step
