@@ -1,4 +1,5 @@
 """The puzzle order (--order shapes): its rules, not its looks."""
+import collections
 import os
 import random
 import sys
@@ -72,6 +73,16 @@ class District(unittest.TestCase):
         for a, b in zip(st["processes"], st["processes"][1:]):
             self.assertNotEqual(a, b)                      # never the same process twice running
 
+    def test_capped_swaps_keep_the_rules(self):
+        order = qcshapes.shapes_order(self.tags, SE, "qc_district", **qcshapes.SWAPS["capped"])
+        seq = order(self.enclosed, self.roads, set(), "SE")
+        self.assertEqual(sorted(seq), sorted(self.enclosed | self.roads))
+        self.assertLessEqual(order.stats["pair_swaps"], 2)
+        self.assertGreater(order.stats["swaps"], 0)
+        self.assertLess(order.stats["swaps"], self.order.stats["swaps"])   # chance 0.3, not 0.6
+        ground = qcshapes.ground_cells(self.enclosed | self.roads)
+        self.assertTrue(qcshapes.connected_prefixes(seq, ground))
+
     def test_the_bridge_comes_after_both_ends(self):
         bridge = min(self.seq.index((12, 1, 2)), self.seq.index((13, 1, 2)))
         self.assertLess(self.seq.index((11, 1, 2)), bridge)
@@ -125,6 +136,34 @@ class Pieces(unittest.TestCase):
         self.assertGreater(swaps, 20)
         self.assertEqual(sorted(out), seq)
         self.assertTrue(all(abs(v - n) <= 5 for n, v in enumerate(out)))
+
+    def test_capped_swaps_stay_within_four_steps_and_two_per_pair_of_shapes(self):
+        # batch 8 (#122): reach 4, chance 0.3, at most 2 swaps between any two shapes
+        seq = list(range(400))
+        shape_of = {c: c // 5 for c in seq}             # 80 shapes of 5, so many swaps cross
+        pairs = collections.Counter()
+        out, swaps = qcshapes.swap_near(seq, random.Random(3), shape_of=shape_of, pairs=pairs,
+                                        **{k: v for k, v in qcshapes.SWAPS["capped"].items()
+                                           if k != "swap_p"}, p=qcshapes.SWAPS["capped"]["swap_p"])
+        self.assertEqual(sorted(out), seq)
+        self.assertTrue(all(abs(v - n) <= 4 for n, v in enumerate(out)))
+        self.assertGreater(swaps, 20)
+        self.assertLessEqual(max(pairs.values()), 2)
+        # the cap binds: with every shape the same pair (2 shapes), only 2 swaps may cross
+        two = {c: c % 2 for c in seq}
+        pairs = collections.Counter()
+        out, swaps = qcshapes.swap_near(seq, random.Random(3), p=1.0, reach=1, shape_of=two,
+                                        pair_cap=2, pairs=pairs)
+        self.assertEqual(sum(pairs.values()), 2)
+        self.assertEqual(swaps, 2)
+
+    def test_swaps_inside_one_shape_are_not_capped(self):
+        seq = list(range(100))
+        pairs = collections.Counter()
+        out, swaps = qcshapes.swap_near(seq, random.Random(1), p=1.0, reach=2,
+                                        shape_of={c: 0 for c in seq}, pair_cap=2, pairs=pairs)
+        self.assertGreater(swaps, 20)
+        self.assertEqual(sum(pairs.values()), 0)
 
     def test_a_unit_is_never_placed_under_one_already_standing(self):
         ground = {(0, 0, 0), (1, 0, 0)}

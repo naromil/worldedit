@@ -294,6 +294,15 @@ in batch 7 and later uses shapes** (user, 2026-11-29: "use shapes for all in the
 A new `render_batch<N>.sh` must not pin `--order semantic`, and before a batch render, check its
 script's flags against the current defaults.
 
+**Batch 8 order changes (asked for 2026-12-07, #122-#125, from the essay's rewrite of 2026-12-06;
+built on main behind flags, default off, not yet confirmed from a clip).** When the user confirms
+one, it becomes the default for the next batch only, and `render_batch7.sh` and older pin the old
+value (`--swaps wide`, ...).
+- `--swaps capped` (#122: "yes"): swaps reach 4 steps (was 5), chance 0.3 (was 0.6), and at most 2
+  swaps trade units between any one pair of shapes (`swap_near(shape_of=, pair_cap=)`; swaps inside
+  one shape are free). The physics pass and the camera rule for swaps are unchanged. Dry-run prints
+  swaps between shapes and the most per pair. Batch 7 measured up to 3 per pair with `wide`.
+
 Round 1 order (`--order weave`, user-confirmed 2026-11-14): each building bottom-up,
 far row first so a later unit is never hidden by an earlier one, and each road cell goes down just
 before the first unit it touches in plan (the nearest if none), so a room rises within the first

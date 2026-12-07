@@ -18,7 +18,9 @@ build itself, so the build is "reordered quite arbitrarily but yet still orderly
      the edges;
   3. randomness: a unit on a shape's boundary is sometimes given to the neighbouring shape (and
      placed in that shape's order), and units are often swapped with one up to 5 steps later
-     (only where the one going later is no farther from the camera and no lower);
+     (only where the one going later is no farther from the camera and no lower). Batch 8's
+     `SWAPS["capped"]` (essay: "randomly swap two units within 4 steps, and maximum 2 between
+     two shapes"): reach 4, chance 0.3, at most 2 swaps between any pair of shapes;
   4. physics: no unit is ever disconnected from the ground. A last pass over the whole order holds
      back any unit that touches nothing placed yet (and is not standing on the ground), or whose
      cell below is not built yet, until it may stand, and counts how many it held.
@@ -264,13 +266,18 @@ def raise_piece(cells, process, v, last):
 
 # -- 3. swaps, 4. physics ---------------------------------------------------------------------
 
-def swap_near(seq, rng, p=0.3, reach=5, view=None):
+def swap_near(seq, rng, p=0.3, reach=5, view=None, shape_of=None, pair_cap=None, pairs=None):
     """Often swap a unit with one up to `reach` steps later; each unit moves at most once. With
     `view` (progress -> (x, z) toward the camera), only when the unit that goes later is no
-    farther from the camera and no lower than the one that goes earlier, so it is not hidden."""
+    farther from the camera and no lower than the one that goes earlier, so it is not hidden.
+    With `shape_of` (unit -> its shape) and `pair_cap`, at most `pair_cap` swaps trade a unit of
+    one shape with a unit of another, per pair of shapes (essay: "maximum 2 between two
+    shapes"); swaps inside one shape are not limited. `pairs` (a Counter) gets the count per
+    pair of shapes."""
     seq = list(seq)
     moved = set()
     swaps = 0
+    pairs = collections.Counter() if pairs is None else pairs
     for i in range(len(seq) - 1):
         if i in moved or rng.random() >= p:
             continue
@@ -281,9 +288,18 @@ def swap_near(seq, rng, p=0.3, reach=5, view=None):
             if a[1] < b[1] or (a[0] - b[0]) * v[0] + (a[2] - b[2]) * v[1] < -0.5:
                 continue
         if j < len(seq) and j not in moved:
+            key = None
+            if shape_of is not None:
+                sa, sb = shape_of.get(seq[i]), shape_of.get(seq[j])
+                if sa != sb:
+                    key = tuple(sorted((sa, sb), key=str))
+                    if pair_cap is not None and pairs[key] >= pair_cap:
+                        continue
             seq[i], seq[j] = seq[j], seq[i]
             moved |= {i, j}
             swaps += 1
+            if key is not None:
+                pairs[key] += 1
     return seq, swaps
 
 
@@ -343,13 +359,21 @@ def connected_prefixes(seq, ground):
 
 # -- the order --------------------------------------------------------------------------------
 
+SWAPS = {   # batch 7 (user-confirmed 2026-11-28) and batch 8's (#122, 2026-12-07, behind --swaps capped)
+    "wide": dict(swap_p=0.6, reach=5, pair_cap=None),
+    "capped": dict(swap_p=0.3, reach=4, pair_cap=2),
+}
+
+
 def shapes_order(tags, view, seed, first=(), n_shapes=16, max_share=0.20, jitter_share=0.08,
-                 swap_p=0.6, reach=5, depth_weight=20.0):
+                 swap_p=0.6, reach=5, depth_weight=20.0, pair_cap=None):
     """-> an `order` for qcsplit.split, like qcsemantic.semantic_order. seed: the build's name.
     depth_weight: how strongly the next shape is the farthest from the camera (in cells, against
-    the hop from the last shape and a little noise). The callable keeps what it did in `.stats`
-    (pieces, largest share, templates, processes, boundary units moved, swaps, units held back
-    by the physics pass) and the shapes in build order in `.pieces`."""
+    the hop from the last shape and a little noise). pair_cap: at most this many swaps between
+    any two shapes (None: no limit, batch 7). The callable keeps what it did in `.stats`
+    (pieces, largest share, templates, processes, boundary units moved, swaps, the most swaps
+    between one pair of shapes, units held back by the physics pass) and the shapes in build
+    order in `.pieces`."""
     rank = {g: n for n, g in enumerate(first)}
 
     def order(enclosed, roads, misc, yaw):
@@ -419,11 +443,16 @@ def shapes_order(tags, view, seed, first=(), n_shapes=16, max_share=0.20, jitter
                 add(qcsemantic._walk([c for c in ch if c[1] == j], view(done / total),
                                      seq[-1] if seq else None))
 
-        seq, swaps = swap_near(seq, rng, swap_p, reach, view)
+        shape_of = {c: n for n, (_, p) in enumerate(pieces) for c in p}
+        shape_of.update({c: ("bridge", n) for n, ch in enumerate(qcsplit._components(spans)) for c in ch})
+        pairs = collections.Counter()
+        seq, swaps = swap_near(seq, rng, swap_p, reach, view, shape_of, pair_cap, pairs)
         out = qcsemantic.weave(seq, flat, view, yaw)
         out, held = grounded(out, ground)
         order.stats = dict(pieces=len(pieces), largest=round(largest, 3),
-                           templates=used, processes=procs, jittered=moved, swaps=swaps, held=held)
+                           templates=used, processes=procs, jittered=moved, swaps=swaps,
+                           pair_swaps=max(pairs.values(), default=0), cross_swaps=sum(pairs.values()),
+                           held=held)
         return out
 
     order.stats, order.pieces = {}, []

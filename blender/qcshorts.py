@@ -969,6 +969,9 @@ def main(argv=None):
                          "shapes each raised its own way, with jitter and swaps, never floating (qcshapes.py); "
                          "semantic: a builder's order, one structure at a time (qcsemantic.py; batches 3-6); "
                          "weave: round 1's; building: every road first (batches 1-2)")
+    ap.add_argument("--swaps", choices=sorted(qcshapes.SWAPS), default="wide",
+                    help="--order shapes: wide (batch 7: within 5 steps, chance 0.6) or capped (batch 8 "
+                         "proposal #122: within 4 steps, chance 0.3, at most 2 between any two shapes)")
     ap.add_argument("--shapes-tries", type=int, default=8,
                     help="--order shapes: seeds tried, the one with the fewest hidden placements kept")
     ap.add_argument("--camera", choices=("site", "orbit"), default="site",
@@ -1097,7 +1100,8 @@ def main(argv=None):
             # and the one the camera sees best is kept (the build phase's camera: no town needed)
             tried = []
             for k in range(max(1, args.shapes_tries)):
-                order = qcshapes.shapes_order(tags, view, name if k == 0 else f"{name}#{k}")
+                order = qcshapes.shapes_order(tags, view, name if k == 0 else f"{name}#{k}",
+                                              **qcshapes.SWAPS[args.swaps])
                 cand = qcsplit.split(blocks, lattice=lattice, yaw=args.yaw, rooms=rooms, order=order)
                 pre_ = prelay(cand, args.prelay, name)
                 fr_, _, _, tot_, _, _ = timeline(cand, args, pre_)
@@ -1110,7 +1114,8 @@ def main(argv=None):
             print(f"  shapes: seed {-best[2]} of {len(tried)} (hidden steps "
                   f"{', '.join(str(-t[0]) for t in tried)}): {st['pieces']} pieces "
                   f"(largest {st['largest']:.0%}), {st['jittered']} boundary units moved, "
-                  f"{st['swaps']} swaps, {st['held']} held back until they may stand")
+                  f"{st['swaps']} swaps ({st['cross_swaps']} between shapes, at most {st['pair_swaps']} "
+                  f"per pair), {st['held']} held back until they may stand")
         else:
             order = qcsemantic.semantic_order(tags, view, story)
             split = qcsplit.split(blocks, lattice=lattice, yaw=args.yaw, rooms=rooms, order=order)
