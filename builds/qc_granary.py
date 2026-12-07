@@ -148,7 +148,7 @@ def plan() -> Plan:
     p.map(LAYOUT)
     p.road("#", blocks=TRACK)
     p.road("f", blocks=FIELD)
-    p.building("G", "warehouse", blocks=GRANARY, storeys=STOREYS, piers="thick",
+    p.building("G", "warehouse", row=False, blocks=GRANARY, storeys=STOREYS, piers="thick",
                roof="gambrel", roof_steep=4, roof_rise=12,
                doors=[(7, 4, "S"), (7, 1, "N"), (5, 2, "W"), (9, 2, "E")], door_width=3,
                facade_ground="arcade", facade="timber", facade_top="louvred",
@@ -157,7 +157,7 @@ def plan() -> Plan:
     p.building("s", "tower", blocks=SILO, storeys=STOREYS, piers="thick",
                doors=[(11, 1, "W"), (13, 1, "E"), (11, 3, "W"), (13, 3, "E")],
                facade="blind", facade_top="louvred", finish=COLUMNS["s"])
-    p.building("B", "warehouse", blocks=BARN, storeys=STOREYS, roof="gambrel",
+    p.building("B", "warehouse", row=False, blocks=BARN, storeys=STOREYS, roof="gambrel",
                roof_steep=4, roof_rise=12, facade_ground="arcade", facade="louvred",
                doors=[(2, 5, "N"), (2, 7, "S")], door_width=3)
     p.building("H", "cottage", blocks=FARMHOUSE, storeys=STOREYS, roof="gable")

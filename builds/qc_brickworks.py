@@ -179,7 +179,7 @@ def plan() -> Plan:
                finish=COLUMNS["T"])
     p.building("A", "academy", blocks=ACADEMY, storeys=HEIGHTS, piers="thick",
                finish=COLUMNS["A"])
-    p.building("W", "warehouse", blocks=WORKSHOP, storeys=HEIGHTS, piers="thick",
+    p.building("W", "warehouse", row=False, blocks=WORKSHOP, storeys=HEIGHTS, piers="thick",
                finish=COLUMNS["W"])
     return p.build()
 

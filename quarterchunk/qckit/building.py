@@ -101,7 +101,7 @@ TEMPLATES = {
                    doors="one", door_width=1, lights="wall", stairs=True, row=True,
                    sills=False, plinth=False, roof_rise=6),
     "warehouse": dict(partition="open", facade="clerestory", roof="hip", piers="dense",
-                      doors="one", door_width=3, lights="wall", stairs=True, row=False,
+                      doors="one", door_width=3, lights="wall", stairs=True, row=True,
                       sills=False, plinth=False, roof_rise=4),
     "tower": dict(partition="rooms", facade="tall", roof="hip", piers="2x2", doors="one",
                   door_width=1, lights="wall", stairs=True, row=True, sills=True,

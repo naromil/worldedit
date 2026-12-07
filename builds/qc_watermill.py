@@ -249,7 +249,7 @@ def plan() -> Plan:
     p.road("g", blocks=GARDEN)
     p.road("y", blocks=YARD)
     # the mill: a shuttered ground floor of cart doors, louvred lofts, paired lights on top
-    p.building("M", "warehouse", blocks=MILL, storeys=4, piers="thick", portal=True,
+    p.building("M", "warehouse", row=False, blocks=MILL, storeys=4, piers="thick", portal=True,
                doors=[(4, 4, "N"), (7, 5, "E")], door_width=3,
                facade_ground="framed", facade=["louvred", "punched"], facade_top="twin",
                facade_end="pilastered", roof="gable", roof_axis="x", roof_rise=12,

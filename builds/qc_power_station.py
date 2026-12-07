@@ -170,7 +170,7 @@ def plan() -> Plan:
     p.building("S", "office", blocks=SWITCH, storeys=STOREYS, piers="thick",
                facade_ground="framed", facade=["mullioned", "balcony"],
                finish=COLUMNS["S"])
-    p.building("X", "warehouse", blocks=TRANSFORMER, storeys=STOREYS, facade="louvred",
+    p.building("X", "warehouse", row=False, blocks=TRANSFORMER, storeys=STOREYS, facade="louvred",
                doors=[(13, 1, "N"), (13, 4, "E"), (13, 8, "S")])
     p.building("W", "workshop", blocks=WORKSHOP, storeys=STOREYS, roof="gable")
     p.decor(DECOR, density=0.5, kinds=["crates", "woodpile", "lamp", "pots", "bench"])

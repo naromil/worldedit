@@ -167,7 +167,7 @@ def plan() -> Plan:
     p.building("R", "workshop", blocks=BRICK, storeys=STOREYS, roof="gable", roof_axis="x",
                roof_rise=6, doors=[(7, 1, "S"), (1, 1, "N")], door_width=1,
                facade_ground="framed", facade="louvred", facade_end="oculus")
-    p.building("H", "warehouse", blocks=BRICK, storeys=STOREYS, roof="hip", piers="dense",
+    p.building("H", "warehouse", row=False, blocks=BRICK, storeys=STOREYS, roof="hip", piers="dense",
                doors=[(13, 7, "S")], door_width=3, facade_ground="arcade",
                facade=["framed", "louvred"], facade_top="oculus", portal=True)
     p.building("T", "tower", blocks=TOWER, storeys=STOREYS, roof="hip", piers="thick",

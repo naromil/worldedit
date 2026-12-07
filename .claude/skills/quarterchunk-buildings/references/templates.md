@@ -43,8 +43,8 @@ p.build().report()      # checks; then p.save()  /  QC_RENDER=1 -> p.render_twin
 | outer wall | exterior faces 1 thick **on the plane**, glazed by a facade pattern |
 | inner wall / gate | `party` on the shared plane; gate = 3x3 passage at floor level |
 | inner column | `capital` plus at y1 and y7 round an open-hall crossing |
-| row | `row` one outside every storey plane of an exposed face (stairs go `half=top`) — **compulsory at the roof plane too**: the roof lays it on the eave's outer ring at Y, so every lowest eave block (Y+1) stands on it; falls back to `coping` when a style has `row=None` |
-| column | piers `dense` / `2x2`: outward quoin at convex corners, stops under the coping; `thick`: QCSimple's column, see below |
+| row | `row` one outside every storey plane of an exposed face (stairs go `half=top`): **a cornice at every floor level is compulsory** (QC Style Rules), so every template has `row=True` (`warehouse` too since 2026-12-06; the ten older builds that use it pass `row=False` so they regenerate as rendered) — **and at the roof plane too**: the roof lays it on the eave's outer ring at Y, so every lowest eave block (Y+1) stands on it; falls back to `coping` when a style has `row=None` |
+| column | piers `normal`: the corner posts in the wall plane only; `dense` / `2x2`: outward quoin at convex corners, stops under the coping; `thick`: QCSimple's column, see below |
 | wall | `plinth` ring under the lowest floor (only `qc_raw`) |
 
 Plus the review rules: wall light at walk+6 centred on each walled face (centre light in open

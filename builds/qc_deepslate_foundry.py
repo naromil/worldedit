@@ -166,12 +166,12 @@ def plan() -> Plan:
     common = dict(storeys=HEIGHTS, piers="thick")
     # casting hall: tall arched glazing on the yard floor, round-headed windows above,
     # a louvred clerestory under the hip, pilastered end bays, a dressed archway
-    p.building("F", "warehouse", blocks=CASTING, span=GANTRIES, door_sides=("N",),
+    p.building("F", "warehouse", row=False, blocks=CASTING, span=GANTRIES, door_sides=("N",),
                facade_ground="arcade", facade="arched", facade_top="louvred",
                facade_end="pilastered", facade_blind="diaper", portal=True,
                finish=COLUMNS["F"], **common)
     # pattern shop: copper-dressed paired lights between round-headed windows
-    p.building("P", "warehouse", blocks=PATTERN, facade_ground="framed",
+    p.building("P", "warehouse", row=False, blocks=PATTERN, facade_ground="framed",
                facade=["twin", "arched"], facade_top=["arched", "twin"],
                facade_blind="diaper", portal=True, finish=COLUMNS["P"], **common)
     # boiler house and chimney: lancet triplets up the shaft, round vents at the top
@@ -179,7 +179,7 @@ def plan() -> Plan:
                facade="lancet", facade_top="oculus", portal=True,
                finish=COLUMNS["C"], **common)
     # forge: blind walls in a nether-brick diaper, a louvred vent band on top
-    p.building("W", "warehouse", blocks=FORGE, facade="diaper", facade_top="louvred",
+    p.building("W", "warehouse", row=False, blocks=FORGE, facade="diaper", facade_top="louvred",
                facade_blind="diaper", portal=True, finish=COLUMNS["W"], **common)
     # workers' terrace: shuttered brick ground floor, timbered storeys with an oriel
     # every third house

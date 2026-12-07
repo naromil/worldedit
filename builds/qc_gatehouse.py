@@ -176,7 +176,7 @@ def plan() -> Plan:
     p.building("H", "house", blocks=GUARD, storeys=STOREYS, facade="framed")
     p.building("M", "manor", blocks=TOLL, storeys=STOREYS, piers="thick",
                facade_ground="pilastered", portal=True, finish=COLUMNS["M"])
-    p.building("B", "warehouse", blocks=STABLES, storeys=STOREYS, roof="gambrel",
+    p.building("B", "warehouse", row=False, blocks=STABLES, storeys=STOREYS, roof="gambrel",
                roof_steep=4, roof_rise=12, facade_ground="arcade", facade="louvred",
                doors=[(2, 7, "N")], door_width=3)
     p.building("A", "cottage", blocks=INN, storeys=STOREYS, roof="gable")

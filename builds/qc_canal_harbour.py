@@ -251,7 +251,7 @@ def plan() -> Plan:
     p.building("B", "shop", blocks=MERCHANT, facade_ground="arcade", facade="twin",
                facade_top="lancet", portal=True, finish=COLUMNS["B"], **common)
     # warehouse: mossy stone, a louvred loft, a diapered blind wall
-    p.building("W", "warehouse", blocks=WAREHOUSE, facade_ground="framed",
+    p.building("W", "warehouse", row=False, blocks=WAREHOUSE, facade_ground="framed",
                facade="louvred", facade_blind="diaper", portal=True,
                finish=COLUMNS["W"], **common)
     # canal houses across the water: shuttered, balconies the other way round, round

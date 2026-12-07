@@ -152,7 +152,7 @@ def plan() -> Plan:
     p.road("#", blocks=ROAD)
     p.road("y", blocks=YARD)
     for ch, cx in (("X", 2), ("Y", 6), ("Z", 10)):
-        p.building(ch, "warehouse", blocks=HOLDER, storeys=STOREYS, roof="hip", roof_rise=12,
+        p.building(ch, "warehouse", row=False, blocks=HOLDER, storeys=STOREYS, roof="hip", roof_rise=12,
                    piers="dense", hollow={(cx, 2): (0, 5)}, hollow_top="roof",
                    doors=[(cx, 3, "S")], door_width=1, facade_ground="arched",
                    facade="louvred", facade_top="oculus")
