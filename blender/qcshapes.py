@@ -588,7 +588,7 @@ SWAPS = {   # batch 7 (user-confirmed 2026-11-28) and batch 8's (#122, 2026-12-0
 
 
 def shapes_order(tags, view, seed, first=(), n_shapes=16, max_share=0.20, jitter_share=0.08,
-                 swap_p=0.6, reach=5, depth_weight=20.0, pair_cap=None, cuts="six"):
+                 swap_p=0.6, reach=5, depth_weight=20.0, pair_cap=None, cuts="six", stages="puzzle"):
     """-> an `order` for qcsplit.split, like qcsemantic.semantic_order. seed: the build's name.
     depth_weight: how strongly the next shape is the farthest from the camera (in cells, against
     the hop from the last shape and a little noise). pair_cap: at most this many swaps between
@@ -596,7 +596,11 @@ def shapes_order(tags, view, seed, first=(), n_shapes=16, max_share=0.20, jitter
     may be cut by ("six": batch 7; "nine" adds the repeat cuts; one repeat cut's name forces it
     wherever it fits, for review clips). The copies of a repeat cut are one item of the order:
     they go up together (suite_order), all in the same process, and `.repeat_cells` holds their
-    units (the camera may look down on them). The callable keeps what it did in `.stats`
+    units (the camera may look down on them). stages: "puzzle" (batch 7) or "real" (batch 8,
+    #124): the ground storey and foundations of every structure, then the frames of the units
+    above, then their walls, floors and roofs, each stage shape by shape; `.stage3` holds the
+    third stage's cells in order, and restage() turns the split into those steps. The callable
+    keeps what it did in `.stats`
     (pieces, largest share, templates, processes, boundary units moved, swaps, the most swaps
     between one pair of shapes, units held back by the physics pass) and the shapes in build
     order in `.pieces`."""
@@ -645,59 +649,89 @@ def shapes_order(tags, view, seed, first=(), n_shapes=16, max_share=0.20, jitter
         seq, placed = [], set()
         done = 0.0
         procs = []
+        stage3 = []
+        if stages == "real":                      # the fills are steps too: the view's clock counts them
+            total += sum(weight[c] for c in body if c in enclosed)
 
-        def add(cells):
+        def add(cells, into=None):
             nonlocal done
             for c in cells:
-                seq.append(c)
+                (seq if into is None else into).append(c)
                 placed.add(c)
                 done += weight[c]
 
-        todo = list(range(len(items)))
-        prev_at, prev_proc = None, None
-        while todo:
-            v = view(done / total)
+        def raise_items(cells_of, with_chains=True, into=None):
+            """The shapes one after another, farthest first (each item: a shape, or a repeat
+            cut's copies); cells_of(n): what of piece n goes up in this pass."""
+            nonlocal prev_at, prev_proc
+            live = [it for it in items if any(cells_of(n) for n in it)]
+            todo = list(range(len(live)))
 
-            def score(i):
-                n = items[i][0]
-                g = pieces[n][0]
-                p = [c for m in items[i] for c in pieces[m][1]]
-                cx, cz = _centre(p)
-                depth = (cx - site[0]) * v[0] + (cz - site[1]) * v[1]      # + = toward the camera
-                hop = 0.0 if prev_at is None else math.hypot(cx - prev_at[0], cz - prev_at[1])
-                anchored = any(c in ground or any(m in placed for m in _nbrs(c)) for c in p)
-                return (rank.get(g, len(rank)), not anchored,
-                        depth_weight * depth + hop + 2.0 * rng.random(), n)
-            i = min(todo, key=score)
-            todo.remove(i)
-            prev_proc = rng.choice([q for q in PROCESSES if q != prev_proc])
-            procs.append(prev_proc)
-            if metas[items[i][0]] is None:
-                n = items[i][0]
-                p = pieces[n][1]
-                prev_at = _centre(p)
-                order.pieces.append((pieces[n][0], p, prev_proc))
-                add(raise_piece(p, prev_proc, v, seq[-1] if seq else None))
-            else:                                 # copies of one shape, each built the same way
-                ns = list(items[i])
-                while ns:                         # the camera turns: the next copy by where it is now
-                    k = suite_order([pieces[n][1] for n in ns], [metas[n] for n in ns],
-                                    view(done / total))[0]
-                    n = ns.pop(k)
-                    p = pieces[n][1]
+            def last():
+                return into[-1] if into else seq[-1] if seq else None
+            while todo:
+                v = view(done / total)
+
+                def score(i):
+                    n = live[i][0]
+                    g = pieces[n][0]
+                    p = [c for m in live[i] for c in cells_of(m)]
+                    cx, cz = _centre(p)
+                    depth = (cx - site[0]) * v[0] + (cz - site[1]) * v[1]      # + = toward the camera
+                    hop = 0.0 if prev_at is None else math.hypot(cx - prev_at[0], cz - prev_at[1])
+                    anchored = any(c in ground or any(m in placed for m in _nbrs(c)) for c in p)
+                    return (rank.get(g, len(rank)), not anchored,
+                            depth_weight * depth + hop + 2.0 * rng.random(), n)
+                i = min(todo, key=score)
+                todo.remove(i)
+                prev_proc = rng.choice([q for q in PROCESSES if q != prev_proc])
+                procs.append(prev_proc)
+                if metas[live[i][0]] is None:
+                    n = live[i][0]
+                    p = cells_of(n)
                     prev_at = _centre(p)
                     order.pieces.append((pieces[n][0], p, prev_proc))
-                    add(raise_piece(p, prev_proc, v, None))
-            for ch in list(chains):
-                if qcsemantic.span_ready(ch, enclosed, placed, tags):
-                    chains.remove(ch)
-                    for j in sorted({c[1] for c in ch}):
-                        add(qcsemantic._walk([c for c in ch if c[1] == j], view(done / total),
-                                             seq[-1] if seq else None))
-        for ch in chains:
-            for j in sorted({c[1] for c in ch}):
-                add(qcsemantic._walk([c for c in ch if c[1] == j], view(done / total),
-                                     seq[-1] if seq else None))
+                    add(raise_piece(p, prev_proc, v, last()), into)
+                else:                             # copies of one shape, each built the same way
+                    ns = [n for n in live[i] if cells_of(n)]
+                    while ns:                     # the camera turns: the next copy by where it is now
+                        k = suite_order([cells_of(n) for n in ns], [metas[n] for n in ns],
+                                        view(done / total))[0]
+                        n = ns.pop(k)
+                        p = cells_of(n)
+                        prev_at = _centre(p)
+                        order.pieces.append((pieces[n][0], p, prev_proc))
+                        add(raise_piece(p, prev_proc, v, None), into)
+                if not with_chains:
+                    continue
+                for ch in list(chains):
+                    if qcsemantic.span_ready(ch, enclosed, placed, tags):
+                        chains.remove(ch)
+                        for j in sorted({c[1] for c in ch}):
+                            add(qcsemantic._walk([c for c in ch if c[1] == j], view(done / total),
+                                                 seq[-1] if seq else None))
+
+        prev_at, prev_proc = None, None
+        bridges = set().union(*chains) if chains else set()
+        if stages == "real":
+            # 1. the ground storey and foundations of every structure, 2. the frames of the rest,
+            # 3. their walls, floors and roofs; each stage shape by shape (restage() makes the
+            # frame and fill steps of a unit out of the split)
+            low = ground_cells(body - spans)
+            raise_items(lambda n: [c for c in pieces[n][1] if c in low], with_chains=False)
+            raise_items(lambda n: [c for c in pieces[n][1] if c not in low and c in enclosed])
+            for ch in chains:
+                for j in sorted({c[1] for c in ch}):
+                    add(qcsemantic._walk([c for c in ch if c[1] == j], view(done / total),
+                                         seq[-1] if seq else None))
+            raise_items(lambda n: [c for c in pieces[n][1] if c not in low], with_chains=False, into=stage3)
+            stage3 += [c for c in sorted(bridges, key=lambda c: (c[1], c)) if c not in stage3]
+        else:
+            raise_items(lambda n: pieces[n][1])
+            for ch in chains:
+                for j in sorted({c[1] for c in ch}):
+                    add(qcsemantic._walk([c for c in ch if c[1] == j], view(done / total),
+                                         seq[-1] if seq else None))
 
         shape_of = {c: n for n, (_, p) in enumerate(pieces) for c in p}
         shape_of.update({c: ("bridge", n) for n, ch in enumerate(qcsplit._components(spans)) for c in ch})
@@ -705,12 +739,83 @@ def shapes_order(tags, view, seed, first=(), n_shapes=16, max_share=0.20, jitter
         seq, swaps = swap_near(seq, rng, swap_p, reach, view, shape_of, pair_cap, pairs)
         out = qcsemantic.weave(seq, flat, view, yaw)
         out, held = grounded(out, ground)
+        order.stage3 = []
+        if stages == "real":
+            stage3, more = swap_near(stage3, rng, swap_p, reach, view, shape_of, pair_cap, pairs)
+            swaps += more
+            stage3, h3 = grounded(stage3, ground | set(out))
+            held += h3
+            order.stage3 = stage3
+            order.shape_of = shape_of
+            out += [c for c in stage3 if c not in enclosed]      # roofs and yards: whole steps
         order.stats = dict(pieces=len(pieces), largest=round(largest, 3),
                            templates=used, processes=procs, jittered=moved, swaps=swaps,
                            pair_swaps=max(pairs.values(), default=0), cross_swaps=sum(pairs.values()),
                            held=held, repeats=[(metas[it[0]]["cut"], len(it)) for it in items
-                                              if metas[it[0]]])
+                                              if metas[it[0]]], stages=stages)
         return out
 
     order.stats, order.pieces, order.repeat_cells, order.metas, order.metas_by_cell = {}, [], set(), [], {}
+    order.stage3, order.shape_of = [], None
     return order
+
+
+def on_frame(p, cell, lattice):
+    """True when block p lies on one of its cell's 12 framework edges (the posts and beams)."""
+    local = [p[i] - lattice[i] - cell[i] * qcsplit.PITCH for i in range(3)]
+    return sum(1 for v in local if v in (0, qcsplit.PITCH)) >= 2
+
+
+def restage(split, stage3, shape_of=None):
+    """The real-life order's steps (stages="real"): every unit of `stage3` that is enclosed goes
+    up as its frame (its blocks on the cell's 12 edges) where the split has it, and its walls,
+    floors and roof later, in `stage3`'s order, after every frame; misc units of `stage3` (roofs,
+    yards) and the floors and ceilings of hollows above the ground go there whole. With
+    `shape_of` (cell -> its shape), the frames of one shape are one step, where the last of them
+    was (so each stands on what is under it): a shape's framework rises at once, and the film is
+    not a third longer. -> a Split with those units, renumbered."""
+    if not stage3:
+        return split
+    s3 = set(stage3)
+    j0 = min(u.cell[1] for u in split.units)
+    early, late, rooms = [], {}, []
+    for u in split.units:
+        if u.cell in s3 and u.kind == "enclosed":
+            frame = [p for p in u.blocks if on_frame(p, u.cell, split.lattice)]
+            fill = [p for p in u.blocks if not on_frame(p, u.cell, split.lattice)]
+            early.append(qcsplit.Unit(u.cell, u.kind, frame, u.storey))
+            late[u.cell] = qcsplit.Unit(u.cell, u.kind, fill, u.storey)
+        elif u.cell in s3:
+            late[u.cell] = u
+        elif u.cell in split.rooms and u.cell[1] > j0:
+            rooms.append(u)
+        else:
+            early.append(u)
+    if shape_of is not None:
+        key = lambda u: shape_of.get(u.cell, u.cell)
+        frames = [u for u in early if u.cell in late and u.kind == "enclosed"]
+        groups = collections.defaultdict(list)
+        for u in frames:
+            groups[key(u)].append(u)
+        merged = []
+        for u in early:
+            if u.cell in late and u.kind == "enclosed":
+                g = groups[key(u)]
+                if u is g[-1]:
+                    merged.append(qcsplit.Unit(g[0].cell, u.kind, [p for m in g for p in m.blocks], u.storey))
+            else:
+                merged.append(u)
+        early = merged
+    tail = [late[c] for c in stage3 if c in late]
+    for r in rooms:                               # a hollow's floor or ceiling: with the walls round it
+        at = next((n + 1 for n, u in enumerate(tail)
+                   if max(abs(u.cell[i] - r.cell[i]) for i in range(3)) <= 1), 0)
+        tail.insert(at, r)
+    units = [u for u in early + tail if u.blocks]
+    for n, u in enumerate(units):
+        u.index = n
+    out = qcsplit.Split(split.lattice, split.plane_share, units, split.rooms)
+    out.stage_steps = (sum(1 for u in early if u.blocks and not (u.cell in late and u.kind == "enclosed")),
+                       sum(1 for u in early if u.blocks and u.cell in late and u.kind == "enclosed"),
+                       sum(1 for u in tail if u.blocks))
+    return out

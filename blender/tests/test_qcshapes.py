@@ -166,6 +166,64 @@ class RepeatCuts(District):
         self.assertEqual(order.stats["jittered"], 0)
 
 
+class RealLifeOrder(unittest.TestCase):
+    """Batch 8 (#124): ground storeys and foundations, then frames, then walls, floors, roofs."""
+
+    def setUp(self):
+        self.cells = tower(4, 3, 3) | tower(3, 2, 2, (48, 0, 0))
+        first = qcsplit.split(self.cells, order="weave")
+        self.tags = qcsemantic.tag_units(first, {p: "minecraft:stone" for p in self.cells})
+        self.order = qcshapes.shapes_order(self.tags, SE, "qc_test", stages="real")
+        self.raw = qcsplit.split(self.cells, order=self.order)
+        self.split = qcshapes.restage(self.raw, self.order.stage3, self.order.shape_of)
+        self.j0 = min(u.cell[1] for u in self.split.units)
+
+    def test_every_block_once(self):
+        got = [p for u in self.split.units for p in u.blocks]
+        self.assertEqual(len(got), len(self.cells))
+        self.assertEqual(set(got), self.cells)
+
+    def test_the_three_stages_follow_each_other(self):
+        a, b, c = self.split.stage_steps
+        self.assertEqual(a + b + c, len(self.split.units))
+        self.assertGreater(b, 0)
+        self.assertGreater(c, 0)
+        units = self.split.units
+        for u in units[:a]:                                # 1: the ground storey, whole
+            self.assertEqual(u.cell[1], self.j0)
+        for u in units[a:a + b]:                           # 2: frameworks, only edge blocks, above it
+            self.assertGreater(u.cell[1], self.j0)
+            self.assertTrue(all(any(qcshapes.on_frame(p, c, self.split.lattice)
+                                    for c in self.order.stage3) for p in u.blocks))
+        for u in units[a + b:]:                            # 3: walls, floors and roofs above it
+            self.assertGreater(u.cell[1], self.j0)
+
+    def test_a_shapes_framework_is_one_step_and_stands(self):
+        a, b, c = self.split.stage_steps
+        shapes = {self.order.shape_of[c] for c in self.order.stage3 if c in self.order.shape_of}
+        self.assertEqual(b, len(shapes))
+        y0 = min(p[1] for p in self.cells)
+        placed = {p for u in self.split.units[:a] for p in u.blocks}
+        for u in self.split.units[a:]:                     # after every step, every block placed is
+            placed |= set(u.blocks)                        # joined to the ground through placed blocks
+            seen, todo = set(), [p for p in placed if p[1] == y0]
+            seen.update(todo)
+            while todo:
+                q = todo.pop()
+                for n in qcshapes._nbrs(q):
+                    if n in placed and n not in seen:
+                        seen.add(n)
+                        todo.append(n)
+            self.assertEqual(len(seen), len(placed))
+
+    def test_puzzle_is_unchanged(self):
+        plain = qcshapes.shapes_order(self.tags, SE, "qc_test")
+        again = qcshapes.shapes_order(self.tags, SE, "qc_test", stages="puzzle")
+        a = qcsplit.split(self.cells, order=plain)
+        b = qcshapes.restage(qcsplit.split(self.cells, order=again), again.stage3, again.shape_of)
+        self.assertEqual([(u.cell, sorted(u.blocks)) for u in a.units], [(u.cell, sorted(u.blocks)) for u in b.units])
+
+
 class Pieces(unittest.TestCase):
     def test_every_template_covers_its_cells_in_connected_pieces(self):
         cells = sorted(block(0, 0, 12, 8, 2))

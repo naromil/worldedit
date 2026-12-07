@@ -329,6 +329,20 @@ value (`--swaps wide`, ...).
   the pick counts its hidden steps. Town Hall, hidden steps of 312 without / with:
   tetris 8 / 3, chessboard 13 / 1, boxes 34 / 7 (100% in frame in both).
 
+- `--stages real` (#124: "3 of 7"; batch 8 will use it for 3 Shorts and puzzle for 4, chosen
+  per Short in the batch script): the shapes go up in three stages, each still shape by shape and
+  farthest first: (1) the ground storey and foundations of every structure (the lowest storey of
+  each, plus the roads woven in), (2) the frameworks of every unit above (`qcshapes.on_frame`: a
+  unit's blocks on its cell's 12 edges, the posts and beams the split recognises a unit by), one
+  step per shape, placed where its last member may stand, (3) the rest of those units (walls,
+  floors, ceilings, decoration) and the roofs and yards, then the floors and ceilings of hollows
+  beside the walls round them. `qcshapes.restage()` turns the split into these steps (a unit
+  above the ground becomes a frame part and a fill part; every block still once). Town Hall: 328
+  steps, 49.7 s (puzzle 312 steps, 47.7 s; one framework step per shape kept it from 67 s). The
+  dry-run's hidden count treats frames as cover, which once every frame stands is most sight
+  lines: 74 of 328 hidden, but 5 if the frames' thin posts and beams are not counted (the dry
+  run prints both; seeds are still picked on the first).
+
 Round 1 order (`--order weave`, user-confirmed 2026-11-14): each building bottom-up,
 far row first so a later unit is never hidden by an earlier one, and each road cell goes down just
 before the first unit it touches in plan (the nearest if none), so a room rises within the first

@@ -817,10 +817,13 @@ def write_sound(landings, total, fps, wav, voices=None, rewind=0.0):
     qcaudio.write_wav(wav, qcaudio.score(total / fps + 0.05, times, done, voices=voices, rewind=back))
 
 
-def view_report(split, plan, frames, args):
+def view_report(split, plan, frames, args, see_through=()):
     """How well the camera shows each placement, measured on the plan (no render):
     in frame: the unit's box, at rest and while it falls, inside the safe frame;
-    visible: the share of its sampled blocks with a clear line to the eye past earlier units."""
+    visible: the share of its sampled blocks with a clear line to the eye past earlier units
+    (except the steps in `see_through`, which do not block: --stages real's frameworks).
+    A split with `stage_steps` (--stages real) also gets `hidden_past_frames`: the count with
+    the frameworks' thin posts and beams not counted as cover."""
     pf = plan["frames"]
     half_w = 18.0 / args.lens
     half_h = half_w * H / W * (SAFE_BUILD[1] - SAFE_BUILD[0])
@@ -872,11 +875,18 @@ def view_report(split, plan, frames, args):
             pts = np.where(ok[..., None], pts, 0)
             hit = grid[pts[..., 0], pts[..., 1], pts[..., 2]] & ok
             vis.append(float((~hit.any(axis=1)).mean()))
-        grid[tuple((b - lo).T)] = True
+        if s not in see_through:
+            grid[tuple((b - lo).T)] = True
     vis = np.array(vis)
+    if getattr(split, "stage_steps", None) and not see_through:
+        a, b, _ = split.stage_steps
+        past = view_report(split, plan, frames, args, see_through=set(range(a, a + b)))
+        extra = dict(hidden_past_frames=past["hidden_steps"])
+    else:
+        extra = {}
     return dict(in_frame=sum(in_frame) / len(in_frame), out_of_frame=[s for s, ok in enumerate(in_frame) if not ok],
                 visible_mean=float(vis.mean()) if len(vis) else 1.0,
-                hidden_steps=int((vis < 0.5).sum()), steps=len(vis))
+                hidden_steps=int((vis < 0.5).sum()), steps=len(vis), **extra)
 
 
 def make_terrain(split, plan, frames, args, name, ground_z, town=None):
@@ -996,6 +1006,10 @@ def main(argv=None):
                     help="--order shapes: six (batch 7's templates) or nine (batch 8 proposal #123: plus tetris, "
                          "chessboard and boxes, cuts into copies of one shape built one after another); "
                          "tetris, chessboard or boxes force that cut wherever it fits (review clips)")
+    ap.add_argument("--stages", choices=("puzzle", "real"), default="puzzle",
+                    help="--order shapes: puzzle (batch 7) or real (batch 8 proposal #124: the ground storey and "
+                         "foundations of every structure, then the frames above, then walls, floors and roofs, "
+                         "each stage shape by shape)")
     ap.add_argument("--repeat-camera", choices=("none", "high"), default="none",
                     help="camera proposal for --cuts (batch 8, #123; off by default): high raises the site camera "
                          "to --repeat-pitch while a repeat cut's copies go up, so they read from above")
@@ -1130,8 +1144,9 @@ def main(argv=None):
             tried = []
             for k in range(max(1, args.shapes_tries)):
                 order = qcshapes.shapes_order(tags, view, name if k == 0 else f"{name}#{k}",
-                                              cuts=args.cuts, **qcshapes.SWAPS[args.swaps])
-                cand = qcsplit.split(blocks, lattice=lattice, yaw=args.yaw, rooms=rooms, order=order)
+                                              cuts=args.cuts, stages=args.stages, **qcshapes.SWAPS[args.swaps])
+                cand = qcshapes.restage(qcsplit.split(blocks, lattice=lattice, yaw=args.yaw, rooms=rooms,
+                                                      order=order), order.stage3, order.shape_of)
                 args.repeat_steps = {n for n, u in enumerate(cand.units) if u.cell in order.repeat_cells}
                 pre_ = prelay(cand, args.prelay, name)
                 fr_, _, _, tot_, _, _ = timeline(cand, args, pre_)
@@ -1139,7 +1154,8 @@ def main(argv=None):
                 tried.append((-rep_["hidden_steps"], rep_["visible_mean"], -k, order))
             best = max(tried, key=lambda t: t[:3])
             order = best[3]
-            split = qcsplit.split(blocks, lattice=lattice, yaw=args.yaw, rooms=rooms, order=order)
+            split = qcshapes.restage(qcsplit.split(blocks, lattice=lattice, yaw=args.yaw, rooms=rooms,
+                                                   order=order), order.stage3, order.shape_of)
             args.repeat_steps = {n for n, u in enumerate(split.units) if u.cell in order.repeat_cells}
             st = order.stats
             print(f"  shapes: seed {-best[2]} of {len(tried)} (hidden steps "
@@ -1147,6 +1163,10 @@ def main(argv=None):
                   f"(largest {st['largest']:.0%}), {st['jittered']} boundary units moved, "
                   f"{st['swaps']} swaps ({st['cross_swaps']} between shapes, at most {st['pair_swaps']} "
                   f"per pair), {st['held']} held back until they may stand")
+            if args.stages == "real":
+                a, b, c = split.stage_steps
+                print(f"  stages real: {a} steps of ground storeys and roads, {b} framework steps (one per "
+                      f"shape), {c} steps of walls, floors and roofs")
             if args.cuts != "six":
                 reps = st["repeats"]
                 print(f"  cuts {args.cuts}: {', '.join(st['templates']) or 'none'}; repeat cuts "
@@ -1219,7 +1239,9 @@ def main(argv=None):
                   f"{args.site_pitch + 5:.0f}, in {rises(pitches, args.site_pitch + 5)} rise(s)")
         print(f"  camera {args.camera}: {rep_['in_frame']:.0%} of steps in frame throughout"
               f" (out: {rep_['out_of_frame'][:8]}), mean visible {rep_['visible_mean']:.0%}, "
-              f"{rep_['hidden_steps']} of {rep_['steps']} steps mostly hidden at landing")
+              f"{rep_['hidden_steps']} of {rep_['steps']} steps mostly hidden at landing"
+              + (f" ({rep_['hidden_past_frames']} if the frameworks' thin posts and beams do not count as cover)"
+                 if "hidden_past_frames" in rep_ else ""))
         return 0
     if args.audio_only:
         os.makedirs(out, exist_ok=True)
