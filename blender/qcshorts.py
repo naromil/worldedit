@@ -510,6 +510,12 @@ def output_map(n_rendered, hook, dissolve):
     return out
 
 
+def repeat_steps(split, order):
+    """The steps (indices into split.units, after prelay) that build a repeat cut's copies."""
+    cells = getattr(order, "repeat_cells", set())
+    return {n for n, u in enumerate(split.units) if u.cell in cells}
+
+
 def rises(pitches, above):
     """How many times the camera goes up past `above` (each a crane up and, later, down)."""
     hi = [p > above for p in pitches]
@@ -1147,8 +1153,8 @@ def main(argv=None):
                                               cuts=args.cuts, stages=args.stages, **qcshapes.SWAPS[args.swaps])
                 cand = qcshapes.restage(qcsplit.split(blocks, lattice=lattice, yaw=args.yaw, rooms=rooms,
                                                       order=order), order.stage3, order.shape_of)
-                args.repeat_steps = {n for n, u in enumerate(cand.units) if u.cell in order.repeat_cells}
-                pre_ = prelay(cand, args.prelay, name)
+                pre_ = prelay(cand, args.prelay, name)       # reorders the units: steps after it
+                args.repeat_steps = repeat_steps(cand, order)
                 fr_, _, _, tot_, _, _ = timeline(cand, args, pre_)
                 rep_ = view_report(cand, build_plan(cand, fr_, tot_, args, "/nonexistent"), fr_, args)
                 tried.append((-rep_["hidden_steps"], rep_["visible_mean"], -k, order))
@@ -1156,7 +1162,6 @@ def main(argv=None):
             order = best[3]
             split = qcshapes.restage(qcsplit.split(blocks, lattice=lattice, yaw=args.yaw, rooms=rooms,
                                                    order=order), order.stage3, order.shape_of)
-            args.repeat_steps = {n for n, u in enumerate(split.units) if u.cell in order.repeat_cells}
             st = order.stats
             print(f"  shapes: seed {-best[2]} of {len(tried)} (hidden steps "
                   f"{', '.join(str(-t[0]) for t in tried)}): {st['pieces']} pieces "
@@ -1179,6 +1184,7 @@ def main(argv=None):
     else:
         split = first
     pre = prelay(split, args.prelay, name)
+    args.repeat_steps = repeat_steps(split, order) if args.order == "shapes" else set()
     shown = qcsemantic.serving(split.units, tags)
     whole = qcsfx.mix(blocks.values())
     frames, hook, dissolve, total, landings, total_blocks = timeline(split, args, pre)

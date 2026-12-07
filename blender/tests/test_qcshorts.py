@@ -276,6 +276,19 @@ class RepeatCamera(unittest.TestCase):
         rep = qcshorts.view_report(split, plan, frames, args)
         self.assertEqual(rep["in_frame"], 1.0, rep["out_of_frame"])
 
+    def test_repeat_steps_are_counted_after_the_prelay_moves_roads_first(self):
+        units = [types.SimpleNamespace(kind="enclosed", cell=(i, 1, 0), blocks=[(0, 0, 0)], index=i)
+                 for i in range(6)]
+        units += [types.SimpleNamespace(kind="road", cell=(i, 0, 5), blocks=[(0, 0, 0)], index=6 + i)
+                  for i in range(4)]
+        units[0].cell = (0, 0, 0)
+        split = types.SimpleNamespace(units=units)
+        order = types.SimpleNamespace(repeat_cells={(3, 1, 0), (4, 1, 0)})
+        pre = qcshorts.prelay(split, 0.5, "qc_test")
+        self.assertGreater(pre, 0)
+        steps = qcshorts.repeat_steps(split, order)
+        self.assertEqual({split.units[n].cell for n in steps}, order.repeat_cells)
+
     def test_none_is_the_site_camera(self):
         a = self.plan("none")[0]
         b = CameraPath().plan("site")[0]
