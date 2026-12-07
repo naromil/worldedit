@@ -44,6 +44,12 @@ import qcsemantic
 import qcsplit
 
 TEMPLATES = ("stripes", "grid", "teeth", "shells", "rings", "diagonal")
+REPEATS = ("tetris", "chessboard", "boxes")     # batch 8 (#123), behind --cuts: copies of one shape
+CUTS = {"six": TEMPLATES, "nine": TEMPLATES + REPEATS, "tetris": ("tetris",),
+        "chessboard": ("chessboard",), "boxes": ("boxes",)}
+TETROMINOES = {"I": ((0, 0), (1, 0), (2, 0), (3, 0)), "O": ((0, 0), (1, 0), (0, 1), (1, 1)),
+               "T": ((0, 0), (1, 0), (2, 0), (1, 1)), "L": ((0, 0), (0, 1), (0, 2), (1, 2)),
+               "S": ((1, 0), (2, 0), (0, 1), (1, 1))}
 PROCESSES = ("storeys", "columns", "spiral", "wave", "centre_out", "edges_in")
 N6 = ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))
 
@@ -110,6 +116,204 @@ def _template_cut(cells, template, k, rng):
     raise ValueError(f"unknown template {template!r}")
 
 
+def _extent(cells):
+    xs, ys, zs = zip(*cells)
+    return min(xs), min(ys), min(zs), max(xs) - min(xs) + 1, max(ys) - min(ys) + 1, max(zs) - min(zs) + 1
+
+
+def _orients(shape):
+    """Every rotation and mirror image of a tetromino, as offsets from its first cell in (z, x)."""
+    out = set()
+    cells = list(shape)
+    for mirror in (False, True):
+        cs = [(-x, z) for x, z in cells] if mirror else cells
+        for _ in range(4):
+            cs = [(-z, x) for x, z in cs]
+            first = min(cs, key=lambda c: (c[1], c[0]))
+            out.add(tuple(sorted((x - first[0], z - first[1]) for x, z in cs)))
+    return sorted(out)
+
+
+def _tile(minos, kinds, rng, budget=1000, restarts=10):
+    """Cover a set of plan squares with tetrominoes of the given kinds (short randomized
+    searches, the fewest squares left over). -> ({square: tile}, {tile: kind}, squares left)."""
+    order = sorted(minos, key=lambda c: (c[1], c[0]))
+    options = [(k, o) for k in kinds for o in _orients(TETROMINOES[k])]
+    best = [None, None, len(order) + 1]
+    for _ in range(restarts):
+        if _tile_search(order, set(minos), options, rng, budget, best):
+            break
+    return _tile_finish(best)
+
+
+def _tile_search(order, minos, options, rng, budget, best):
+    assign, kind_of = {}, {}
+    nodes = 0
+
+    def dfs(i, left):
+        nonlocal nodes
+        while i < len(order) and order[i] in assign:
+            i += 1
+        if left >= best[2]:
+            return False
+        if i == len(order):
+            best[:] = [dict(assign), dict(kind_of), left]
+            return left == 0
+        nodes += 1
+        if nodes > budget:
+            return False
+        m = order[i]
+        opts = options[:]
+        rng.shuffle(opts)
+        for k, offs in opts:
+            cs = [(m[0] + dx, m[1] + dz) for dx, dz in offs]
+            if all(c in minos and c not in assign for c in cs):
+                t = len(kind_of)
+                kind_of[t] = k
+                for c in cs:
+                    assign[c] = t
+                if dfs(i + 1, left):
+                    return True
+                for c in cs:
+                    del assign[c]
+                del kind_of[t]
+        assign[m] = None
+        done = dfs(i + 1, left + 1)
+        del assign[m]
+        return done
+
+    return dfs(0, 0)
+
+
+def _tile_finish(best):
+    tiles, kinds_of, left = best
+    if tiles is None:
+        return {}, {}, left
+    loose = [c for c, t in tiles.items() if t is None]
+    for _ in range(len(loose)):                   # a square left over joins the tile it touches most
+        for c in list(loose):
+            votes = collections.Counter(tiles[(c[0] + dx, c[1] + dz)]
+                                        for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1))
+                                        if tiles.get((c[0] + dx, c[1] + dz)) is not None)
+            if votes:
+                tiles[c] = votes.most_common(1)[0][0]
+                loose.remove(c)
+    for c in loose:                               # an island of leftovers: a tile of its own
+        tiles[c] = len(kinds_of)
+        kinds_of[len(kinds_of)] = "?"
+    return tiles, kinds_of, left
+
+
+def _repeat_cut(cells, template, k, cap, rng):
+    """-> (pieces, metas) of one structure cut into copies of one shape, or None when the
+    structure does not take the cut. Each meta: the copy's class (its tetromino, its colour on
+    the chessboard, 'box'), tier (a band of storeys, bottom first), phase (chessboard: dark
+    squares 0 then light 1) and its plan position on the cut's grid (rows of crates)."""
+    x0, y0, z0, X, Y, Z = _extent(cells)
+    best = None
+    if template == "tetris":
+        kinds = ["L"] + rng.sample(sorted(set(TETROMINOES) - {"L"}), rng.choice((1, 2)))   # L tiles 2x4
+        for f in (1, 2, 3):
+            minos = {((x - x0) // f, (z - z0) // f) for x, _, z in cells}
+            if len(minos) < 8:
+                continue
+            tiles, kind_of, left = _tile(minos, kinds, rng)
+            if not tiles or left > 0.25 * len(minos):
+                continue
+            for t in range(1, Y + 1):
+                key = lambda c, f=f, t=t, tiles=tiles: (tiles[((c[0] - x0) // f, (c[2] - z0) // f)],
+                                                        (c[1] - y0) // t)
+                cand = (key, 4 * f * f * t, dict(f=f, t=t, kind_of=kind_of, left=left / len(minos)))
+                best = _better(best, cand, cells, k, cap, (f, f, t))
+    else:
+        for a in range(1, (X if template == "boxes" else max(X, Z)) + 1):
+            for b in (range(1, Z + 1) if template == "boxes" else (a,)):
+                for t in range(1, Y + 1):
+                    key = lambda c, a=a, b=b, t=t: ((c[0] - x0) // a, (c[2] - z0) // b, (c[1] - y0) // t)
+                    best = _better(best, (key, a * b * t, dict(a=a, b=b, t=t)), cells, k, cap, (a, b, t))
+    if best is None:
+        return None
+    key, groups = best[1], best[2]
+    info = best[3]
+    if template == "chessboard" and len({(g[0] + g[1]) % 2 for g in groups}) < 2:
+        return None
+    pieces, metas = [], []
+    for g in sorted(groups, key=lambda g: (g[-1], g)):
+        if template == "tetris":
+            cls, tier, phase, at = info["kind_of"][g[0]], g[1], 0, None
+        elif template == "chessboard":
+            cls, tier, phase, at = "dark" if (g[0] + g[1]) % 2 == 0 else "light", g[2], (g[0] + g[1]) % 2, (g[0], g[1])
+        else:
+            cls, tier, phase, at = "box", g[2], 0, (g[0], g[1])
+        pieces.append(sorted(groups[g]))
+        metas.append(dict(cut=template, cls=cls, tier=tier, phase=phase, at=at))
+    return _mend_repeat(pieces, metas)
+
+
+def _better(best, cand, cells, k, cap, dims):
+    """Keep the copy size whose count is nearest the quota, copies mostly whole, no copy over
+    the cap or under 3 units, and copies not too long and thin."""
+    key, vol, info = cand
+    if vol < 3 or vol > cap:
+        return best
+    groups = collections.defaultdict(list)
+    for c in cells:
+        groups[key(c)].append(c)
+    n = sum(1 for g in groups.values() if len(g) >= 3)      # crumbs will join a neighbour
+    if n < 2:
+        return best
+    whole = sum(1 for g in groups.values() if len(g) == vol) / n
+    crumbs = sum(1 for g in groups.values() if len(g) < 3) / len(groups)
+    aspect = max(dims) / min(dims)
+    short = 100 + (k - n) / k if n < k else (n - k) / k     # under the quota breaks "more than 15"
+    score = short + (1 - whole) + 2 * crumbs + 0.15 * aspect + info.get("left", 0.0)
+    if best is None or score < best[0] - 1e-9:
+        return (score, key, dict(groups), info)
+    return best
+
+
+def _mend_repeat(pieces, metas):
+    """A copy cut in two by the structure's outline becomes two copies; a bit under 3 units
+    joins the copy it touches most."""
+    out, out_m = [], []
+    for p, m in zip(pieces, metas):
+        for comp in sorted(qcsplit._components(p), key=lambda c: (-len(c), min(c))):
+            out.append(sorted(comp))
+            out_m.append(m)
+    while True:
+        label = {c: n for n, p in enumerate(out) for c in p}
+        small = [n for n, p in enumerate(out) if len(p) < 3]
+        if not small:
+            return out, out_m
+        n = small[0]
+        votes = collections.Counter(label[m] for c in out[n] for m in _nbrs(c) if m in label and label[m] != n)
+        if not votes:
+            return out, out_m
+        to = votes.most_common(1)[0][0]
+        out[to] = sorted(out[to] + out[n])
+        del out[n], out_m[n]
+
+
+def suite_order(pieces, metas, v):
+    """The copies of one repeat cut in build order, as the cut says: tetris pieces one after
+    another, far first; chessboard dark squares, then light; boxes in rows like crates. Lower
+    tiers first in every cut. -> indices into pieces. The order asks again after each copy, with
+    the camera's direction at that moment, so far-first holds while the orbit turns."""
+    depth_axis = 0 if abs(v[0]) >= abs(v[1]) else 2
+    sign = v[0] if depth_axis == 0 else v[1]
+
+    def key(n):
+        m, p = metas[n], pieces[n]
+        cx, cz = _centre(p)
+        depth = cx * v[0] + cz * v[1]                 # small: far from the camera
+        if m["cut"] == "boxes":
+            at = m["at"]
+            row, run = (at[0], at[1]) if depth_axis == 0 else (at[1], at[0])
+            return (m["tier"], sign * row, run, n)
+        return (m["tier"], m["phase"], round(depth, 3), n)
+    return sorted(range(len(pieces)), key=key)
+
+
 def _mend(pieces, cap):
     """Merge stray bits of a piece into the piece they touch most, fold in crumbs (< 3 units)
     and cut any piece over `cap` units in two along its long side, until none needs it."""
@@ -154,9 +358,13 @@ def _mend(pieces, cap):
         pieces += halves
 
 
-def partition(groups, rng, n_shapes=16, max_share=0.20):
+def partition(groups, rng, n_shapes=16, max_share=0.20, templates=TEMPLATES, metas=None):
     """groups: {structure: cells} -> (pieces, templates used). At least n_shapes pieces in all,
-    each structure cut in proportion to its size, none over max_share of every unit."""
+    each structure cut in proportion to its size, none over max_share of every unit.
+    templates: the cuts a structure may get (CUTS); a repeat cut (REPEATS) that does not fit a
+    structure falls back to one of the six. metas: a list that gets, per piece, None or the
+    repeat cut's meta (with `suite`, one number per structure cut that way)."""
+    metas = [] if metas is None else metas
     total = sum(len(cs) for cs in groups.values()) or 1
     cap = max(3, int(max_share * total))
     names = sorted(groups, key=lambda g: (-len(groups[g]), str(g)))
@@ -176,9 +384,18 @@ def partition(groups, rng, n_shapes=16, max_share=0.20):
         if k == 1:
             parts = [cells]
         else:
-            choice = [t for t in TEMPLATES if t != prev and (t != "grid" or k >= 4)]
-            prev = rng.choice(choice)
+            choice = [t for t in templates if t != prev and (t != "grid" or k >= 4)]
+            prev = rng.choice(choice or [t for t in templates if t != "grid" or k >= 4] or ["stripes"])
             used.append(prev)
+            if prev in REPEATS:
+                rep = _repeat_cut(cells, prev, k, cap, rng)
+                if rep is not None:
+                    suite = len({m["suite"] for m in metas if m})
+                    pieces += [(g, p) for p in rep[0]]
+                    metas += [dict(m, suite=suite) for m in rep[1]]
+                    continue
+                prev = rng.choice([t for t in TEMPLATES if t != "grid" or k >= 4])
+                used[-1] = f"{used[-1]} (no fit: {prev})"
             parts = _template_cut(cells, prev, k, rng)
         parts = _mend(parts, cap)
         while len(parts) < k:                     # ties ran bins together: halve the largest
@@ -191,17 +408,22 @@ def partition(groups, rng, n_shapes=16, max_share=0.20):
             parts.remove(p)
             parts += _mend(halves, cap)
         pieces += [(g, p) for p in parts]
+        metas += [None] * len(parts)
     return pieces, used
 
 
-def jitter(pieces, rng, share=0.08, cap=None):
+def jitter(pieces, rng, share=0.08, cap=None, fixed=()):
     """Give about `share` of the units on a piece's boundary to a neighbouring piece, never to
-    one that already has `cap` units (so jitter keeps the largest-share limit)."""
+    one that already has `cap` units (so jitter keeps the largest-share limit). Pieces numbered
+    in `fixed` (a repeat cut's copies) neither give nor take, so the copies stay alike."""
     label = {c: n for n, (_, p) in enumerate(pieces) for c in p}
     size = collections.Counter(label.values())
     moved = 0
     for c in sorted(label):
-        others = sorted({label[n] for n in _nbrs(c) if n in label and label[n] != label[c]})
+        if fixed and label[c] in fixed:
+            continue
+        others = sorted({label[n] for n in _nbrs(c) if n in label and label[n] != label[c]
+                         and label[n] not in fixed})
         if others and rng.random() < share:
             own = label[c]
             if cap is not None:
@@ -214,7 +436,7 @@ def jitter(pieces, rng, share=0.08, cap=None):
     out = [(g, []) for g, _ in pieces]
     for c, n in label.items():
         out[n][1].append(c)
-    return [(g, sorted(p)) for g, p in out if p], moved
+    return [(g, sorted(p)) for g, p in out if p], moved     # never empty: a piece keeps 3
 
 
 # -- 2. local processes -----------------------------------------------------------------------
@@ -366,11 +588,15 @@ SWAPS = {   # batch 7 (user-confirmed 2026-11-28) and batch 8's (#122, 2026-12-0
 
 
 def shapes_order(tags, view, seed, first=(), n_shapes=16, max_share=0.20, jitter_share=0.08,
-                 swap_p=0.6, reach=5, depth_weight=20.0, pair_cap=None):
+                 swap_p=0.6, reach=5, depth_weight=20.0, pair_cap=None, cuts="six"):
     """-> an `order` for qcsplit.split, like qcsemantic.semantic_order. seed: the build's name.
     depth_weight: how strongly the next shape is the farthest from the camera (in cells, against
     the hop from the last shape and a little noise). pair_cap: at most this many swaps between
-    any two shapes (None: no limit, batch 7). The callable keeps what it did in `.stats`
+    any two shapes (None: no limit, batch 7). cuts: a key of CUTS, the templates a structure
+    may be cut by ("six": batch 7; "nine" adds the repeat cuts; one repeat cut's name forces it
+    wherever it fits, for review clips). The copies of a repeat cut are one item of the order:
+    they go up together (suite_order), all in the same process, and `.repeat_cells` holds their
+    units (the camera may look down on them). The callable keeps what it did in `.stats`
     (pieces, largest share, templates, processes, boundary units moved, swaps, the most swaps
     between one pair of shapes, units held back by the physics pass) and the shapes in build
     order in `.pieces`."""
@@ -392,9 +618,25 @@ def shapes_order(tags, view, seed, first=(), n_shapes=16, max_share=0.20, jitter
         chains = [set(ch) for ch in qcsplit._components(spans)]
         solid = {g: cs - spans for g, cs in groups.items() if cs - spans}
 
-        pieces, used = partition(solid, rng, n_shapes, max_share)
+        metas = []
+        pieces, used = partition(solid, rng, n_shapes, max_share, CUTS[cuts], metas)
+        fixed = {n for n, m in enumerate(metas) if m}
         pieces, moved = jitter(pieces, rng, jitter_share,
-                               cap=max(3, int(max_share * sum(len(p) for _, p in pieces))))
+                               cap=max(3, int(max_share * sum(len(p) for _, p in pieces))), fixed=fixed)
+        assert len(pieces) == len(metas)
+        order.repeat_cells = {c for n in fixed for c in pieces[n][1]}
+        order.metas = metas
+        order.metas_by_cell = {c: metas[n] for n in fixed for c in pieces[n][1]}
+        items = []                                # one per shape; a repeat cut's copies are one
+        suite_at = {}
+        for n, m in enumerate(metas):
+            if m is None:
+                items.append([n])
+            elif m["suite"] in suite_at:
+                items[suite_at[m["suite"]]].append(n)
+            else:
+                suite_at[m["suite"]] = len(items)
+                items.append([n])
         order.pieces = []                         # (structure, cells, process) in build order
         largest = max((len(p) for _, p in pieces), default=0) / max(1, len(body - spans))
 
@@ -411,27 +653,41 @@ def shapes_order(tags, view, seed, first=(), n_shapes=16, max_share=0.20, jitter
                 placed.add(c)
                 done += weight[c]
 
-        todo = list(range(len(pieces)))
+        todo = list(range(len(items)))
         prev_at, prev_proc = None, None
         while todo:
             v = view(done / total)
 
-            def score(n):
-                g, p = pieces[n]
+            def score(i):
+                n = items[i][0]
+                g = pieces[n][0]
+                p = [c for m in items[i] for c in pieces[m][1]]
                 cx, cz = _centre(p)
                 depth = (cx - site[0]) * v[0] + (cz - site[1]) * v[1]      # + = toward the camera
                 hop = 0.0 if prev_at is None else math.hypot(cx - prev_at[0], cz - prev_at[1])
                 anchored = any(c in ground or any(m in placed for m in _nbrs(c)) for c in p)
                 return (rank.get(g, len(rank)), not anchored,
                         depth_weight * depth + hop + 2.0 * rng.random(), n)
-            n = min(todo, key=score)
-            todo.remove(n)
-            p = pieces[n][1]
-            prev_at = _centre(p)
+            i = min(todo, key=score)
+            todo.remove(i)
             prev_proc = rng.choice([q for q in PROCESSES if q != prev_proc])
             procs.append(prev_proc)
-            order.pieces.append((pieces[n][0], p, prev_proc))
-            add(raise_piece(p, prev_proc, v, seq[-1] if seq else None))
+            if metas[items[i][0]] is None:
+                n = items[i][0]
+                p = pieces[n][1]
+                prev_at = _centre(p)
+                order.pieces.append((pieces[n][0], p, prev_proc))
+                add(raise_piece(p, prev_proc, v, seq[-1] if seq else None))
+            else:                                 # copies of one shape, each built the same way
+                ns = list(items[i])
+                while ns:                         # the camera turns: the next copy by where it is now
+                    k = suite_order([pieces[n][1] for n in ns], [metas[n] for n in ns],
+                                    view(done / total))[0]
+                    n = ns.pop(k)
+                    p = pieces[n][1]
+                    prev_at = _centre(p)
+                    order.pieces.append((pieces[n][0], p, prev_proc))
+                    add(raise_piece(p, prev_proc, v, None))
             for ch in list(chains):
                 if qcsemantic.span_ready(ch, enclosed, placed, tags):
                     chains.remove(ch)
@@ -452,8 +708,9 @@ def shapes_order(tags, view, seed, first=(), n_shapes=16, max_share=0.20, jitter
         order.stats = dict(pieces=len(pieces), largest=round(largest, 3),
                            templates=used, processes=procs, jittered=moved, swaps=swaps,
                            pair_swaps=max(pairs.values(), default=0), cross_swaps=sum(pairs.values()),
-                           held=held)
+                           held=held, repeats=[(metas[it[0]]["cut"], len(it)) for it in items
+                                              if metas[it[0]]])
         return out
 
-    order.stats, order.pieces = {}, []
+    order.stats, order.pieces, order.repeat_cells, order.metas, order.metas_by_cell = {}, [], set(), [], {}
     return order

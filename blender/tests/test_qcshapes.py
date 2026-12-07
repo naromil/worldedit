@@ -94,6 +94,78 @@ class District(unittest.TestCase):
         self.assertGreater(runs, 4)                         # semantic would give 4 runs
 
 
+class RepeatCuts(District):
+    """Batch 8 (#123): tetris, chessboard and boxes, cuts into copies of one shape."""
+
+    def run_cut(self, cut, **kw):
+        order = qcshapes.shapes_order(self.tags, SE, "qc_district", cuts=cut, **kw)
+        return order, order(self.enclosed, self.roads, set(), "SE")
+
+    def test_each_repeat_cut_keeps_every_rule(self):
+        ground = qcshapes.ground_cells(self.enclosed | self.roads)
+        for cut in qcshapes.REPEATS + ("nine",):
+            order, seq = self.run_cut(cut)
+            self.assertEqual(sorted(seq), sorted(self.enclosed | self.roads), cut)
+            self.assertGreaterEqual(order.stats["pieces"], 16, cut)
+            self.assertLessEqual(order.stats["largest"], 0.20, cut)
+            self.assertTrue(qcshapes.connected_prefixes(seq, ground), cut)
+            for _, cells, _ in order.pieces:              # copies whole (jitter may split the rest)
+                if cells[0] in order.repeat_cells:
+                    self.assertEqual(len(qcsplit._components(cells)), 1, cut)
+            if cut != "nine":
+                self.assertTrue(order.stats["repeats"], cut)
+                self.assertTrue(order.repeat_cells, cut)
+
+    def test_copies_are_built_one_after_another_in_one_process(self):
+        for cut in qcshapes.REPEATS:
+            order, _ = self.run_cut(cut)
+            suites = collections.defaultdict(list)
+            for n, (_, cells, proc) in enumerate(order.pieces):
+                if cells[0] in order.repeat_cells:
+                    suites[order.metas_by_cell[cells[0]]["suite"]].append((n, proc))
+            for runs in suites.values():
+                at = [n for n, _ in runs]
+                self.assertEqual(at, list(range(at[0], at[0] + len(at))), cut)    # back to back
+                self.assertEqual(len({proc for _, proc in runs}), 1, cut)          # the same way
+
+    def test_boxes_on_a_block_are_equal_boxes(self):
+        cells = sorted(block(0, 0, 12, 6, 3))
+        pieces, metas = qcshapes._repeat_cut(cells, "boxes", 6, 40, random.Random(1))
+        self.assertGreaterEqual(len(pieces), 6)
+        self.assertEqual(len({len(p) for p in pieces}), 1)
+        shapes = {tuple(sorted((c[0] - min(p)[0], c[1] - min(q[1] for q in p), c[2] - min(q[2] for q in p))
+                               for c in p)) for p in pieces}
+        self.assertEqual(len(shapes), 1)
+
+    def test_chessboard_dark_squares_rise_before_light_ones_in_each_tier(self):
+        cells = sorted(block(0, 0, 12, 12, 2))
+        pieces, metas = qcshapes._repeat_cut(cells, "chessboard", 8, 60, random.Random(1))
+        self.assertEqual({m["cls"] for m in metas}, {"dark", "light"})
+        at = qcshapes.suite_order(pieces, metas, qcsemantic.view_dir(45))
+        seen = [(metas[n]["tier"], metas[n]["phase"]) for n in at]
+        self.assertEqual(seen, sorted(seen))
+        for n, m in enumerate(metas):                     # squares that touch alternate colour
+            for k, o in enumerate(metas):
+                if m["tier"] == o["tier"] and m["at"] != o["at"] and \
+                        abs(m["at"][0] - o["at"][0]) + abs(m["at"][1] - o["at"][1]) == 1:
+                    self.assertNotEqual(m["cls"], o["cls"])
+
+    def test_tetris_tiles_with_two_or_three_kinds_of_four_square_pieces(self):
+        minos = {(x, z) for x in range(8) for z in range(6)}
+        for seed in range(5):
+            rng = random.Random(seed)
+            kinds = ["L"] + rng.sample(["I", "O", "S", "T"], 1 + seed % 2)
+            tiles, kind_of, left = qcshapes._tile(minos, kinds, rng)
+            self.assertEqual(set(tiles), minos)              # every square in a tile
+            self.assertEqual(left, 0, kinds)                 # with L, a 8x6 block tiles exactly
+            self.assertEqual(set(collections.Counter(tiles.values()).values()), {4})
+            self.assertTrue(set(kind_of.values()) <= set(kinds))
+
+    def test_copies_are_not_jittered(self):
+        order, _ = self.run_cut("boxes")
+        self.assertEqual(order.stats["jittered"], 0)
+
+
 class Pieces(unittest.TestCase):
     def test_every_template_covers_its_cells_in_connected_pieces(self):
         cells = sorted(block(0, 0, 12, 8, 2))

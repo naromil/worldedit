@@ -303,6 +303,22 @@ value (`--swaps wide`, ...).
   one shape are free). The physics pass and the camera rule for swaps are unchanged. Dry-run prints
   swaps between shapes and the most per pair. Batch 7 measured up to 3 per pair with `wide`.
 
+- `--cuts nine` (#123: "a tetris, b chessboard, c boxes"): three more templates, each cutting a
+  structure into copies of one shape (`qcshapes.REPEATS`, `_repeat_cut`): **tetris** tiles the
+  plan with 2-3 tetromino kinds (always L, which tiles any 2x4, plus 1-2 of I/O/S/T; short
+  randomized searches, a leftover square joins the tile it touches) scaled 1-3 cells a square;
+  **chessboard** cuts equal squares, dark squares of a tier first, then the light ones;
+  **boxes** cuts equal boxes that stack into the structure's box, a layer at a time in rows like
+  crates. Tall structures are cut in tiers, lower tiers first. The copy size is searched: at least
+  the structure's quota (so 16+ shapes hold), copies whole, none over the cap, not long and thin.
+  A structure that takes no copy size falls back to one of the six (dry-run: "(no fit: ...)").
+  The copies of one cut are one item of the order: they go up back to back, all in one process
+  (one local way, so the repeat shows), not jittered, and the next copy is the farthest from
+  where the camera is *now* (ordering a whole suite at its start, when it was 3/4 of Town Hall,
+  hid 68-71 steps as the orbit turned). `--cuts tetris|chessboard|boxes` forces one cut wherever
+  it fits, for review clips. Town Hall dry runs (hidden steps of 312, batch 7's six cuts: 28):
+  tetris 8, chessboard 13, boxes 34, nine 16; 18-21 shapes, largest 9%.
+
 Round 1 order (`--order weave`, user-confirmed 2026-11-14): each building bottom-up,
 far row first so a later unit is never hidden by an earlier one, and each road cell goes down just
 before the first unit it touches in plan (the nearest if none), so a room rises within the first
