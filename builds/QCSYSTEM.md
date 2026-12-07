@@ -1,5 +1,19 @@
 # A QC road system — the 7-wide negative space, its tiles, and a demo district
 
+> **Status (2026-12-06).** This is the road kit of 2026-10-26, before `qckit`. Its *geometry*
+> still holds and `qckit/road.py` keeps it: the road is the 7-wide negative space, the plane and
+> the corner posts are the buildings', lights stand on the transverse cell plane, and the floor
+> runs across the shared plane (contract 1, 2, 4, 5, 6 below). Three things are superseded; follow
+> `qckit` (`.claude/skills/quarterchunk-buildings/references/templates.md`) for them:
+> - **The blocks in the tables are this kit's choice, not defaults.** There are no default blocks,
+>   only a default style (user, 2026-10-30); the dark-prismarine edge course is the `kerb_lane`
+>   look that was removed that day. `qckit` roads choose every lane's block per build.
+> - **"One block tall, nothing stands on it"** was relaxed: `qckit`'s `over` / `post` lanes and the
+>   street decor the user confirmed on 2026-11-17 (props on the road and round the buildings) stand
+>   inside the 7, outside the door approaches and the middle lanes.
+> - **A row is not always 7:** a thick column (2026-10-31) stands on the road, which gives way to
+>   5, or 3 where both sides have a joint on the same plane.
+
 **A QC road is the negative space between buildings, and it is 7 blocks wide — that is all of
 it.** A QC cell is 9 wide on an 8 pitch and its boundary plane is one block thick; that plane
 belongs to the *buildings* (their walls stand on it), so the road is what they leave: the cell's
@@ -74,7 +88,7 @@ the 9 is its own cell, both mouths included, which is what makes a run continuou
 
 | file | arms | road blocks | note |
 |---|---|---|---|
-| `qcs_street_ns` / `qcs_street_ew` | N,S / E,W | 63 | the base: edge course both sides, a light mid-face each side |
+| `qcs_street_ns` / `qcs_street_ew` | N,S / E,W | 63 | the base: edge course both sides, a light on each mouth plane, both sides |
 | `qcs_corner_ne` / `_es` / `_sw` / `_wn` | two adjacent | 63 | an L; the edge course follows the two building faces round the bend |
 | `qcs_tee_nes` / `_esw` / `_swn` / `_wne` | three | 70 | one building face; the other three arms are floor |
 | `qcs_cross` | four | 77 | no building face at all: floor plus medallion |

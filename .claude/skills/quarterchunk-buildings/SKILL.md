@@ -27,7 +27,7 @@ rules as the contract, not as suggestions.
 **Which rules are current (user, 2026-11-17):** "qcsimple is outdated QC rules. the newest QC
 guidelines are in ~/Tools/worldedit … many of the old components in qcsimple such as \"column\"
 and \"row\" \"inner_column\" don't apply anymore." The current rules are `qckit`'s (see
-*Templates first: `qckit`* below, `references/templates.md`, `builds/QCSYSTEM.md` for roads); QCCore
+*Templates first: `qckit`* below, `references/templates.md`; `builds/QCSYSTEM.md` for the road's geometry only, see its status note); QCCore
 ports them. The unit geometry below still holds, but the nine components, `qcmodel.py` and its
 QCSimple golden check describe the legacy QCSimple unit: use them to read or convert old QCSimple
 layouts, not as the standard a new build or a QCCore change is held to.
