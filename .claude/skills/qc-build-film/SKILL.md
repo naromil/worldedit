@@ -46,8 +46,9 @@ python3 blender/qcshorts.py <name> --title "Market Row" --ground grass          
   those inside `_loop` as well."): move the older batch's folder `out/shorts/batchN/` (videos,
   HANDOFF.md, review sheet) to `out/shorts/archive/batchN/` (user, 2026-11-30: "that can be the
   exact thing archived when we have the next batch"), and each of its Shorts' folders from
-  `out/shorts/<name>/` into it as `out/shorts/archive/batchN/<name>/`, `rm -rf` its `frames/` (keep the mp4, bundle, plan,
-  audio and reports), and `rm -rf` every `frames/` dir under `out/shorts/_loop/`. Only the newest
+  `out/shorts/<name>/` into it as `out/shorts/archive/batchN/<name>/`, `rm -rf` its `frames/` and `bundle/`
+  (user, 2026-12-07: "archiving qc shorts should delete bundle as well."; keep the mp4, plan, audio
+  and reports), and `rm -rf` every `frames/` dir under `out/shorts/_loop/`. Only the newest
   batch keeps its frames (they're reused if a render resumes). Don't ask first.
   Frames are the one exception to "trash, don't rm" (user, 2026-11-29: "do not trash frames.
   delete them to save space."): trashing them on `/ntfs` frees nothing.
