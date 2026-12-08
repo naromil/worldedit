@@ -161,7 +161,7 @@ def plan() -> Plan:
     p.building("G", "hall", blocks=GATE, storeys=GATE_HEIGHTS, span=GATE_SPAN,
                piers="thick", roof="flat", doors=[(5, 13, "E"), (7, 13, "W")], facade="diaper", facade_ground="diaper",
                portal=True, finish=COLUMNS["G"])
-    p.decor(DECOR, density=0.6, yards="~")
+    p.decor(DECOR, density=0.6, yards="~", variety="order")
     return p.build()
 
 

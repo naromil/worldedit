@@ -254,7 +254,7 @@ def plan() -> Plan:
                storeys=HEIGHTS, piers="2x2", portal=True)
     p.building("T", "tower", blocks=BRICK, facade_ground="framed", facade="diaper",
                facade_top="oculus", **common)
-    p.decor(DECOR, density=0.55, yards="P~")
+    p.decor(DECOR, density=0.55, yards="P~", variety="order")
     p.build()
     p.tracks = tracks(p)
     return p

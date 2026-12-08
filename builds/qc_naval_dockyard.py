@@ -173,7 +173,7 @@ def plan() -> Plan:
     p.building("T", "tower", blocks=TOWER, storeys=STOREYS, roof="hip", piers="thick",
                doors=[(14, 8, "E")], facade_ground="arched", facade="twin", facade_at=FACES,
                finish=COLUMNS["T"])
-    p.decor(DECOR, density=0.6)
+    p.decor(DECOR, density=0.6, variety="order")
     return p.build()
 
 

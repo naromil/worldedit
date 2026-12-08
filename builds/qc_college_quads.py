@@ -258,7 +258,7 @@ def plan() -> Plan:
     p.building("G", "manor", blocks=STONE, span=COURT_GATE,
                doors=[(8, 6, "N"), (10, 6, "N")], **common)
     p.decor(DECOR, density=0.5, yards="~",
-            kinds=["pots", "planter", "bench", "bush", "lamp", "flowers", "tree"])
+            kinds=["pots", "planter", "bench", "bush", "lamp", "flowers", "tree"], variety="order")
     p.build()
     p.quads = quads(p)
     p.river = river(p)

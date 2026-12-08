@@ -145,14 +145,17 @@ class Plan:
                                   label=f"{ch}:{template}", finish=finish)
         return self
 
-    def decor(self, blocks, density=0.6, yards=(), seed=None, weights=None, kinds=None):
+    def decor(self, blocks, density=0.6, yards=(), seed=None, weights=None, kinds=None,
+              variety="street"):
         """Street life on the ground round the buildings (decor.py): props in front of every
         ground unit, trees and flowers in yards, a fountain or a tree at some crossings.
         blocks: decor roles -> block id (or a list to pick from), chosen for this build.
         density 0..1: how much of it.  yards: road characters that are open ground.
-        weights: {building char: {prop kind: weight}} overrides; kinds: only these kinds."""
+        weights: {building char: {prop kind: weight}} overrides; kinds: only these kinds.
+        variety: "street" = never the same prop twice running along a street side; "order" =
+        the pre-2026-12-07 rule, pinned by the builds made before it."""
         self.decor_spec = dict(blocks=dict(blocks), density=density, yards=tuple(yards),
-                               seed=seed, weights=weights or {}, kinds=kinds)
+                               seed=seed, weights=weights or {}, kinds=kinds, variety=variety)
         return self
 
     # -- generation -------------------------------------------------------------------------

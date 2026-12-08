@@ -492,7 +492,7 @@ def plan() -> Plan:
                piers="dense", roof="gambrel", roof_steep=4, roof_rise=12, **common)
     p.decor(DECOR, density=0.6, yards="~g",     # a farm: no fountains, no market stalls
             kinds=["pots", "planter", "bench", "crates", "woodpile", "bush", "lamp", "flowers",
-                   "tree"])
+                   "tree"], variety="order")
     p.build()
     p.fields = fields(p)
     p.pond = pond(p)

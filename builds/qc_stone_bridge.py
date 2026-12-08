@@ -215,7 +215,7 @@ def plan() -> Plan:
                doors=[(1, 3, "W"), (12, 3, "E"), (2, 2, "N"), (11, 4, "S")], door_width=3,
                facade_ground="framed", facade="arcade", facade_top="arched",
                facade_end="pilastered", roof="flat", finish=COLUMNS)
-    p.decor(DECOR, density=0.55, yards="g")
+    p.decor(DECOR, density=0.55, yards="g", variety="order")
     p.build()
     p.river = river(p)
     return p

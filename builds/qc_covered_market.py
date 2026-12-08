@@ -107,7 +107,7 @@ def plan() -> Plan:
                roof_axis="x", doors=[(1, 4, "W"), (10, 4, "E")], door_width=3,
                facade_ground="arcade", facade="clerestory", facade_top="arched",
                facade_end="oculus", portal=True)
-    p.decor(DECOR, density=0.7, weights={"A": {"stall": 3}})
+    p.decor(DECOR, density=0.7, weights={"A": {"stall": 3}}, variety="order")
     return p.build()
 
 

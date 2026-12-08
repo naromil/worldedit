@@ -183,7 +183,7 @@ def plan() -> Plan:
                finish=COLUMNS["G"])
     p.building("W", "manor", blocks=WINGS, storeys=STOREYS, roof="mansard", roof_steep=2,
                doors=[(2, 4, "S"), (12, 4, "S")], facade_ground="arcade")
-    p.decor(DECOR, density=0.6, yards="g")
+    p.decor(DECOR, density=0.6, yards="g", variety="order")
     return p.build()
 
 

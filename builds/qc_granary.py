@@ -161,7 +161,7 @@ def plan() -> Plan:
                roof_steep=4, roof_rise=12, facade_ground="arcade", facade="louvred",
                doors=[(2, 5, "N"), (2, 7, "S")], door_width=3)
     p.building("H", "cottage", blocks=FARMHOUSE, storeys=STOREYS, roof="gable")
-    p.decor(DECOR, density=0.6)
+    p.decor(DECOR, density=0.6, variety="order")
     return p.build()
 
 

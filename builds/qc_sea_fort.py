@@ -157,7 +157,7 @@ def plan() -> Plan:
                partition="rooms", doors=[(7, 4, "S"), (7, 3, "N")], door_width=3,
                facade_ground="arcade", facade="twin", facade_top="lancet",
                facade_at=FACES, portal=True, finish=COLUMNS["K"])
-    p.decor(DECOR, density=0.5, kinds=["crates", "woodpile", "lamp", "pots", "bench"])
+    p.decor(DECOR, density=0.5, kinds=["crates", "woodpile", "lamp", "pots", "bench"], variety="order")
     return p.build()
 
 

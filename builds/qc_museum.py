@@ -138,7 +138,7 @@ def plan() -> Plan:
                facade_top="oculus", facade_end="pilastered", facade_at=FACES, portal=True,
                finish=soften(cap="minecraft:smooth_sandstone_stairs",
                              base="minecraft:cut_sandstone"))
-    p.decor(DECOR, density=0.6, yards="~g")
+    p.decor(DECOR, density=0.6, yards="~g", variety="order")
     return p.build()
 
 

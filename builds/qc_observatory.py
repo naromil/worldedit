@@ -167,7 +167,7 @@ def plan() -> Plan:
                doors=[(3, 1, "N"), (3, 5, "S"), (1, 3, "W"), (5, 3, "E")], door_width=3,
                facade_ground="pilastered", facade="arched", facade_top="arched",
                facade_at=FACES, portal=True, party=CLIMB, finish=dome)
-    p.decor(DECOR, density=0.6, yards="g")
+    p.decor(DECOR, density=0.6, yards="g", variety="order")
     return p.build()
 
 

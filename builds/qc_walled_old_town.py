@@ -188,7 +188,7 @@ def plan() -> Plan:
                doors=[(8, 10, "N")], door_width=3)
     p.building("N", "townhouse", blocks=HOUSE_A, storeys=STOREYS, roof="gable", roof_axis="x",
                doors=[(12, 10, "N")])
-    p.decor(DECOR, density=0.7)
+    p.decor(DECOR, density=0.7, variety="order")
     return p.build()
 
 

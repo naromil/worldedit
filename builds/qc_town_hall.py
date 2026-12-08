@@ -167,7 +167,7 @@ def plan() -> Plan:
                facade_ground="pilastered", facade="pilastered", portal=True,
                finish=COLUMNS["L"])
     p.building("M", "townhouse", blocks=GUILD, storeys=STOREYS, roof="hip")
-    p.decor(DECOR, density=0.6, yards="~")
+    p.decor(DECOR, density=0.6, yards="~", variety="order")
     return p.build()
 
 

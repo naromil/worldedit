@@ -347,7 +347,7 @@ def plan() -> Plan:
                facade_at={(9, 12, 1, "S"): "oculus", (9, 12, 1, "N"): "oculus"},
                doors=[(8, 12, "W"), (10, 12, "E")], portal=True)
     p.decor(DECOR, density=0.55, yards="~",
-            kinds=["pots", "planter", "bench", "bush", "lamp", "flowers", "tree", "fountain"])
+            kinds=["pots", "planter", "bench", "bush", "lamp", "flowers", "tree", "fountain"], variety="order")
     p.build()
     p.parterres = parterres(p)
     p.lake = lake(p)

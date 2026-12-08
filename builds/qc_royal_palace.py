@@ -157,7 +157,7 @@ def plan() -> Plan:
                    doors=[(cx + (1 if ch == "C" else 0), 11, "S"),
                           (cx + (1 if ch == "C" else 0), 7, "E" if ch == "C" else "W")],
                    facade_ground="arcade", facade_end="bay")
-    p.decor(DECOR, density=0.6, yards="g")
+    p.decor(DECOR, density=0.6, yards="g", variety="order")
     return p.build()
 
 

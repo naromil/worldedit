@@ -245,7 +245,10 @@ approach (`openings`) or the street's middle lanes:
   lane 1 holds the road's `over` hedge/fence), chosen by the building's character (home:
   planters, bench, woodpile; trade: market stalls, crates; works: crates, woodpiles, lamps;
   civic: benches, planters, lamps), potted plants beside a door, and never the same prop twice
-  running along one building. Owned by the building (`Plan.owner`), so qcsplit's shell and
+  running along one building (enforced per street line since 2026-12-07: a frontage never
+  takes a kind its neighbour on the same side has; door pots excepted. Builds made before
+  pass `variety="order"`, the older rule that only made repeats less likely, so their blocks
+  stay identical; new builds leave the default). Owned by the building (`Plan.owner`), so qcsplit's shell and
   qcsemantic put them in that unit's step of a Short.
 - **edges** — a street's side on the map's outer edge is a frontage too, facing in.
 - **yards** — cells of `yards=` characters or with grass/moss/podzol in the middle lane: a

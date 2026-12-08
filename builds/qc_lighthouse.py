@@ -144,7 +144,7 @@ def plan() -> Plan:
                doors=[(3, 4, "S"), (3, 2, "N")], door_width=3,
                facade_ground="arched", facade="oculus", facade_top="arched",
                facade_at=FACES, portal=True, party=CLIMB, finish=bands)
-    p.decor(DECOR, density=0.6, yards="~")
+    p.decor(DECOR, density=0.6, yards="~", variety="order")
     return p.build()
 
 

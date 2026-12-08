@@ -13,8 +13,12 @@ Where things go:
             (lane 1-2): what kind depends on the building (a works yard stacks crates and
             logs, a house has planters and a bench, a hall benches and lamps, an arcade a
             market stall), on whether this face has the door (potted plants either side of
-            it, on one side or both) and on the neighbours (no prop twice running along a building).  They belong
-            to the building (Plan.owner), so a Short places them with the unit they front.
+            it, on one side or both) and on the neighbours: never the same prop twice running
+            along a building's street side (the vault's QC Shorts rule; door pots excepted,
+            they follow the door).  `variety="order"` keeps the older, softer rule (the last
+            two props placed are only less likely), which builds made before 2026-12-07 pin.
+            They belong to the building (Plan.owner), so a Short places them with the unit
+            they front.
   yards     road cells of the characters in `yards=` and any cell whose middle lane is soil
             (grass, dirt, moss…) are open ground: a tree, bushes, flowers and tufts over
             lanes 2-4 (and lane 1 where nothing stands there already).
@@ -93,6 +97,10 @@ class Dresser:
         self.yards = set(spec.get("yards") or ())
         self.weights = spec.get("weights") or {}
         self.only = set(spec["kinds"]) if spec.get("kinds") else None
+        self.variety = spec.get("variety") or "street"
+        if self.variety not in ("street", "order"):
+            raise ValueError(f"decor variety={self.variety!r}: 'street' or 'order'")
+        self.lines = collections.defaultdict(dict)   # (who, side, line) -> {a0: kinds placed}
         seed = spec.get("seed")
         self.seed = plan.name if seed is None else seed
         self.used = set()               # columns (x, z) a prop took, or keeps clear round it
@@ -271,9 +279,21 @@ class Dresser:
                 self.front((x0, z0, OPP[s]), "road", weights, False, recent,
                            self.density * 0.7, ("edge", c, s))
 
+    @staticmethod
+    def line(fr, who):
+        """The street line a frontage lies on and its place along it: frontages 8 apart on
+        one line are neighbours."""
+        x0, z0, side = fr
+        return ((who, side, x0), z0) if side in ("E", "W") else ((who, side, z0), x0)
+
     def front(self, fr, who, weights, door, recent, density, key):
         r = self.rng(*key)
         done = []
+        ln, at = self.line(fr, who)
+        beside = set()
+        if self.variety == "street":
+            beside = self.lines[ln].get(at - 8, set()) | self.lines[ln].get(at + 8, set())
+        here = self.lines[ln].setdefault(at, set())
         if door and self.can("pots") and r.random() < min(1.0, density + 0.35):
             for a in (2, 6):
                 if r.random() > 0.7:
@@ -286,7 +306,8 @@ class Dresser:
             done.append("pots")
         n = sum(r.random() < density for _ in range(1 if door else 2))
         for _ in range(n):
-            kinds = [k for k, w in weights.items() if w and self.can(k) and k not in done]
+            kinds = [k for k, w in weights.items()
+                     if w and self.can(k) and k not in done and k not in beside]
             if not kinds:
                 break
             w = [weights[k] * (0.2 if k in recent else 1.0) for k in kinds]
@@ -297,6 +318,7 @@ class Dresser:
                     self.commit(c, who, kind)
                     done.append(kind)
                     recent.append(kind)
+                    here.add(kind)
                     break
 
     @staticmethod

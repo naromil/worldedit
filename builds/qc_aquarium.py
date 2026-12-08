@@ -142,7 +142,7 @@ def plan() -> Plan:
     p.building("S", "library", blocks=PAVILION, storeys=STOREYS, roof="garden",
                doors=[(7, 7, "N")], door_width=3,
                facade_ground="arcade", facade="mullioned", facade_end="oculus", portal=True)
-    p.decor(DECOR, density=0.6)
+    p.decor(DECOR, density=0.6, variety="order")
     return p.build()
 
 

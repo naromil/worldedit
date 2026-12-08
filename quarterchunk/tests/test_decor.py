@@ -110,3 +110,47 @@ class Decor(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def row(variety, seed):
+    """a long terrace: five ground units in a row along one street, every face dressed."""
+    p = Plan(f"decor_row_{seed}")
+    p.map("""
+        #########
+        #AAAAAAA#
+        #########
+    """)
+    p.road("#", blocks=alpine.LANE)
+    p.building("A", "house", blocks=alpine.CHALET, storeys=1)
+    p.decor(DECOR, density=1.0, seed=seed, variety=variety)
+    return p.build()
+
+
+class Variety(unittest.TestCase):
+    """The vault's QC Shorts rule: never the same prop twice running along a building."""
+
+    @staticmethod
+    def repeats(p):
+        n = 0
+        for line in p.decorated.lines.values():
+            for at, kinds in line.items():
+                n += len((kinds - {"pots"}) & (line.get(at + 8, set()) - {"pots"}))
+        return n
+
+    def test_street_never_repeats_a_prop_on_neighbouring_frontages(self):
+        for seed in range(12):
+            p = row("street", seed)
+            self.assertGreater(p.decorated.placed, 0)
+            self.assertEqual(self.repeats(p), 0, (seed, dict(p.decorated.lines)))
+
+    def test_street_is_the_default(self):
+        p = Plan("d").decor(DECOR)
+        self.assertEqual(p.decor_spec["variety"], "street")
+
+    def test_order_keeps_the_older_rule(self):
+        # the softer rule lets some neighbours repeat; pinned builds rely on it staying as it was
+        self.assertGreater(sum(self.repeats(row("order", s)) for s in range(12)), 0)
+
+    def test_unknown_variety_is_refused(self):
+        with self.assertRaises(ValueError):
+            row("sometimes", 0)

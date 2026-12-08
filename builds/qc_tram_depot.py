@@ -165,7 +165,7 @@ def plan() -> Plan:
                doors=[(1, 2, "W"), (2, 1, "N")], facade_ground="framed",
                facade="arched", facade_top="twin", facade_end="pilastered", roof="hip",
                finish=COLUMNS["O"])
-    p.decor(DECOR, density=0.55)
+    p.decor(DECOR, density=0.55, variety="order")
     p.build()
     p.tracks = tracks(p)
     return p

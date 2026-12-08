@@ -167,7 +167,7 @@ def plan() -> Plan:
                portal=True)
     p.building("P", "workshop", blocks=RETORT, storeys=STOREYS, roof="gable", roof_axis="z",
                doors=[(13, 7, "S")], facade_ground="framed", facade="louvred")
-    p.decor(DECOR, density=0.6, yards="y")
+    p.decor(DECOR, density=0.6, yards="y", variety="order")
     return p.build()
 
 

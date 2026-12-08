@@ -258,7 +258,7 @@ def plan() -> Plan:
     p.building("H", "house", blocks=HOUSE, storeys=2, piers="thick", portal=True,
                doors=[(7, 2, "S"), (5, 1, "W")], facade_ground="framed", facade="timber",
                roof="gable", roof_axis="x", finish=COLUMNS["H"])
-    p.decor(DECOR, density=0.6, yards="gy")
+    p.decor(DECOR, density=0.6, yards="gy", variety="order")
     p.build()
     p.race = race(p)
     return p

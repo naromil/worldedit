@@ -176,7 +176,7 @@ def plan() -> Plan:
                facade_ground="arcade", facade="timber", facade_end="oculus", portal=True)
     p.building("C", "cottage", blocks=COOP, storeys=STOREYS, roof="hip",
                doors=[(13, 8, "S")], facade_ground="framed", facade="timber")
-    p.decor(DECOR, density=0.7, yards="yh")
+    p.decor(DECOR, density=0.7, yards="yh", variety="order")
     return p.build()
 
 
