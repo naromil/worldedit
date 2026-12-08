@@ -327,8 +327,9 @@ apron one block outside the pier. Inside the road, the same nine roles re-purpos
   sheet per view. Say which blocks the render substituted and which ids the schematics carry —
   see the `minecraft-schematic-builder` skill's pre-flight rules for the substitutions.
 
-Worked example of the whole pass: `~/Tools/worldedit/builds/qcroads.py` (ten road cells),
-`builds/save_qcroads.py` (write + decode-and-compare every file) and
+Worked example of the whole pass: `~/Tools/worldedit/builds/qcroads_interior.py` (ten road
+cells; its write-and-compare and sheet helpers are no longer in the repo, see
+`builds/save_qcroads_system.py` for the current pattern) and
 `builds/OTHPLEIN_ROADS.md` (the measurements, the ten designs, the declared render caveats).
 
 - **A road *system* is not a road *cell*: the pieces must agree where they meet.** Arm side =

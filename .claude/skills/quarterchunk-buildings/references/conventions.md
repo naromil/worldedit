@@ -248,9 +248,10 @@ openings. A 3x3 medallion of the decorative paving with a light at its centre ma
 end at the boundary plane, not at a capping block, and nothing is drawn outside the cell.
 - Ten worked candidate cells for rating (path street, sidewalk street, median avenue, plaza,
 junction, bridge, rail street, asphalt lane, colonnade, garden boulevard):
-`~/Tools/worldedit/builds/qcroads.py`, notes in `builds/OTHPLEIN_ROADS.md`, contact sheets from
-`builds/sheet_qcroads.py`, schematics as `qcroad_01..10_*.schem`, all ten decoded back and compared
-block for block by `builds/save_qcroads.py`.
+`~/Tools/worldedit/builds/qcroads_interior.py` (named `qcroads.py` when these notes were
+written), notes in `builds/OTHPLEIN_ROADS.md`, schematics as `qcroad_01..10_*.schem`. The sheet
+and save helpers (`sheet_qcroads.py`, `save_qcroads.py`) are no longer in the repo;
+`builds/save_qcroads_system.py` does the decode-and-compare for the current road system.
 
 ## Entity types seen so far (component choices still to catalogue)
 

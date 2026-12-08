@@ -1,7 +1,9 @@
 # Othplein roads — what the city says a road is, and ten cells built from it
 
 Read out of `saves/Above and Beyond` (region `r.-1.0.mca`) with the `quarterchunk/`
-surveyors, then built as ten candidate 9x9x9 cells in `builds/qcroads.py`.
+surveyors, then built as ten candidate 9x9x9 cells in `builds/qcroads.py` (now
+`builds/qcroads_interior.py`; `section_ext.py` and the renders named below are no longer in
+the repo. The current road rules are qckit's `road.py`).
 This is the road companion to `OTHPLEIN_DESIGN.md` (buildings) and
 `OTHPLEIN_EMPTY_ROOMS.md` (interiors).
 

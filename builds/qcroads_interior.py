@@ -1,4 +1,4 @@
-"""qcroads.py — ten candidate QC road cells for one 9x9x9 cell, to be rated.
+"""qcroads_interior.py — ten candidate QC road cells for one 9x9x9 cell, to be rated.
 
 A QC road is the *negative space* of the city: a cell on the same 8-block lattice
 whose job is to be empty.  Measured from the user's Othplein world (9 above-ground
