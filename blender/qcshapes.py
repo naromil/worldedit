@@ -412,10 +412,26 @@ def partition(groups, rng, n_shapes=16, max_share=0.20, templates=TEMPLATES, met
     return pieces, used
 
 
-def jitter(pieces, rng, share=0.08, cap=None, fixed=()):
+def _stays_whole(c, own, label):
+    """True when piece `own` stays in one part without unit c (its units 6-connected)."""
+    near = [n for n in _nbrs(c) if label.get(n) == own]
+    if len(near) <= 1:
+        return True
+    seen, todo = {near[0]}, [near[0]]
+    while todo:
+        for n in _nbrs(todo.pop()):
+            if n != c and n not in seen and label.get(n) == own:
+                seen.add(n)
+                todo.append(n)
+    return all(n in seen for n in near)
+
+
+def jitter(pieces, rng, share=0.08, cap=None, fixed=(), whole=False):
     """Give about `share` of the units on a piece's boundary to a neighbouring piece, never to
     one that already has `cap` units (so jitter keeps the largest-share limit). Pieces numbered
-    in `fixed` (a repeat cut's copies) neither give nor take, so the copies stay alike."""
+    in `fixed` (a repeat cut's copies) neither give nor take, so the copies stay alike.
+    whole (batch 8, T72): never give a unit whose loss would split its piece in two, so every
+    shape stays one clear part (a unit taken always touches its new piece, so it stays whole)."""
     label = {c: n for n, (_, p) in enumerate(pieces) for c in p}
     size = collections.Counter(label.values())
     moved = 0
@@ -428,8 +444,8 @@ def jitter(pieces, rng, share=0.08, cap=None, fixed=()):
             own = label[c]
             if cap is not None:
                 others = [n for n in others if size[n] < cap]
-            if others and size[own] > 3:                            # never empty a piece
-                label[c] = rng.choice(others)
+            if others and size[own] > 3 and (not whole or _stays_whole(c, own, label)):
+                label[c] = rng.choice(others)                       # never empty a piece
                 size[own] -= 1
                 size[label[c]] += 1
                 moved += 1
@@ -588,7 +604,8 @@ SWAPS = {   # batch 7 (user-confirmed 2026-11-28) and batch 8's (#122, 2026-12-0
 
 
 def shapes_order(tags, view, seed, first=(), n_shapes=16, max_share=0.20, jitter_share=0.08,
-                 swap_p=0.6, reach=5, depth_weight=20.0, pair_cap=None, cuts="six", stages="puzzle"):
+                 swap_p=0.6, reach=5, depth_weight=20.0, pair_cap=None, cuts="six", stages="puzzle",
+                 whole=False):
     """-> an `order` for qcsplit.split, like qcsemantic.semantic_order. seed: the build's name.
     depth_weight: how strongly the next shape is the farthest from the camera (in cells, against
     the hop from the last shape and a little noise). pair_cap: at most this many swaps between
@@ -599,7 +616,8 @@ def shapes_order(tags, view, seed, first=(), n_shapes=16, max_share=0.20, jitter
     units (the camera may look down on them). stages: "puzzle" (batch 7) or "real" (batch 8,
     #124): the ground storey and foundations of every structure, then the frames of the units
     above, then their walls, floors and roofs, each stage shape by shape; `.stage3` holds the
-    third stage's cells in order, and restage() turns the split into those steps. The callable
+    third stage's cells in order, and restage() turns the split into those steps. whole: jitter
+    never splits a shape in two (batch 8, T72; qcshorts turns it on with any batch 8 flag). The callable
     keeps what it did in `.stats`
     (pieces, largest share, templates, processes, boundary units moved, swaps, the most swaps
     between one pair of shapes, units held back by the physics pass) and the shapes in build
@@ -626,7 +644,8 @@ def shapes_order(tags, view, seed, first=(), n_shapes=16, max_share=0.20, jitter
         pieces, used = partition(solid, rng, n_shapes, max_share, CUTS[cuts], metas)
         fixed = {n for n, m in enumerate(metas) if m}
         pieces, moved = jitter(pieces, rng, jitter_share,
-                               cap=max(3, int(max_share * sum(len(p) for _, p in pieces))), fixed=fixed)
+                               cap=max(3, int(max_share * sum(len(p) for _, p in pieces))), fixed=fixed,
+                               whole=whole)
         assert len(pieces) == len(metas)
         order.repeat_cells = {c for n in fixed for c in pieces[n][1]}
         order.metas = metas

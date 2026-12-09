@@ -65,6 +65,15 @@ class District(unittest.TestCase):
         self.assertEqual(again, self.seq)
         self.assertNotEqual(other, self.seq)
 
+    def test_whole_keeps_every_shape_one_part(self):
+        # batch 8 (T72): with whole=True no shape is left in two parts by the boundary jitter
+        for name in ("qc_district", "qc_district#1", "qc_district#2", "qc_elsewhere"):
+            order = qcshapes.shapes_order(self.tags, SE, name, whole=True)
+            seq = order(self.enclosed, self.roads, set(), "SE")
+            self.assertEqual(sorted(seq), sorted(self.enclosed | self.roads))
+            for _, cells, _ in order.shapes:
+                self.assertEqual(len(qcsplit._components(cells)), 1, name)
+
     def test_randomness_is_there(self):
         st = self.order.stats
         self.assertGreater(st["swaps"], 0)
@@ -243,6 +252,26 @@ class Pieces(unittest.TestCase):
         out, moved = qcshapes.jitter([("g", a), ("g", b)], random.Random(1), share=1.0, cap=14)
         self.assertGreater(moved, 0)
         self.assertLessEqual(max(len(p) for _, p in out), 14)
+
+    def test_jitter_whole_never_splits_a_shape_in_two(self):
+        # two 1-wide strips side by side: taking any middle unit cuts a strip in two
+        a = [(x, 0, 0) for x in range(12)]
+        b = [(x, 0, 1) for x in range(12)]
+        loose = [qcshapes.jitter([("g", a), ("g", b)], random.Random(s), share=0.5)[0] for s in range(20)]
+        self.assertTrue(any(len(qcsplit._components(p)) > 1 for out in loose for _, p in out))
+        for s in range(20):
+            out, moved = qcshapes.jitter([("g", a), ("g", b)], random.Random(s), share=0.5, whole=True)
+            self.assertEqual(sorted(c for _, p in out for c in p), sorted(a + b))
+            for _, p in out:
+                self.assertEqual(len(qcsplit._components(p)), 1, s)
+
+    def test_jitter_whole_still_moves_boundary_units(self):
+        a = sorted(block(0, 0, 6, 3, 2))
+        b = sorted(block(0, 3, 6, 3, 2))
+        out, moved = qcshapes.jitter([("g", a), ("g", b)], random.Random(2), share=0.5, whole=True)
+        self.assertGreater(moved, 0)
+        for _, p in out:
+            self.assertEqual(len(qcsplit._components(p)), 1)
 
     def test_a_slim_tower_is_cut_by_height(self):
         cells = sorted(block(0, 0, 1, 2, 12))
