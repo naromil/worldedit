@@ -884,7 +884,27 @@ def melody_regions(placed, order, tags, dark_keys=()):
     return out
 
 
-def write_sound(landings, total, fps, wav, voices=None, rewind=0.0, midis=None):
+def region_heights(placed, regions):
+    """{region: mean storey (cell y) of its placed units}, for --melody traits' register."""
+    ys = collections.defaultdict(list)
+    for u, (r, _, _) in zip(placed, regions):
+        if r is not None:
+            ys[r].append(u.cell[1])
+    return {r: sum(v) / len(v) for r, v in ys.items()}
+
+
+def woven_regions(placed, regions, tags):
+    """Regions of streets, canals and yards (no building's): --melody traits gives them no
+    register of their own, they follow the shape they are woven in for."""
+    flat = collections.defaultdict(lambda: True)
+    for u, (r, _, _) in zip(placed, regions):
+        if r is not None:
+            t = tags.get(u.cell)
+            flat[r] = flat[r] and (u.kind == "road" or (t is not None and t.kind != "building"))
+    return {r for r, f in flat.items() if f}
+
+
+def write_sound(landings, total, fps, wav, voices=None, rewind=0.0, midis=None, gains=None):
     """One note as each piece lands, voiced by its material (voices: per landing, one qcsfx
     voice; None = the wooden tok), its pitch rising gently (midis: per landing, its pitch from
     qcaudio.phrases; None = the even climb); a short chime once the build is done.
@@ -893,7 +913,7 @@ def write_sound(landings, total, fps, wav, voices=None, rewind=0.0, midis=None):
     done = times[-1] + DONE_DELAY if times else None
     back = list(np.linspace(0.04, rewind - 0.08, qcaudio.REWIND_NOTES)) if rewind > 0.2 else None
     qcaudio.write_wav(wav, qcaudio.score(total / fps + 0.05, times, done, voices=voices, rewind=back,
-                                                midis=midis))
+                                                midis=midis, gains=gains))
 
 
 def view_report(split, plan, frames, args, see_through=()):
@@ -1117,11 +1137,14 @@ def main(argv=None):
                          "most of the build is divided by windows, building, storey and wing "
                          "(qcsfx.allocate); materials: by material alone (batch 3); "
                          "tok: the one wooden tok of batches 1-2")
-    ap.add_argument("--melody", choices=("climb", "regions"), default="climb",
+    ap.add_argument("--melody", choices=("climb", "regions", "traits"), default="climb",
                     help="climb (default): the pitch rises evenly, a fifth over the build; regions (proposal, "
                          "journal 2026-12-08): each shape (else building) plays its own short pentatonic phrase, "
                          "closing on its home note as it completes, homes still climbing; repeated shapes share "
-                         "a phrase a step higher each copy; a --tint region sits a step lower (qcaudio.phrases)")
+                         "a phrase a step higher each copy; a --tint region sits a step lower (qcaudio.phrases); "
+                         "traits (T76, proposal): regions with stronger per-shape traits: a register by its height "
+                         "on the build (a --tint region lower again), its own contour and loudness, its first note "
+                         "accented (qcaudio.trait_phrases)")
     ap.add_argument("--time", choices=("golden", "noon", "dusk"), default="golden")
     ap.add_argument("--ground", choices=("paving", "grass", "sand"), default="paving")
     ap.add_argument("--terrain", choices=("auto", "hills", "dunes", "none"), default="auto",
@@ -1305,13 +1328,23 @@ def main(argv=None):
         voices = [qcsfx.pick(tags[u.cell].shares, u.kind, whole) for u in placed]
     else:
         voices = None
-    midis = None
-    if args.melody == "regions":
+    midis = gains = None
+    if args.melody in ("regions", "traits"):
         regions = melody_regions(placed, order if args.order in ("semantic", "shapes") else None, tags,
                                  {key for key, _ in chosen})
-        midis = qcaudio.phrases(regions)
+        if args.melody == "traits":
+            traits = qcaudio.region_traits(regions, region_heights(placed, regions),
+                                           woven_regions(placed, regions, tags))
+            midis, gains = qcaudio.trait_phrases(regions, traits)
+            own = [t for t in traits.values() if not t.get("follow")]
+            bands = collections.Counter(t["band"] for t in own)
+            print(f"  melody traits: registers {dict(sorted(bands.items()))} (by height), contours "
+                  f"{dict(collections.Counter(t['contour'] for t in own))}, "
+                  f"{len(traits) - len(own)} woven regions follow the shape they are laid for")
+        else:
+            midis = qcaudio.phrases(regions)
         jumps = np.abs(np.diff(midis)) if len(midis) > 1 else np.zeros(1)
-        print(f"  melody regions: {len({r for r, _, _ in regions if r is not None})} phrases "
+        print(f"  melody {args.melody}: {len({r for r, _, _ in regions if r is not None})} phrases "
               f"({len({m for _, m, _ in regions if m is not None})} motifs, "
               f"{len({r for r, _, d in regions if d})} darker), notes {min(midis, default=0):.0f}..{max(midis, default=0):.0f}, "
               f"{np.mean(jumps <= 5):.0%} of steps a fourth or less, widest {jumps.max():.0f} semitones")
@@ -1381,7 +1414,7 @@ def main(argv=None):
     if args.audio_only:
         os.makedirs(out, exist_ok=True)
         wav = os.path.join(out, "audio.wav")
-        write_sound(landings, total, args.fps, wav, voices, rewind_s(args), midis)
+        write_sound(landings, total, args.fps, wav, voices, rewind_s(args), midis, gains)
         print(f"  audio {wav}")
         return 0
     if args.sound_only:
@@ -1389,7 +1422,7 @@ def main(argv=None):
         if not os.path.exists(mp4):
             sys.exit(f"qcshorts: no {mp4} to put a soundtrack on")
         wav = os.path.join(out, "audio.wav")
-        write_sound(landings, total, args.fps, wav, voices, rewind_s(args), midis)
+        write_sound(landings, total, args.fps, wav, voices, rewind_s(args), midis, gains)
         swap_sound(mp4, wav)
         print(f"  video {mp4} (new sound)")
         return 0
@@ -1527,7 +1560,7 @@ def main(argv=None):
     # sound
     fps = args.fps
     wav = os.path.join(out, "audio.wav")
-    write_sound(landings, total, fps, wav, voices, rewind_s(args), midis)
+    write_sound(landings, total, fps, wav, voices, rewind_s(args), midis, gains)
 
     if clip is not None:
         tag = args.clip.replace(":", "-")

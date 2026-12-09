@@ -21,6 +21,18 @@ climb the same fifth over the whole build, so the old gentle rise is the large s
 melody. Repeated shapes (a tetromino kind, a chessboard colour, equal boxes) share one phrase,
 each copy a step higher, so the copies answer each other as they rise; a region of another
 texture (--tint) sits a step lower, a shade darker. Still one note at a time, by the same voices.
+
+`traits` (--melody traits, T76; the user on regions, #138: "regionality is shown between shapes,
+so each shape has its own sound traits (like higher pitch for some region, lower pitch for
+others, and can be given semantically too) combined with its own random texture"): each region
+gets a trait set and keeps it for all its notes. **Register**, by meaning: a shape high on the
+build sounds high, one at its foot low (bands BANDS, about a fourth to a fifth apart), a region of
+another texture (worn, tinted) a band's worth lower still; the climb stays under it all. **Texture**,
+seeded by the region: its contour (rising, falling, arch, valley, rocking: CONTOURS) and its
+loudness (GAINS), with its first note a little accented so each shape is heard to begin.
+Repeated shapes share all of it, each copy a step higher, as in `regions`. Inside a shape the
+melody still walks (at most two degrees a note); the leaps are between shapes, where the
+register changes.
 """
 from __future__ import annotations
 
@@ -124,6 +136,112 @@ def phrases(regions, start=START, rise=RISE):
     return out
 
 
+# --melody traits (T76): per-region trait sets
+BANDS = (-3, 0, 3)           # register by height on the build: foot, middle, top (pentatonic degrees)
+DARK_BAND = -2               # another texture (worn, tinted): lower again
+HOME_SPAN = (-5, 8)          # homes stay between C3 and G5 (degrees from middle C)
+CONTOURS = {                 # a region's phrase shape, within two degrees of home; one note to the
+    "rising": ((-1, 0, 1, 2), (0, 1, 2, 1, 2)),          # next at most two degrees, three where a
+    "falling": ((2, 1, 0, -1), (1, 2, 1, 0, -1)),        # rising or falling run starts over
+    "arch": ((0, 1, 2, 1), (-1, 1, 2, 1, 0)),
+    "valley": ((0, -1, -2, -1), (1, -1, -2, -1, 0)),
+    "rocking": ((0, 1, 0, 1, 0, -1), (0, -1, 0, -1, 0, 1)),
+}
+LEAP = 4                     # a new shape's first note is at most this many degrees (about a
+                             # sixth) from the note before it: the register shows, never a jump
+                             # of an octave or more
+GAINS = (0.72, 0.86, 1.0)    # a region's loudness
+ACCENT = 1.0                 # its first note: full; the rest at the region's gain
+
+
+FOLLOW_GAIN = 0.65           # a woven road's note: quiet, a step beside the shape it is laid for
+
+
+def region_traits(regions, heights=None, follow=()):
+    """-> {region: dict(band, contour, motif, gain)} for --melody traits. regions: as for
+    phrases; heights: {region: its mean height on the build}, for the register (None, or a
+    region missing: a seeded band). Repeated shapes (one motif) take the first copy's traits.
+    follow: regions with no register of their own (the streets and yards woven in just before
+    the unit they touch): each of their notes is a quiet step beside the note before it, so it
+    sounds in the register of the shape it is laid for (dict(follow=True))."""
+    out = {r: dict(follow=True, gain=FOLLOW_GAIN) for r in follow}
+    order = list(dict.fromkeys(r for r, _, _ in regions if r is not None and r not in out))
+    motif_of = {r: m for r, m, _ in regions if r is not None}
+    heights = heights or {}
+    groups = collections.defaultdict(list)            # one trait set per motif: its shapes' heights
+    for r in order:
+        if r in heights:
+            groups[motif_of[r]].append(heights[r])
+    # bands by rank, so a third of the groups is low, a third middle, a third high, whatever the
+    # build's storeys are (ties keep the order the groups are first heard in)
+    ranked = sorted(groups, key=lambda m: sum(groups[m]) / len(groups[m]))
+    band_of = {m: BANDS[min(len(BANDS) - 1, k * len(BANDS) // len(ranked))] for k, m in enumerate(ranked)} \
+        if len(ranked) > 1 else {}
+    by_motif = {}
+    for r in order:
+        m = motif_of[r]
+        if m in by_motif:
+            out[r] = by_motif[m]
+            continue
+        seed = zlib.crc32(repr(m).encode())
+        band = band_of.get(m, BANDS[seed % len(BANDS)])
+        name = sorted(CONTOURS)[(seed // 7) % len(CONTOURS)]
+        motif = CONTOURS[name][(seed // 41) % len(CONTOURS[name])]
+        t = dict(band=band, contour=name, motif=motif, gain=GAINS[(seed // 307) % len(GAINS)])
+        by_motif[m] = out[r] = t
+    return out
+
+
+def trait_phrases(regions, traits, start=START, rise=RISE):
+    """-> (MIDI pitch, gain) per note for --melody traits. Like phrases, but a region's home is
+    the climb plus its band (minus DARK_BAND's step when dark), its phrase its own contour, and
+    each note carries the region's loudness, its first note accented. A region of None keeps
+    the even climb at full loudness."""
+    climb = pitches(len(regions))
+    count = collections.Counter(r for r, _, _ in regions)
+    home, last, copies, seen = {}, {}, collections.Counter(), collections.Counter()
+    mids, gains, prev = [], [], None
+    for i, (r, m, dark) in enumerate(regions):
+        if r is None:
+            mids.append(climb[i])
+            gains.append(1.0)
+            prev = nearest_degree(climb[i], start)
+            continue
+        t = traits[r]
+        if t.get("follow"):          # a woven road: a step beside the shape it is laid for
+            seen[r] += 1
+            prev = nearest_degree(climb[i], start) if prev is None else prev + (1 if seen[r] % 2 else -1)
+            mids.append(float(degree_midi(prev, start)))
+            gains.append(t["gain"])
+            continue
+        if r not in home:
+            if copies[m]:            # a repeat: a step above the copy before it, back down after 4
+                h = last[m] + (1 if copies[m] % 4 else -3)
+            else:
+                h = nearest_degree(climb[i], start) + t["band"]
+            copies[m] += 1
+            last[m] = h
+            h = min(max(h + (DARK_BAND if dark else 0), HOME_SPAN[0]), HOME_SPAN[1])
+            if prev is not None:     # no leap past LEAP into a new shape
+                gap = h + t["motif"][0] - prev
+                h += max(-LEAP, min(LEAP, gap)) - gap
+            home[r] = h
+        j = seen[r]
+        seen[r] += 1
+        motif = t["motif"]
+        if j == count[r] - 1 and j:
+            d = 0                    # the region is complete: its phrase closes on home
+        else:                        # round and round its contour (no WAVE: the contour is the texture)
+            d = motif[j % len(motif)]
+        note = home[r] + d
+        if prev is not None and j and abs(note - prev) > LEAP:    # a swapped-in unit of another
+            note = prev + (LEAP if note > prev else -LEAP)       # shape: toward its register, no leap
+        prev = note
+        mids.append(float(degree_midi(prev, start)))
+        gains.append(ACCENT if j == 0 else t["gain"])
+    return mids, gains
+
+
 def pitches(n):
     """MIDI pitch of each of n toks: an even climb of RISE semitones from START."""
     return [START + RISE * i / max(1, n - 1) for i in range(n)]
@@ -156,11 +274,12 @@ def _until(s, seconds):
     return s
 
 
-def score(duration, times, done=None, voices=None, rewind=None, midis=None):
+def score(duration, times, done=None, voices=None, rewind=None, midis=None, gains=None):
     """-> mono float: a note at each time (seconds), pitch rising evenly over them; at `done`
     (seconds, optional) the completion chime. voices: per time, one qcsfx voice (name, gain,
     semitones), each note cut as the next lands; None: the wooden tok every time, overlapping
-    (batches 1-2). midis: per time, its pitch (phrases); None: the even climb."""
+    (batches 1-2). midis: per time, its pitch (phrases); None: the even climb. gains: per time,
+    a loudness 0..1 on top (trait_phrases); None: all full."""
     out = np.zeros(int(duration * SR))
     midis = pitches(len(times)) if midis is None else list(midis)
     if rewind:                       # top of the climb down to its start, each note cut by the next
@@ -169,14 +288,15 @@ def score(duration, times, done=None, voices=None, rewind=None, midis=None):
             s = tok(midi) * LEVEL * REWIND_LEVEL
             nxt = rewind[n + 1] if n + 1 < len(rewind) else None
             _add(out, s if nxt is None else _until(s, nxt - t), t)
+    gains = [1.0] * len(times) if gains is None else list(gains)
     if voices is None:
-        for t, midi in zip(times, midis):
-            _add(out, tok(midi) * LEVEL, t)
+        for t, midi, g in zip(times, midis, gains):
+            _add(out, tok(midi) * LEVEL * g, t)
     else:
         for n, t in enumerate(times):
             name, gain, semis = voices[n]
             nxt = times[n + 1] if n + 1 < len(times) else done
-            s = qcsfx.voice(name, midis[n] + semis) * LEVEL * gain
+            s = qcsfx.voice(name, midis[n] + semis) * LEVEL * gain * gains[n]
             _add(out, s if nxt is None else _until(s, nxt - t), t)
     if done is not None:
         for k, midi in enumerate(CHIME):

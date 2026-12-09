@@ -228,7 +228,21 @@ python3 blender/qcshorts.py <name> --title "Market Row" --ground grass          
   higher, a `--tint regions` region a step lower (`qcaudio.phrases`). It is the user's own
   request ("lyrical resonance", per *The Narrative of Building Order*), so the 2026-11-14 "pitch
   varying too much" ruling above holds only for `--melody climb` (default) until #138 is
-  answered. Batch 8 review clips have a `_regions` copy of each look.
+  answered. Batch 8 review clips have a `_regions` copy of each look. The user's answer (#138,
+  2026-12-08): "better than previously. but currently it doesn't show strong regionality …
+  each shape has its own sound traits (like higher pitch for some region, lower pitch for
+  others, and can be given semantically too) combined with its own random texture" (T76).
+  `--melody traits` (proposal, T76; `qcaudio.region_traits` + `trait_phrases`): each shape
+  (a repeat cut's copies share one set, each copy a step higher) gets a register by its height
+  on the build, ranked so a third of the shapes sit a fourth to a fifth low, a third in the
+  middle, a third high (`BANDS`), a `--tint` region a band lower again (`DARK_BAND`); a seeded
+  contour (rising, falling, arch, valley, rocking) and loudness (`GAINS`), its first note
+  accented so each shape is heard to begin. The woven streets and yards have no register: each
+  of their notes is a quiet step beside the shape's (`FOLLOW_GAIN`). Inside a shape the notes
+  walk (two degrees, three where a run restarts); no jump is wider than `LEAP` (4 degrees):
+  a new shape's first note and a swapped-in unit of another shape are pulled toward the note
+  before. Town Hall: notes over 2-3 octaves (regions: about 1.5), widest jump 10 semitones
+  (regions: 12). `climb` and `regions` are byte-identical to before.
   **`--sound varied` (default since 2026-11-16; the user listened the same day and put it on the cathedral):** the user, of the
   cathedral (470 of 538 notes the same stone clack, runs of 205): "its sound is too repetitive
   (since there are a lot of similar qc units) ... don't allocate sounds by how differently the

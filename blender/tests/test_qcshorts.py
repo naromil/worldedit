@@ -208,6 +208,94 @@ class Melody(unittest.TestCase):
         self.assertEqual([d for _, _, d in regs], [False, True, True, False, False])
 
 
+class TraitMelody(unittest.TestCase):
+    """--melody traits (T76): each shape its own register, contour and loudness."""
+
+    def regions(self, sizes, motif=None, dark=()):
+        return [(("s", k), motif or ("s", k), k in dark) for k, n in enumerate(sizes) for _ in range(n)]
+
+    def test_high_shapes_sound_higher_than_low_ones(self):
+        regs = self.regions([8, 8, 8, 8, 8, 8])
+        heights = {("s", k): h for k, h in enumerate([0, 5, 1, 4, 2, 3])}
+        tr = qcaudio.region_traits(regs, heights)
+        m, _ = qcaudio.trait_phrases(regs, tr)
+        mean = {k: np.mean(m[8 * k:8 * k + 8]) for k in range(6)}
+        self.assertGreater(mean[1] + mean[3], mean[0] + mean[2] + 6)     # top pair vs foot pair
+        self.assertEqual(tr[("s", 0)]["band"], min(qcaudio.BANDS))
+        self.assertEqual(tr[("s", 1)]["band"], max(qcaudio.BANDS))
+
+    def test_shapes_differ_more_than_with_regions(self):
+        regs = self.regions([10] * 8)
+        heights = {("s", k): k % 4 for k in range(8)}
+        m, _ = qcaudio.trait_phrases(regs, qcaudio.region_traits(regs, heights))
+        old = qcaudio.phrases(regs)
+        spread = lambda x: np.std([np.mean(x[10 * k:10 * k + 10]) for k in range(8)])    # noqa: E731
+        self.assertGreater(spread(m), spread(old))
+
+    def test_inside_a_shape_the_melody_walks(self):
+        regs = self.regions([7, 12, 5, 9, 30, 3])
+        m, _ = qcaudio.trait_phrases(regs, qcaudio.region_traits(regs, {("s", k): k for k in range(6)}))
+        self.assertTrue(all(int(x) % 12 in qcaudio.PENTA for x in m))
+        ends = np.cumsum([7, 12, 5, 9, 30, 3])
+        for a, b in zip([0] + list(ends[:-1]), ends):
+            deg = [qcaudio.nearest_degree(x) for x in m[a:b]]
+            self.assertLessEqual(max(abs(p - q) for p, q in zip(deg, deg[1:])), 3)
+            self.assertEqual(deg[-1], qcaudio.nearest_degree(m[b - 1]))
+        lo, hi = qcaudio.degree_midi(qcaudio.HOME_SPAN[0] - 2), qcaudio.degree_midi(qcaudio.HOME_SPAN[1] + 2)
+        self.assertTrue(lo <= min(m) and max(m) <= hi)
+
+    def test_a_darker_shape_sits_lower_and_copies_share_traits(self):
+        regs = self.regions([6, 6, 6])
+        hs = {("s", k): 1 for k in range(3)}
+        light, _ = qcaudio.trait_phrases(regs, qcaudio.region_traits(regs, hs))
+        dregs = self.regions([6, 6, 6], dark={1})
+        dark, _ = qcaudio.trait_phrases(dregs, qcaudio.region_traits(dregs, hs))
+        self.assertLess(sum(dark[6:12]), sum(light[6:12]))
+        reps = self.regions([5, 5, 5], motif="tetris")
+        tr = qcaudio.region_traits(reps, {("s", k): k for k in range(3)})
+        self.assertTrue(tr[("s", 0)] is tr[("s", 1)] is tr[("s", 2)])
+        m, _ = qcaudio.trait_phrases(reps, tr)
+        degrees = [qcaudio.nearest_degree(m[i]) for i in (0, 5, 10)]
+        self.assertEqual(np.diff(degrees).tolist(), [1, 1])
+
+    def test_first_note_of_a_shape_is_accented(self):
+        regs = self.regions([4, 4, 4, 4, 4, 4, 4, 4])
+        tr = qcaudio.region_traits(regs)
+        _, g = qcaudio.trait_phrases(regs, tr)
+        for k in range(8):
+            self.assertEqual(g[4 * k], qcaudio.ACCENT)
+            self.assertTrue(all(x == tr[("s", k)]["gain"] for x in g[4 * k + 1:4 * k + 4]))
+        self.assertGreater(len({t["gain"] for t in tr.values()}), 1)
+        self.assertGreater(len({t["contour"] for t in tr.values()}), 1)
+
+    def test_no_region_keeps_the_climb_and_full_gains_keep_the_score(self):
+        m, g = qcaudio.trait_phrases([(None, None, False)] * 6, {})
+        self.assertEqual(m, qcaudio.pitches(6))
+        a = qcaudio.score(3.0, [0.5, 1.0], midis=[62.0, 64.0])
+        self.assertTrue(np.array_equal(a, qcaudio.score(3.0, [0.5, 1.0], midis=[62.0, 64.0], gains=[1.0, 1.0])))
+
+    def test_woven_roads_follow_the_shape_they_are_laid_for(self):
+        road = ("group", "#")
+        regs = [(("s", 0), ("s", 0), False)] * 4 + [(road, road, False)] + [(("s", 1), ("s", 1), False)] * 4 \
+            + [(road, road, False)] + [(("s", 1), ("s", 1), False)] * 2
+        tr = qcaudio.region_traits(regs, {("s", 0): 0, ("s", 1): 9, road: 0}, follow={road})
+        m, g = qcaudio.trait_phrases(regs, tr)
+        for i in (4, 9):
+            self.assertLessEqual(abs(qcaudio.nearest_degree(m[i]) - qcaudio.nearest_degree(m[i - 1])), 1)
+            self.assertEqual(g[i], qcaudio.FOLLOW_GAIN)
+        self.assertLessEqual(abs(qcaudio.nearest_degree(m[10]) - qcaudio.nearest_degree(m[8])), 3)
+        placed = [types.SimpleNamespace(cell=(k, 0, 0), kind="road" if r == road else "enclosed")
+                  for k, (r, _, _) in enumerate(regs)]
+        tags = {(k, 0, 0): types.SimpleNamespace(kind="street" if r == road else "building")
+                for k, (r, _, _) in enumerate(regs)}
+        self.assertEqual(qcshorts.woven_regions(placed, regs, tags), {road})
+
+    def test_region_heights(self):
+        placed = [types.SimpleNamespace(cell=c) for c in [(0, 0, 0), (0, 2, 0), (1, 4, 0)]]
+        regs = [(("s", 0), None, False), (("s", 0), None, False), (("s", 1), None, False)]
+        self.assertEqual(qcshorts.region_heights(placed, regs), {("s", 0): 1.0, ("s", 1): 4.0})
+
+
 CAM = argparse.Namespace(**vars(ARGS), camera="site", zoom=0.6, follow=0.5, site_pitch=50.0, yaw="SE",
                          start_turn=0.0, turn=360.0, pitch=26.0, lens=55.0, samples=8, noise=0.03,
                          time="golden", lamp=None, exposure=0.0, ground="paving", no_cage=False,
