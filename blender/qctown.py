@@ -15,6 +15,11 @@ adding builds only adds lots. The video of lot N shows lots 1..N-1 standing roun
 finale's pull-back ("building N of the town"), and the vote's two candidates as ghosts on the
 next two free spots.
 
+A lot filmed with `--tint regions` (batch 8) is listed in the plan's `"tinted"` too, and the
+town then shows its `<name>_tinted.schem` twin, as in its own Short and as pasted in game
+(`source`). A twin alone is not enough: a review clip may have written one for a lot that was
+published plain.
+
 Positions are Minecraft (x, z) of a lot's footprint's min corner; every build sits on y = its
 own lowest block, so all grounds line up.
 """
@@ -42,7 +47,20 @@ def load(path):
         plan = json.load(f)
     plan.setdefault("gap", 20)
     plan.setdefault("name", "the town")
+    plan.setdefault("tinted", [])
     return plan
+
+
+def source(plan, name, schem_dir):
+    """-> the schematic a lot is loaded from: `<name>_tinted` when the plan lists it as filmed
+    tinted and the twin is in schem_dir, else `name`. -> (source, note): note says why a listed
+    lot falls back to its plain blocks (None otherwise)."""
+    if name not in plan.get("tinted", ()):
+        return name, None
+    twin = name + "_tinted"
+    if os.path.exists(os.path.join(schem_dir, twin + ".schem")):
+        return twin, None
+    return name, f"{name} is listed as tinted but {twin}.schem is missing: shown plain"
 
 
 def footprint(blocks):

@@ -511,6 +511,14 @@ def output_map(n_rendered, hook, dissolve):
     return out
 
 
+def batch8_flags(args):
+    """True when any of batch 8's looks is on (#122-#125): --swaps capped, --cuts other than six,
+    --stages real, --tint, --repeat-camera. Without them a build films as in batch 7."""
+    return (getattr(args, "swaps", "wide") != "wide" or getattr(args, "cuts", "six") != "six"
+            or getattr(args, "stages", "puzzle") != "puzzle" or getattr(args, "tint", "none") != "none"
+            or getattr(args, "repeat_camera", "none") != "none")
+
+
 def tint_keys(order):
     """Shape -> its tint group: a chessboard's colour and a tetromino kind are one group each."""
     out = {}
@@ -531,6 +539,11 @@ def tint_regions(split, order, blocks, name):
                for key, cells in tint_keys(order).items()]
     keep = lambda p: qcshapes.on_frame(p, cell_of[p], split.lattice)      # noqa: E731
     return qctint.plan(regions, blocks, keep, random.Random(zlib.crc32(f"{name}#tint".encode())))
+
+
+def qctown_tinted(path):
+    import qctown
+    return qctown.load(path)["tinted"]
 
 
 def write_tinted_twin(source, stem, film_blocks, tinted):
@@ -1216,24 +1229,41 @@ def main(argv=None):
             # a script's BUILD_ORDER is semantic's story, not the puzzle's. A puzzle can leave a
             # shape to fill in behind finished ones, so a few seeds of the build's name are tried
             # and the one the camera sees best is kept (the build phase's camera: no town needed)
+            # batch 8 (T72): with any of its flags, jitter keeps every shape whole; --cuts nine keeps
+            # only seeds with a repeat cut (more are tried until one has); --stages real ranks
+            # seeds by what stays hidden behind walls, not behind the frameworks' thin beams
+            whole = batch8_flags(args)
+            need_repeat = args.cuts == "nine"
             tried = []
-            for k in range(max(1, args.shapes_tries)):
+            k = 0
+            while k < max(1, args.shapes_tries) or (need_repeat and k < 4 * max(1, args.shapes_tries)
+                                                     and not any(t[0] for t in tried)):
                 order = qcshapes.shapes_order(tags, view, name if k == 0 else f"{name}#{k}",
-                                              cuts=args.cuts, stages=args.stages, **qcshapes.SWAPS[args.swaps])
+                                              cuts=args.cuts, stages=args.stages, whole=whole,
+                                              **qcshapes.SWAPS[args.swaps])
                 cand = qcshapes.restage(qcsplit.split(blocks, lattice=lattice, yaw=args.yaw, rooms=rooms,
                                                       order=order), order.stage3, order.shape_of)
                 pre_ = prelay(cand, args.prelay, name)       # reorders the units: steps after it
                 args.repeat_steps = repeat_steps(cand, order)
                 fr_, _, _, tot_, _, _ = timeline(cand, args, pre_)
                 rep_ = view_report(cand, build_plan(cand, fr_, tot_, args, "/nonexistent"), fr_, args)
-                tried.append((-rep_["hidden_steps"], rep_["visible_mean"], -k, order))
-            best = max(tried, key=lambda t: t[:3])
-            order = best[3]
+                hidden = rep_.get("hidden_past_frames", rep_["hidden_steps"]) if args.stages == "real" \
+                    else rep_["hidden_steps"]
+                tried.append((bool(order.stats["repeats"]) if need_repeat else True,
+                              -hidden, rep_["visible_mean"], -k, order))
+                k += 1
+            best = max(tried, key=lambda t: t[:4])
+            order = best[4]
+            if need_repeat and not best[0]:
+                print(f"  cuts nine: none of {len(tried)} seeds has a tetris, chessboard or boxes cut "
+                      f"(no structure fits one): kept the least hidden")
             split = qcshapes.restage(qcsplit.split(blocks, lattice=lattice, yaw=args.yaw, rooms=rooms,
                                                    order=order), order.stage3, order.shape_of)
             st = order.stats
-            print(f"  shapes: seed {-best[2]} of {len(tried)} (hidden steps "
-                  f"{', '.join(str(-t[0]) for t in tried)}): {st['pieces']} pieces "
+            print(f"  shapes: seed {-best[3]} of {len(tried)} (hidden steps"
+                  f"{' past the frameworks' if args.stages == 'real' else ''} "
+                  f"{', '.join(str(-t[1]) + ('' if t[0] else '*') for t in tried)}"
+                  f"{'; * no repeat cut' if need_repeat else ''}): {st['pieces']} pieces "
                   f"(largest {st['largest']:.0%}), {st['jittered']} boundary units moved, "
                   f"{st['swaps']} swaps ({st['cross_swaps']} between shapes, at most {st['pair_swaps']} "
                   f"per pair), {st['held']} held back until they may stand")
@@ -1305,7 +1335,18 @@ def main(argv=None):
         if args.vote:
             shapes = args.vote_shapes or ["5x5x8" if any(w in v.lower() for w in TALL) else "10x8x3"
                                           for v in args.vote]
-        town = qctown.layout(tplan, name, blocks, lambda nm: qcfilm.load_blocks(nm, "build")[1], shapes)
+        twins = []
+
+        def lot_blocks(nm):                       # a lot filmed tinted shows its twin (town.json "tinted")
+            src, note = qctown.source(tplan, nm, qcfilm.schem_dir())
+            if note:
+                print(f"  town: {note}")
+            if src != nm:
+                twins.append(nm)
+            return qcfilm.load_blocks(src, "build")[1]
+        town = qctown.layout(tplan, name, blocks, lot_blocks, shapes)
+        if twins:
+            print(f"  town: {len(twins)} lots shown tinted ({', '.join(twins)})")
         if not args.town:
             town["neighbours"] = []
         print(f"  town: {town['name'] or '(none)'}, lot {town['number']}, "
@@ -1355,6 +1396,9 @@ def main(argv=None):
 
     if tinted:
         write_tinted_twin(args.source, stem, film_blocks, tinted)
+        if args.town and name not in qctown_tinted(args.town):
+            print(f"  tint: once this Short is posted, add {name!r} to \"tinted\" in {args.town}, so later "
+                  f"Shorts' towns show the twin")
     refuse_on_battery(args)                   # every path below renders
     unit_of = {p: u.index for u in split.units for p in u.blocks}
     baker = qcmesh.Baker(stack)

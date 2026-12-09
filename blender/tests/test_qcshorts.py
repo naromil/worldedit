@@ -424,3 +424,35 @@ class StaleFrames(unittest.TestCase):
         self.assertEqual([f for f in os.listdir(self.dir) if f.endswith(".png")], [])
         self.frame(0)
         self.assertEqual(qcshorts.stale_frames(self.dir, self.key(verts=1.0)), 0)
+
+
+class Batch8(unittest.TestCase):
+    """T72: batch 8's flags switch on whole shapes; the town shows tinted lots as their twins."""
+
+    def test_batch8_flags(self):
+        plain = argparse.Namespace(swaps="wide", cuts="six", stages="puzzle", tint="none", repeat_camera="none")
+        self.assertFalse(qcshorts.batch8_flags(plain))
+        for k, v in (("swaps", "capped"), ("cuts", "nine"), ("cuts", "tetris"), ("stages", "real"),
+                     ("tint", "regions"), ("repeat_camera", "high")):
+            self.assertTrue(qcshorts.batch8_flags(argparse.Namespace(**{**vars(plain), k: v})), k)
+
+    def test_town_shows_a_listed_lot_as_its_twin(self):
+        import tempfile
+        import qctown
+        with tempfile.TemporaryDirectory() as d:
+            open(os.path.join(d, "qc_a_tinted.schem"), "w").close()
+            open(os.path.join(d, "qc_b_tinted.schem"), "w").close()      # a review clip's twin
+            plan = dict(lots=["qc_a", "qc_b", "qc_c"], tinted=["qc_a", "qc_c"])
+            self.assertEqual(qctown.source(plan, "qc_a", d), ("qc_a_tinted", None))
+            self.assertEqual(qctown.source(plan, "qc_b", d), ("qc_b", None))     # not listed: plain
+            src, note = qctown.source(plan, "qc_c", d)                        # listed, no twin
+            self.assertEqual(src, "qc_c")
+            self.assertIn("missing", note)
+            self.assertEqual(qctown.source(dict(lots=["qc_a"]), "qc_a", d), ("qc_a", None))
+
+    def test_town_json_loads_with_a_tinted_list(self):
+        import qctown
+        plan = qctown.load(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "town.json"))
+        self.assertIsInstance(plan["tinted"], list)
+        self.assertTrue(set(plan["tinted"]) <= set(plan["lots"]))
+

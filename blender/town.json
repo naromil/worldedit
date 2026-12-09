@@ -1,6 +1,7 @@
 {
   "name": "Quarterton",
   "gap": 16,
+  "tinted": [],
   "lots": [
     "qc_brickworks",
     "qc_sandstone_bazaar",
