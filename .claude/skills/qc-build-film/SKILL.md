@@ -222,6 +222,13 @@ python3 blender/qcshorts.py <name> --title "Market Row" --ground grass          
   unit's share over the whole build's), so in a deepslate quarter the timbered bays knock like
   wood, copper roofs chime, glazed gantries tink; **pitch stays the even climb**, a fifth over
   the build. Roads play an octave down and softer.
+  `--melody regions` (proposal, not a default; journal 2026-12-08, review #138): each shape (else
+  building) plays its own short pentatonic phrase that closes on its home note as the shape
+  completes; the homes still climb a fifth over the build, a repeated shape answers a step
+  higher, a `--tint regions` region a step lower (`qcaudio.phrases`). It is the user's own
+  request ("lyrical resonance", per *The Narrative of Building Order*), so the 2026-11-14 "pitch
+  varying too much" ruling above holds only for `--melody climb` (default) until #138 is
+  answered. Batch 8 review clips have a `_regions` copy of each look.
   **`--sound varied` (default since 2026-11-16; the user listened the same day and put it on the cathedral):** the user, of the
   cathedral (470 of 538 notes the same stone clack, runs of 205): "its sound is too repetitive
   (since there are a lot of similar qc units) ... don't allocate sounds by how differently the
