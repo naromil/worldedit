@@ -49,6 +49,11 @@ class FacadeVariety(unittest.TestCase):
         self.assertEqual(len(facade_notes(p)), 1, p.notes)
         self.assertEqual(p.problems, [])
 
+    def test_check_again_does_not_repeat_notes(self):
+        p = hall(2, facade="arched")
+        p.check()                                # build scripts often call it after build()
+        self.assertEqual(len(facade_notes(p)), 1, p.notes)
+
     def test_varied_facades_are_not_noted(self):
         self.assertEqual(facade_notes(hall(2, facade="arched", facade_ground="arcade")), [])
         self.assertEqual(facade_notes(hall(1, facade="arched", facade_end="oculus")), [])

@@ -277,6 +277,9 @@ class Plan:
             if {(cx + 1, cz), (cx, cz + 1), (cx + 1, cz + 1)} <= cells:
                 self.notes.append(f"road cells {(cx, cz)}..{(cx + 1, cz + 1)} form a 2x2 plaza "
                                   "(a QC road is 7 wide; wider is a plaza)")
+        # build() already checks; a build script's own p.check() must not list it all twice
+        bad[:] = list(dict.fromkeys(bad))
+        self.notes[:] = list(dict.fromkeys(self.notes))
         return bad
 
     def unreachable(self, b):
