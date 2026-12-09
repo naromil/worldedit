@@ -129,6 +129,8 @@ along a run (a list is a mirrored rhythm: `["bay", "timber", "timber"]`), at the
 for the building's character and give the dressings (`accent`, `trim`) a block that
 contrasts with the wall — a dressing in the wall's own colour disappears. Check the pieces in
 close-up with the probe, not only in the district view.
+`report()` notes a building whose every face carries one facade (two storeys or a run of
+three): vary it, or keep it only when one skin is the point (a glasshouse).
 
 **No default blocks.** The defaults are the *house style* (where frames, lights, cornices,
 sills, doors and road lanes go — `references/conventions.md`), never the block ids. For every

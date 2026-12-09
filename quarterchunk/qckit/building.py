@@ -218,6 +218,7 @@ class Building:
         self.stair_room = set()     # air a flight needs: 3 over every step, 2 before/after (lights keep out)
         self.openings = set()       # plan (x, z) in front of a door: road keeps it free
         self.notes = []
+        self.facade_seen = {}       # facade / piece name -> {(unit, side)} on non-blind faces
         self.crowned = set()        # (x, z, y1) of thick_runs whose top was crowned
         self.relief = []            # sets of relief positions the planner drops together
         self.piece_faces = set()    # (unit, side) drawn by a facade piece (facades.py)
@@ -480,7 +481,23 @@ class Building:
             self.crown()
         if self.t["lights"] != "none":
             self.roof_lights()
+        self.facade_variety()
         return self
+
+    def facade_variety(self):
+        """A note when one facade covers every non-blind face of a building that has two
+        storeys or a run of three units: QC Style Rules ask for varied pieces per storey,
+        along a run and at the ends ("Design the outer walls, don't just glaze them"). Only a
+        note: a deliberate single skin (a glasshouse) stays allowed."""
+        if len(self.facade_seen) != 1:
+            return
+        (name, faces), = self.facade_seen.items()
+        storeys = {u[1] for u, _ in faces}
+        run = max((FP.run_position(self, u, side)[1] for u, side in faces), default=0)
+        if len(storeys) >= 2 or run >= 3:
+            self.notes.append(f"facade {name!r} on all {len(faces)} faces ({len(storeys)} "
+                              "storey(s)): vary it per storey, along a run or at the ends "
+                              "(facade_ground / facade_top / facade_end / a rhythm list)")
 
     def floor(self, u):
         for y in (0, 8):
@@ -530,6 +547,8 @@ class Building:
                     self.put(self.face(u, side, a, y), self.m["party"])
             return
         name = self.facade_name(u, side, k)
+        if k != "blind":
+            self.facade_seen.setdefault(name, set()).add((u, side))
         if name in FP.PIECES:
             FP.place(self, u, side, k, name)
             self.piece_faces.add((u, side))
