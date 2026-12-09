@@ -303,9 +303,14 @@ A new `render_batch<N>.sh` must not pin `--order semantic`, and before a batch r
 script's flags against the current defaults.
 
 **Batch 8 order changes (asked for 2026-12-07, #122-#125, from the essay's rewrite of 2026-12-06;
-built on main behind flags, default off, not yet confirmed from a clip).** When the user confirms
-one, it becomes the default for the next batch only, and `render_batch7.sh` and older pin the old
-value (`--swaps wide`, ...).
+built on main behind flags, default off).** Confirmed from the Town Hall clips (user, 2026-12-08,
+#132): "the 8 ones are all acceptable, and can be used alternated to enhance variation". So batch 8
+**rotates the looks across its Shorts**, chosen per Short in the batch script, weighted: `all`,
+`tetris` and `tint` most ("the best orderly sense … a feeling of solving a puzzle"), then `real`
+and `chess`, then `boxes` and `chess_high`, `swaps` least ("leaves the main building empty too
+long"); the high camera is "generally good". The flags stay off by default, so `render_batch7.sh`
+and older film as before. With **any** of them on (`qcshorts.batch8_flags`), the boundary jitter
+never splits a shape in two (`jitter(whole=True)`, T72): one shape, one clear part.
 - `--swaps capped` (#122: "yes"): swaps reach 4 steps (was 5), chance 0.3 (was 0.6), and at most 2
   swaps trade units between any one pair of shapes (`swap_near(shape_of=, pair_cap=)`; swaps inside
   one shape are free). The physics pass and the camera rule for swaps are unchanged. Dry-run prints
@@ -325,7 +330,11 @@ value (`--swaps wide`, ...).
   where the camera is *now* (ordering a whole suite at its start, when it was 3/4 of Town Hall,
   hid 68-71 steps as the orbit turned). `--cuts tetris|chessboard|boxes` forces one cut wherever
   it fits, for review clips. Town Hall dry runs (hidden steps of 312, batch 7's six cuts: 28):
-  tetris 8, chessboard 13, boxes 34, nine 16; 18-21 shapes, largest 9%.
+  tetris 8, chessboard 13, boxes 34, nine 16; 18-21 shapes, largest 9%. With `nine` the pick
+  keeps only seeds that got a repeat cut (T72; dry run marks the others `*`), trying up to 4x
+  `--shapes-tries` seeds until one has; if none does it says so and keeps the least hidden. On
+  some builds that costs visibility (Museum: the one seed with a cut hides 61 steps, the best
+  without 26), the price of the look.
 
 - `--repeat-camera high` (camera **proposal** for the repeat cuts; the user asked "can you also
   propose camera changes to make them see from above, so they become clear?" and will judge it
@@ -349,7 +358,8 @@ value (`--swaps wide`, ...).
   steps, 49.7 s (puzzle 312 steps, 47.7 s; one framework step per shape kept it from 67 s). The
   dry-run's hidden count treats frames as cover, which once every frame stands is most sight
   lines: 74 of 328 hidden, but 5 if the frames' thin posts and beams are not counted (the dry
-  run prints both; seeds are still picked on the first).
+  run prints both). Seeds are picked on the second (T72), since a step seen through a frame is
+  seen: Town Hall seed 3, 2 hidden past the frames.
 
 - `--tint regions` (#125: "b"; `qctint.py`): about a third of the shape groups (a shape, or a
   chessboard colour or tetromino kind of a repeat cut) swap their main fill families (each at
@@ -364,6 +374,10 @@ value (`--swaps wide`, ...).
   the original `.schem` (the source, or the one the script wrote in the game's schematics
   folder; missing: it says so and only films): same size and offset, checked block by block
   against the film first; the original is only read. Handover: `//schem load <name>_tinted`.
+  The town finale (T72): a lot listed in `town.json`'s `"tinted"` is shown as its twin
+  (`qctown.source`), so the town matches what was posted. A twin alone does not count (the
+  review clips wrote `qc_town_hall_tinted.schem` for a lot published plain): **once a tinted
+  Short is posted, add its name to `"tinted"`** (a tinted render prints this reminder).
   Town Hall: 5 of 16 groups, 11,262 of 67,471 blocks (bricks to granite / polished granite,
   spruce to dark oak / oak).
 
