@@ -767,7 +767,10 @@ def shapes_order(tags, view, seed, first=(), n_shapes=16, max_share=0.20, jitter
             held += h3
             order.stage3 = stage3
             order.shape_of = shape_of
-            out += [c for c in stage3 if c not in enclosed]      # roofs and yards: whole steps
+            # roofs and yards: whole steps; a span's roof already went up with its span's chain
+            # in stage 2 (it was in the order twice: coaching inn, steelworks)
+            placed = set(out)
+            out += [c for c in stage3 if c not in enclosed and c not in placed]
         order.stats = dict(pieces=len(pieces), largest=round(largest, 3),
                            templates=used, processes=procs, jittered=moved, swaps=swaps,
                            pair_swaps=max(pairs.values(), default=0), cross_swaps=sum(pairs.values()),
