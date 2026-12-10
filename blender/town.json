@@ -39,6 +39,13 @@
     "qc_naval_dockyard",
     "qc_aquarium",
     "qc_walled_old_town",
-    "qc_royal_palace"
+    "qc_royal_palace",
+    "qc_glass_arcade",
+    "qc_steelworks",
+    "qc_coaching_inn",
+    "qc_dry_dock",
+    "qc_botanical_garden",
+    "qc_castle",
+    "qc_royal_stables"
   ]
 }

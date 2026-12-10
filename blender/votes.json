@@ -1,6 +1,6 @@
 {
   "_how": "SHORTS_IDEAS #12. Each Short ends on 'what goes next door? comment A or B'. qcshorts.py --votes blender/votes.json looks the build up here. After a batch is published, set each Short's 'winner' from the comments; with no audience answers, pick the winners yourself (user, 2026-11-18). The next batch is built from the winners, then from the other open candidates of earlier rounds. Shapes are the ghosts' massing in QC cells, x by z by up.",
-  "_batches": "Batches are 7 Shorts from batch 5 on (user, 2026-11-22). Batch 5 = the round-4 pre-chosen winners (all A) plus the B options already built (tram depot, stone bridge); the covered market waits. Batch 6 (built 2026-11-23, autopilot) = all 7 round-5 pre-chosen winners at the district scale: town hall, sea fort (B), power station, granary, planetarium, gatehouse, museum; the covered market waits. Town lots 24-30. Round-6 candidates (agent-picked, 2026-11-23) are the vote on those 7; the pre-chosen winners (all A except the granary's brewery) make batch 7 until audience answers are known. Batch 7 (built 2026-12-01, autopilot) = those 7 at the district scale, with qckit hollow rooms and floorless units (T61); town lots 31-37. Round-7 candidates (agent-picked, 2026-12-01) are the vote on them; pre-chosen winners all A.",
+  "_batches": "Batches are 7 Shorts from batch 5 on (user, 2026-11-22). Batch 5 = the round-4 pre-chosen winners (all A) plus the B options already built (tram depot, stone bridge); the covered market waits. Batch 6 (built 2026-11-23, autopilot) = all 7 round-5 pre-chosen winners at the district scale: town hall, sea fort (B), power station, granary, planetarium, gatehouse, museum; the covered market waits. Town lots 24-30. Round-6 candidates (agent-picked, 2026-11-23) are the vote on those 7; the pre-chosen winners (all A except the granary's brewery) make batch 7 until audience answers are known. Batch 7 (built 2026-12-01, autopilot) = those 7 at the district scale, with qckit hollow rooms and floorless units (T61); town lots 31-37. Round-7 candidates (agent-picked, 2026-12-01) are the vote on them; pre-chosen winners all A. Batch 8 (built 2026-12-10, autopilot) = those 7 at the district scale, with the template facade pieces (#150); town lots 38-44. Round-8 candidates (agent-picked, 2026-12-10) are the vote on them; pre-chosen winners all A.",
   "_scale": "Batch builds must be big, complicated and creative like batches 2-3 (user, 2026-11-22: batch 5 mostly too small, only the grand library relatively good). Build each option beyond its named object to reach the size, as a district around it and/or the object itself at mega-building scale (e.g. a mega clock tower): >= ~100x63 blocks and ~40k placed blocks, several linked structures, one signature move. See the quarterchunk-buildings skill, 'Scale bar for QC Shorts builds'.",
   "round": {
     "4": {
@@ -36,6 +36,15 @@
       "qc_aquarium":        {"A": "a botanical garden",  "B": "a beach boardwalk", "shapes": ["11x8x4", "12x5x2"], "winner": "A"},
       "qc_walled_old_town": {"A": "a castle",            "B": "a monastery",       "shapes": ["10x10x8", "11x8x4"], "winner": "A"},
       "qc_royal_palace":    {"A": "royal stables",       "B": "an orangery",       "shapes": ["11x8x3", "10x6x3"], "winner": "A"}
+    },
+    "8": {
+      "qc_glass_arcade":     {"A": "a department store",      "B": "a theatre row",          "shapes": ["11x8x6", "12x6x4"], "winner": "A"},
+      "qc_steelworks":       {"A": "a locomotive works",      "B": "a canal basin",          "shapes": ["12x8x4", "12x9x2"], "winner": "A"},
+      "qc_coaching_inn":     {"A": "a corn exchange",         "B": "a market cross square",  "shapes": ["10x8x4", "11x9x2"], "winner": "A"},
+      "qc_dry_dock":         {"A": "a customs house",         "B": "a rope walk",            "shapes": ["11x8x5", "12x4x2"], "winner": "A"},
+      "qc_botanical_garden": {"A": "a herbarium",             "B": "a water garden",         "shapes": ["10x8x5", "12x9x2"], "winner": "A"},
+      "qc_castle":           {"A": "a royal mint",            "B": "a siege camp",           "shapes": ["10x10x5", "12x9x2"], "winner": "A"},
+      "qc_royal_stables":    {"A": "a racecourse grandstand", "B": "a carriage museum",      "shapes": ["12x8x4", "10x7x4"], "winner": "A"}
     }
   }
 }
