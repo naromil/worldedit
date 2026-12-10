@@ -227,12 +227,13 @@ python3 blender/qcshorts.py <name> --title "Market Row" --ground grass          
   completes; the homes still climb a fifth over the build, a repeated shape answers a step
   higher, a `--tint regions` region a step lower (`qcaudio.phrases`). It is the user's own
   request ("lyrical resonance", per *The Narrative of Building Order*), so the 2026-11-14 "pitch
-  varying too much" ruling above holds only for `--melody climb` (default) until #138 is
-  answered. Batch 8 review clips have a `_regions` copy of each look. The user's answer (#138,
+  varying too much" ruling above holds only for `--melody climb` (batches 1-7). Batch 8 review clips have a `_regions` copy of each look. The user's answer (#138,
   2026-12-08): "better than previously. but currently it doesn't show strong regionality …
   each shape has its own sound traits (like higher pitch for some region, lower pitch for
   others, and can be given semantically too) combined with its own random texture" (T76).
-  `--melody traits` (proposal, T76; `qcaudio.region_traits` + `trait_phrases`): each shape
+  `--melody traits` (**the default from batch 8**: the user listened to the Town Hall A/B wavs
+  and answered #148, 2026-12-09: "Yes, the shapes sound distinct"; T76,
+  `qcaudio.region_traits` + `trait_phrases`; batches 1-7 render scripts pin `--melody climb`): each shape
   (a repeat cut's copies share one set, each copy a step higher) gets a register by its height
   on the build, ranked so a third of the shapes sit a fourth to a fifth low, a third in the
   middle, a third high (`BANDS`), a `--tint` region a band lower again (`DARK_BAND`); a seeded

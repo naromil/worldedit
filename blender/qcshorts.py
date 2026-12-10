@@ -1137,12 +1137,13 @@ def main(argv=None):
                          "most of the build is divided by windows, building, storey and wing "
                          "(qcsfx.allocate); materials: by material alone (batch 3); "
                          "tok: the one wooden tok of batches 1-2")
-    ap.add_argument("--melody", choices=("climb", "regions", "traits"), default="climb",
-                    help="climb (default): the pitch rises evenly, a fifth over the build; regions (proposal, "
+    ap.add_argument("--melody", choices=("climb", "regions", "traits"), default="traits",
+                    help="traits (default from batch 8, #148): see below; climb (batches 1-7): the pitch rises "
+                         "evenly, a fifth over the build; regions (proposal, "
                          "journal 2026-12-08): each shape (else building) plays its own short pentatonic phrase, "
                          "closing on its home note as it completes, homes still climbing; repeated shapes share "
                          "a phrase a step higher each copy; a --tint region sits a step lower (qcaudio.phrases); "
-                         "traits (T76, proposal): regions with stronger per-shape traits: a register by its height "
+                         "traits (T76, confirmed #148): regions with stronger per-shape traits: a register by its height "
                          "on the build (a --tint region lower again), its own contour and loudness, its first note "
                          "accented (qcaudio.trait_phrases)")
     ap.add_argument("--time", choices=("golden", "noon", "dusk"), default="golden")
