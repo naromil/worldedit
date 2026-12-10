@@ -78,8 +78,11 @@ class _Ctx:
 
 
 class Plan:
-    def __init__(self, name, origin=(0, 0, 0)):
+    def __init__(self, name, origin=(0, 0, 0), pieces=True):
+        """pieces=False: the plain templates keep one facade all over, as before 2026-12-09
+        (building.TEMPLATE_PIECES, #150); the builds made before then pin it."""
         self.name = name
+        self.pieces = pieces
         self.origin = tuple(origin)
         self.grid = {}            # (cx, cz) -> char
         self.roads = {}           # char -> road Palette
@@ -140,7 +143,7 @@ class Plan:
                 raise ValueError(f"span {c} {(lo, hi)}: must be off the building's own cells, "
                                  "1 <= lo < hi")
             n[c], base[c] = hi, lo
-        self.buildings[ch] = dict(template=B.template(template, overrides),
+        self.buildings[ch] = dict(template=B.template(template, {"pieces": self.pieces, **overrides}),
                                   style=building_style(blocks), storeys=n, base=base,
                                   label=f"{ch}:{template}", finish=finish)
         return self

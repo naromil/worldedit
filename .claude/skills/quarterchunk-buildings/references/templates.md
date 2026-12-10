@@ -90,6 +90,14 @@ Keywords: `facade` / `facade_ground` / `facade_top` take a piece or an old mask 
 neighbour, default `blind`), `facade_at={(cx, cz, storey[, side]): piece}` (one unit: the
 civic centre's clock-face oculus), `portal=True`.
 
+Template pieces (#150, `building.TEMPLATE_PIECES`): what each template adds so one of it is
+never one facade all over. house: framed ground, bay ends; hall: arcade ground, arched ends;
+office: pilastered ground, mullioned ends; warehouse: framed ground, louvred ends; tower:
+arched ground, twin ends; academy: arcade ground, bay ends; chapel: arched ground; loft:
+french ground; shop: framed ends; townhouse: pilastered ends; villa and cottage: bay ends;
+workshop: louvred ends; library: pilastered ends; qc_raw: none (blind on purpose). A building
+that sets `facade` gets none of them; `pieces=False` (Plan or building) turns them off.
+
 Roles (chosen per build; unset ones repeat a chosen role): `accent` (default quoin), `trim`
 (stairs; default row / coping), `shutter` (trapdoor; unset = none), `rail` (needed by
 `balcony`), `balcony` (slab; default sill), `wall_mix` / `wall_upper_mix`

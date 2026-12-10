@@ -126,7 +126,7 @@ COLUMNS = {"A": soften(cap="minecraft:prismarine_brick_stairs", base="minecraft:
 
 
 def plan() -> Plan:
-    p = Plan(NAME, origin=(0, 62, 0))         # x, z on the 8-lattice, floor y % 8 == 6
+    p = Plan(NAME, origin=(0, 62, 0), pieces=False)  # floor y % 8 == 6; one facade per template (pre-#150)
     p.map(LAYOUT)
     p.road("#", blocks=PROMENADE)
     p.road("~", blocks=LAGOON)

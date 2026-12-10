@@ -59,5 +59,39 @@ class FacadeVariety(unittest.TestCase):
         self.assertEqual(facade_notes(hall(1, facade="arched", facade_end="oculus")), [])
 
 
+def plain(template, storeys, pieces=True):
+    """A 3x1 building of a template with a road all round, nothing overridden."""
+    p = Plan("pieces", pieces=pieces)
+    p.map("""
+        #####
+        #DDD#
+        #####
+    """)
+    p.road("#", blocks=planetarium.AVENUE)
+    p.building("D", template, blocks=dict(planetarium.DOME), storeys=storeys,
+               doors=[(2, 1, "S")])
+    return p.build()
+
+
+class TemplatePieces(unittest.TestCase):
+    # #150 (user, 2026-12-09, option 1): the templates get their own facades, so a plain
+    # building follows the walls rule without being told; qc_raw's blind walls are on purpose.
+    def test_no_template_is_one_facade_all_over(self):
+        for name in B.TEMPLATES:
+            for storeys in (1, 2):
+                with self.subTest(template=name, storeys=storeys):
+                    self.assertEqual(facade_notes(plain(name, storeys)), [])
+
+    def test_pinned_builds_keep_one_facade(self):
+        self.assertEqual(len(facade_notes(plain("house", 2, pieces=False))), 1)
+
+    def test_a_facade_of_its_own_takes_no_template_pieces(self):
+        t = B.template("house", {"facade": "arched"})
+        self.assertEqual((t["facade_ground"], t["facade_end"]), ("arched", None))
+        t = B.template("house", {"facade": "arched", "facade_end": "bay"})
+        self.assertEqual(t["facade_end"], "bay")
+        self.assertEqual(B.template("house", {"facade_top": "twin"})["facade_ground"], "framed")
+
+
 if __name__ == "__main__":
     unittest.main()

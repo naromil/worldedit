@@ -158,9 +158,40 @@ TEMPLATES = {
 }
 
 
+# Pieces that vary the plain templates' walls (#150, user 2026-12-09, option 1: "templates get
+# their own facades"), per QC Style Rules: "use varied facade pieces (arched, bay, timber,
+# arcade, lancet ...) per storey, along a run and at the ends". A ground storey of its own and,
+# where the template had none, end bays, so a two-storey building or a run of three (one
+# storey too) is never one facade all over. They go with the template's own facade: a building that sets `facade`
+# itself gets none of them (unless it names them too), and `pieces=False` (a Plan's or a
+# building's) turns them off, as the builds made before 2026-12-09 do. qc_raw has none: its
+# blind walls are QCSimple's look on purpose.
+TEMPLATE_PIECES = {
+    "house": dict(facade_ground="framed", facade_end="bay"),
+    "hall": dict(facade_ground="arcade", facade_end="arched"),
+    "office": dict(facade_ground="pilastered", facade_end="mullioned"),
+    "warehouse": dict(facade_ground="framed", facade_end="louvred"),
+    "tower": dict(facade_ground="arched", facade_end="twin"),
+    "academy": dict(facade_ground="arcade", facade_end="bay"),
+    "chapel": dict(facade_ground="arched"),
+    "loft": dict(facade_ground="french"),
+    # the piece templates had a ground storey of their own but nothing at the ends, so one
+    # storey of them was still one facade along a run
+    "shop": dict(facade_end="framed"),
+    "townhouse": dict(facade_end="pilastered"),
+    "villa": dict(facade_end="bay"),
+    "cottage": dict(facade_end="bay"),
+    "workshop": dict(facade_end="louvred"),
+    "library": dict(facade_end="pilastered"),
+}
+
+
 def template(name: str, overrides: dict | None = None) -> dict:
     t = dict(TEMPLATES[name])
-    t.update(overrides or {})
+    o = dict(overrides or {})
+    if o.pop("pieces", True) and "facade" not in o:
+        t.update(TEMPLATE_PIECES.get(name, {}))
+    t.update(o)
     t.setdefault("facade_ground", t["facade"])
     t.setdefault("facade_top", t["facade"])
     t.setdefault("door_sides", ("S", "E", "W", "N"))
@@ -492,6 +523,8 @@ class Building:
         if len(self.facade_seen) != 1:
             return
         (name, faces), = self.facade_seen.items()
+        if name == "blind":
+            return                              # blind walls are chosen, not left unglazed (qc_raw)
         storeys = {u[1] for u, _ in faces}
         run = max((FP.run_position(self, u, side)[1] for u, side in faces), default=0)
         if len(storeys) >= 2 or run >= 3:

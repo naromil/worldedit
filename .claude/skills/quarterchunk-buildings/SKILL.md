@@ -130,7 +130,12 @@ for the building's character and give the dressings (`accent`, `trim`) a block t
 contrasts with the wall — a dressing in the wall's own colour disappears. Check the pieces in
 close-up with the probe, not only in the district view.
 `report()` notes a building whose every face carries one facade (two storeys or a run of
-three): vary it, or keep it only when one skin is the point (a glasshouse).
+three): vary it, or keep it only when one skin is the point (a glasshouse). Blind walls
+(qc_raw) are never noted. Since 2026-12-09 (#150) every template brings its own ground storey
+and end bays (`building.TEMPLATE_PIECES`), so a plain building already follows the rule; set
+`facade` yourself and the template's pieces step aside (name them too if you want them).
+The builds made before pin `Plan(..., pieces=False)`; `builds/trial_template_pieces.py`
+shows each template with them.
 
 **No default blocks.** The defaults are the *house style* (where frames, lights, cornices,
 sills, doors and road lanes go — `references/conventions.md`), never the block ids. For every

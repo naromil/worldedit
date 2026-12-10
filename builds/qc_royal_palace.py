@@ -140,7 +140,7 @@ COLUMNS = {"D": soften(cap="minecraft:smooth_quartz_stairs", base="minecraft:qua
 
 
 def plan() -> Plan:
-    p = Plan(NAME, origin=(0, 62, 0))         # x, z on the 8-lattice, floor y % 8 == 6
+    p = Plan(NAME, origin=(0, 62, 0), pieces=False)  # floor y % 8 == 6; one facade per template (pre-#150)
     p.map(LAYOUT)
     p.road("#", blocks=AVENUE)
     p.road("c", blocks=COURT)
