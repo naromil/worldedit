@@ -86,6 +86,7 @@ class Plan:
         self.origin = tuple(origin)
         self.grid = {}            # (cx, cz) -> char
         self.roads = {}           # char -> road Palette
+        self.road_blocks = {}     # char -> the road's blocks= as given (the plan file's style)
         self.buildings = {}       # char -> spec
         self.blocks = None
         self.decor_spec = None
@@ -110,6 +111,7 @@ class Plan:
 
     def road(self, ch, blocks):
         self.roads[ch] = road_style(blocks)
+        self.road_blocks[ch] = blocks
         return self
 
     def building(self, ch, template="house", *, blocks, storeys=1, finish=None, span=None,
@@ -145,7 +147,9 @@ class Plan:
             n[c], base[c] = hi, lo
         self.buildings[ch] = dict(template=B.template(template, {"pieces": self.pieces, **overrides}),
                                   style=building_style(blocks), storeys=n, base=base,
-                                  label=f"{ch}:{template}", finish=finish)
+                                  label=f"{ch}:{template}", finish=finish,
+                                  template_name=template, overrides=dict(overrides),
+                                  blocks=blocks)
         return self
 
     def decor(self, blocks, density=0.6, yards=(), seed=None, weights=None, kinds=None,
@@ -358,10 +362,21 @@ class Plan:
             d = verify.decode_structure(n)
             k = len([s for s in d["blocks"].values() if s != "minecraft:air"])
             print("nbt   ", "OK" if k == len(sb.blocks) else "MISMATCH", f"{k}/{len(sb.blocks)}")
+        # the plan file QCCore opens in game (#130): next to the .schem, same name
+        from . import qcplan
+        self.qcplan_path = qcplan.save(self, os.path.splitext(path)[0] + ".qcplan.json")
+        lost = qcplan.to_qcplan(self)["unsupported"]
+        print("qcplan", os.path.basename(self.qcplan_path),
+              f"({len(lost)} thing(s) QCCore leaves out)" if lost else "(complete)")
         print(f"handover: /tp @s {anchor[0]} {anchor[1]} {anchor[2]}   //schem load {name}   "
               "//paste -a")
         self.anchor_world = anchor
         return path
+
+    def qcplan(self):
+        """The plan as QCCore's plan file, a dict (qcplan.py; save() writes it as JSON)."""
+        from . import qcplan
+        return qcplan.to_qcplan(self)
 
     def render_twin(self, name=None):
         """A render-only .schem in vision/out/ with the Rechiseled ids swapped (declared)."""
