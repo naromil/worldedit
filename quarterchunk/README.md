@@ -90,6 +90,20 @@ Templates (geometry + house style): house, shop, hall, office, warehouse, tower,
 qc_raw. There are no preset palettes: the blocks for every role are chosen per build (roles in
 `qckit/styles.py`). Reference: the quarterchunk-buildings skill, `references/templates.md`.
 
+### QCCore, the in-game editor (#130)
+
+QCCore (`~/Projects/QCCore`) is a Java port of qckit. Three things keep the two together:
+
+* **Plan files.** `save()` also writes `<name>.qcplan.json` next to the `.schem` (`qckit/qcplan.py`,
+  `Plan.qcplan()` for the dict): QCCore's own plan format as JSON. Copied into
+  `<gameDir>/qccore/templates/`, a build opens in game with its blocks. What a file cannot carry
+  (a `finish=` hook, `facade_at`, decor yards/weights) is listed under `"unsupported"`.
+* **Parity check.** `python3 quarterchunk/qcparity.py` builds six sample plans and writes them, with
+  qckit's blocks, into QCCore's test resources; QCCore's `QcParityTest` must match them block for
+  block. Re-run it after changing a qckit rule, then port the rule until `./gradlew build` passes.
+* **Presets.** `python3 quarterchunk/qcpresets.py` writes every build's styles as QCCore's preset
+  list (`common/src/main/resources/qccore/presets.json`). Re-run it after new builds.
+
 ## Not implemented yet
 
 * Writing `.schem` / `.nbt`. When that is needed, feed the block map into

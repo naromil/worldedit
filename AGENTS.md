@@ -77,6 +77,8 @@ python3 verify_suite.py                                  # schemgen / verify / C
 (cd vision && python3 -m unittest discover -s tests -v)  # vision CLI flag tests
 (cd quarterchunk && python3 verify_golden.py)            # qcmodel vs QCSimple golden: 7254/7254
 (cd blender && python3 -m unittest discover -s tests)    # QC splitter, mesh baker, camera
+(cd quarterchunk && python3 -m unittest discover -s tests)  # qckit: templates, roofs, rooms, decor, plan files
+python3 quarterchunk/qcparity.py && python3 quarterchunk/qcpresets.py  # after a qckit rule change / new builds: QCCore fixtures + presets, then ./gradlew build there
 cd cli && gradle installDist                             # rebuild the WorldEdit CLI
 ```
 
