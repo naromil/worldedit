@@ -29,7 +29,7 @@ Every block was chosen for this quarter (qckit has no defaults):
                     basin at the centre of the medallion
 
 Every building wears QCSimple's thick column (piers="thick"), its ends softened per building
-(`soften` from qc_brickworks: a plinth course and a stepped cap).
+(qckit's `soften`: a plinth course and a stepped cap, the column_base / column_cap roles).
 
     python3 builds/qc_sandstone_bazaar.py               # build, check, report, write .schem + .nbt
     QC_RENDER=1 python3 builds/qc_sandstone_bazaar.py   # render-only twin -> vision/out/
@@ -44,8 +44,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(HERE), "quarterchunk"))
 sys.path.insert(0, os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 
-from qckit import Plan                                          # noqa: E402
-from qc_brickworks import soften                                # noqa: E402
+from qckit import Plan, soften                                  # noqa: E402
 
 NAME = "qc_sandstone_bazaar"
 # what the audience reads for each map character (qcshorts labels, blender/qcsemantic.py)

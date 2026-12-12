@@ -208,10 +208,13 @@ and through the storey plane where the same column continues.
   diagonal over the street, and the road, told to give way there, left a hole in the paving.
   `thick_piers()` drops those blocks. Check: no road column without a y0 block, and no thick
   run outside `b.cols` starting above y0 with air under it.
-- **The template's columns start and stop square; soften the ends per building with
-  `finish`**, using `b.thick_runs` = `(x, z, y0, y1, kind, (ox, oz), depth)` bottom-up
-  (`kind` `arm`/`diag`, `depth` 1-2, `(ox, oz)` outward). `builds/qc_brickworks.py`
-  `soften(cap=, base=)` is the worked example: a **plinth course** (2 blocks at street level,
+- **The template's columns start and stop square; soften the ends per building with the
+  `column_base` / `column_cap` roles** (#161, 2026-12-11: was a `soften()` hook copied into each
+  build file). `blocks={..., "column_cap": ..., "column_base": ...}`, or `finish=soften(cap=,
+  base=)` from `qckit`, which Plan.building turns into the same two roles (so plan files and
+  QCCore carry them). A custom `finish` can still call `soften(...)(b)` first. For other end
+  shapes, `b.thick_runs` = `(x, z, y0, y1, kind, (ox, oz), depth)` bottom-up
+  (`kind` `arm`/`diag`, `depth` 1-2, `(ox, oz)` outward). The roles give: a **plinth course** (2 blocks at street level,
   1 on a terrace/lower roof) in a stone that fits the wall, and a **stepped cap**, where the
   outer layer (depth 2 and the diagonal) drops its top block and the one under becomes a stair
   sloping outward (back to the wall; the diagonal an outer-corner stair), so the column weathers
@@ -282,7 +285,7 @@ Roles (none default; a prop with a role unset is never placed; a list is a seede
   the roof so a hip flows round it; roles `crown` = head block, default quoin, and `finial`,
   an optional light, unset = none): 2-out + diagonal flush
   with the roof cornice, 1-out to Y+1 with the finial on it, wall-plane axis to Y+2. Crowned
-  runs are listed in `b.crowned` as (x, z, y1) so a `finish=` cap (e.g. `soften()`) leaves them alone.
+  runs are listed in `b.crowned` as (x, z, y1) so `column_cap` (and any `finish=` cap) leaves them alone.
   The hip starts 2 out (`skirt(F, T, 2)`, `blocked(..., reach=2)`) and rises one per row
   (`Y + d`); the roof cornice stays on the 1-out ring. Under a hip the crown is lifted two
   levels (`lift`), one above the slope everywhere, so the roof meets its sides; it clears the notch

@@ -43,7 +43,7 @@ Facades (qckit facade pieces; polished-diorite dressings, as Istrian stone):
   signal tower    lancets up the shaft, an oculus light at the top
 
 Every building wears QCSimple's thick column (piers="thick"), its ends softened per building
-(`soften` from qc_brickworks: a plinth course and a stepped cap).
+(qckit's `soften`: a plinth course and a stepped cap, the column_base / column_cap roles).
 
     python3 builds/qc_canal_harbour.py               # build, check, report, write .schem + .nbt
     QC_RENDER=1 python3 builds/qc_canal_harbour.py   # render-only twin -> vision/out/
@@ -60,9 +60,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(HERE), "quarterchunk"))
 sys.path.insert(0, os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 
-from qckit import Plan                                          # noqa: E402
+from qckit import Plan, soften                                  # noqa: E402
 from qckit.blocks import base, connect                          # noqa: E402
-from qc_brickworks import soften                                # noqa: E402
 
 NAME = "qc_canal_harbour"
 # what the audience reads for each map character (qcshorts labels, blender/qcsemantic.py)

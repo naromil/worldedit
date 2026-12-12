@@ -43,8 +43,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(HERE), "quarterchunk"))
 sys.path.insert(0, os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 
-from qckit import Plan                                          # noqa: E402
-from qc_brickworks import soften                                # noqa: E402
+from qckit import Plan, soften                                  # noqa: E402
 
 NAME = "qc_brewery"
 # what the audience reads for each map character (qcshorts labels, blender/qcsemantic.py)

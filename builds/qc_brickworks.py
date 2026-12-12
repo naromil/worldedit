@@ -34,8 +34,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), "quarterchunk"))
 
-from qckit import Plan                                          # noqa: E402
-from qckit.blocks import OPP, oriented, stair                   # noqa: E402
+from qckit import Plan, soften                                  # noqa: E402
 
 sys.path.insert(0, os.path.dirname(HERE))
 import schemgen                                                 # noqa: E402
@@ -114,46 +113,14 @@ WORKSHOP = dict(
     parapet="minecraft:andesite_wall", flight="minecraft:andesite_stairs")
 
 
-# --- thick columns, finished piece by piece -------------------------------------------------
+# --- thick columns: each building softens its own ends ---------------------------------------
 #
-# The template places QCSimple's column as a plain mass that starts and stops square.  Each
-# building here softens its own ends:
+# qckit's `soften(cap=, base=)` (the column_cap / column_base roles, #161; first written here):
 #   base  a plinth course where a column starts: two blocks at street level (floor + walk),
 #         one where it stands on a terrace or a lower roof
 #   cap   where a column ends, the outer layer (2 out, and the corner diagonal) steps back:
 #         its top block goes and the one under it becomes a stair sloping outward, so the
 #         column weathers back to the 1-deep layer that runs on up under the eave
-_SIDE = {(-1, 0): "W", (1, 0): "E", (0, -1): "N", (0, 1): "S"}
-
-
-def _cap_stair(sid, kind, out):
-    ox, oz = out
-    if kind == "arm":
-        return stair(sid, OPP[_SIDE[out]])             # back to the wall, sloping outward
-    sx, sz = _SIDE[(ox, 0)], _SIDE[(0, oz)]
-    fac = OPP[sx]
-    left = {"N": "W", "W": "S", "S": "E", "E": "N"}[fac]
-    return stair(sid, fac, "bottom", "outer_left" if OPP[sz] == left else "outer_right")
-
-
-def soften(cap=None, base=None):
-    """-> a Plan.building(finish=...) hook shaping where each thick column starts and ends."""
-    def finish(b):
-        for (x, z, y0, y1, kind, out, depth) in b.thick_runs:
-            if base:
-                for y in range(y0, y0 + (2 if y0 == 0 else 1)):
-                    b.put((x, y, z), oriented(base, "y"))
-            if cap and (kind == "diag" or depth == 2) and y1 - y0 >= 4 \
-                    and (x, z, y1) not in b.crowned:          # a crowned top goes on up
-                top = (x, y1, z)
-                if b.pier.get(top) is None:
-                    b.b.pop(top, None)
-                else:
-                    b.b[top] = b.pier[top]
-                b.put((x, y1 - 1, z), _cap_stair(cap, kind, out))
-    return finish
-
-
 COLUMNS = {
     "H": soften(cap="minecraft:spruce_stairs", base="minecraft:bricks"),
     "S": soften(cap="minecraft:spruce_stairs", base="minecraft:bricks"),

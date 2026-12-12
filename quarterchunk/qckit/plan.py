@@ -145,11 +145,15 @@ class Plan:
                 raise ValueError(f"span {c} {(lo, hi)}: must be off the building's own cells, "
                                  "1 <= lo < hi")
             n[c], base[c] = hi, lo
+        named = blocks                                  # the build's own dict (qcpresets names it)
+        if isinstance(finish, B.soften):                  # the column-end roles, not a hook
+            blocks = {**finish.roles(), **blocks}
+            finish = None
         self.buildings[ch] = dict(template=B.template(template, {"pieces": self.pieces, **overrides}),
                                   style=building_style(blocks), storeys=n, base=base,
                                   label=f"{ch}:{template}", finish=finish,
                                   template_name=template, overrides=dict(overrides),
-                                  blocks=blocks)
+                                  blocks=blocks, named_blocks=named)
         return self
 
     def decor(self, blocks, density=0.6, yards=(), seed=None, weights=None, kinds=None,
@@ -253,6 +257,7 @@ class Plan:
         self.dropped = dropped
         self.owner = owner
         self.blocks = out
+        self.built = dict(out)        # as build() left them: a plan file can't carry later passes
         self.rblocks = rblocks
         self.check()
         return self

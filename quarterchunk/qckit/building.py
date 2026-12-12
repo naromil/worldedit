@@ -36,6 +36,41 @@ from .blocks import (DIRS, FACING, LANTERN, LANTERN_HANG, OPP, SIDES, base, corn
                      cornice_corner, cornice_inner, door, oriented, slab, stair, wall_light)
 
 CHAIN = "minecraft:chain[axis=y,waterlogged=false]"
+_SIDE = {(-1, 0): "W", (1, 0): "E", (0, -1): "N", (0, 1): "S"}
+
+
+def _cap_stair(sid, kind, out):
+    """The stair that ends a thick column's outer layer, sloping outward (soften_columns)."""
+    ox, oz = out
+    if kind == "arm":
+        return stair(sid, OPP[_SIDE[out]])             # back to the wall, sloping outward
+    sx, sz = _SIDE[(ox, 0)], _SIDE[(0, oz)]
+    fac = OPP[sx]
+    left = {"N": "W", "W": "S", "S": "E", "E": "N"}[fac]
+    return stair(sid, fac, "bottom", "outer_left" if OPP[sz] == left else "outer_right")
+
+
+class soften:
+    """soften(cap=..., base=...): the thick columns' ends as the `column_cap` / `column_base`
+    roles (#161).  Pass it as `finish=` (the old hook spelling, which Plan.building turns into
+    the two roles) or put the roles in `blocks=` yourself.  Still callable on a Building, so a
+    build's own finish hook can run it first and then add its own touches."""
+
+    def __init__(self, cap=None, base=None):
+        self.cap, self.base = cap, base
+
+    def roles(self):
+        return {k: v for k, v in (("column_cap", self.cap), ("column_base", self.base)) if v}
+
+    def __call__(self, b):
+        saved = {k: b.m[k] for k in ("column_cap", "column_base") if k in b.m}
+        b.m.update({"column_cap": self.cap, "column_base": self.base})
+        try:
+            b.soften_columns()
+        finally:
+            for k in ("column_cap", "column_base"):
+                b.m.pop(k, None)
+            b.m.update(saved)
 CCW = {"N": "W", "W": "S", "S": "E", "E": "N"}
 PITCHED = ("hip", "gable", "gambrel", "mansard")
 
@@ -512,6 +547,8 @@ class Building:
             self.crown()
         if self.t["lights"] != "none":
             self.roof_lights()
+        if self.t["piers"] == "thick":
+            self.soften_columns()
         self.facade_variety()
         return self
 
@@ -995,6 +1032,31 @@ class Building:
                     self.thick_runs.append((px, pz, start, y) + info[(px, pz)])
                     if i + 1 < len(yy):
                         start = yy[i + 1]
+
+    def soften_columns(self):
+        """The ends of the thick columns (#161; was `soften()`, copied into the build files):
+        `column_base` lays a plinth course where a run starts, two blocks at street level
+        (floor + walk), one on a terrace or a lower roof; `column_cap` steps a run's outer
+        layer (2 out, and the corner diagonal) back where it ends under no crown: its top
+        block goes (or gives back what the pier overwrote) and the one under it becomes a
+        stair sloping outward, so the column weathers back to the 1-deep layer.  Runs
+        shorter than 4 keep a square top.  Both roles optional; unset = as before."""
+        cap = self.m["column_cap"] if "column_cap" in self.m else None
+        foot = self.m["column_base"] if "column_base" in self.m else None
+        if not (cap or foot):
+            return
+        for (x, z, y0, y1, kind, out, depth) in self.thick_runs:
+            if foot:
+                for y in range(y0, y0 + (2 if y0 == 0 else 1)):
+                    self.put((x, y, z), oriented(foot, "y"))
+            if cap and (kind == "diag" or depth == 2) and y1 - y0 >= 4 \
+                    and (x, z, y1) not in self.crowned:       # a crowned top goes on up
+                top = (x, y1, z)
+                if self.pier.get(top) is None:
+                    self.b.pop(top, None)
+                else:
+                    self.b[top] = self.pier[top]
+                self.put((x, y1 - 1, z), _cap_stair(cap, kind, out))
 
     def plinth(self):
         for u in self.units:

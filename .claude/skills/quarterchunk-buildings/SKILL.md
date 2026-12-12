@@ -117,8 +117,9 @@ the width / ownership / door / reachability checks. Full reference:
 **Thick column**: `piers="thick"` reproduces QCSimple's column (2 out at every exposed vertical
 edge, bay joints included, + the corner diagonal). The road gives way under it, so street rows
 narrow at the joints, and an upper storey's setback never hangs a column over the street. Soften
-where columns start and end **per building with `finish=`**, not in a template (plinth course +
-stepped stair cap: `soften()` in `builds/qc_brickworks.py`). Details in `references/templates.md`.
+where columns start and end **per building with the `column_base` / `column_cap` roles** (plinth
+course + stepped stair cap; `finish=soften(cap=, base=)` from qckit sets the same roles), not in a
+template. Details in `references/templates.md`.
 
 **Design the outer walls, do not just glaze them.** The skin is what the player sees; a
 facade is a *piece* designed in depth (`qckit/facades.py`): arched, twin, lancet, oculus,

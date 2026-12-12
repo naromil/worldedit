@@ -32,7 +32,7 @@ Facades (qckit facade pieces):
   obelisk         a polished-blackstone diaper over the quartz bricks, oculus at the top
 
 Every building wears QCSimple's thick column (piers="thick"), its ends softened per building
-(`soften` from qc_brickworks: a plinth course and a stepped cap).
+(qckit's `soften`: a plinth course and a stepped cap, the column_base / column_cap roles).
 
     python3 builds/qc_civic_centre.py               # build, check, report, write .schem + .nbt
     QC_RENDER=1 python3 builds/qc_civic_centre.py   # render-only twin -> vision/out/
@@ -47,8 +47,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(HERE), "quarterchunk"))
 sys.path.insert(0, os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 
-from qckit import Plan                                          # noqa: E402
-from qc_brickworks import soften                                # noqa: E402
+from qckit import Plan, soften                                  # noqa: E402
 
 NAME = "qc_civic_centre"
 # what the audience reads for each map character (qcshorts labels, blender/qcsemantic.py)

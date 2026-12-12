@@ -73,17 +73,18 @@ def presets_of(module_name):
         p = mod.plan()
     build = module_name[3:]                       # qc_castle -> castle
     out, seen = [], set()
-    styles = [("building", spec["blocks"], spec["label"], spec["template_name"])
-              for spec in p.buildings.values()]
-    styles += [("road", blocks, f"road:{qcplan._safe(ch)}", None)
+    # a building's blocks carry its soften() column roles (#161); its name is the dict's it came from
+    styles = [("building", spec["blocks"], spec["label"], spec["template_name"],
+               spec.get("named_blocks", spec["blocks"])) for spec in p.buildings.values()]
+    styles += [("road", blocks, f"road:{qcplan._safe(ch)}", None, blocks)
                for ch, blocks in p.road_blocks.items()]
-    for kind, blocks, label, template in styles:
+    for kind, blocks, label, template, named in styles:
         flat, dropped = vanilla(blocks)
         key = (kind, tuple(sorted(flat.items())))
         if key in seen or not flat:
             continue
         seen.add(key)
-        var = var_name(mod, blocks)
+        var = var_name(mod, named)
         # a dict made inline has no name: the map letter and template (copper_helix_a_tower)
         name = f"{build}_{var}" if var else f"{build}_{label.replace(':', '_').lower()}"
         source = f"{module_name}.py {var.upper() if var else label}"

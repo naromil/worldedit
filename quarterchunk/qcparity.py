@@ -27,7 +27,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from qckit import Plan, qcplan                                      # noqa: E402
+from qckit import Plan, qcplan, soften                              # noqa: E402
 
 DEFAULT_OUT = os.path.expanduser("~/Projects/QCCore/common/src/test/resources/qcparity")
 
@@ -161,8 +161,34 @@ def bridge_span():
     return p
 
 
+def softened_columns():
+    """Thick columns with their ends softened (#161): column_base / column_cap, through
+    soften() as finish= on a stepped gate spanning a street (caps where a run ends under
+    the span or a setback, a two-block base on the ground, one on the terraces) and as roles
+    in blocks= on a flat-roofed house."""
+    p = Plan("softened_columns")
+    p.map("""
+        .......
+        .TT#TT.
+        .TT#TT.
+        ###.###
+        .HH....
+    """)
+    p.road("#", blocks=STREET)
+    p.building("T", "hall", blocks=STONE, piers="thick", roof="flat",
+               storeys={(1, 1): 3, (2, 1): 4, (1, 2): 3, (2, 2): 4,
+                        (4, 1): 4, (5, 1): 3, (4, 2): 4, (5, 2): 3},
+               span={(3, 1): (2, 4), (3, 2): (2, 4)},
+               finish=soften(cap="minecraft:mud_brick_stairs",
+                             base="minecraft:mossy_stone_bricks"))
+    p.building("H", "house", blocks={**PALE, "column_cap": "minecraft:spruce_stairs",
+                                      "column_base": "minecraft:tuff"},
+               storeys=2, piers="thick", roof="flat")
+    return p
+
+
 SAMPLES = [row_of_houses, piece_templates, open_hall, partitions_and_doors,
-           thick_piers_and_crossing, bridge_span]
+           thick_piers_and_crossing, bridge_span, softened_columns]
 
 
 def blocks(p):

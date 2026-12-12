@@ -8,5 +8,5 @@
 
 See ../README.md ("qckit") and the quarterchunk-buildings skill, references/templates.md.
 """
-from .building import FACADES, TEMPLATES                       # noqa: F401
+from .building import FACADES, TEMPLATES, soften               # noqa: F401
 from .plan import Plan                                         # noqa: F401
