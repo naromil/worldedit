@@ -4,6 +4,7 @@
     python3 blender/qcshorts.py cape_haven_qc_market_row --title "Market Row" --dry-run
     python3 blender/qcshorts.py cape_haven_qc_market_row --title "Market Row" --preview 12
     python3 blender/qcshorts.py cape_haven_qc_market_row --title "Market Row"
+    python3 blender/qcshorts.py ~/lots/my_lot.qcplan.json --title "My Lot"   # a lot from QCCore (#162)
 
 A full turn of the camera over the whole video, light fixed to the camera (a turntable), so the
 last frame runs into the first and the short loops. Opens on the finished building, dissolves to
@@ -1088,7 +1089,8 @@ class _NoWatch:
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("source")
+    ap.add_argument("source", help="a schematic name, .schem, .nbt, build script .py or .qcplan.json "
+                                   "(a plan file, e.g. a lot designed in QCCore: Export plan file)")
     ap.add_argument("--title", required=True, help="what the audience reads, not the file name")
     ap.add_argument("--name")
     ap.add_argument("--lattice")

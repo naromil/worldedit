@@ -97,8 +97,16 @@ QCCore (`~/Projects/QCCore`) is a Java port of qckit. Three things keep the two 
 * **Plan files.** `save()` also writes `<name>.qcplan.json` next to the `.schem` (`qckit/qcplan.py`,
   `Plan.qcplan()` for the dict): QCCore's own plan format as JSON. Copied into
   `<gameDir>/qccore/templates/`, a build opens in game with its blocks. What a file cannot carry
-  (a `finish=` hook, `facade_at`, decor yards/weights) is listed under `"unsupported"`.
-* **Parity check.** `python3 quarterchunk/qcparity.py` builds six sample plans and writes them, with
+  (a `finish=` hook, `facade_at`, decor yards/weights, blocks a script changes after `build()`)
+  is listed under `"unsupported"`. The other way round, `qcplan.load(path)` gives a Plan back
+  (#162): a lot designed in QCCore and saved with *Export plan file* films with
+  `python3 blender/qcshorts.py path/to/lot.qcplan.json --title "..."` (qcfilm reads it too).
+  What a file carries builds the same blocks as the plan that wrote it (tested on the parity
+  samples and on every build without unsupported lines); decor comes back with its blocks and
+  density, not its `variety`/yards.
+* **Column ends.** `column_base` / `column_cap` (`finish=soften(cap=, base=)` is the same) are
+  qckit roles since #161, ported to QCCore, so plan files and presets carry them.
+* **Parity check.** `python3 quarterchunk/qcparity.py` builds seven sample plans and writes them, with
   qckit's blocks, into QCCore's test resources; QCCore's `QcParityTest` must match them block for
   block. Re-run it after changing a qckit rule, then port the rule until `./gradlew build` passes.
 * **Presets.** `python3 quarterchunk/qcpresets.py` writes every build's styles as QCCore's preset

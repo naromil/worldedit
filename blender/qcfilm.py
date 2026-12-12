@@ -46,6 +46,29 @@ def schem_dir():
     return os.path.join(assets.find_mc_dir(), "config", "worldedit", "schematics")
 
 
+_QCPLANS = {}
+
+
+def load_qcplan(path):
+    """A `.qcplan.json` (qckit's or QCCore's *Export plan file*) as a built qckit Plan, once per
+    path: qcsemantic reads the same plan for its owners.  Prints what the file could not carry."""
+    path = os.path.abspath(path)
+    if path not in _QCPLANS:
+        q = os.path.join(ROOT, "quarterchunk")
+        if q not in sys.path:
+            sys.path.insert(0, q)
+        from qckit import qcplan
+        with open(path) as f:
+            d = json.load(f)
+        plan = qcplan.from_qcplan(d).build()
+        for line in d.get("unsupported", []):
+            print(f"  qcplan: not in the file, so not filmed: {line}")
+        for line in plan.problems[:8]:
+            print(f"  qcplan: problem: {line}")
+        _QCPLANS[path] = plan
+    return _QCPLANS[path]
+
+
 def load_blocks(source, func):
     """-> (name, {pos: state}) from a schematic name, .schem, .nbt or build script."""
     stack = assets.Stack.from_instance()
@@ -56,14 +79,18 @@ def load_blocks(source, func):
             sys.exit(f"qcfilm: no file {source!r} and no {candidate!r}")
         path = candidate
     stem = os.path.splitext(os.path.basename(path))[0]
-    if path.endswith(".py"):
+    if path.endswith(".qcplan.json"):             # a plan file, e.g. a lot designed in QCCore (#162)
+        stem = os.path.basename(path)[:-len(".qcplan.json")]
+        plan = load_qcplan(path)
+        sc = vscene.Scene(plan.schem_build().blocks, stack, label=stem)
+    elif path.endswith(".py"):
         sc = vscene.from_script(path, func, stack)
     elif path.endswith(".nbt"):
         sc = vscene.from_nbt(path, stack)
     elif path.endswith(".schem"):
         sc = vscene.from_schem(path, stack)
     else:
-        sys.exit(f"qcfilm: cannot read {path!r}: use .schem, .nbt or a build script .py")
+        sys.exit(f"qcfilm: cannot read {path!r}: use .schem, .nbt, .qcplan.json or a build script .py")
     blocks = {p: s for p, s in sc.blocks.items() if s.split("[")[0] not in AIR}
     return stem, blocks, stack
 

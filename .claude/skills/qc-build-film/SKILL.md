@@ -33,6 +33,10 @@ python3 blender/qcshorts.py <name> --title "Market Row" --ground grass --preview
 python3 blender/qcshorts.py <name> --title "Market Row" --ground grass                # ~2.4 s/frame on the 2060
 ```
 
+`<name>` can also be a `.qcplan.json` (#162): a lot the user designed in QCCore and saved with
+*Export plan file*, or any build's plan file from `out/qcplan/`. The dry run prints what the
+file could not carry (`qcplan: not in the file ...`); semantic owners come from the plan itself.
+
 - No cover for QC Shorts (user, 2026-11-20: "no need to design cover for qc shorts anymore in
   the future."). Don't run `blender/qccover.py` or hand over a cover frame/time; the tool stays
   for batch 4's record only. Titles and descriptions still follow the SEO rules at the top of

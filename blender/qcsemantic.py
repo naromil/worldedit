@@ -68,25 +68,29 @@ def plan_owners(source, blocks, min_agree=0.98):
     """-> dict(owner={pos: key}, names={key: name}, templates={key: template}, grid, offset) from
     the build script's qckit Plan, aligned onto these blocks; None if there is no plan or it does
     not match the schematic (an older script, a different build)."""
-    path = find_script(source)
-    if not path:
-        return None
-    import sys
-    for p in (os.path.join(ROOT, "quarterchunk"), os.path.join(ROOT, "builds"), ROOT):
-        if p not in sys.path:
-            sys.path.insert(0, p)
-    spec = importlib.util.spec_from_file_location("_qcsemantic_build", path)
-    mod = importlib.util.module_from_spec(spec)
-    try:
-        spec.loader.exec_module(mod)
-        if not hasattr(mod, "plan"):
+    if source.endswith(".qcplan.json") and os.path.exists(source):    # a plan file (#162)
+        import qcfilm
+        path, mod, p = source, None, qcfilm.load_qcplan(source)
+    else:
+        path = find_script(source)
+        if not path:
             return None
-        p = mod.plan()
-        if getattr(p, "blocks", None) is None:
-            p = p.build()
-    except Exception as e:                    # a script that no longer runs: fall back
-        print(f"  semantic: {os.path.basename(path)} did not give a plan ({e}); using geometry")
-        return None
+        import sys
+        for p in (os.path.join(ROOT, "quarterchunk"), os.path.join(ROOT, "builds"), ROOT):
+            if p not in sys.path:
+                sys.path.insert(0, p)
+        spec = importlib.util.spec_from_file_location("_qcsemantic_build", path)
+        mod = importlib.util.module_from_spec(spec)
+        try:
+            spec.loader.exec_module(mod)
+            if not hasattr(mod, "plan"):
+                return None
+            p = mod.plan()
+            if getattr(p, "blocks", None) is None:
+                p = p.build()
+        except Exception as e:                    # a script that no longer runs: fall back
+            print(f"  semantic: {os.path.basename(path)} did not give a plan ({e}); using geometry")
+            return None
     lo_b = [min(q[i] for q in blocks) for i in range(3)]
     lo_p = [min(q[i] for q in p.blocks) for i in range(3)]
     off = tuple(lo_b[i] - lo_p[i] for i in range(3))
