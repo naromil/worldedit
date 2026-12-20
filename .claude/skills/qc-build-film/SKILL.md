@@ -167,6 +167,20 @@ file could not carry (`qcplan: not in the file ...`); semantic owners come from 
   round-6 vote candidates in `votes.json`.
   Batch 7: `out/shorts/render_batch7.sh` (the 7 round-6 winners with hollow halls and floorless
   units; shapes order, no `--order semantic`), town lots 31-37, round-7 vote candidates in `votes.json`.
+  Batch 8: `out/shorts/render_batch8.sh` (the 7 round-7 winners), town lots 38-44.
+  Batch 9: `out/shorts/render_batch9.sh` (the round-8 winners; rope walk = the audience's first
+  answered vote, B on the dry dock), town lots 45-51, round-9 vote candidates in `votes.json`.
+- **Unconventional massing from batch 9 (user, 2026-12-20):** "try to make the overall shape of the
+  building complex less predictable this time, likely use more unconventional shapes and
+  constructs, to attract more viewers. conventional buildings I think may be less attractive,
+  since the building process is all my shorts are about." So a batch build is not a set of
+  rectangular blocks on a street grid: give each its own whole-complex shape (spiral, cross,
+  diamond band, tree, inverted ziggurat) and constructs qckit already has, above all `span`
+  (cantilevers and halls over road cells, bridges, hanging rooms), `hollow`/`floorless`, empty
+  map cells (" " or ".") for non-rectangular sites, and per-cell storeys for ramps and steps.
+  The QC units themselves stay as they are. Batch 9's seven are the worked examples
+  (`builds/qc_rope_walk.py` generates its map from a spiral; `qc_department_store.py`,
+  `qc_herbarium.py` and `qc_royal_mint.py` compute theirs from distance to the centre).
 - **Batch builds must be big, complicated and creative (user, 2026-11-22):** batch 5 was mostly lone
   landmarks (11k-32k blocks) and fell short of batches 2-3 (37k-83k). The bar and how to scale a
   single-object vote option up (a district around it, or the object itself as a mega-building): `quarterchunk-buildings` → "Scale bar for QC Shorts builds".
