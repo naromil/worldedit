@@ -6,12 +6,13 @@ Unconventional massing (user, 2026-12-20: "make the overall shape of the buildin
 predictable this time"): an inverted ziggurat.  Only a 5x5 core of shop floors stands on the
 ground; every two storeys the store steps *out* one cell over the boulevard on all four sides
 (qckit spans over road cells), so it grows wider as it climbs, a stepped funnel of floors
-hanging over the street: 25 cells at street level, 121 at the top.  Four corner kiosks stand
+hanging over the street: 25 cells at street level, 121 at the top (11x11).  Four corner kiosks stand
 under the overhang's tips.
 
-    E  the store: a 5x5 core on the ground (10 storeys, a 3x3 crown rising 3 more over
+    E  the store: a 5x5 core on the ground (8 storeys, a 3x3 crown rising 3 more over
        the roof garden); ring 1 hangs over the street from storey 2, ring 2 from 4,
-       ring 3 from 6, ring 4 from 8 (spans), so the roof is 13x13 cells
+       ring 3 from 6 (spans), so the roof is 11x11 cells (trimmed from 4 rings and 10
+       storeys, which made a 136 s Short)
     K  corner kiosks (one storey) under the overhang's tips
     #  the boulevard (15x15 cells) under the overhangs
 
@@ -42,8 +43,8 @@ BUILD_ORDER = ["E", "K"]
 N = 15                      # map is N x N cells
 C = N // 2                  # centre cell
 CORE = 2                    # core half-width (5x5)
-TOP = 10                    # storeys of the store
-RINGS = {1: 2, 2: 4, 3: 6, 4: 8}   # ring (cells out from the core) -> first storey it has
+TOP = 8                     # storeys of the store
+RINGS = {1: 2, 2: 4, 3: 6}   # ring (cells out from the core) -> first storey it has
 
 grid = [["#"] * N for _ in range(N)]
 for x, z in ((1, 1), (N - 2, 1), (1, N - 2), (N - 2, N - 2)):
