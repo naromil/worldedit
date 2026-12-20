@@ -46,6 +46,13 @@
     "qc_dry_dock",
     "qc_botanical_garden",
     "qc_castle",
-    "qc_royal_stables"
+    "qc_royal_stables",
+    "qc_department_store",
+    "qc_locomotive_works",
+    "qc_corn_exchange",
+    "qc_rope_walk",
+    "qc_herbarium",
+    "qc_royal_mint",
+    "qc_racecourse_grandstand"
   ]
 }
