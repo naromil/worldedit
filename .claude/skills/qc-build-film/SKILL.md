@@ -37,10 +37,17 @@ python3 blender/qcshorts.py <name> --title "Market Row" --ground grass          
 *Export plan file*, or any build's plan file from `out/qcplan/`. The dry run prints what the
 file could not carry (`qcplan: not in the file ...`); semantic owners come from the plan itself.
 
-- No cover for QC Shorts (user, 2026-11-20: "no need to design cover for qc shorts anymore in
-  the future."). Don't run `blender/qccover.py` or hand over a cover frame/time; the tool stays
-  for batch 4's record only. Titles and descriptions still follow the SEO rules at the top of
-  `out/shorts/UPLOAD.md`.
+- **Cover: the whole building** (user, 2026-12-20: "since my QC Shorts building have now become
+  more unconventional, consider preparing the view of the whole building as the video cover to
+  attract more viewers."; replaces 2026-11-20's "no need to design cover"). Every render also
+  renders four stills of the finished build alone, as large as it fits, one from each corner
+  (`cover_candidates/whole_{SE,SW,NW,NE}.png`, a few seconds in the same Blender session);
+  `--covers-only` renders just those, before or without the video (no town, about 3-8 min of
+  baking per build). Then `python3 blender/qccover.py <name> [--pick whole_NW]` writes
+  `cover.png` and the sheet `covers.png`: pick the corner that shows the build's shape best (the
+  default is the corner the video opens on). Upload `cover.png` as the Short's thumbnail; where
+  only a frame can be picked, use `open` (0:00, the finished build under its title). Note the
+  pick in the batch's `UPLOAD.md` section and HANDOFF.
 - **After every batch render, write its upload text into `out/shorts/UPLOAD.md`** (user,
   2026-11-29: "yes always update UPLOAD.md"): a "Batch N" section, then each Short's title,
   description (with the vote line from `blender/votes.json`) and tags. Take the block counts from

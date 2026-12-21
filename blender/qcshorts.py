@@ -65,6 +65,10 @@ BOLD = "/usr/share/fonts/TTF/DejaVuSans-Bold.ttf"
 SAFE_BUILD = (0.25, 0.80)               # the building stays in this share of the frame's height
 # the whole-build view may run lower: Shorts' caption sits on the bottom 15% or so, over foreground road
 SAFE_WIDE = (0.25, 0.84)
+# cover stills (cover_frames): no title of ours, so the build may fill more of the frame
+SAFE_COVER = (0.13, 0.84)
+COVER_CORNERS, COVER_PITCH = ("SE", "SW", "NW", "NE"), 26.0
+COVER_VERSION = 1                       # in the stills' file names: bump when the view changes
 LABEL_MIN = 0.9                         # seconds a label stays at least; shorter runs join the last
 LABEL_FADE = 5                          # frames out, then frames in, when the label changes
 EASE_IN, EASE_OUT = 1.2, 1.6            # seconds the camera takes to close in / to pull back out
@@ -142,15 +146,16 @@ def orbit_radius(points, target, azimuths, pitch_deg, lens, margin=1.06):
     return radius
 
 
-def frame_fit(points, mid, azimuths, pitch_deg, lens, margin=1.03):
+def frame_fit(points, mid, azimuths, pitch_deg, lens, margin=1.03, safe=None):
     """-> (look point, distance): the nearest whole-build view that keeps these points inside
-    SAFE_WIDE at these azimuths. orbit_radius looks at the build's middle, which sits the build
+    SAFE_WIDE (or `safe`) at these azimuths. orbit_radius looks at the build's middle, which sits the build
     low in the safe zone (the near ground corner reaches the bottom long before the roofs reach
     the top) and so stands further back than it needs to; here the look point moves up or down
     until top and bottom bind together, and only the azimuths the wide view is held at count."""
     half_w = 18.0 / lens
     half_h = half_w * H / W
-    top, bottom = (0.5 - SAFE_WIDE[0]) * 2 * half_h, (SAFE_WIDE[1] - 0.5) * 2 * half_h
+    safe = safe or SAFE_WIDE
+    top, bottom = (0.5 - safe[0]) * 2 * half_h, (safe[1] - 0.5) * 2 * half_h
     pts = np.asarray(points, float)
     mid = np.asarray(mid, float)
     reach = float(np.abs(pts - mid).max())
@@ -430,6 +435,24 @@ def spread_labels(points, gap=LABEL_GAP):
     return [(mid + side * gap / 2, ay), (mid - side * gap / 2, by)]
 
 
+def cover_frames(split, frames, args, frames_dir):
+    """-> the cover stills as plan frames: the finished build alone, whole, as large as it fits,
+    from its four corners (user, 2026-12-20: "consider preparing the view of the whole building as
+    the video cover"). No title, counter, dust or neighbours. qccover.py picks among them."""
+    corners = np.concatenate([_corners(*unit_box(u)) for u in split.units])
+    mid = (corners.min(axis=0) + corners.max(axis=0)) / 2
+    drop = frames[0]["drop"]
+    out = []
+    for corner in COVER_CORNERS:
+        az = qcfilm.YAW_AZIMUTH[corner]
+        look, dist = frame_fit(corners, mid, [az], COVER_PITCH, args.lens, safe=SAFE_COVER)
+        out.append(dict(path=os.path.join(frames_dir, f"cover{COVER_VERSION}_{corner}.png"),
+                        visible=list(range(len(split.units))), moving=None, drop=drop, lifts=[], cage=None,
+                        eye=(look + dist * _back(az, COVER_PITCH)).tolist(), look=look.tolist(),
+                        samples=args.samples, sun_az=math.radians(az)))
+    return out
+
+
 def finale_need(args):
     """Seconds of finale the town pull-back and the vote need (0 without them)."""
     if not (getattr(args, "town", None) or getattr(args, "vote", None)):
@@ -496,6 +519,17 @@ def project(eye, look, p, lens):
     half_w = 18.0 / lens
     half_h = half_w * H / W
     return (W / 2 + (d @ right) / depth / half_w * W / 2, H / 2 - (d @ up) / depth / half_h * H / 2)
+
+
+def write_covers(covers, out):
+    """The rendered cover stills at full size: out/cover_candidates/whole_<corner>.png."""
+    cdir = os.path.join(out, "cover_candidates")
+    os.makedirs(cdir, exist_ok=True)
+    for f in covers:
+        corner = os.path.splitext(os.path.basename(f["path"]))[0].split("_")[-1]
+        with Image.open(f["path"]) as im:
+            im.convert("RGB").resize((W, H), Image.LANCZOS).save(os.path.join(cdir, f"whole_{corner}.png"))
+    print(f"  covers: {len(covers)} whole-building stills in {cdir} (pick one: qccover.py)")
 
 
 def output_map(n_rendered, hook, dissolve):
@@ -1210,6 +1244,8 @@ def main(argv=None):
                     help="eevee (default from batch 5): raster on the GPU, ~1.8x cheaper than Cycles; "
                          "cycles: path traced, the look of batches 1-4")
     ap.add_argument("--preview", type=int, help="render this many evenly spaced frames, make a sheet, stop")
+    ap.add_argument("--covers-only", action="store_true",
+                    help="render only the four whole-building cover stills, before or without the video")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--on-battery", action="store_true",
                     help="render on battery power anyway: without it a render will not start on battery and "
@@ -1226,6 +1262,8 @@ def main(argv=None):
     stem, blocks, stack = qcfilm.load_blocks(args.source, args.func)
     name = args.name or stem
     if args.town == "none":
+        args.town = None
+    if args.covers_only and args.vote:      # the stills show the build alone; the vote keeps the timeline
         args.town = None
     if args.votes is None and not args.vote and os.path.exists(DEFAULT_VOTES):
         try:                                # the default file: a build it doesn't list gets no vote
@@ -1535,10 +1573,24 @@ def main(argv=None):
         for i in picks:
             keep.add(mapping[i][0])
         work["frames"] = [plan["frames"][i] for i in sorted(keep)]
+    covers = [] if args.clip or args.preview else cover_frames(split, plan["frames"], args, frames_dir)
+    if args.covers_only:
+        work["frames"] = covers
+        cover_plan = os.path.join(out, "cover_plan.json")
+        with open(cover_plan, "w") as f:
+            json.dump(work, f)
+        run_blender(bundle, cover_plan, os.path.join(out, "cover_blender.log"), args.engine,
+                    guard=not args.on_battery)
+        write_covers(covers, out)
+        shutil.rmtree(bundle)                  # hundreds of MB, and the video bakes its own
+        return 0
+    work["frames"] = work["frames"] + covers       # last, in the same Blender session: seconds, not minutes
     plan_path = os.path.join(out, "plan.json")
     with open(plan_path, "w") as f:
         json.dump(work, f)
     run_blender(bundle, plan_path, os.path.join(out, "blender.log"), args.engine, guard=not args.on_battery)
+    if covers:
+        write_covers(covers, out)
     overlay = Overlay(args.title, town=(town["name"], town["number"]) if town and args.town else None,
                       vote=tuple(args.vote) if args.vote else None)
     labels = [[] for _ in range(total)] if args.no_labels else label_track(frames, total, shown, args.fps)

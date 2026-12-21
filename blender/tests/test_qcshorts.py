@@ -387,6 +387,33 @@ class CameraPath(unittest.TestCase):
         self.assertTrue(np.allclose(plan["frames"][mid]["eye"], loose["frames"][mid]["eye"], atol=1e-6))
         self.assertTrue(np.allclose(plan["frames"][mid]["look"], loose["frames"][mid]["look"], atol=1e-6))
 
+    def test_cover_stills_show_the_whole_build_larger_from_four_corners(self):
+        plan, frames, args, split = self.tight("site")
+        covers = qcshorts.cover_frames(split, plan["frames"], args, "/x")
+        self.assertEqual([os.path.basename(f["path"]) for f in covers],
+                         [f"cover{qcshorts.COVER_VERSION}_{c}.png" for c in qcshorts.COVER_CORNERS])
+        half_w = 18.0 / args.lens
+        half_h = half_w * qcshorts.H / qcshorts.W
+        pts = np.concatenate([qcshorts._corners(*qcshorts.unit_box(u)) for u in split.units])
+        for f in covers:
+            self.assertEqual(f["visible"], list(range(len(split.units))))
+            self.assertIsNone(f["moving"])
+            self.assertIsNone(f["cage"])
+            eye, look = np.array(f["eye"]), np.array(f["look"])
+            self.assertLess(np.linalg.norm(eye - look), plan["wide_radius"])     # nearer than the opening
+            fwd = (look - eye) / np.linalg.norm(look - eye)
+            right = np.cross(fwd, (0, 0, 1))
+            right /= np.linalg.norm(right)
+            up = np.cross(right, fwd)
+            d = pts - eye
+            x = (d @ right) / (d @ fwd) / half_w
+            y = 0.5 - (d @ up) / (d @ fwd) / (2 * half_h)
+            self.assertLessEqual(np.abs(x).max(), 1.0)
+            self.assertGreaterEqual(y.min(), qcshorts.SAFE_COVER[0] - 1e-9)
+            self.assertLessEqual(y.max(), qcshorts.SAFE_COVER[1] + 1e-9)
+            self.assertGreater(max(np.abs(x).max(), (y.max() - y.min()) / (qcshorts.SAFE_COVER[1] - qcshorts.SAFE_COVER[0])),
+                               0.9)                                          # and it fills one way
+
     def test_orbit_is_the_old_turntable(self):
         plan, frames, _, _, _ = self.plan("orbit")
         looks = {tuple(np.round(f["look"], 6)) for f in plan["frames"]}

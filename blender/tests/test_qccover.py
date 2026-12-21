@@ -23,5 +23,19 @@ class HalfwayFrames(unittest.TestCase):
         self.assertEqual(qccover.halfway_frames([dict(moving=None, drop=0.0)] * 5), {})
 
 
+class DefaultPick(unittest.TestCase):
+    def test_whole_building_from_the_opening_corner_first(self):
+        cands = {"open": 0, "h50": 9, "done": 20, "whole_SE": None, "whole_NW": None}
+        self.assertEqual(qccover.default_pick(cands), "whole_SE")
+        self.assertEqual(qccover.default_pick(cands, yaw="NW"), "whole_NW")
+        self.assertEqual(qccover.default_pick(cands, yaw="SW"), "whole_SE")
+
+    def test_an_earlier_pick_is_kept(self):
+        self.assertEqual(qccover.default_pick({"h50": 9, "whole_SE": None}, old="h50"), "h50")
+
+    def test_older_shorts_fall_back_to_the_finished_frame(self):
+        self.assertEqual(qccover.default_pick({"open": 0, "h50": 9, "done": 20}, old="whole_NE"), "done")
+
+
 if __name__ == "__main__":
     unittest.main()
