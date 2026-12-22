@@ -43,6 +43,7 @@ class Unit:
     blocks: list = field(default_factory=list)
     storey: int = 0                   # 1-based over the build's lowest cell
     index: int = 0                    # build order, 0-based
+    cells: tuple = ()                 # every cell, when pair_steps made one step of several units
 
 
 @dataclass

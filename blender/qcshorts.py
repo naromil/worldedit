@@ -75,6 +75,8 @@ EASE_IN, EASE_OUT = 1.2, 1.6            # seconds the camera takes to close in /
 # --open rewind (SHORTS_IDEAS #1): the finished build takes itself apart, last piece first
 REWIND_LIFT = 10.0                      # blocks a piece rises as it leaves
 REWIND_PIECE = 0.35                     # seconds each piece takes to lift away (accelerating)
+SPREAD_SEEDS = 32                       # orders tried for --shape-order spread before the camera looks
+BEATS_MOST = 4.0                        # s: all the beats after finished shapes together
 REPEAT_EASE = 1.0                       # s: the crane's rise and fall for --repeat-camera high
 EEVEE_VERSION = 2                       # raise when bl_render's EEVEE look changes (new frames folder);
 #   1: before 0b7ee50 (ground quad dropped, dark step walls, no lantern glow)
@@ -295,24 +297,74 @@ def camera_path(frames, total, args, boxes, mid, radius, hull, drop):
     return az, targets, radii, np.array([pitch_t[t] for t in t_out]), wide_r
 
 
-def timeline(split, args, pre=0):
-    """Every output frame as data: which units show, what falls, how many blocks are counted.
-    pre: the first `pre` units (prelay) lie on the plot before the build and are not steps."""
+def around_build(args):
+    """Frames of the opening and the ending: (hook, dissolve, empty plot, finale)."""
     fps = args.fps
-    settle = getattr(args, "placement", "drop") == "settle"
-    rewind = getattr(args, "open", "hero") == "rewind"
-    if rewind:                       # no dissolve: the rewind's last frame is the empty plot
+    if getattr(args, "open", "hero") == "rewind":   # no dissolve: its last frame is the empty plot
         hook, dissolve, empty = round(args.rewind * fps), 0, round(0.15 * fps)
     else:
         hook = round(args.hook * fps)
         dissolve = round(args.dissolve * fps)
         empty = dissolve + round(0.25 * fps)
+    return hook, dissolve, empty, round(max(args.finale, finale_need(args)) * fps)
+
+
+def build_room(args):
+    """Frames the build may take under --max-seconds (None: no limit)."""
+    if not getattr(args, "max_seconds", 0):
+        return None
+    hook, dissolve, empty, finale = around_build(args)
+    return int(args.max_seconds * args.fps) - (hook - dissolve + empty + finale)
+
+
+def set_steps(split, args, order, tags, name):
+    """What the split's units become on film: prelaid roads, pairs that land together so the
+    Short keeps to --max-seconds, the beat after each finished shape, the steps the high repeat
+    camera looks down on. Sets args.beats and args.repeat_steps. -> (prelaid units, pairs)."""
+    pre = prelay(split, args.prelay, name)
+    shape_of = getattr(order, "shape_of", None) or {}
+    args.beats, pairs = {}, 0
+    beat = round(getattr(args, "beat", 0.0) * args.fps) if shape_of else 0
+    ends = len(qcshapes.shape_ends(split.units[pre:], shape_of)) if beat else 0
+    if ends:
+        beat = max(1, min(beat, round(BEATS_MOST * args.fps) // ends))
+    room = build_room(args)
+    if room is not None:
+        def key(u):
+            t = tags.get(u.cell)
+            return shape_of.get(u.cell, (u.kind, getattr(t, "group", None)))
+        pairs = qcshapes.pair_steps(split, pre, max(1, (room - beat * ends) // 3), key)
+    if beat:
+        args.beats = {n + pre: beat for n in qcshapes.shape_ends(split.units[pre:], shape_of)}
+    args.repeat_steps = repeat_steps(split, order) if hasattr(order, "repeat_cells") else set()
+    if getattr(args, "shape_order", "far") == "spread" and args.repeat_steps:
+        # the copies are spread over the whole build: up for all of it or not at all, so the
+        # camera makes one move and does not bob from shape to shape
+        some = len(args.repeat_steps) >= 0.5 * (len(split.units) - pre)
+        args.repeat_steps = set(range(pre, len(split.units))) if some else set()
+    return pre, pairs
+
+
+def timeline(split, args, pre=0):
+    """Every output frame as data: which units show, what falls, how many blocks are counted.
+    pre: the first `pre` units (prelay) lie on the plot before the build and are not steps.
+    args.beats: {step: extra frames held once it has landed} (set_steps)."""
+    fps = args.fps
+    settle = getattr(args, "placement", "drop") == "settle"
+    rewind = getattr(args, "open", "hero") == "rewind"
+    beats = getattr(args, "beats", None) or {}
+    hook, dissolve, empty, finale = around_build(args)
     n = len(split.units)
     steps = split.units[pre:]
     build = round((args.build or max(18.0, min(34.0, len(steps) * 1.3))) * fps)
-    per_step = step_frames(steps, build)
+    room, least = build_room(args), 3
+    if room is not None:
+        room -= sum(beats.values())
+        build = min(max(build, least * len(steps)), room)
+        least = max(1, min(3, room // max(1, len(steps))))     # past what pairs could save
+    per_step = step_frames(steps, build, least)
+    per_step = [k + beats.get(s, 0) for s, k in enumerate(per_step, pre)]
     build = sum(per_step)
-    finale = round(max(args.finale, finale_need(args)) * fps)
     total = hook - dissolve + empty + build + finale
     frames = []
     placed = sum(len(u.blocks) for u in split.units[:pre])
@@ -327,7 +379,7 @@ def timeline(split, args, pre=0):
     total_blocks = sum(len(u.blocks) for u in split.units)
     landings = []
     for s, (u, count) in enumerate(zip(steps, per_step), pre):
-        fall = min(count, args.fall)
+        fall = min(count - beats.get(s, 0), args.fall)
         for f in range(count):
             p = min(1.0, (f + 1) / fall)
             drop = qcfx.settle(p) if settle else (1 - p) ** 3
@@ -1156,6 +1208,16 @@ def main(argv=None):
                     help="--repeat-camera high: the pitch the crane rises to over the copies")
     ap.add_argument("--shapes-tries", type=int, default=8,
                     help="--order shapes: seeds tried, the one with the fewest hidden placements kept")
+    ap.add_argument("--shape-order", choices=("spread", "far"), default="spread",
+                    help="spread: each new shape stands clear of what is up and away from the last one, "
+                         "so shapes rise as islands and the later ones lock in between (user, 2026-12-21: "
+                         "\"the shapes need to be more independent\"); far: the shape farthest from the camera "
+                         "next (batches 7-9's first two)")
+    ap.add_argument("--beat", type=float, default=0.25,
+                    help="seconds the film rests on each finished shape (4 s in all at most; 0: none)")
+    ap.add_argument("--max-seconds", type=float, default=59.0,
+                    help="the longest the Short may be (user, 2026-12-21: \"should not exceed one minute\"): "
+                         "neighbouring units of a shape land together until it fits; 0: no limit")
     ap.add_argument("--camera", choices=("site", "orbit"), default="site",
                     help="site (default): the orbit's centre glides to each placement and holds closer; "
                          "orbit: the fixed turntable of batches 1-2")
@@ -1299,16 +1361,36 @@ def main(argv=None):
             whole = batch8_flags(args)
             need_repeat = args.cuts == "nine"
             tried = []
+
+            def make(k):
+                return qcshapes.shapes_order(tags, view, name if k == 0 else f"{name}#{k}",
+                                             cuts=args.cuts, stages=args.stages, whole=whole,
+                                             spread=args.shape_order == "spread",
+                                             **qcshapes.SWAPS[args.swaps])
+            seeds = []
+            if args.shape_order == "spread":
+                # the order alone is cheap, the camera pass is not: the seeds whose shapes stand
+                # apart best (more than 15 of them; with --cuts nine, one with a repeat cut) are
+                # the only ones the camera looks at
+                cells = {k: [u.cell for u in first.units if u.kind == k] for k in ("enclosed", "road", "misc")}
+                pool = []
+                for k in range(SPREAD_SEEDS):
+                    o = make(k)
+                    o(cells["enclosed"], cells["road"], cells["misc"], args.yaw)
+                    a = o.stats["apart"]
+                    pool.append((bool(o.stats["repeats"]) or not need_repeat, o.stats["pieces"] > 15,
+                                 qcshapes.apart_score(a), -k, o))
+                pool.sort(key=lambda t: t[:4], reverse=True)
+                pool = [t for t in pool if t[:2] == pool[0][:2]][:max(1, args.shapes_tries)]
+                seeds, seed_no = [t[4] for t in pool], [-t[3] for t in pool]
+                need_repeat = need_repeat and pool[0][0]
             k = 0
-            while k < max(1, args.shapes_tries) or (need_repeat and k < 4 * max(1, args.shapes_tries)
+            while k < (len(seeds) or max(1, args.shapes_tries)) or (not seeds and need_repeat and k < 4 * max(1, args.shapes_tries)
                                                      and not any(t[0] for t in tried)):
-                order = qcshapes.shapes_order(tags, view, name if k == 0 else f"{name}#{k}",
-                                              cuts=args.cuts, stages=args.stages, whole=whole,
-                                              **qcshapes.SWAPS[args.swaps])
+                order = seeds[k] if seeds else make(k)
                 cand = qcshapes.restage(qcsplit.split(blocks, lattice=lattice, yaw=args.yaw, rooms=rooms,
                                                       order=order), order.stage3, order.shape_of)
-                pre_ = prelay(cand, args.prelay, name)       # reorders the units: steps after it
-                args.repeat_steps = repeat_steps(cand, order)
+                pre_, _ = set_steps(cand, args, order, tags, name)   # reorders the units: steps after it
                 fr_, _, _, tot_, _, _ = timeline(cand, args, pre_)
                 rep_ = view_report(cand, build_plan(cand, fr_, tot_, args, "/nonexistent"), fr_, args)
                 hidden = rep_.get("hidden_past_frames", rep_["hidden_steps"]) if args.stages == "real" \
@@ -1324,6 +1406,12 @@ def main(argv=None):
             split = qcshapes.restage(qcsplit.split(blocks, lattice=lattice, yaw=args.yaw, rooms=rooms,
                                                    order=order), order.stage3, order.shape_of)
             st = order.stats
+            if seeds:
+                a = st["apart"]
+                print(f"  spread: seed {seed_no[-best[3]]} of {SPREAD_SEEDS}, the {len(seeds)} best looked at: "
+                      f"{a['clear']:.0%} of the first half of the shapes stand clear of each other, "
+                      f"{a['next']:.0%} start against the one just finished, sweep {a['sweep']:.2f} (1 = in one "
+                      f"direction across the site)")
             print(f"  shapes: seed {-best[3]} of {len(tried)} (hidden steps"
                   f"{' past the frameworks' if args.stages == 'real' else ''} "
                   f"{', '.join(str(-t[1]) + ('' if t[0] else '*') for t in tried)}"
@@ -1355,8 +1443,7 @@ def main(argv=None):
         print(f"  tint regions: {len(chosen)} of {len(tint_keys(order))} shape groups get a near colour, "
               f"{len(tinted):,} blocks change: "
               + "; ".join(", ".join(f"{a}->{b}" for a, b in m.items()) for _, m in chosen))
-    pre = prelay(split, args.prelay, name)
-    args.repeat_steps = repeat_steps(split, order) if args.order == "shapes" else set()
+    pre, pairs = set_steps(split, args, order if args.order == "shapes" else None, tags, name)
     shown = qcsemantic.serving(split.units, tags)
     whole = qcsfx.mix(blocks.values())
     frames, hook, dissolve, total, landings, total_blocks = timeline(split, args, pre)
@@ -1391,6 +1478,12 @@ def main(argv=None):
               f"{np.mean(jumps <= 5):.0%} of steps a fourth or less, widest {jumps.max():.0f} semitones")
     print(f"{name}: {total_blocks:,} blocks, {len(split.units) - pre} steps {split.counts()}, "
           f"{len(frames)} frames to render, {total / args.fps:.1f} s")
+    if args.max_seconds:
+        print(f"  length: at most {args.max_seconds:g} s; {pairs} pairs of neighbouring units land together, "
+              f"{len(args.beats)} beats of {max(args.beats.values(), default=0) / args.fps:.2f} s after finished shapes")
+        if total / args.fps > args.max_seconds + 1e-6:
+            sys.exit(f"qcshorts: {total / args.fps:.1f} s is over --max-seconds {args.max_seconds:g}: "
+                     f"the build has too many steps ({len(placed)}); make it smaller or raise the limit")
     if pre:
         print(f"  prelaid: {pre} of {split.counts().get('road', 0)} road cells on the plot at the start")
     print(f"  meaning: {'plan of ' + os.path.basename(meaning['script']) if meaning else 'geometry only'}; "
@@ -1510,6 +1603,8 @@ def main(argv=None):
         extra.update(engine=engine_key(args.engine))
     if args.open != "hero":
         extra.update(open=[args.open, args.rewind, REWIND_LIFT, REWIND_PIECE])
+    if args.beats:
+        extra.update(beats=sorted(args.beats.items()))
     if args.repeat_camera != "none":
         extra.update(repeat_camera=[args.repeat_camera, args.repeat_pitch, REPEAT_EASE])
     if town:

@@ -177,6 +177,29 @@ file could not carry (`qcplan: not in the file ...`); semantic owners come from 
   Batch 8: `out/shorts/render_batch8.sh` (the 7 round-7 winners), town lots 38-44.
   Batch 9: `out/shorts/render_batch9.sh` (the round-8 winners; rope walk = the audience's first
   answered vote, B on the dry dock), town lots 45-51, round-9 vote candidates in `votes.json`.
+  Its first two Shorts (department store, locomotive works) were rendered 2026-12-21 with the old
+  order; the script now holds the other five. Finished Shorts are never re-rendered.
+- **Shapes that stand apart, and at most one minute (user, 2026-12-21; from batch 9's third Short):**
+  "the shapes need to be more independent. viewers have to see existing shapes and distinguish them
+  clearly from the unfinished parts. currently, for example, the department store's shapes are
+  largely sequential (i.e. similar to just building sequentially) and the viewers can easily predict
+  what will happen later, thus losing interest." / "the length of one short should not exceed one
+  minute." All three are defaults:
+  - `--shape-order spread` (`qcshapes.SPREAD`): the next shape is one that can stand now, leans least
+    on what is up, does not touch the shape just finished, and only then is far from the camera. Shapes
+    rise as islands, the later ones lock in between. Copies of a repeat cut are placed one by one and
+    are as tall as the cut allows (no tiers laid like storeys); no boundary jitter, swaps only inside
+    a shape. `SPREAD_SEEDS` 32 orders are ranked by `qcshapes.apart_score`, and the camera pass
+    (`--shapes-tries` 8) sees only the best. The dry run's `spread:` line gives the numbers; the
+    department store as rendered had sweep 1.00 and 2 of 10 shapes clear at half, the new order 0.14
+    and 9 of 9. Costs some visibility on dense builds (herbarium: 76 of 374 steps mostly hidden, was 49
+    of 400). `--shape-order far` is batch 7 to batch 9's locomotive works.
+  - `--max-seconds 59`: neighbouring units of one shape land together (`qcshapes.pair_steps`, one cage
+    round both) until every step can keep its 3 frames; only past that do steps get 2. The run stops
+    with an error if a build still does not fit. `0` is no limit.
+  - `--beat 0.25`: the film rests on each finished shape (at most `BEATS_MOST` 4 s in all).
+  - `--repeat-camera high` with spread holds the high view for the whole build when at least half
+    the steps are copies, else not at all, so the camera does not bob between shapes.
 - **Unconventional massing from batch 9 (user, 2026-12-20):** "try to make the overall shape of the
   building complex less predictable this time, likely use more unconventional shapes and
   constructs, to attract more viewers. conventional buildings I think may be less attractive,

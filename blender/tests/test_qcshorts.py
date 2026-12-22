@@ -33,6 +33,37 @@ class StepFrames(unittest.TestCase):
         self.assertEqual(sum(frames), 300)
 
 
+class OneMinute(unittest.TestCase):
+    """--max-seconds (user, 2026-12-21: "the length of one short should not exceed one minute")."""
+
+    def args(self, **k):
+        return argparse.Namespace(**{**vars(ARGS), "open": "rewind", "rewind": 1.2, "max_seconds": 59.0, **k})
+
+    def seconds(self, n, **k):
+        a = self.args(**k)
+        frames, _, _, total, landings, _ = qcshorts.timeline(types.SimpleNamespace(units=[unit()] * n), a)
+        self.assertEqual(len(landings), n)
+        return total / a.fps
+
+    def test_never_over_the_limit_whatever_the_build(self):
+        for n in (5, 100, 380, 420, 500, 700, 1100):
+            self.assertLessEqual(self.seconds(n), 59.0, n)
+        self.assertGreater(self.seconds(700), 58.5)          # and it uses the time there is
+        self.assertGreater(self.seconds(700, max_seconds=0), 90)
+
+    def test_a_short_build_is_as_long_as_before(self):
+        self.assertEqual(self.seconds(20), self.seconds(20, max_seconds=0))
+
+    def test_beats_hold_after_the_landing_and_count_in_the_limit(self):
+        s = types.SimpleNamespace(units=[unit()] * 420)
+        a = self.args(beats={9: 6, 200: 6})
+        frames, _, _, total, landings, _ = qcshorts.timeline(s, a)
+        self.assertLessEqual(total / a.fps, 59.0)
+        at = [n for n, f in enumerate(frames) if f["moving"] == 9]
+        self.assertGreaterEqual(len(at), 8)
+        self.assertTrue(all(frames[n]["drop"] == 0 for n in at[-6:]))
+
+
 class Timeline(unittest.TestCase):
     def setUp(self):
         self.split = types.SimpleNamespace(units=[unit(blocks=50), unit(blocks=150), unit("misc", 20)])

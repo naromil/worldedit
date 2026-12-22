@@ -204,13 +204,20 @@ def _tile_finish(best):
     return tiles, kinds_of, left
 
 
-def _repeat_cut(cells, template, k, cap, rng):
-    """-> (pieces, metas) of one structure cut into copies of one shape, or None when the
+def _repeat_cut(cells, template, k, cap, rng, tall=False):
+    """tall (the spread order): copies as high as the cap allows, so a copy rises from the ground
+    as a shape of its own and is not a layer on the last one.
+    -> (pieces, metas) of one structure cut into copies of one shape, or None when the
     structure does not take the cut. Each meta: the copy's class (its tetromino, its colour on
     the chessboard, 'box'), tier (a band of storeys, bottom first), phase (chessboard: dark
     squares 0 then light 1) and its plan position on the cut's grid (rows of crates)."""
     x0, y0, z0, X, Y, Z = _extent(cells)
     best = None
+
+    def tiers(plan):                              # storeys per copy of `plan` cells
+        if not tall:
+            return range(1, Y + 1)
+        return sorted({math.ceil(Y / n) for n in range(1, Y + 1) if math.ceil(Y / n) * plan <= cap})
     if template == "tetris":
         kinds = ["L"] + rng.sample(sorted(set(TETROMINOES) - {"L"}), rng.choice((1, 2)))   # L tiles 2x4
         for f in (1, 2, 3):
@@ -220,17 +227,19 @@ def _repeat_cut(cells, template, k, cap, rng):
             tiles, kind_of, left = _tile(minos, kinds, rng)
             if not tiles or left > 0.25 * len(minos):
                 continue
-            for t in range(1, Y + 1):
+            for t in tiers(4 * f * f):
                 key = lambda c, f=f, t=t, tiles=tiles: (tiles[((c[0] - x0) // f, (c[2] - z0) // f)],
                                                         (c[1] - y0) // t)
-                cand = (key, 4 * f * f * t, dict(f=f, t=t, kind_of=kind_of, left=left / len(minos)))
-                best = _better(best, cand, cells, k, cap, (f, f, t))
+                cand = (key, 4 * f * f * t, dict(f=f, t=t, kind_of=kind_of, left=left / len(minos),
+                                                 layers=math.ceil(Y / t) - 1 if tall else 0))
+                best = _better(best, cand, cells, k, cap, (f, f, f if tall else t))
     else:
         for a in range(1, (X if template == "boxes" else max(X, Z)) + 1):
             for b in (range(1, Z + 1) if template == "boxes" else (a,)):
-                for t in range(1, Y + 1):
+                for t in tiers(a * b):
                     key = lambda c, a=a, b=b, t=t: ((c[0] - x0) // a, (c[2] - z0) // b, (c[1] - y0) // t)
-                    best = _better(best, (key, a * b * t, dict(a=a, b=b, t=t)), cells, k, cap, (a, b, t))
+                    best = _better(best, (key, a * b * t, dict(a=a, b=b, t=t, layers=math.ceil(Y / t) - 1 if tall else 0)), cells, k, cap,
+                                   (a, b, min(a, b) if tall else t))
     if best is None:
         return None
     key, groups = best[1], best[2]
@@ -266,7 +275,7 @@ def _better(best, cand, cells, k, cap, dims):
     crumbs = sum(1 for g in groups.values() if len(g) < 3) / len(groups)
     aspect = max(dims) / min(dims)
     short = 100 + (k - n) / k if n < k else (n - k) / k     # under the quota breaks "more than 15"
-    score = short + (1 - whole) + 2 * crumbs + 0.15 * aspect + info.get("left", 0.0)
+    score = short + (1 - whole) + 2 * crumbs + 0.15 * aspect + info.get("left", 0.0) + 0.5 * info.get("layers", 0)
     if best is None or score < best[0] - 1e-9:
         return (score, key, dict(groups), info)
     return best
@@ -358,7 +367,7 @@ def _mend(pieces, cap):
         pieces += halves
 
 
-def partition(groups, rng, n_shapes=16, max_share=0.20, templates=TEMPLATES, metas=None):
+def partition(groups, rng, n_shapes=16, max_share=0.20, templates=TEMPLATES, metas=None, tall=False):
     """groups: {structure: cells} -> (pieces, templates used). At least n_shapes pieces in all,
     each structure cut in proportion to its size, none over max_share of every unit.
     templates: the cuts a structure may get (CUTS); a repeat cut (REPEATS) that does not fit a
@@ -388,7 +397,7 @@ def partition(groups, rng, n_shapes=16, max_share=0.20, templates=TEMPLATES, met
             prev = rng.choice(choice or [t for t in templates if t != "grid" or k >= 4] or ["stripes"])
             used.append(prev)
             if prev in REPEATS:
-                rep = _repeat_cut(cells, prev, k, cap, rng)
+                rep = _repeat_cut(cells, prev, k, cap, rng, tall)
                 if rep is not None:
                     suite = len({m["suite"] for m in metas if m})
                     pieces += [(g, p) for p in rep[0]]
@@ -603,9 +612,14 @@ SWAPS = {   # batch 7 (user-confirmed 2026-11-28) and batch 8's (#122, 2026-12-0
 }
 
 
+# the spread order's choice of the next shape, low is next: units that could not stand yet, side
+# faces against standing shapes, touching the one just finished, a short way from it, near the camera
+SPREAD = dict(blocked=60.0, touch=40.0, next=12.0, hop=4.0, depth=5.0, chance=3.0)
+
+
 def shapes_order(tags, view, seed, first=(), n_shapes=16, max_share=0.20, jitter_share=0.08,
                  swap_p=0.6, reach=5, depth_weight=20.0, pair_cap=None, cuts="six", stages="puzzle",
-                 whole=False):
+                 whole=False, spread=False):
     """-> an `order` for qcsplit.split, like qcsemantic.semantic_order. seed: the build's name.
     depth_weight: how strongly the next shape is the farthest from the camera (in cells, against
     the hop from the last shape and a little noise). pair_cap: at most this many swaps between
@@ -617,7 +631,14 @@ def shapes_order(tags, view, seed, first=(), n_shapes=16, max_share=0.20, jitter
     #124): the ground storey and foundations of every structure, then the frames of the units
     above, then their walls, floors and roofs, each stage shape by shape; `.stage3` holds the
     third stage's cells in order, and restage() turns the split into those steps. whole: jitter
-    never splits a shape in two (batch 8, T72; qcshorts turns it on with any batch 8 flag). The callable
+    never splits a shape in two (batch 8, T72; qcshorts turns it on with any batch 8 flag).
+    spread (T143; user, 2026-12-21: "the shapes need to be more independent. viewers have to see
+    existing shapes and distinguish them clearly from the unfinished parts"): the next shape is
+    the one that stands clearest of what is already up, away from the one just finished, and only
+    then the farthest from the camera, so shapes rise as islands all over the site and the later
+    ones lock in between; every copy of a repeat cut is placed on its own, as tall as the cut
+    allows; a shape is finished before the next starts (no boundary jitter, swaps only inside a
+    shape), because both blur its outline. The callable
     keeps what it did in `.stats`
     (pieces, largest share, templates, processes, boundary units moved, swaps, the most swaps
     between one pair of shapes, units held back by the physics pass) and the shapes in build
@@ -641,9 +662,9 @@ def shapes_order(tags, view, seed, first=(), n_shapes=16, max_share=0.20, jitter
         solid = {g: cs - spans for g, cs in groups.items() if cs - spans}
 
         metas = []
-        pieces, used = partition(solid, rng, n_shapes, max_share, CUTS[cuts], metas)
+        pieces, used = partition(solid, rng, n_shapes, max_share, CUTS[cuts], metas, tall=spread)
         fixed = {n for n, m in enumerate(metas) if m}
-        pieces, moved = jitter(pieces, rng, jitter_share,
+        pieces, moved = jitter(pieces, rng, 0.0 if spread else jitter_share,
                                cap=max(3, int(max_share * sum(len(p) for _, p in pieces))), fixed=fixed,
                                whole=whole)
         assert len(pieces) == len(metas)
@@ -654,7 +675,7 @@ def shapes_order(tags, view, seed, first=(), n_shapes=16, max_share=0.20, jitter
         items = []                                # one per shape; a repeat cut's copies are one
         suite_at = {}
         for n, m in enumerate(metas):
-            if m is None:
+            if m is None or spread:
                 items.append([n])
             elif m["suite"] in suite_at:
                 items[suite_at[m["suite"]]].append(n)
@@ -666,6 +687,7 @@ def shapes_order(tags, view, seed, first=(), n_shapes=16, max_share=0.20, jitter
 
         ground = ground_cells(everything)
         site = _centre(list(body or flat))
+        reach_of = max((math.hypot(c[0] - site[0], c[2] - site[1]) for c in body), default=0) or 1.0
         seq, placed = [], set()
         done = 0.0
         procs = []
@@ -678,12 +700,14 @@ def shapes_order(tags, view, seed, first=(), n_shapes=16, max_share=0.20, jitter
             for c in cells:
                 (seq if into is None else into).append(c)
                 placed.add(c)
+                if into is not None:
+                    placed_late.add(c)
                 done += weight[c]
 
         def raise_items(cells_of, with_chains=True, into=None):
             """The shapes one after another, farthest first (each item: a shape, or a repeat
             cut's copies); cells_of(n): what of piece n goes up in this pass."""
-            nonlocal prev_at, prev_proc
+            nonlocal prev_at, prev_proc, prev_cells
             live = [it for it in items if any(cells_of(n) for n in it)]
             todo = list(range(len(live)))
 
@@ -699,6 +723,15 @@ def shapes_order(tags, view, seed, first=(), n_shapes=16, max_share=0.20, jitter
                     cx, cz = _centre(p)
                     depth = (cx - site[0]) * v[0] + (cz - site[1]) * v[1]      # + = toward the camera
                     hop = 0.0 if prev_at is None else math.hypot(cx - prev_at[0], cz - prev_at[1])
+                    if spread:
+                        up = placed if into is None else placed_late
+                        return (rank.get(g, len(rank)),
+                                SPREAD["blocked"] * blocked(p, placed | flat, ground, everything)
+                                + SPREAD["touch"] * touching(p, up)
+                                + SPREAD["next"] * (touching(p, prev_cells) > 0)
+                                - SPREAD["hop"] * min(1.0, hop / reach_of)
+                                + SPREAD["depth"] * depth / reach_of
+                                + SPREAD["chance"] * rng.random(), n)
                     anchored = any(c in ground or any(m in placed for m in _nbrs(c)) for c in p)
                     return (rank.get(g, len(rank)), not anchored,
                             depth_weight * depth + hop + 2.0 * rng.random(), n)
@@ -709,7 +742,7 @@ def shapes_order(tags, view, seed, first=(), n_shapes=16, max_share=0.20, jitter
                 if metas[live[i][0]] is None:
                     n = live[i][0]
                     p = cells_of(n)
-                    prev_at = _centre(p)
+                    prev_at, prev_cells = _centre(p), set(p)
                     order.pieces.append((pieces[n][0], p, prev_proc))
                     add(raise_piece(p, prev_proc, v, last()), into)
                 else:                             # copies of one shape, each built the same way
@@ -719,7 +752,7 @@ def shapes_order(tags, view, seed, first=(), n_shapes=16, max_share=0.20, jitter
                                         view(done / total))[0]
                         n = ns.pop(k)
                         p = cells_of(n)
-                        prev_at = _centre(p)
+                        prev_at, prev_cells = _centre(p), set(p)
                         order.pieces.append((pieces[n][0], p, prev_proc))
                         add(raise_piece(p, prev_proc, v, None), into)
                 if not with_chains:
@@ -731,7 +764,7 @@ def shapes_order(tags, view, seed, first=(), n_shapes=16, max_share=0.20, jitter
                             add(qcsemantic._walk([c for c in ch if c[1] == j], view(done / total),
                                                  seq[-1] if seq else None))
 
-        prev_at, prev_proc = None, None
+        prev_at, prev_proc, prev_cells, placed_late = None, None, set(), set()
         bridges = set().union(*chains) if chains else set()
         if stages == "real":
             # 1. the ground storey and foundations of every structure, 2. the frames of the rest,
@@ -756,17 +789,17 @@ def shapes_order(tags, view, seed, first=(), n_shapes=16, max_share=0.20, jitter
         shape_of = {c: n for n, (_, p) in enumerate(pieces) for c in p}
         shape_of.update({c: ("bridge", n) for n, ch in enumerate(qcsplit._components(spans)) for c in ch})
         pairs = collections.Counter()
-        seq, swaps = swap_near(seq, rng, swap_p, reach, view, shape_of, pair_cap, pairs)
+        cap_ = 0 if spread else pair_cap          # spread: a shape is finished before the next starts
+        seq, swaps = swap_near(seq, rng, swap_p, reach, view, shape_of, cap_, pairs)
         out = qcsemantic.weave(seq, flat, view, yaw)
         out, held = grounded(out, ground)
-        order.stage3 = []
+        order.stage3, order.shape_of = [], shape_of
         if stages == "real":
-            stage3, more = swap_near(stage3, rng, swap_p, reach, view, shape_of, pair_cap, pairs)
+            stage3, more = swap_near(stage3, rng, swap_p, reach, view, shape_of, cap_, pairs)
             swaps += more
             stage3, h3 = grounded(stage3, ground | set(out))
             held += h3
             order.stage3 = stage3
-            order.shape_of = shape_of
             # roofs and yards: whole steps; a span's roof already went up with its span's chain
             # in stage 2 (it was in the order twice: coaching inn, steelworks)
             placed = set(out)
@@ -775,12 +808,130 @@ def shapes_order(tags, view, seed, first=(), n_shapes=16, max_share=0.20, jitter
                            templates=used, processes=procs, jittered=moved, swaps=swaps,
                            pair_swaps=max(pairs.values(), default=0), cross_swaps=sum(pairs.values()),
                            held=held, repeats=[(metas[it[0]]["cut"], len(it)) for it in items
-                                              if metas[it[0]]], stages=stages)
+                                              if metas[it[0]]], stages=stages,
+                           apart=apart([p for _, p, _ in order.pieces]))
         return out
 
     order.stats, order.pieces, order.repeat_cells, order.metas, order.metas_by_cell = {}, [], set(), [], {}
     order.stage3, order.shape_of, order.shapes = [], None, []
     return order
+
+
+SIDES = ((1, 0, 0), (-1, 0, 0), (0, 0, 1), (0, 0, -1))
+
+
+def touching(cells, standing):
+    """The share of a shape's side faces that lean on units already standing (0: it stands clear)."""
+    own = set(cells)
+    faces = [n for c in own for d in SIDES if (n := (c[0] + d[0], c[1], c[2] + d[2])) not in own]
+    return sum(1 for n in faces if n in standing) / max(1, len(faces))
+
+
+def blocked(cells, placed, ground, build):
+    """The share of a shape's units that could not go up now: the unit of `build` (every cell)
+    under them is not there yet, or no way to the ground through the shape itself and what
+    stands. The rules of `grounded`, asked before the shape is chosen."""
+    left, up = set(cells), set()
+    again = True
+    while again and left:
+        again = False
+        for c in sorted(left, key=lambda c: c[1]):
+            under = (c[0], c[1] - 1, c[2])
+            if under in build and under not in placed and under not in up:
+                continue
+            if c in ground or any(n in placed or n in up for n in _nbrs(c)):
+                left.discard(c)
+                up.add(c)
+                again = True
+    return len(left) / max(1, len(cells))
+
+
+def apart(built):
+    """How independent the shapes of an order are. built: [cells of each shape] in build order.
+    -> dict(clear: the share of the first half of the shapes that stand clear of each other when
+    half are up; touch: the mean share of side faces a new shape puts against standing ones;
+    next: how often a shape starts against the one just finished; sweep: 0..1, how well one
+    direction across the site predicts the order, 1 = a plain sweep)."""
+    built = [list(p) for p in built if p]
+    if len(built) < 3:
+        return dict(clear=1.0, touch=0.0, next=0.0, sweep=0.0)
+    standing, touch = set(), []
+    for p in built:
+        touch.append(touching(p, standing))
+        standing |= set(p)
+    half = built[:len(built) // 2]
+    clear = [touching(p, set().union(*(q for q in half if q is not p))) == 0 for p in half]
+    nxt = [touching(b, set(a)) > 0 for a, b in zip(built, built[1:])]
+    at = [_centre(p) for p in built]
+    n = len(at)
+    mid = (n - 1) / 2
+    var = sum((i - mid) ** 2 for i in range(n))
+    sweep = 0.0
+    for k in range(24):
+        a = math.pi * k / 24
+        x = [c[0] * math.cos(a) + c[1] * math.sin(a) for c in at]
+        rank = {i: r for r, i in enumerate(sorted(range(n), key=lambda i: (x[i], i)))}
+        sweep = max(sweep, abs(sum((i - mid) * (rank[i] - mid) for i in range(n))) / var)
+    return dict(clear=sum(clear) / len(clear), touch=sum(touch) / n, next=sum(nxt) / len(nxt), sweep=sweep)
+
+
+def apart_score(a):
+    """One number for apart(): higher is more independent. A sweep under 0.35 is what a random
+    order of 16 shapes gives, so it is not held against a seed."""
+    return a["clear"] - a["touch"] - a["next"] - max(0.0, a["sweep"] - 0.35)
+
+
+def shape_ends(units, shape_of, least=3):
+    """The steps on which a shape is finished: the last step of each shape's longest run of
+    steps (roads woven in do not break a run; a straggler held back by the physics does not
+    count as the end). Runs under `least` steps get none."""
+    best, run = {}, None                          # shape -> (length, last step)
+    for n, u in enumerate(units):
+        s = shape_of.get(u.cell)
+        if s is None:
+            continue
+        run = (s, run[1] + 1, n) if run and run[0] == s else (s, 1, n)
+        if s not in best or run[1] > best[s][0]:
+            best[s] = (run[1], n)
+    return {n for k, n in best.values() if k >= least}
+
+
+def pair_steps(split, pre, most, key):
+    """Let neighbouring units of one shape land together until the build has at most `most`
+    steps (the one-minute limit), spread evenly over the build so its rhythm stays even. Only
+    two units that follow each other, touch, and are the same kind of the same shape (key(unit))
+    pair up; the first `pre` units (prelay) are not steps. Changes the split; -> pairs made."""
+    head, units = split.units[:pre], split.units[pre:]
+    if len(units) <= most:
+        return 0
+
+    def fits(a, b):
+        return a.kind == b.kind and key(a) == key(b) and b.cell in _nbrs(a.cell)
+    can = [n for n in range(len(units) - 1) if fits(units[n], units[n + 1])]
+    free, last = [], -2                           # pairs that do not share a unit
+    for n in can:
+        if n > last + 1:
+            free.append(n)
+            last = n
+    want = min(len(units) - most, len(free))
+    chosen = {free[(2 * k + 1) * len(free) // (2 * want)] for k in range(want)}
+    out, n = [], 0
+    while n < len(units):
+        if n in chosen:
+            a, b = units[n], units[n + 1]
+            out.append(qcsplit.Unit(a.cell, a.kind, a.blocks + b.blocks, a.storey, cells=(a.cell, b.cell)))
+            n += 2
+        else:
+            out.append(units[n])
+            n += 1
+    split.units = head + out
+    for n, u in enumerate(split.units):
+        u.index = n
+    if getattr(split, "stage_steps", None):       # --stages real counts its stages in units
+        a, b, c = split.stage_steps
+        cut = [sum(1 for n in chosen if lo <= n + pre < hi) for lo, hi in ((0, a), (a, a + b), (a + b, 1 << 30))]
+        split.stage_steps = (a - cut[0], b - cut[1], c - cut[2])
+    return len(chosen)
 
 
 def on_frame(p, cell, lattice):

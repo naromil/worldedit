@@ -104,8 +104,9 @@ def unit_boxes(split):
     lat = split.lattice
     boxes = []
     for u in split.units:
-        lo = [lat[i] + u.cell[i] * qcsplit.PITCH for i in range(3)]
-        hi = [v + qcsplit.PITCH + 1 for v in lo]
+        cells = u.cells or (u.cell,)              # two units landing together share one cage
+        lo = [lat[i] + min(c[i] for c in cells) * qcsplit.PITCH for i in range(3)]
+        hi = [lat[i] + (max(c[i] for c in cells) + 1) * qcsplit.PITCH + 1 for i in range(3)]
         if u.kind == "road":
             hi[1] = lo[1] + 1
         elif u.kind == "misc":

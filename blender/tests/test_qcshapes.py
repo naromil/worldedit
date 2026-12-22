@@ -365,5 +365,107 @@ class Pipeline(unittest.TestCase):
         self.assertEqual(qcsemantic.weave(seq, flat, SE), [(1, 0, 0), (0, 0, 0), (4, 0, 1), (3, 0, 0)])
 
 
+class Spread(District):
+    """--shape-order spread (T143; user, 2026-12-21: "the shapes need to be more independent"):
+    every rule of the puzzle order still holds (the inherited tests), and the shapes stand apart."""
+
+    def setUp(self):
+        super().setUp()
+        self.far = self.order
+        self.order = qcshapes.shapes_order(self.tags, SE, "qc_district", spread=True)
+        self.seq = self.order(self.enclosed, self.roads, set(), "SE")
+
+    def test_randomness_is_there(self):
+        # no jitter and no swaps between shapes: both blur a shape's outline
+        st = self.order.stats
+        self.assertEqual((st["jittered"], st["cross_swaps"]), (0, 0))
+        self.assertGreater(st["swaps"], 0)
+
+    def test_the_same_name_gives_the_same_puzzle(self):
+        order = lambda n: qcshapes.shapes_order(self.tags, SE, n, spread=True)      # noqa: E731
+        again = order("qc_district")(self.enclosed, self.roads, set(), "SE")
+        self.assertEqual(self.seq, again)
+        self.assertNotEqual(self.seq, order("qc_other")(self.enclosed, self.roads, set(), "SE"))
+
+    def test_shapes_stand_further_apart_than_far_first(self):
+        far, spread = self.far.stats["apart"], self.order.stats["apart"]
+        self.assertGreater(qcshapes.apart_score(spread), qcshapes.apart_score(far))
+        self.assertLessEqual(spread["next"], 0.2)
+
+    def test_a_shape_is_finished_before_the_next_starts(self):
+        # but for units the physics holds back: few
+        body = [self.order.shape_of[c] for c in self.seq if isinstance(self.order.shape_of.get(c), int)]
+        runs = 1 + sum(1 for a, b in zip(body, body[1:]) if a != b)
+        self.assertLessEqual(runs, len(set(body)) + 2 * self.order.stats["held"])
+
+    def test_every_cut_and_the_real_stages_keep_the_ground_rule(self):
+        ground = qcshapes.ground_cells(self.enclosed | self.roads)
+        for cuts in qcshapes.CUTS:
+            for seed in ("a", "b", "c"):
+                o = qcshapes.shapes_order(self.tags, SE, seed, cuts=cuts, spread=True)
+                seq = o(self.enclosed, self.roads, set(), "SE")
+                self.assertEqual(sorted(seq), sorted(self.enclosed | self.roads))
+                self.assertTrue(qcshapes.connected_prefixes(seq, ground), (cuts, seed))
+        o = qcshapes.shapes_order(self.tags, SE, "a", stages="real", spread=True)
+        self.assertEqual(sorted(o(self.enclosed, self.roads, set(), "SE")), sorted(self.enclosed | self.roads))
+
+
+class Apart(unittest.TestCase):
+    COLUMNS = [[(x, y, 0) for y in range(3)] for x in range(8)]
+
+    def test_a_sweep_and_islands(self):
+        sweep = qcshapes.apart(self.COLUMNS)
+        self.assertAlmostEqual(sweep["sweep"], 1.0)
+        self.assertEqual((sweep["next"], sweep["clear"]), (1.0, 0.0))
+        islands = qcshapes.apart([self.COLUMNS[n] for n in (4, 0, 6, 2, 5, 1, 7, 3)])
+        self.assertEqual((islands["next"], islands["clear"]), (0.0, 1.0))
+        self.assertGreater(qcshapes.apart_score(islands), qcshapes.apart_score(sweep) + 1)
+
+    def test_blocked_asks_what_grounded_asks(self):
+        build = {(0, 0, 0), (0, 1, 0), (1, 1, 0), (1, 0, 0)}
+        ground = {(0, 0, 0), (1, 0, 0)}
+        self.assertEqual(qcshapes.blocked([(0, 1, 0), (1, 1, 0)], set(), ground, build), 1.0)
+        self.assertEqual(qcshapes.blocked([(0, 1, 0), (1, 1, 0)], {(0, 0, 0)}, ground, build), 0.5)
+        self.assertEqual(qcshapes.blocked([(0, 0, 0), (0, 1, 0)], set(), ground, build), 0.0)
+
+
+class Pairs(unittest.TestCase):
+    def split(self):
+        units = [qcsplit.Unit((x, 0, z), "enclosed", [(8 * x, 0, 8 * z)], 1) for z in (0, 5) for x in range(10)]
+        for n, u in enumerate(units):
+            u.index = n
+        return qcsplit.Split((0, 0, 0), (1, 1, 1), units)
+
+    def test_pairs_only_as_many_as_needed_neighbours_of_one_shape(self):
+        s = self.split()
+        blocks = sorted(p for u in s.units for p in u.blocks)
+        self.assertEqual(qcshapes.pair_steps(s, 2, 14, lambda u: u.cell[2]), 4)
+        self.assertEqual(len(s.units) - 2, 14)
+        self.assertEqual(sorted(p for u in s.units for p in u.blocks), blocks)
+        self.assertEqual([u.index for u in s.units], list(range(16)))
+        for u in s.units:
+            if u.cells:
+                a, b = u.cells
+                self.assertEqual((abs(a[0] - b[0]), a[2]), (1, b[2]))
+
+    def test_nothing_to_do_and_no_more_than_there_are(self):
+        s = self.split()
+        self.assertEqual(qcshapes.pair_steps(s, 0, 20, lambda u: 0), 0)
+        self.assertEqual(qcshapes.pair_steps(s, 0, 1, lambda u: u.cell[2]), 10)
+
+    def test_a_pair_shares_one_cage(self):
+        import qcfilm
+        s = self.split()
+        qcshapes.pair_steps(s, 0, 19, lambda u: u.cell[2])
+        (lo, hi), = [b for u, b in zip(s.units, qcfilm.unit_boxes(s)) if u.cells]
+        self.assertEqual(hi[0] - lo[0], 2 * qcsplit.PITCH + 1)
+
+    def test_shape_ends_skip_roads_and_stragglers(self):
+        U = lambda c: qcsplit.Unit(c, "enclosed", [], 1)             # noqa: E731
+        cells = [(0, 0, 0), (0, 1, 0), (9, 0, 9), (0, 2, 0), (5, 0, 0), (0, 3, 0), (5, 1, 0), (5, 2, 0), (5, 3, 0)]
+        shape_of = {c: c[0] for c in cells if c[0] != 9}
+        self.assertEqual(qcshapes.shape_ends([U(c) for c in cells], shape_of), {3, 8})
+
+
 if __name__ == "__main__":
     unittest.main()
