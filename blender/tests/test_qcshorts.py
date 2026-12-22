@@ -64,6 +64,24 @@ class OneMinute(unittest.TestCase):
         self.assertTrue(all(frames[n]["drop"] == 0 for n in at[-6:]))
 
 
+class RepeatCameraSpread(unittest.TestCase):
+    """With spread, the high repeat camera is up for the whole build or not at all."""
+
+    def steps(self, copies, others, roads):
+        U = lambda c, k: qcshorts.qcsplit.Unit(c, k, [(0, 0, 0)], 1)             # noqa: E731
+        cells = [(x, 0, 0) for x in range(copies + others)]
+        units = [U(c, "enclosed") for c in cells] + [U((x, 0, 5), "road") for x in range(roads)]
+        split = types.SimpleNamespace(units=units)
+        order = types.SimpleNamespace(shape_of={c: c[0] // 5 for c in cells}, repeat_cells=set(cells[:copies]))
+        a = argparse.Namespace(**{**vars(ARGS), "prelay": 0, "shape_order": "spread", "max_seconds": 0})
+        qcshorts.set_steps(split, a, order, {}, "x")
+        return len(a.repeat_steps)
+
+    def test_streets_do_not_count_against_the_copies(self):
+        self.assertEqual(self.steps(30, 10, 60), 100)
+        self.assertEqual(self.steps(10, 30, 5), 0)
+
+
 class Timeline(unittest.TestCase):
     def setUp(self):
         self.split = types.SimpleNamespace(units=[unit(blocks=50), unit(blocks=150), unit("misc", 20)])

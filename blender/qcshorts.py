@@ -340,7 +340,9 @@ def set_steps(split, args, order, tags, name):
     if getattr(args, "shape_order", "far") == "spread" and args.repeat_steps:
         # the copies are spread over the whole build: up for all of it or not at all, so the
         # camera makes one move and does not bob from shape to shape
-        some = len(args.repeat_steps) >= 0.5 * (len(split.units) - pre)
+        # (streets are not shapes: they do not count)
+        body = sum(1 for u in split.units[pre:] if u.cell in shape_of)
+        some = len(args.repeat_steps) >= 0.5 * body
         args.repeat_steps = set(range(pre, len(split.units))) if some else set()
     return pre, pairs
 

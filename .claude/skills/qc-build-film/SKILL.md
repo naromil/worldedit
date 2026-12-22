@@ -192,14 +192,14 @@ file could not carry (`qcplan: not in the file ...`); semantic owners come from 
     a shape. `SPREAD_SEEDS` 32 orders are ranked by `qcshapes.apart_score`, and the camera pass
     (`--shapes-tries` 8) sees only the best. The dry run's `spread:` line gives the numbers; the
     department store as rendered had sweep 1.00 and 2 of 10 shapes clear at half, the new order 0.14
-    and 9 of 9. Costs some visibility on dense builds (herbarium: 76 of 374 steps mostly hidden, was 49
+    and 9 of 9. Costs some visibility on dense builds (herbarium: 72 of 374 steps mostly hidden, was 49
     of 400). `--shape-order far` is batch 7 to batch 9's locomotive works.
   - `--max-seconds 59`: neighbouring units of one shape land together (`qcshapes.pair_steps`, one cage
     round both) until every step can keep its 3 frames; only past that do steps get 2. The run stops
     with an error if a build still does not fit. `0` is no limit.
   - `--beat 0.25`: the film rests on each finished shape (at most `BEATS_MOST` 4 s in all).
   - `--repeat-camera high` with spread holds the high view for the whole build when at least half
-    the steps are copies, else not at all, so the camera does not bob between shapes.
+    the building steps are copies, else not at all, so the camera does not bob between shapes.
 - **Unconventional massing from batch 9 (user, 2026-12-20):** "try to make the overall shape of the
   building complex less predictable this time, likely use more unconventional shapes and
   constructs, to attract more viewers. conventional buildings I think may be less attractive,
