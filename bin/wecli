@@ -7,5 +7,6 @@
 # came from). This wrapper pins the CWD to run/ so there is exactly one cache.
 set -e
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+mkdir -p "$ROOT/run"
 cd "$ROOT/run"
 exec "$ROOT/cli/build/install/wecli/bin/wecli" "$@"

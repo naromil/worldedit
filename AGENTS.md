@@ -4,9 +4,10 @@ This tree is the Minecraft build toolchain: author a build in Python → write a
 `.schem` (and optionally a vanilla `.nbt`) → validate it → render it offline → hand the player
 a paste instruction. `README.md` is the map of files; this file is how an agent uses them.
 
-The game is the **Create: Above & Beyond** PrismLauncher instance (MC 1.20.1, DataVersion 3465):
-`/ntfs/_naromil/Minecraft/PrismLauncher/instances/CABIN- Create Above & Beyond In Newer/minecraft/`
-(the space and `&` in that path break unquoted shell — always quote it, `xargs -d '\n'` for lists).
+The game is the **Create: Above & Beyond** PrismLauncher instance (MC 1.20.1, DataVersion 3465). Its
+`minecraft/` folder is set in `~/.config/worldedit/minecraft` (or `$WORLDEDIT_MINECRAFT`); code reads it
+as `schemgen.MINECRAFT_DIR`, never as a literal path. The space and `&` in it break unquoted shell —
+always quote it, `xargs -d '\n'` for lists.
 
 ## Skills — read the matching one before starting
 

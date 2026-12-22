@@ -15,7 +15,7 @@ and the `qckit_demo`/`qckit_sample` districts were removed on 2026-10-30 (the us
 them not beautiful) — do not recreate them as a starting point.
 
 ```python
-import sys; sys.path.insert(0, "/home/naromil/Tools/worldedit/quarterchunk")
+import os, sys; sys.path.insert(0, os.path.expanduser("~/Tools/worldedit/quarterchunk"))
 from qckit import Plan
 STREET = dict(floor={1: ..., 2: ..., 3: ..., 4: ...},   # lane 1 at a building face, 4 on the axis
               joint={1: ...}, over=None, post=None, medallion=..., centre=...)

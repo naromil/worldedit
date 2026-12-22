@@ -17,6 +17,7 @@ import io
 import json
 import os
 import re
+import sys
 import zipfile
 from dataclasses import dataclass, field
 
@@ -262,10 +263,12 @@ def _is_unresolved(x) -> bool:
 # ------------------------------------------------------------------- instance
 
 def find_mc_dir() -> str:
-    """Default instance dir on this machine (the CABIN one this toolchain targets)."""
-    d = ("/ntfs/_naromil/Minecraft/PrismLauncher/instances/"
-         "CABIN- Create Above & Beyond In Newer/minecraft")
-    return d if os.path.isdir(d) else os.path.expanduser("~/.minecraft")
+    """The game folder the whole toolchain uses (schemgen.MINECRAFT_DIR)."""
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    if root not in sys.path:
+        sys.path.append(root)
+    import schemgen
+    return schemgen.MINECRAFT_DIR
 
 
 def find_vanilla_jar(mc_dir: str) -> str | None:

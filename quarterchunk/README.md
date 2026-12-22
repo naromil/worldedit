@@ -30,7 +30,7 @@ exports as a **13x13x13** structure of **750 blocks** in **6 palette entries**.
 ## Use it
 
 ```python
-import sys; sys.path.insert(0, "/home/naromil/Tools/worldedit/quarterchunk")
+import os, sys; sys.path.insert(0, os.path.expanduser("~/Tools/worldedit/quarterchunk"))
 import qcmodel as Q
 
 lay = Q.Layout()

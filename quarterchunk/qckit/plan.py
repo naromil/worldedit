@@ -1,6 +1,6 @@
 """plan.py — lay out a QC district as a map of cells, then generate it from the templates.
 
-    import sys; sys.path.insert(0, "/home/naromil/Tools/worldedit/quarterchunk")
+    import sys; sys.path.insert(0, "quarterchunk")            # from the repo root
     from qckit import Plan
 
     p = Plan("my_quarter", origin=(-200, 126, 248))     # world corner of cell (0,0), floor y

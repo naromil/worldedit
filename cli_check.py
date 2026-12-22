@@ -16,8 +16,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import schemgen
 import verify
 
-CLI = os.path.expanduser("~/Tools/worldedit/bin/wecli")  # wrapper: pins wecli's cwd to run/
-WORK = "/home/naromil/.hermes/cache/scratch/schems"
+CLI = os.path.join(os.path.dirname(os.path.abspath(__file__)), "bin/wecli")  # wrapper: pins wecli's cwd to run/
+WORK = os.path.join(tempfile.gettempdir(), "worldedit-schems")
 
 
 def sample() -> schemgen.Build:

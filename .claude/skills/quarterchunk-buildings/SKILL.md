@@ -249,7 +249,7 @@ port drifted, not that the baseline is wrong — QCSimple owns *that* (legacy) c
 the current one.
 
 ```python
-import sys; sys.path.insert(0, "/home/naromil/Tools/worldedit/quarterchunk")
+import os, sys; sys.path.insert(0, os.path.expanduser("~/Tools/worldedit/quarterchunk"))
 import qcmodel as Q
 lay = Q.Layout()
 lay.add(0, 1, 0, Q.QCUnit(walls=("east",), gates=("east",)))   # (dx, layer, dz)

@@ -24,15 +24,26 @@ from typing import Dict, Iterable, List, Tuple
 
 Vec = Tuple[int, int, int]
 
-DEFAULT_SCHEMATIC_DIR = os.path.expanduser(
-    "/ntfs/_naromil/Minecraft/PrismLauncher/instances/"
-    "CABIN- Create Above & Beyond In Newer/minecraft/config/worldedit/schematics"
-)
+
+def _minecraft_dir() -> str:
+    """The game's `minecraft/` folder that every tool here reads from and saves schematics to:
+    $WORLDEDIT_MINECRAFT, else the path in ~/.config/worldedit/minecraft, else ~/.minecraft."""
+    path = os.environ.get("WORLDEDIT_MINECRAFT", "").strip()
+    if not path:
+        try:
+            with open(os.path.expanduser("~/.config/worldedit/minecraft")) as fh:
+                path = fh.read().strip()
+        except FileNotFoundError:
+            pass
+    return os.path.expanduser(path or "~/.minecraft")
+
+
+MINECRAFT_DIR = _minecraft_dir()
+DEFAULT_SCHEMATIC_DIR = os.path.join(MINECRAFT_DIR, "config/worldedit/schematics")
 
 # Create's schematicannon reads .nbt only, and Litematica's default schematic
-# directory is the same `schematics/` folder, so one .nbt serves both. Derived
-# from the path above so the two can never drift apart.
-DEFAULT_STRUCTURE_DIR = DEFAULT_SCHEMATIC_DIR.replace("/config/worldedit/schematics", "/schematics")
+# directory is the same `schematics/` folder, so one .nbt serves both.
+DEFAULT_STRUCTURE_DIR = os.path.join(MINECRAFT_DIR, "schematics")
 
 # DataVersion per Minecraft release (data/data_versions.json era values)
 DATA_VERSIONS = {

@@ -21,8 +21,7 @@ sys.path.insert(0, str(ROOT))
 
 import vision  # noqa: E402
 
-INST = ("/ntfs/_naromil/Minecraft/PrismLauncher/instances/"
-        "CABIN- Create Above & Beyond In Newer/minecraft")
+INST = vision.assets.find_mc_dir()
 REGION = os.path.join(INST, "saves/Above and Beyond/region")
 GALLERY = os.path.join(INST, "config/worldedit/schematics/ab_library_gallery.schem")
 MODULE = str(ROOT.parent / "builds" / "library_gallery_above_and_beyond.py")

@@ -32,6 +32,7 @@ for p in (_ROOT, _HERE):
     if p not in sys.path:
         sys.path.insert(0, p)
 
+import schemgen
 import verify
 import assets
 import scene as scene_mod
@@ -39,10 +40,8 @@ import raster
 import verdict as verdict_mod
 import preview
 
-SCHEMATICS = ("/ntfs/_naromil/Minecraft/PrismLauncher/instances/"
-              "CABIN- Create Above & Beyond In Newer/minecraft/config/worldedit/schematics")
-_INSTANCE = SCHEMATICS.split("/config/")[0]
-REGION = os.path.join(_INSTANCE, "saves/Above and Beyond/region")
+SCHEMATICS = schemgen.DEFAULT_SCHEMATIC_DIR
+REGION = os.path.join(schemgen.MINECRAFT_DIR, "saves/Above and Beyond/region")
 GALLERY = os.path.join(SCHEMATICS, "ab_library_gallery.schem")
 LIBRARY = os.path.join(SCHEMATICS, "ab_library.schem")
 

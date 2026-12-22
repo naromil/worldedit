@@ -25,8 +25,7 @@ import scene as scene_mod  # noqa: E402
 import verdict  # noqa: E402
 import walk  # noqa: E402
 
-INST = ("/ntfs/_naromil/Minecraft/PrismLauncher/instances/"
-        "CABIN- Create Above & Beyond In Newer/minecraft")
+INST = assets.find_mc_dir()
 GALLERY = os.path.join(INST, "config/worldedit/schematics/ab_library_gallery.schem")
 SNAPSHOT = str(HERE / "room_ab_library_gallery.json")
 

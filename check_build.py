@@ -22,13 +22,14 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import schemgen
 import verify
 
-CLI = os.path.expanduser("~/Tools/worldedit/bin/wecli")  # wrapper: pins wecli's cwd to run/
-SCRATCH = os.path.expanduser("~/.hermes/cache/scratch/schems")
+CLI = os.path.join(os.path.dirname(os.path.abspath(__file__)), "bin/wecli")  # wrapper: pins wecli's cwd to run/
+SCRATCH = os.path.join(tempfile.gettempdir(), "worldedit-schems")
 # 1.19 blocks that a 1.20.1 library build is not otherwise using, for the twin
 POOL = ["minecraft:deepslate_tiles", "minecraft:polished_blackstone", "minecraft:cracked_stone_bricks",
         "minecraft:mossy_stone_bricks", "minecraft:polished_deepslate", "minecraft:chiseled_deepslate",
