@@ -1,4 +1,4 @@
-# ~/Tools/worldedit — one tree for the Minecraft build toolchain
+# worldedit — one tree for the Minecraft build toolchain
 
 Author Minecraft builds as Python, write them as WorldEdit `.schem`, validate them
 with WorldEdit's own parser, and optionally export a vanilla-structure `.nbt` for
@@ -24,6 +24,22 @@ Create's schematicannon and Litematica.
 | `bin/wecli` | the wrapper to invoke — see below |
 | `run/` | the CLI's single workdir (its own `worldedit/` cache + `logs/`) |
 
+## Setup
+
+Python 3 with `numpy`, `Pillow` and `scipy`; Blender for `blender/`; Java and gradle for the WorldEdit CLI
+(see [Rebuilding the CLI](#rebuilding-the-cli)). No game files are included: `vision/` and `blender/`
+read block models and textures from your own Minecraft install.
+
+Tell the tools which game folder to use, the one that holds `config/`, `saves/` and `schematics/`:
+
+```sh
+mkdir -p ~/.config/worldedit
+echo '/path/to/instance/minecraft' > ~/.config/worldedit/minecraft   # or set $WORLDEDIT_MINECRAFT
+```
+
+Without it they use `~/.minecraft`. The older scripts in `builds/` were written for one world and keep
+its paths; `vision/acceptance.py` does too.
+
 ## The wecli wrapper
 
 WorldEdit CLI resolves its data directory against the **current working
@@ -34,7 +50,7 @@ directory**: launched from anywhere else it silently recreates a ~2 MB
 Always invoke it through `bin/wecli`, which pins the CWD to `run/`:
 
 ```sh
-~/Tools/worldedit/bin/wecli -f /path/to/file.schem
+bin/wecli -f /path/to/file.schem
 ```
 
 The scripts in this tree use the wrapper too, so no cache is ever scattered.
@@ -42,7 +58,7 @@ The scripts in this tree use the wrapper too, so no cache is ever scattered.
 ## Workflow
 
 ```sh
-cd ~/Tools/worldedit
+# from the repo root
 
 # 1. author the build (roles in Build(palette={...}), ground at y=0, origin (0,0,0))
 python3 builds/my_build.py                 # writes into the game's worldedit/schematics
@@ -88,17 +104,17 @@ the game fills in defaults on paste.
 
 ## vision/ — offline pre-flight render
 
-`~/Tools/worldedit/vision/` renders what a design will look like — from the
+`vision/` renders what a design will look like — from the
 instance's real resource stack (vanilla jar → mod jars → enabled resource
 packs, in-game precedence) — before spending an in-game paste. Read-only over
 the game tree; its only writes are `vision/out/`.
 
 ```sh
-cd ~/Tools/worldedit/vision
+cd vision
 
 # the site: shaded heightmap of a save box (siting + cut/fill planning)
 python3 vision.py terrain \
-  '/ntfs/_naromil/Minecraft/PrismLauncher/instances/CABIN- Create Above & Beyond In Newer/minecraft/saves/Above and Beyond/region' \
+  '/path/to/instance/minecraft/saves/<world>/region' \
   -200 60 240 400 --out out/terrain.png
 
 # a design: .schem / .nbt / build script
@@ -131,5 +147,11 @@ game disagree, the game wins.
 ## Rebuilding the CLI
 
 ```sh
-cd ~/Tools/worldedit/cli && gradle installDist
+cd cli && gradle installDist
 ```
+
+The build downloads WorldEdit (GPL-3.0) from its own Maven repository; it is not included here.
+
+## Licence
+
+[MIT](LICENSE).
