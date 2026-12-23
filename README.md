@@ -156,12 +156,13 @@ The build downloads WorldEdit (GPL-3.0) from its own Maven repository; it is not
 
 AI agents wrote the code: first Hermes Agent, later mostly Claude Code, with some work by omp. I decided
 what to build and judged the results. The building system comes from
-[QCSimple](https://github.com/naromil/qcsimple), an editor I wrote by hand; `qcmodel.py` is a port of
+[QCSimple](https://github.com/naromil/qcsimple), an editor I wrote; `qcmodel.py` is a port of
 its rules.
 
 Some decisions that were mine: templates fix the style but never the blocks; every floor level needs a
 cornice; joints are checked close up, because district-wide pictures hid real defects; and the films
-build in puzzle-like shapes, because the earlier ones were boring in the middle. Rendering bugs I
+build in puzzle-like shapes, because the earlier ones were boring in the middle
+([my essay on it](docs/directions/the-narrative-of-building-order.md)). Rendering bugs I
 spotted in pictures became automatic tests.
 
 ## Licence
